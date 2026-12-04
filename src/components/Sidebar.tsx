@@ -4,7 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { categoriesIn, groups } from "@/lib/categories";
-import { toggleSection, useCollapsedSections } from "@/lib/store";
+import { allItems } from "@/lib/spending";
+import {
+  toggleSection,
+  useCollapsedSections,
+  useReceipts,
+} from "@/lib/store";
 import WarrantyNav from "./WarrantyNav";
 
 function NavLink({
@@ -69,6 +74,7 @@ function Section({
 export default function Sidebar() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const counts = Object.groupBy(allItems(useReceipts()), (i) => i.category);
 
   return (
     <>
@@ -137,7 +143,17 @@ export default function Sidebar() {
                   onClick={close}
                 >
                   <span>{c.emoji}</span>
-                  <span>{c.name}</span>
+                  <span className="flex-1">{c.name}</span>
+                  <span
+                    title={`${counts[c.slug]?.length ?? 0} items`}
+                    className={`rounded-full px-2 text-xs ${
+                      counts[c.slug]
+                        ? "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
+                        : "text-stone-400 dark:text-stone-600"
+                    }`}
+                  >
+                    {counts[c.slug]?.length ?? 0}
+                  </span>
                 </NavLink>
               ))}
             </Section>
