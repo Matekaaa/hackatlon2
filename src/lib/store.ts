@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import type { Currency } from "./currency";
-import { guaranteeFor, type ParsedReceipt } from "./receipt";
+import type { ParsedReceipt } from "./receipt";
+import { guaranteeFor } from "./warranty";
 
 // Small localStorage-backed stores. Everything stays in the browser for now
 // (no database yet).
@@ -44,13 +45,32 @@ export function addReceipt(r: ParsedReceipt): SavedReceipt {
   const old = all.find((x) => x.id === id);
   const lines = r.lines.map((l) => {
     const prev = old?.lines.find((o) => o.edited && o.rawName === l.rawName);
-    return prev
-      ? { ...l, category: prev.category, guaranteeEnds: prev.guaranteeEnds, edited: true }
+    // A free extra typed in by hand survives a rescan too, unless the new
+    // scan found a paid one for this product (never count both).
+    const manual = old?.lines.find(
+      (o) => o.rawName === l.rawName && o.extraWarranty?.source === "manual",
+    )?.extraWarranty;
+    const next = prev ? { ...l, category: prev.category, edited: true } : l;
+    const keepManual = manual && !next.extraWarranty;
+    return prev || keepManual
+      ? withGuarantee(
+          { ...next, extraWarranty: keepManual ? manual : next.extraWarranty },
+          r,
+        )
       : l;
   });
   const saved = { ...r, lines, id, savedAt: new Date().toISOString() };
   receiptStore.set([saved, ...all.filter((x) => x.id !== id)]);
   return saved;
+}
+
+// Recompute a line's guarantee after the user changed something on it.
+function withGuarantee<L extends SavedReceipt["lines"][number]>(
+  l: L,
+  r: { date: string; currency: string },
+): L {
+  const g = guaranteeFor(l, r.date, r.currency);
+  return { ...l, guaranteeEnds: g?.ends ?? null, guaranteeType: g?.type ?? null, guaranteeYears: g?.years ?? null };
 }
 
 // The user moves one line to another category (and so maybe to the other
@@ -63,9 +83,39 @@ export function setLineCategory(receiptId: string, index: number, slug: string) 
         : {
             ...r,
             lines: r.lines.map((l, i) =>
-              i !== index
+              i !== index || l.extraWarranty?.source === "receipt"
                 ? l
-                : { ...l, category: slug, guaranteeEnds: guaranteeFor(slug, r.date), edited: true },
+                : withGuarantee({ ...l, category: slug, edited: true }, r),
+            ),
+          },
+    ),
+  );
+}
+// The user sets free extra warranty years by hand (from the store or the
+// manufacturer). 0 removes it. A paid warranty found on the receipt is never
+// overwritten, so it cannot be counted twice.
+export function setLineExtraWarranty(
+  receiptId: string,
+  index: number,
+  years: number,
+) {
+  receiptStore.set(
+    receiptStore.get().map((r) =>
+      r.id !== receiptId
+        ? r
+        : {
+            ...r,
+            lines: r.lines.map((l, i) =>
+              i !== index || l.extraWarranty?.source === "receipt"
+                ? l
+                : withGuarantee(
+                    {
+                      ...l,
+                      extraWarranty:
+                        years > 0 ? { years, source: "manual" as const } : null,
+                    },
+                    r,
+                  ),
             ),
           },
     ),

@@ -1,19 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useMoney } from "./useMoney";
 import { getCategory } from "@/lib/categories";
 import { itemKey, todayIso, toHuf, type Item } from "@/lib/spending";
-import { toggleStar, useStarred } from "@/lib/store";
+import { setLineExtraWarranty, toggleStar, useStarred } from "@/lib/store";
+import { guaranteeDetail, guaranteeLabel } from "@/lib/warranty";
+import GuaranteeBadge from "./GuaranteeBadge";
 
 export default function ItemList({
   items,
   showCategory,
   threshold,
+  editWarranty,
 }: {
   items: Item[];
   showCategory?: boolean;
   threshold?: number; // HUF; marks items at or above it
+  editWarranty?: boolean; // lets the user add extra warranty years
 }) {
   const { fmt, rates } = useMoney();
   const starred = useStarred();
@@ -36,11 +41,34 @@ export default function ItemList({
           l.guaranteeEnds ? (
             l.guaranteeEnds < todayIso() ? (
               <span key="g" className="text-red-600 dark:text-red-400">
-                Guarantee expired {l.guaranteeEnds}
+                {guaranteeLabel(l)} expired {l.guaranteeEnds}
               </span>
             ) : (
-              `Legal guarantee until ${l.guaranteeEnds}`
+              <span key="g">
+                <GuaranteeBadge
+                  type={l.guaranteeType}
+                  years={l.guaranteeYears}
+                  detail={guaranteeDetail(l)}
+                />{" "}
+                until {l.guaranteeEnds}
+              </span>
             )
+          ) : null,
+          l.coversName ? (
+            <span key="w" className="text-violet-700 dark:text-violet-300">
+              Paid extended warranty for {l.coversName}
+            </span>
+          ) : null,
+          l.extraWarranty?.source === "receipt" ? (
+            <span key="p" className="text-violet-700 dark:text-violet-300">
+              incl. +{l.extraWarranty.years} yrs paid warranty from the receipt
+            </span>
+          ) : editWarranty && key && l.coversLine == null && (l.guaranteeEnds || c?.durable) ? (
+            <FreeExtra
+              key="e"
+              years={l.extraWarranty?.years ?? 0}
+              onChange={(y) => setLineExtraWarranty(l.receiptId!, l.index!, y)}
+            />
           ) : null,
         ].filter(Boolean);
         return (
@@ -91,5 +119,43 @@ export default function ItemList({
         );
       })}
     </ul>
+  );
+}
+
+// The optional sub-question for a free extra from the store or manufacturer.
+// Only offered when the receipt has no paid warranty for the product, so the
+// same extra years can never be entered twice.
+function FreeExtra({
+  years,
+  onChange,
+}: {
+  years: number;
+  onChange: (years: number) => void;
+}) {
+  const [open, setOpen] = useState(years > 0);
+  if (!open)
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="text-emerald-700 hover:underline dark:text-emerald-400"
+      >
+        Got a free extra warranty?
+      </button>
+    );
+  return (
+    <label className="whitespace-nowrap">
+      Free extra from the store or maker (not paid){" "}
+      <select
+        value={years}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="rounded border border-stone-200 bg-transparent px-1 dark:border-stone-700"
+      >
+        {[0, 1, 2, 3, 4, 5].map((y) => (
+          <option key={y} value={y}>
+            {y === 0 ? "none" : `+${y} yr${y > 1 ? "s" : ""}`}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
