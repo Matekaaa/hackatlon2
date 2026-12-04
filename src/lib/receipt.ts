@@ -2,6 +2,7 @@
 // post-processing that is done in code (sum check, category rules, dates).
 
 import { categories, categorySlugs } from "./categories";
+import { guaranteeFor, type GuaranteeType } from "./warranty";
 
 // What Gemini returns.
 export type RawLine = {
@@ -23,7 +24,9 @@ export type RawReceipt = {
 
 // What the API sends to the page.
 export type ReceiptLine = RawLine & {
-  guaranteeEnds: string | null; // legal guarantee (kellékszavatosság), 2 years
+  guaranteeEnds: string | null; // see src/lib/warranty.ts
+  guaranteeType?: GuaranteeType | null; // missing on receipts saved before it existed
+  guaranteeYears?: number | null;
   edited?: boolean; // the user changed the category
 };
 
@@ -84,20 +87,6 @@ Set category by product type, not price:
 ${categories.map((c) => `- ${c.slug}: ${c.hint}`).join("\n")}
 Use numbers without currency symbols or thousands separators.`;
 
-function addYears(isoDate: string, years: number) {
-  const d = new Date(isoDate);
-  if (Number.isNaN(d.getTime())) return null;
-  d.setFullYear(d.getFullYear() + years);
-  return d.toISOString().slice(0, 10);
-}
-
-// Durable categories get a 2-year legal guarantee from the purchase date.
-export function guaranteeFor(category: string, date: string) {
-  return categories.find((c) => c.slug === category)?.durable
-    ? addYears(date, 2)
-    : null;
-}
-
 export function finishReceipt(
   raw: RawReceipt,
   source: ParsedReceipt["source"],
@@ -105,7 +94,14 @@ export function finishReceipt(
 ): ParsedReceipt {
   const lines = raw.lines.map((l): ReceiptLine => {
     const category = categorySlugs.includes(l.category) ? l.category : "other";
-    return { ...l, category, guaranteeEnds: guaranteeFor(category, raw.date) };
+    const g = guaranteeFor({ ...l, category }, raw.date, raw.currency);
+    return {
+      ...l,
+      category,
+      guaranteeEnds: g?.ends ?? null,
+      guaranteeType: g?.type ?? null,
+      guaranteeYears: g?.years ?? null,
+    };
   });
   const linesSum = lines.reduce((s, l) => s + l.lineTotal, 0);
   return {

@@ -21,7 +21,7 @@ export default async function WarrantyPage({
           {category.name}: warranties
         </h1>
         <p className="mt-2 max-w-2xl text-stone-600 dark:text-stone-400">
-          Items in this category with a 2-year legal guarantee: running ones first,
+          Items in this category with a guarantee date: running ones first,
           then the ones that have expired.
         </p>
       </section>

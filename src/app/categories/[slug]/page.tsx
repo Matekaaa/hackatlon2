@@ -29,7 +29,9 @@ export default async function CategoryPage({
         <p className="mt-2 max-w-2xl text-stone-600 dark:text-stone-400">
           {category.tagline}
           {category.durable &&
-            " Every item gets a 2-year legal guarantee date, with its receipt kept."}
+            (category.mandatoryWarranty
+              ? " Items from 10,000 Ft get the mandatory warranty (kötelező jótállás, 2 or 3 years), cheaper ones the 2-year legal guarantee, with the receipt kept."
+              : " Every item gets a 2-year legal guarantee (kellékszavatosság) date, with its receipt kept.")}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {category.examples.map((e) => (

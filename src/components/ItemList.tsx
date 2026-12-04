@@ -5,6 +5,8 @@ import { useMoney } from "./useMoney";
 import { getCategory } from "@/lib/categories";
 import { itemKey, todayIso, toHuf, type Item } from "@/lib/spending";
 import { toggleStar, useStarred } from "@/lib/store";
+import { guaranteeLabel } from "@/lib/warranty";
+import GuaranteeBadge from "./GuaranteeBadge";
 
 export default function ItemList({
   items,
@@ -36,10 +38,13 @@ export default function ItemList({
           l.guaranteeEnds ? (
             l.guaranteeEnds < todayIso() ? (
               <span key="g" className="text-red-600 dark:text-red-400">
-                Guarantee expired {l.guaranteeEnds}
+                {guaranteeLabel(l)} expired {l.guaranteeEnds}
               </span>
             ) : (
-              `Legal guarantee until ${l.guaranteeEnds}`
+              <span key="g">
+                <GuaranteeBadge type={l.guaranteeType} years={l.guaranteeYears} />{" "}
+                until {l.guaranteeEnds}
+              </span>
             )
           ) : null,
         ].filter(Boolean);

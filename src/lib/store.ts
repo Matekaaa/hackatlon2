@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import type { Currency } from "./currency";
-import { guaranteeFor, type ParsedReceipt } from "./receipt";
+import type { ParsedReceipt } from "./receipt";
+import { guaranteeFor } from "./warranty";
 
 // Small localStorage-backed stores. Everything stays in the browser for now
 // (no database yet).
@@ -45,12 +46,18 @@ export function addReceipt(r: ParsedReceipt): SavedReceipt {
   const lines = r.lines.map((l) => {
     const prev = old?.lines.find((o) => o.edited && o.rawName === l.rawName);
     return prev
-      ? { ...l, category: prev.category, guaranteeEnds: prev.guaranteeEnds, edited: true }
+      ? { ...l, category: prev.category, guaranteeEnds: prev.guaranteeEnds, guaranteeType: prev.guaranteeType, guaranteeYears: prev.guaranteeYears, edited: true }
       : l;
   });
   const saved = { ...r, lines, id, savedAt: new Date().toISOString() };
   receiptStore.set([saved, ...all.filter((x) => x.id !== id)]);
   return saved;
+}
+
+// Recompute a line's guarantee after the user changed something on it.
+function withGuarantee<L extends SavedReceipt["lines"][number]>(l: L, r: SavedReceipt): L {
+  const g = guaranteeFor(l, r.date, r.currency);
+  return { ...l, guaranteeEnds: g?.ends ?? null, guaranteeType: g?.type ?? null, guaranteeYears: g?.years ?? null };
 }
 
 // The user moves one line to another category (and so maybe to the other
@@ -65,7 +72,7 @@ export function setLineCategory(receiptId: string, index: number, slug: string) 
             lines: r.lines.map((l, i) =>
               i !== index
                 ? l
-                : { ...l, category: slug, guaranteeEnds: guaranteeFor(slug, r.date), edited: true },
+                : withGuarantee({ ...l, category: slug, edited: true }, r),
             ),
           },
     ),
