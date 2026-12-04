@@ -5,8 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ItemList from "./ItemList";
 import { useMoney } from "./useMoney";
-import { getCategory } from "@/lib/categories";
-import { addReceipt, useBigPurchaseThreshold } from "@/lib/store";
+import { categoriesIn, groups } from "@/lib/categories";
+import { allItems, toHuf } from "@/lib/spending";
+import {
+  addReceipt,
+  useBigPurchaseThreshold,
+  useReceipts,
+} from "@/lib/store";
 import type { ParsedReceipt } from "@/lib/receipt";
 
 export default function Scanner() {
@@ -14,10 +19,12 @@ export default function Scanner() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ParsedReceipt | null>(null);
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const receipts = useReceipts();
   const [preview, setPreview] = useState<string | null>(null);
   const started = useRef(false);
   const threshold = useBigPurchaseThreshold();
-  const { fmt } = useMoney();
+  const { fmt, rates } = useMoney();
 
   async function send(body: FormData, previewUrl: string | null) {
     setLoading(true);
@@ -29,7 +36,7 @@ export default function Scanner() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? `HTTP ${res.status}`);
       setResult(json);
-      addReceipt(json);
+      setSavedId(addReceipt(json).id);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -56,9 +63,18 @@ export default function Scanner() {
     }
   });
 
-  const groups = result
-    ? Object.entries(Object.groupBy(result.lines, (l) => l.category))
-    : [];
+  // Lines come from the saved copy, so category corrections show at once.
+  const saved = receipts.find((r) => r.id === savedId);
+  const items = saved ? allItems([saved]) : [];
+  const sections = groups
+    .map((g) => {
+      const cats = categoriesIn(g.id)
+        .map((c) => ({ c, lines: items.filter((i) => i.category === c.slug) }))
+        .filter((x) => x.lines.length > 0);
+      const lines = cats.flatMap((x) => x.lines);
+      return { g, cats, totalHuf: lines.reduce((s, i) => s + toHuf(i, rates), 0) };
+    })
+    .filter((x) => x.cats.length > 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -143,27 +159,35 @@ export default function Scanner() {
                 </div>
               </div>
 
-              {groups.map(([slug, lines]) => {
-                const c = getCategory(slug);
-                return (
-                  <div
-                    key={slug}
-                    className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
-                  >
-                    <h3 className="font-semibold">
-                      <Link href={`/categories/${slug}`} className="hover:underline">
-                        {c?.emoji} {c?.name ?? slug}
-                      </Link>
-                    </h3>
-                    <div className="mt-2">
-                      <ItemList
-                        items={lines!.map((l) => ({ ...l, currency: result.currency }))}
-                        threshold={threshold}
-                      />
-                    </div>
+              {sections.map(({ g, cats, totalHuf }) => (
+                <div key={g.id} className="flex flex-col gap-3">
+                  <div className="flex items-baseline justify-between px-1">
+                    <h2 className="text-lg font-semibold">
+                      {g.emoji} {g.name}
+                    </h2>
+                    <span className="font-semibold">{fmt(totalHuf)}</span>
                   </div>
-                );
-              })}
+                  {cats.map(({ c, lines }) => (
+                    <div
+                      key={c.slug}
+                      className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+                    >
+                      <h3 className="font-semibold">
+                        <Link href={`/categories/${c.slug}`} className="hover:underline">
+                          {c.emoji} {c.name}
+                        </Link>
+                      </h3>
+                      <div className="mt-2">
+                        <ItemList items={lines} threshold={threshold} editable />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+              <p className="text-xs text-stone-500">
+                Wrong category? Pick another one under the item; it moves to
+                the other group if needed.
+              </p>
               <Link
                 href="/"
                 className="self-start rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"

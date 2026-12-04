@@ -24,6 +24,7 @@ export type RawReceipt = {
 // What the API sends to the page.
 export type ReceiptLine = RawLine & {
   guaranteeEnds: string | null; // legal guarantee (kellékszavatosság), 2 years
+  edited?: boolean; // the user changed the category
 };
 
 export type ParsedReceipt = Omit<RawReceipt, "lines"> & {
@@ -90,18 +91,21 @@ function addYears(isoDate: string, years: number) {
   return d.toISOString().slice(0, 10);
 }
 
+// Durable categories get a 2-year legal guarantee from the purchase date.
+export function guaranteeFor(category: string, date: string) {
+  return categories.find((c) => c.slug === category)?.durable
+    ? addYears(date, 2)
+    : null;
+}
+
 export function finishReceipt(
   raw: RawReceipt,
   source: ParsedReceipt["source"],
   model?: string,
 ): ParsedReceipt {
   const lines = raw.lines.map((l): ReceiptLine => {
-    const known = categories.find((c) => c.slug === l.category);
-    return {
-      ...l,
-      category: known ? l.category : "other",
-      guaranteeEnds: known?.durable ? addYears(raw.date, 2) : null,
-    };
+    const category = categorySlugs.includes(l.category) ? l.category : "other";
+    return { ...l, category, guaranteeEnds: guaranteeFor(category, raw.date) };
   });
   const linesSum = lines.reduce((s, l) => s + l.lineTotal, 0);
   return {

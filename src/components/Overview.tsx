@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMoney } from "./useMoney";
+import { groupOf, groups } from "@/lib/categories";
 import { allItems, spendingByCategory, toHuf } from "@/lib/spending";
 import { useBigPurchaseThreshold, useReceipts } from "@/lib/store";
 
@@ -65,6 +66,31 @@ export default function Overview() {
           >
             📷 Scan a receipt
           </Link>
+        </div>
+
+        {/* Main groups */}
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {groups.map((g) => {
+            const rows = byCategory.filter((x) => groupOf(x.category) === g.id);
+            const t = rows.reduce((s, x) => s + x.totalHuf, 0);
+            const n = rows.reduce((s, x) => s + x.count, 0);
+            return (
+              <Link
+                key={g.id}
+                href={`/library?f=${g.id}`}
+                className="rounded-xl border border-stone-200 p-4 transition hover:border-emerald-500 dark:border-stone-700"
+              >
+                <p className="text-sm text-stone-500">
+                  {g.emoji} {g.name}
+                </p>
+                <p className="text-2xl font-bold">{fmt(t)}</p>
+                <p className="text-xs text-stone-500">
+                  {n} item{n !== 1 && "s"}
+                  {totalHuf > 0 && ` · ${Math.round((t / totalHuf) * 100)}%`}
+                </p>
+              </Link>
+            );
+          })}
         </div>
 
         {/* Stacked bar */}

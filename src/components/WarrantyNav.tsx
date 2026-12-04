@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { allItems, warrantyByCategory } from "@/lib/spending";
+import { allItems, matchesQuery, warrantyByCategory } from "@/lib/spending";
 import { useReceipts } from "@/lib/store";
 
 // "Warranties" in the sidebar: an Active and an Expired group, each listing
-// categories (expandable to their products), plus a product search.
+// categories, plus a product search that lists matching products under them.
 export default function WarrantyNav({
   onNavigate,
 }: {
@@ -18,7 +18,6 @@ export default function WarrantyNav({
     { id: "active", title: "Active", expired: false },
     { id: "expired", title: "Expired", expired: true },
   ];
-  const [open, setOpen] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const pathname = usePathname();
 
@@ -28,27 +27,19 @@ export default function WarrantyNav({
     );
   }
 
-  const q = query.trim().toLowerCase();
-  const matchesQuery = (i: (typeof groups)[number]["items"][number]) =>
-    !q ||
-    `${i.productName} ${i.rawName} ${i.store ?? ""}`.toLowerCase().includes(q);
+  const q = query.trim();
   const sections = statuses.map((st) => ({
     ...st,
     rows: groups
       .map((g) => ({
         category: g.category,
         matches: g.items.filter(
-          (i) => i.expired === st.expired && matchesQuery(i),
+          (i) => i.expired === st.expired && matchesQuery(i, q),
         ),
       }))
       .filter((g) => g.matches.length > 0),
   }));
   const nothingFound = q !== "" && sections.every((x) => x.rows.length === 0);
-
-  const toggle = (slug: string) =>
-    setOpen((o) =>
-      o.includes(slug) ? o.filter((x) => x !== slug) : [...o, slug],
-    );
 
   return (
     <>
@@ -78,7 +69,6 @@ export default function WarrantyNav({
             </p>
             {st.rows.map(({ category: c, matches }) => {
               const key = `${st.id}:${c.slug}`;
-              const expanded = q !== "" || open.includes(key);
               const href = `/warranties/${c.slug}`;
               return (
                 <div key={key}>
@@ -89,22 +79,10 @@ export default function WarrantyNav({
                         : "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
                     }`}
                   >
-                    <button
-                      onClick={() => toggle(key)}
-                      aria-expanded={expanded}
-                      aria-label={`${expanded ? "Collapse" : "Expand"} ${c.name}`}
-                      className="py-2 pr-1 pl-3 text-xs text-stone-500"
-                    >
-                      <span
-                        className={`inline-block transition-transform ${expanded ? "" : "-rotate-90"}`}
-                      >
-                        ▾
-                      </span>
-                    </button>
                     <Link
                       href={href}
                       onClick={onNavigate}
-                      className="flex flex-1 items-center gap-2 py-2 pr-3"
+                      className="flex flex-1 items-center gap-2 px-3 py-2"
                     >
                       <span>{c.emoji}</span>
                       <span className="flex-1">{c.name}</span>
@@ -116,7 +94,7 @@ export default function WarrantyNav({
                       </span>
                     </Link>
                   </div>
-                  {expanded && (
+                  {q !== "" && (
                     <ul className="mb-1 ml-7 border-l border-stone-200 dark:border-stone-700">
                       {matches.map((i, k) => (
                         <li key={k}>
