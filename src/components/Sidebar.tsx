@@ -1,0 +1,117 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { categories } from "@/lib/categories";
+
+function NavLink({
+  href,
+  children,
+  onClick,
+  highlight,
+}: {
+  href: string;
+  children: React.ReactNode;
+  onClick?: () => void;
+  highlight?: boolean;
+}) {
+  const active = usePathname() === href;
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
+        active
+          ? "bg-emerald-100 font-medium text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100"
+          : highlight
+            ? "font-medium text-emerald-700 hover:bg-stone-100 dark:text-emerald-400 dark:hover:bg-stone-800"
+            : "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
+      }`}
+    >
+      {children}
+    </Link>
+  );
+}
+
+export default function Sidebar() {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
+  return (
+    <>
+      {/* Mobile top bar */}
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-stone-200 bg-white px-4 py-3 md:hidden dark:border-stone-800 dark:bg-stone-900">
+        <Link href="/" className="font-semibold">
+          🧾 Receipt Saver
+        </Link>
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="Open menu"
+          className="rounded-lg px-2 py-1 text-xl hover:bg-stone-100 dark:hover:bg-stone-800"
+        >
+          ☰
+        </button>
+      </div>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          onClick={close}
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-stone-200 bg-white transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0 dark:border-stone-800 dark:bg-stone-900 ${
+          open ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between px-4 py-4">
+          <Link href="/" onClick={close} className="text-lg font-semibold">
+            🧾 Receipt Saver
+          </Link>
+          <button
+            onClick={close}
+            aria-label="Close menu"
+            className="rounded-lg px-2 text-xl md:hidden"
+          >
+            ✕
+          </button>
+        </div>
+
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3">
+          <NavLink href="/" onClick={close}>
+            🏠 Home
+          </NavLink>
+          <NavLink href="/scan" onClick={close}>
+            📷 Scan a receipt
+          </NavLink>
+
+          <p className="mt-4 px-3 text-xs font-semibold tracking-wide text-stone-500 uppercase">
+            Categories
+          </p>
+          {categories.map((c) => (
+            <NavLink
+              key={c.slug}
+              href={`/categories/${c.slug}`}
+              onClick={close}
+              highlight={c.featured}
+            >
+              <span>{c.emoji}</span>
+              <span>{c.name}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="flex flex-col gap-1 border-t border-stone-200 px-3 py-3 dark:border-stone-800">
+          <NavLink href="/settings" onClick={close}>
+            ⚙️ Settings
+          </NavLink>
+          <NavLink href="/login" onClick={close}>
+            👤 Log in
+          </NavLink>
+        </div>
+      </aside>
+    </>
+  );
+}
