@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { Currency } from "./currency";
-import type { ParsedReceipt } from "./receipt";
+import { guaranteeFor, type ParsedReceipt } from "./receipt";
 
 // Small localStorage-backed stores. Everything stays in the browser for now
 // (no database yet).
@@ -36,16 +36,53 @@ export type SavedReceipt = ParsedReceipt & { id: string; savedAt: string };
 const receiptStore = makeStore<SavedReceipt[]>("receipts", []);
 export const useReceipts = receiptStore.use;
 
-export function addReceipt(r: ParsedReceipt) {
+export function addReceipt(r: ParsedReceipt): SavedReceipt {
   const id = `${r.store}|${r.date}|${r.total}`;
-  // Scanning the same receipt twice replaces it instead of counting it twice.
-  const rest = receiptStore.get().filter((x) => x.id !== id);
-  receiptStore.set([
-    { ...r, id, savedAt: new Date().toISOString() },
-    ...rest,
-  ]);
+  // Scanning the same receipt twice replaces it instead of counting it twice,
+  // but keeps any category the user corrected on the old copy.
+  const all = receiptStore.get();
+  const old = all.find((x) => x.id === id);
+  const lines = r.lines.map((l) => {
+    const prev = old?.lines.find((o) => o.edited && o.rawName === l.rawName);
+    return prev
+      ? { ...l, category: prev.category, guaranteeEnds: prev.guaranteeEnds, edited: true }
+      : l;
+  });
+  const saved = { ...r, lines, id, savedAt: new Date().toISOString() };
+  receiptStore.set([saved, ...all.filter((x) => x.id !== id)]);
+  return saved;
+}
+
+// The user moves one line to another category (and so maybe to the other
+// main group); its guarantee date follows the new category.
+export function setLineCategory(receiptId: string, index: number, slug: string) {
+  receiptStore.set(
+    receiptStore.get().map((r) =>
+      r.id !== receiptId
+        ? r
+        : {
+            ...r,
+            lines: r.lines.map((l, i) =>
+              i !== index
+                ? l
+                : { ...l, category: slug, guaranteeEnds: guaranteeFor(slug, r.date), edited: true },
+            ),
+          },
+    ),
+  );
 }
 export const clearReceipts = () => receiptStore.set([]);
+
+// ---- Starred items ----
+// Item keys (see itemKey in spending.ts), kept apart from the receipts.
+const starredStore = makeStore<string[]>("starred", []);
+export const useStarred = starredStore.use;
+export function toggleStar(key: string) {
+  const cur = starredStore.get();
+  starredStore.set(
+    cur.includes(key) ? cur.filter((x) => x !== key) : [...cur, key],
+  );
+}
 
 // ---- Settings ----
 export const DEFAULT_BIG_PURCHASE_FT = 50_000;

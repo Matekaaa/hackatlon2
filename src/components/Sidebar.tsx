@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { categories } from "@/lib/categories";
+import { categoriesIn, groups } from "@/lib/categories";
 import { toggleSection, useCollapsedSections } from "@/lib/store";
 import WarrantyNav from "./WarrantyNav";
 
@@ -118,22 +118,30 @@ export default function Sidebar() {
           <NavLink href="/scan" onClick={close}>
             📷 Scan a receipt
           </NavLink>
+          <NavLink href="/library" onClick={close}>
+            🔍 Search library
+          </NavLink>
           <NavLink href="/big-purchases" onClick={close} highlight>
             💎 Big purchases
           </NavLink>
+          <NavLink href="/library?f=starred" onClick={close}>
+            ⭐ Starred
+          </NavLink>
 
-          <Section id="product-categories" title="Product categories">
-            {categories.map((c) => (
-              <NavLink
-                key={c.slug}
-                href={`/categories/${c.slug}`}
-                onClick={close}
-              >
-                <span>{c.emoji}</span>
-                <span>{c.name}</span>
-              </NavLink>
-            ))}
-          </Section>
+          {groups.map((g) => (
+            <Section key={g.id} id={g.id} title={g.name}>
+              {categoriesIn(g.id).map((c) => (
+                <NavLink
+                  key={c.slug}
+                  href={`/categories/${c.slug}`}
+                  onClick={close}
+                >
+                  <span>{c.emoji}</span>
+                  <span>{c.name}</span>
+                </NavLink>
+              ))}
+            </Section>
+          ))}
 
           <Section id="warranties" title="Warranties">
             <WarrantyNav onNavigate={close} />

@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import CategoryItems from "@/components/CategoryItems";
-import { categories, getCategory } from "@/lib/categories";
+import { categories, getCategory, getGroup, groupOf } from "@/lib/categories";
 
 export function generateStaticParams() {
   return categories.map((c) => ({ slug: c.slug }));
@@ -12,11 +13,18 @@ export default async function CategoryPage({
   const { slug } = await params;
   const category = getCategory(slug);
   if (!category) notFound();
+  const group = getGroup(groupOf(category));
 
   return (
     <div className="flex flex-col gap-6">
       <section>
-        <div className="text-5xl">{category.emoji}</div>
+        <p className="text-sm text-stone-500">
+          <Link href={`/library?f=${group.id}`} className="hover:underline">
+            {group.emoji} {group.name}
+          </Link>{" "}
+          › {category.name}
+        </p>
+        <div className="mt-2 text-5xl">{category.emoji}</div>
         <h1 className="mt-3 text-3xl font-bold">{category.name}</h1>
         <p className="mt-2 max-w-2xl text-stone-600 dark:text-stone-400">
           {category.tagline}

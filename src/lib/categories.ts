@@ -1,5 +1,6 @@
 // Item categories. Gemini puts every receipt line into exactly one of these
-// (the slugs below are its enum). "Big purchases" is not a category: it is a
+// (the slugs below are its enum). Each category belongs to one of two main
+// groups, derived from `durable`. "Big purchases" is not a category: it is a
 // price filter across all of them, set in Settings.
 
 export type Category = {
@@ -24,10 +25,10 @@ export const categories: Category[] = [
   { slug: "sports", name: "Sports & outdoors", emoji: "🚲", color: "#059669", tagline: "Bikes, gym gear and camping.", hint: "bikes, e-bikes, scooters, fitness and camping gear", examples: ["E-bike", "Running watch", "Tent", "Dumbbells"], durable: true },
   { slug: "kids", name: "Kids & toys", emoji: "🧸", color: "#e11d48", tagline: "Toys, baby gear and school supplies.", hint: "toys, LEGO, baby products, prams, school supplies", examples: ["LEGO", "Pram", "Car seat", "Board game"], durable: true },
   { slug: "entertainment", name: "Games, books & media", emoji: "🎮", color: "#4f46e5", tagline: "Consoles, games, books and music.", hint: "game consoles, video games, books, music, films", examples: ["Console", "Video game", "Books", "Vinyl"], durable: true },
-  { slug: "car-diy", name: "Car & DIY", emoji: "🔧", color: "#475569", tagline: "Tools, garden and car accessories.", hint: "tools, garden equipment, car parts and accessories, fuel", examples: ["Drill", "Lawn mower", "Tyres", "Dashcam"], durable: true },
+  { slug: "car-diy", name: "Car & DIY", emoji: "🔧", color: "#475569", tagline: "Tools, garden and car accessories.", hint: "tools, garden equipment, car parts and accessories (not fuel)", examples: ["Drill", "Lawn mower", "Tyres", "Dashcam"], durable: true },
   { slug: "pets", name: "Pets", emoji: "🐾", color: "#ca8a04", tagline: "Pet food and accessories.", hint: "pet food, litter, pet accessories", examples: ["Dog food", "Cat litter", "Leash", "Pet bed"], durable: false },
   { slug: "collectibles", name: "Collectibles", emoji: "🍷", color: "#9f1239", tagline: "Vintage wine, aged whisky and other valuables.", hint: "items that keep value: wine with a vintage year, aged spirits (\"18 éves\"), art, coins", examples: ["Vintage wine", "18-year whisky", "Cognac", "Art"], durable: true },
-  { slug: "other", name: "Other", emoji: "📦", color: "#78716c", tagline: "Everything else.", hint: "anything that fits nowhere else, including services and deposits", examples: ["Gift card", "Bottle deposit", "Service fee"], durable: false },
+  { slug: "other", name: "Other", emoji: "📦", color: "#78716c", tagline: "Everything else.", hint: "anything that fits nowhere else, including fuel, services and deposits", examples: ["Gift card", "Bottle deposit", "Service fee"], durable: false },
 ];
 
 export const categorySlugs = categories.map((c) => c.slug);
@@ -35,3 +36,19 @@ export const categorySlugs = categories.map((c) => c.slug);
 export function getCategory(slug: string) {
   return categories.find((c) => c.slug === slug);
 }
+
+// ---- Main groups ----
+export type GroupId = "consumable" | "valuable";
+
+export const groups: { id: GroupId; name: string; emoji: string; tagline: string }[] = [
+  { id: "consumable", name: "Consumables", emoji: "🛒", tagline: "Groceries and everyday things that get used up." },
+  { id: "valuable", name: "Valuables", emoji: "💎", tagline: "Things you keep, with a 2-year legal guarantee." },
+];
+
+export const groupOf = (c: Category): GroupId =>
+  c.durable ? "valuable" : "consumable";
+
+export const getGroup = (id: GroupId) => groups.find((g) => g.id === id)!;
+
+export const categoriesIn = (id: GroupId) =>
+  categories.filter((c) => groupOf(c) === id);

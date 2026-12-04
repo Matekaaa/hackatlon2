@@ -1,4 +1,4 @@
-import { categories } from "./categories";
+import { categories, getCategory, groupOf, type GroupId } from "./categories";
 import { convert, FALLBACK_RATES, type Rates } from "./currency";
 import type { SavedReceipt } from "./store";
 
@@ -6,17 +6,39 @@ export type Item = SavedReceipt["lines"][number] & {
   store?: string;
   date?: string;
   currency?: string;
+  receiptId?: string;
+  index?: number; // line position on its receipt
 };
+
+// Stable id of one receipt line, used for stars.
+export const itemKey = (receiptId: string, index: number) =>
+  `${receiptId}#${index}`;
 
 export const allItems = (receipts: SavedReceipt[]): Item[] =>
   receipts.flatMap((r) =>
-    r.lines.map((l) => ({
+    r.lines.map((l, index) => ({
       ...l,
       store: r.store,
       date: r.date,
       currency: r.currency,
+      receiptId: r.id,
+      index,
     })),
   );
+
+export const itemGroup = (i: Item): GroupId => {
+  const c = getCategory(i.category);
+  return c ? groupOf(c) : "consumable";
+};
+
+// Search rule shared by the library search and the warranty search.
+export const matchesQuery = (i: Item, query: string) => {
+  const q = query.trim().toLowerCase();
+  return (
+    !q ||
+    `${i.productName} ${i.rawName} ${i.store ?? ""}`.toLowerCase().includes(q)
+  );
+};
 
 // Amount in HUF, the currency the Big purchases threshold is stored in.
 export const toHuf = (i: Item, rates: Rates | null) =>
