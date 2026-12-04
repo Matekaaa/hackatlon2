@@ -4,18 +4,20 @@ import Link from "next/link";
 import { useMoney } from "./useMoney";
 import { getCategory } from "@/lib/categories";
 import { itemKey, todayIso, toHuf, type Item } from "@/lib/spending";
-import { toggleStar, useStarred } from "@/lib/store";
-import { guaranteeLabel } from "@/lib/warranty";
+import { setLineExtraWarranty, toggleStar, useStarred } from "@/lib/store";
+import { guaranteeDetail, guaranteeLabel } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
 
 export default function ItemList({
   items,
   showCategory,
   threshold,
+  editWarranty,
 }: {
   items: Item[];
   showCategory?: boolean;
   threshold?: number; // HUF; marks items at or above it
+  editWarranty?: boolean; // lets the user add extra warranty years
 }) {
   const { fmt, rates } = useMoney();
   const starred = useStarred();
@@ -42,10 +44,38 @@ export default function ItemList({
               </span>
             ) : (
               <span key="g">
-                <GuaranteeBadge type={l.guaranteeType} years={l.guaranteeYears} />{" "}
+                <GuaranteeBadge
+                  type={l.guaranteeType}
+                  years={l.guaranteeYears}
+                  detail={guaranteeDetail(l)}
+                />{" "}
                 until {l.guaranteeEnds}
               </span>
             )
+          ) : null,
+          l.coversName ? (
+            <span key="w" className="text-violet-700 dark:text-violet-300">
+              Paid extended warranty for {l.coversName}
+            </span>
+          ) : null,
+          editWarranty && key && l.coversLine == null && (l.guaranteeEnds || c?.durable) ? (
+            <label key="e" className="whitespace-nowrap">
+              Extra warranty{" "}
+              <select
+                value={l.extraWarranty?.years ?? 0}
+                onChange={(e) =>
+                  setLineExtraWarranty(l.receiptId!, l.index!, Number(e.target.value))
+                }
+                className="rounded border border-stone-200 bg-transparent px-1 dark:border-stone-700"
+              >
+                {[0, 1, 2, 3, 4, 5].map((y) => (
+                  <option key={y} value={y}>
+                    {y === 0 ? "none" : `+${y} yr${y > 1 ? "s" : ""}`}
+                  </option>
+                ))}
+              </select>
+              {l.extraWarranty?.source === "receipt" && " (paid, from receipt)"}
+            </label>
           ) : null,
         ].filter(Boolean);
         return (

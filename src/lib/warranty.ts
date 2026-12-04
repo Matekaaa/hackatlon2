@@ -14,13 +14,26 @@
 //   product on the market. That date is not on the receipt, so we do not track
 //   it; it never runs longer than the legal guarantee from the purchase date.
 //
+// - Extended warranty, "önkéntes / kiterjesztett jótállás": extra years the
+//   shop sells (a separate receipt line such as "GARANCIA +2 EV") or the
+//   manufacturer gives for free (entered by hand). We add the extra years
+//   after the statutory period, which is how most Hungarian shops sell it;
+//   the contract can differ, so the hover text says where it came from.
+//
 // The IM list is approximated by category (see `mandatoryWarranty` in
 // categories.ts): a sneaker or a LEGO set is durable, but not on the list.
 
 import { getCategory } from "./categories";
 import { convert, FALLBACK_RATES, type Rates } from "./currency";
 
-export type GuaranteeType = "warranty" | "legal";
+export type GuaranteeType = "warranty" | "legal" | "extended";
+
+// Extra years on top of the statutory guarantee, stored on the product line.
+export type ExtraWarranty = {
+  years: number;
+  source: "receipt" | "manual"; // paid line on the receipt, or typed in
+  price?: number; // what the paid warranty line cost
+};
 
 export const guaranteeTypes: Record<
   GuaranteeType,
@@ -38,6 +51,12 @@ export const guaranteeTypes: Record<
     description:
       "Every product, 2 years. After the first year you have to show the fault was there at purchase.",
   },
+  extended: {
+    name: "Extended warranty",
+    hu: "önkéntes / kiterjesztett jótállás",
+    description:
+      "Extra years bought at the till (a separate line on the receipt) or given by the store or manufacturer, on top of the legal ones. Its terms are in its own contract.",
+  },
 };
 
 export const WARRANTY_MIN_HUF = 10_000;
@@ -45,8 +64,10 @@ export const WARRANTY_3Y_ABOVE_HUF = 250_000;
 
 export type Guarantee = {
   type: GuaranteeType;
-  years: number;
+  years: number; // total, extra years included
   ends: string; // YYYY-MM-DD
+  baseType: Exclude<GuaranteeType, "extended">;
+  extraYears: number;
 };
 
 function addYears(isoDate: string, years: number) {
@@ -58,22 +79,73 @@ function addYears(isoDate: string, years: number) {
 
 // Which guarantee a receipt line gets, from its category and the gross price
 // of one piece (the law looks at the product's sale price, not the line).
+// Extra years on top are added at the end (see "Extended warranty" above).
 export function guaranteeFor(
-  line: { category: string; unitPrice: number; lineTotal: number; quantity: number },
+  line: {
+    category: string;
+    unitPrice: number;
+    lineTotal: number;
+    quantity: number;
+    extraWarranty?: ExtraWarranty | null;
+  },
   date: string,
   currency: string,
   rates: Rates = FALLBACK_RATES,
 ): Guarantee | null {
   const c = getCategory(line.category);
-  if (!c?.durable) return null;
+  const extraYears = Math.max(0, line.extraWarranty?.years ?? 0);
+  // Non-durable lines only get a date when someone added extra years.
+  if (!c?.durable && extraYears === 0) return null;
   const unit = line.unitPrice || line.lineTotal / (line.quantity || 1);
-  const priceHuf = convert(unit, currency || "HUF", "HUF", rates);
   if (unit <= 0) return null; // discount or deposit lines
-  const warranty = c.mandatoryWarranty && priceHuf >= WARRANTY_MIN_HUF;
-  const type: GuaranteeType = warranty ? "warranty" : "legal";
-  const years = warranty && priceHuf > WARRANTY_3Y_ABOVE_HUF ? 3 : 2;
+  const priceHuf = convert(unit, currency || "HUF", "HUF", rates);
+  const warranty = !!c?.mandatoryWarranty && priceHuf >= WARRANTY_MIN_HUF;
+  const baseType = warranty ? "warranty" : "legal";
+  const baseYears = warranty && priceHuf > WARRANTY_3Y_ABOVE_HUF ? 3 : 2;
+  const years = baseYears + extraYears;
   const ends = addYears(date, years);
-  return ends ? { type, years, ends } : null;
+  if (!ends) return null;
+  return {
+    type: extraYears > 0 ? "extended" : baseType,
+    years,
+    ends,
+    baseType,
+    extraYears,
+  };
+}
+
+// Is this receipt line itself a paid warranty, and for how many years?
+// Matches lines like "GARANCIA +2 EV", "Kiterjesztett jótállás 36 hó",
+// "Extended warranty 3 yrs". Returns 0 when it is not one.
+export function paidWarrantyYears(text: string): number {
+  const t = text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (!/garanci|jotall|warrant|guarantee|kiterjesztett|biztositas/.test(t))
+    return 0;
+  const y = t.match(/(\d+(?:[.,]\d+)?)\s*(?:ev|year|yr|y\b)/);
+  if (y) return parseFloat(y[1].replace(",", "."));
+  const m = t.match(/(\d+)\s*(?:honap|ho\b|month|mo\b)/);
+  return m ? Math.round((parseInt(m[1]) / 12) * 10) / 10 : 0;
+}
+
+// Hover text for a guarantee, e.g. "2 yrs kötelező jótállás + 2 yrs paid on the receipt".
+export function guaranteeDetail(g: {
+  guaranteeType?: GuaranteeType | null;
+  guaranteeYears?: number | null;
+  extraWarranty?: ExtraWarranty | null;
+}) {
+  if (!g.guaranteeType) return "";
+  const extra = g.extraWarranty?.years ?? 0;
+  if (g.guaranteeType !== "extended" || !extra)
+    return `${guaranteeTypes[g.guaranteeType].hu}: ${guaranteeTypes[g.guaranteeType].description}`;
+  const base = (g.guaranteeYears ?? extra) - extra;
+  const from =
+    g.extraWarranty?.source === "receipt"
+      ? "paid, on the receipt"
+      : "from the store or manufacturer";
+  return `${base} yrs legal (jótállás or szavatosság) + ${extra} yrs extra, ${from}`;
 }
 
 export const guaranteeLabel = (g: { guaranteeType?: GuaranteeType | null }) =>

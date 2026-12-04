@@ -116,7 +116,9 @@ export default function WarrantyNav({
                               <span className="text-stone-500">
                                 {i.guaranteeType === "warranty"
                                   ? `Warranty ${i.guaranteeYears} yrs`
-                                  : "Legal guarantee"}{" "}
+                                  : i.guaranteeType === "extended"
+                                    ? `Extended ${i.guaranteeYears} yrs`
+                                    : "Legal guarantee"}{" "}
                                 · until {i.guaranteeEnds}
                               </span>
                             )}

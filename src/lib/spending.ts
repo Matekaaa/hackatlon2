@@ -9,6 +9,7 @@ export type Item = SavedReceipt["lines"][number] & {
   currency?: string;
   receiptId?: string;
   index?: number; // line position on its receipt
+  coversName?: string; // paid warranty line: the product it covers
 };
 
 // Stable id of one receipt line, used for stars.
@@ -31,6 +32,8 @@ export const allItems = (receipts: SavedReceipt[]): Item[] =>
         currency: r.currency,
         receiptId: r.id,
         index,
+        coversName:
+          l.coversLine != null ? r.lines[l.coversLine]?.productName : undefined,
       };
     }),
   );

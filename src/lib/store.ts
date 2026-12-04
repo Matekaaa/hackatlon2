@@ -45,8 +45,13 @@ export function addReceipt(r: ParsedReceipt): SavedReceipt {
   const old = all.find((x) => x.id === id);
   const lines = r.lines.map((l) => {
     const prev = old?.lines.find((o) => o.edited && o.rawName === l.rawName);
-    return prev
-      ? { ...l, category: prev.category, guaranteeEnds: prev.guaranteeEnds, guaranteeType: prev.guaranteeType, guaranteeYears: prev.guaranteeYears, edited: true }
+    // An extra warranty typed in by hand survives a rescan too.
+    const manual = old?.lines.find(
+      (o) => o.rawName === l.rawName && o.extraWarranty?.source === "manual",
+    )?.extraWarranty;
+    const next = prev ? { ...l, category: prev.category, edited: true } : l;
+    return prev || manual
+      ? withGuarantee({ ...next, extraWarranty: manual ?? next.extraWarranty }, r)
       : l;
   });
   const saved = { ...r, lines, id, savedAt: new Date().toISOString() };
@@ -55,7 +60,10 @@ export function addReceipt(r: ParsedReceipt): SavedReceipt {
 }
 
 // Recompute a line's guarantee after the user changed something on it.
-function withGuarantee<L extends SavedReceipt["lines"][number]>(l: L, r: SavedReceipt): L {
+function withGuarantee<L extends SavedReceipt["lines"][number]>(
+  l: L,
+  r: { date: string; currency: string },
+): L {
   const g = guaranteeFor(l, r.date, r.currency);
   return { ...l, guaranteeEnds: g?.ends ?? null, guaranteeType: g?.type ?? null, guaranteeYears: g?.years ?? null };
 }
@@ -73,6 +81,35 @@ export function setLineCategory(receiptId: string, index: number, slug: string) 
               i !== index
                 ? l
                 : withGuarantee({ ...l, category: slug, edited: true }, r),
+            ),
+          },
+    ),
+  );
+}
+// The user sets extra warranty years by hand (a free store or manufacturer
+// extra, or a paid one the receipt did not show). 0 removes it.
+export function setLineExtraWarranty(
+  receiptId: string,
+  index: number,
+  years: number,
+) {
+  receiptStore.set(
+    receiptStore.get().map((r) =>
+      r.id !== receiptId
+        ? r
+        : {
+            ...r,
+            lines: r.lines.map((l, i) =>
+              i !== index
+                ? l
+                : withGuarantee(
+                    {
+                      ...l,
+                      extraWarranty:
+                        years > 0 ? { years, source: "manual" as const } : null,
+                    },
+                    r,
+                  ),
             ),
           },
     ),

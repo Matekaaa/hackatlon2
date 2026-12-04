@@ -47,7 +47,7 @@ export default function WarrantyItems({
         <p className="text-sm text-stone-500">Soonest expiry first.</p>
         <div className="mt-2">
           {items.length > 0 ? (
-            <ItemList items={items} threshold={threshold} />
+            <ItemList items={items} threshold={threshold} editWarranty />
           ) : (
             <p className="py-2 text-sm text-stone-500">
               Every guarantee in {name} has expired.
@@ -61,7 +61,7 @@ export default function WarrantyItems({
             {expired.length} expired
           </h2>
           <div className="mt-2">
-            <ItemList items={expired} threshold={threshold} />
+            <ItemList items={expired} threshold={threshold} editWarranty />
           </div>
         </section>
       )}
@@ -82,6 +82,10 @@ export default function WarrantyItems({
           ))}
         </ul>
         <p className="mt-2 text-xs text-stone-500">
+          Got a free extra year from the store or the manufacturer? Set it
+          with “Extra warranty” on the item.
+        </p>
+        <p className="mt-1 text-xs text-stone-500">
           Product guarantee (termékszavatosság) against the manufacturer also
           lasts 2 years, from when it put the product on the market.
         </p>
