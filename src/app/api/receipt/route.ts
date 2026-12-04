@@ -1,0 +1,92 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { GoogleGenAI } from "@google/genai";
+import {
+  finishReceipt,
+  receiptJsonSchema,
+  receiptPrompt,
+  sampleReceipt,
+  type RawReceipt,
+} from "@/lib/receipt";
+
+// gemini-3.5-flash is on the Gemini API free tier. Override with GEMINI_MODEL.
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+const MAX_BYTES = 10 * 1024 * 1024;
+
+// POST multipart/form-data with either a "file" (image or PDF)
+// or "sample=1" to read public/sample-receipt.png.
+export async function POST(request: Request) {
+  const form = await request.formData();
+  const useSample = form.get("sample") === "1";
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  let data: Buffer;
+  let mimeType: string;
+
+  if (useSample) {
+    // No key: return the known answer for the sample, marked as a mock.
+    if (!apiKey) return Response.json(finishReceipt(sampleReceipt, "mock"));
+    data = await readFile(
+      path.join(process.cwd(), "public", "sample-receipt.png"),
+    );
+    mimeType = "image/png";
+  } else {
+    const file = form.get("file");
+    if (!(file instanceof File)) {
+      return Response.json({ error: "No file uploaded." }, { status: 400 });
+    }
+    if (file.size > MAX_BYTES) {
+      return Response.json(
+        { error: "File is larger than 10 MB." },
+        { status: 413 },
+      );
+    }
+    if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
+      return Response.json(
+        { error: "Upload an image or a PDF." },
+        { status: 415 },
+      );
+    }
+    if (!apiKey) {
+      return Response.json(
+        {
+          error:
+            "GEMINI_API_KEY is not set. Add it to .env.local, or try the sample receipt.",
+        },
+        { status: 500 },
+      );
+    }
+    data = Buffer.from(await file.arrayBuffer());
+    mimeType = file.type;
+  }
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const response = await ai.models.generateContent({
+      model: MODEL,
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { inlineData: { data: data.toString("base64"), mimeType } },
+            { text: receiptPrompt },
+          ],
+        },
+      ],
+      config: {
+        responseMimeType: "application/json",
+        responseJsonSchema: receiptJsonSchema,
+        temperature: 0,
+      },
+    });
+    const raw = JSON.parse(response.text ?? "") as RawReceipt;
+    return Response.json(finishReceipt(raw, "gemini", MODEL));
+  } catch (err) {
+    console.error("Gemini receipt read failed", err);
+    const message = err instanceof Error ? err.message : String(err);
+    return Response.json(
+      { error: `Could not read the receipt: ${message}` },
+      { status: 502 },
+    );
+  }
+}
