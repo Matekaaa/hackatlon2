@@ -2,20 +2,18 @@
 
 import Link from "next/link";
 import { useMoney } from "./useMoney";
-import { categoriesIn, getCategory, groups } from "@/lib/categories";
+import { getCategory } from "@/lib/categories";
 import { itemKey, todayIso, toHuf, type Item } from "@/lib/spending";
-import { setLineCategory, toggleStar, useStarred } from "@/lib/store";
+import { toggleStar, useStarred } from "@/lib/store";
 
 export default function ItemList({
   items,
   showCategory,
   threshold,
-  editable,
 }: {
   items: Item[];
   showCategory?: boolean;
   threshold?: number; // HUF; marks items at or above it
-  editable?: boolean; // lets the user move an item to another category
 }) {
   const { fmt, rates } = useMoney();
   const starred = useStarred();
@@ -85,26 +83,6 @@ export default function ItemList({
                       </span>
                     ))}
                   </div>
-                )}
-                {editable && l.receiptId != null && l.index != null && (
-                  <select
-                    value={l.category}
-                    onChange={(e) =>
-                      setLineCategory(l.receiptId!, l.index!, e.target.value)
-                    }
-                    aria-label={`Category of ${l.productName}`}
-                    className="mt-1 rounded-md border border-stone-200 bg-transparent px-1 py-0.5 text-xs text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300"
-                  >
-                    {groups.map((g) => (
-                      <optgroup key={g.id} label={g.name}>
-                        {categoriesIn(g.id).map((o) => (
-                          <option key={o.slug} value={o.slug}>
-                            {o.emoji} {o.name}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
                 )}
               </div>
             </div>

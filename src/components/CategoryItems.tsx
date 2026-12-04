@@ -44,7 +44,7 @@ export default function CategoryItems({
         <span className="text-xl font-bold">{fmt(totalHuf)}</span>
       </div>
       <div className="mt-2">
-        <ItemList items={items} threshold={threshold} editable />
+        <ItemList items={items} threshold={threshold} />
       </div>
     </section>
   );
