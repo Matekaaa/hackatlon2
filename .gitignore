@@ -44,3 +44,7 @@ next-env.d.ts
 
 # receipt database
 /data/
+
+# playwright
+/test-results/
+/playwright-report/

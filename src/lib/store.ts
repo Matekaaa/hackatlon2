@@ -170,6 +170,22 @@ export function deleteLine(receiptId: string, index: number) {
   ).catch(() => {});
 }
 
+// The user deletes a whole receipt (receipts ledger): the browser copy, its
+// stars, and the server copy with its file.
+export function deleteReceipt(receiptId: string) {
+  receiptStore.set(receiptStore.get().filter((r) => r.id !== receiptId));
+  const prefix = `${receiptId}#`;
+  const keep = (keys: string[]) => keys.filter((k) => !k.startsWith(prefix));
+  starredStore.set(keep(starredStore.get()));
+  unstarredStore.set(keep(unstarredStore.get()));
+  return fetch(`/api/receipts/${encodeURIComponent(receiptId)}`, {
+    method: "DELETE",
+  }).then(
+    (res) => res.ok,
+    () => false,
+  );
+}
+
 export function clearReceipts() {
   receiptStore.set([]);
   starredStore.set([]);

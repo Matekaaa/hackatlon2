@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import CategoryHeader from "@/components/CategoryHeader";
 import CategoryItems from "@/components/CategoryItems";
@@ -17,7 +18,9 @@ export default async function CategoryPage({
   return (
     <div className="flex flex-col gap-6">
       <CategoryHeader slug={category.slug} />
-      <CategoryItems slug={category.slug} />
+      <Suspense>
+        <CategoryItems slug={category.slug} />
+      </Suspense>
     </div>
   );
 }

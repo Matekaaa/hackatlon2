@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import WarrantyHeader from "@/components/WarrantyHeader";
 import WarrantyItems from "@/components/WarrantyItems";
@@ -17,7 +18,9 @@ export default async function WarrantyPage({
   return (
     <div className="flex flex-col gap-6">
       <WarrantyHeader slug={category.slug} />
-      <WarrantyItems slug={category.slug} />
+      <Suspense>
+        <WarrantyItems slug={category.slug} />
+      </Suspense>
     </div>
   );
 }

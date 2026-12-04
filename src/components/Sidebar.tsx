@@ -79,7 +79,9 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const { t, lang } = useT();
-  const items = allItems(useReceipts());
+  const receipts = useReceipts();
+  const receiptCount = receipts.length;
+  const items = allItems(receipts);
   const counts = Object.groupBy(items, (i) => i.category);
   const { isStarred } = useStars();
   const starredCount = items.filter(isStarred).length;
@@ -175,6 +177,23 @@ export default function Sidebar() {
 
           <Section id="warranties" title={t.nav.warranties}>
             <WarrantyNav onNavigate={close} />
+          </Section>
+
+          <Section id="receipts" title={t.nav.receipts}>
+            <NavLink href="/receipts" onClick={close}>
+              <span>🧾</span>
+              <span className="flex-1">{t.nav.allReceipts}</span>
+              <span
+                title={t.ledger.count(receiptCount)}
+                className={`shrink-0 rounded-full px-2 text-xs whitespace-nowrap ${
+                  receiptCount
+                    ? "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
+                    : "text-stone-400 dark:text-stone-600"
+                }`}
+              >
+                {capCount(receiptCount)}
+              </span>
+            </NavLink>
           </Section>
         </nav>
 

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ItemList from "./ItemList";
+import Pagination from "./Pagination";
+import { usePagination } from "./usePagination";
+import { PAGE_SPECS } from "@/lib/pagination";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { categoryText, fmtDate, groupText, itemName, type Dict } from "@/lib/i18n";
@@ -112,13 +115,19 @@ export default function Scanner() {
   // Lines come from the saved copy, so category corrections show at once.
   const saved = receipts.find((r) => r.id === savedId);
   const items = saved ? allItems([saved]) : [];
+  // Paged in display order (group, then category); headers keep full totals.
+  const ordered = groups.flatMap((g) =>
+    categoriesIn(g.id).flatMap((c) => items.filter((i) => i.category === c.slug)),
+  );
+  const pager = usePagination(ordered.length, PAGE_SPECS.items, "scan-result");
+  const onPage = pager.slice(ordered);
   const sections = groups
     .map((g) => {
+      const all = items.filter((i) => categoriesIn(g.id).some((c) => c.slug === i.category));
       const cats = categoriesIn(g.id)
-        .map((c) => ({ c, lines: items.filter((i) => i.category === c.slug) }))
+        .map((c) => ({ c, lines: onPage.filter((i) => i.category === c.slug) }))
         .filter((x) => x.lines.length > 0);
-      const lines = cats.flatMap((x) => x.lines);
-      return { g, cats, totalHuf: lines.reduce((s, i) => s + toHuf(i, rates), 0) };
+      return { g, cats, totalHuf: all.reduce((s, i) => s + toHuf(i, rates), 0) };
     })
     .filter((x) => x.cats.length > 0);
 
@@ -238,6 +247,7 @@ export default function Scanner() {
                       </Link>
                     )}
                   </div>
+                  <div id="scan-result" className="flex scroll-mt-20 flex-col gap-4">
                   {sections.map(({ g, cats, totalHuf }) => (
                     <div key={g.id} className="flex flex-col gap-3">
                       <div className="flex items-baseline justify-between px-1">
@@ -257,12 +267,14 @@ export default function Scanner() {
                             </Link>
                           </h3>
                           <div className="mt-2">
-                            <ItemList items={lines} />
+                            <ItemList items={lines} currentReceiptId={savedId ?? undefined} />
                           </div>
                         </div>
                       ))}
                     </div>
                   ))}
+                  <Pagination p={pager} />
+                  </div>
                 </>
               )}
               {status === "accepted" && (
@@ -332,6 +344,7 @@ function ReviewEditor({
 }) {
   const { t, lang } = useT();
   const { fmt } = useMoney();
+  const pager = usePagination(receipt.lines.length, PAGE_SPECS.review, "review-lines");
   return (
     <div className="flex flex-col gap-4 rounded-2xl border-2 border-emerald-500 bg-white p-5 dark:bg-stone-900">
       <div>
@@ -345,8 +358,11 @@ function ReviewEditor({
         {receipt.lines.length === 0 ? (
           <p className="mt-3 text-sm text-stone-500">{t.scan.noLines}</p>
         ) : (
-          <ul className="mt-3 divide-y divide-stone-100 dark:divide-stone-800">
-            {receipt.lines.map((l, i) => (
+          <>
+          <ul id="review-lines" className="mt-3 scroll-mt-20 divide-y divide-stone-100 dark:divide-stone-800">
+            {pager.slice(receipt.lines).map((l, k) => {
+              const i = pager.start + k; // position on the whole receipt
+              return (
               <li
                 key={`${i}-${l.rawName}`}
                 // Phone: name and price, then category and delete below.
@@ -382,8 +398,11 @@ function ReviewEditor({
                   🗑️
                 </button>
               </li>
-            ))}
+              );
+            })}
           </ul>
+          <Pagination p={pager} />
+          </>
         )}
       </div>
 
