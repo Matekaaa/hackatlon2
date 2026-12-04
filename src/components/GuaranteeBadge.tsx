@@ -1,4 +1,7 @@
-import { guaranteeTypes, type GuaranteeType } from "@/lib/warranty";
+"use client";
+
+import { guaranteeText, guaranteeTypes, type GuaranteeType } from "@/lib/warranty";
+import { useT } from "./useT";
 
 const colors: Record<GuaranteeType, string> = {
   warranty: "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-100",
@@ -16,15 +19,16 @@ export default function GuaranteeBadge({
   years?: number | null;
   detail?: string; // hover text; defaults to the type's description
 }) {
-  if (!type) return <span>Guarantee</span>;
-  const t = guaranteeTypes[type];
+  const { t, lang } = useT();
+  if (!type) return <span>{t.guarantee.generic}</span>;
+  const g = guaranteeText(type, lang);
   return (
     <span
-      title={detail || `${t.hu}: ${t.description}`}
+      title={detail || `${guaranteeTypes[type].hu}: ${g.description}`}
       className={`rounded-full px-2 py-0.5 whitespace-nowrap ${colors[type]}`}
     >
-      {t.name}
-      {years ? `, ${years} yrs` : ""}
+      {g.name}
+      {years ? `, ${t.guarantee.years(years)}` : ""}
     </span>
   );
 }

@@ -1,3 +1,8 @@
+"use client";
+
+import { fmtDate } from "@/lib/i18n";
+import { useT } from "./useT";
+
 // How much of the guarantee has passed, from the purchase date to its end.
 // Hidden on small screens, where the end date alone is shown.
 
@@ -12,6 +17,7 @@ export default function GuaranteeBar({
   to: string; // guarantee end, YYYY-MM-DD
   today: string; // YYYY-MM-DD
 }) {
+  const { t, lang } = useT();
   const start = Date.parse(from);
   const end = Date.parse(to);
   const now = Date.parse(today);
@@ -20,28 +26,28 @@ export default function GuaranteeBar({
   const daysLeft = Math.ceil((end - now) / DAY);
   const left =
     daysLeft <= 0
-      ? "expired"
+      ? t.guarantee.barExpired
       : daysLeft < 60
-        ? `${daysLeft} days left`
-        : `${Math.round(daysLeft / 30.44)} months left`;
+        ? t.guarantee.daysLeft(daysLeft)
+        : t.guarantee.monthsLeft(Math.round(daysLeft / 30.44));
   const color =
     share >= 1 ? "bg-red-500" : share >= 0.75 ? "bg-amber-500" : "bg-emerald-500";
 
   return (
     <div className="mt-1 hidden items-center gap-2 text-xs text-stone-500 sm:flex">
-      <span className="tabular-nums">{from}</span>
+      <span className="tabular-nums">{fmtDate(from, lang)}</span>
       <div
         role="progressbar"
-        aria-label="Guarantee time used"
+        aria-label={t.guarantee.barLabel}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(share * 100)}
-        title={`${Math.round(share * 100)}% of the guarantee used, ${left}`}
+        title={t.guarantee.barTitle(Math.round(share * 100), left)}
         className="h-1.5 w-48 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700"
       >
         <div className={`h-full ${color}`} style={{ width: `${share * 100}%` }} />
       </div>
-      <span className="tabular-nums">{to}</span>
+      <span className="tabular-nums">{fmtDate(to, lang)}</span>
       <span>· {left}</span>
     </div>
   );

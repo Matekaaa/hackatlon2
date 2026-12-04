@@ -45,27 +45,27 @@ export default function ItemList({
           l.guaranteeEnds ? (
             l.guaranteeEnds < todayIso() ? (
               <span key="g" className="text-red-600 dark:text-red-400">
-                {t.item.typeExpired(guaranteeLabel(l), fmtDate(l.guaranteeEnds, lang))}
+                {t.item.expired(guaranteeLabel(l, lang), fmtDate(l.guaranteeEnds, lang))}
               </span>
             ) : (
               <span key="g">
                 <GuaranteeBadge
                   type={l.guaranteeType}
                   years={l.guaranteeYears}
-                  detail={guaranteeDetail(l)}
+                  detail={guaranteeDetail(l, lang)}
                 />{" "}
-                {t.item.untilDate(fmtDate(l.guaranteeEnds, lang))}
+                {t.item.until(fmtDate(l.guaranteeEnds, lang))}
               </span>
             )
           ) : null,
           l.coversName ? (
             <span key="w" className="text-violet-700 dark:text-violet-300">
-              Paid extended warranty for {l.coversName}
+              {t.item.paidFor((lang === "hu" ? l.coversNameHu : null) || l.coversName || "")}
             </span>
           ) : null,
           l.extraWarranty?.source === "receipt" ? (
             <span key="p" className="text-violet-700 dark:text-violet-300">
-              incl. +{l.extraWarranty.years} yrs paid warranty from the receipt
+              {t.item.inclPaid(l.extraWarranty.years)}
             </span>
           ) : editWarranty && key && l.coversLine == null && (l.guaranteeEnds || c?.durable) ? (
             <FreeExtra
@@ -140,18 +140,19 @@ function FreeExtra({
   onChange: (years: number) => void;
 }) {
   const [open, setOpen] = useState(years > 0);
+  const { t } = useT();
   if (!open)
     return (
       <button
         onClick={() => setOpen(true)}
         className="text-emerald-700 hover:underline dark:text-emerald-400"
       >
-        Got a free extra warranty?
+        {t.item.freeAsk}
       </button>
     );
   return (
     <label className="whitespace-nowrap">
-      Free extra from the store or maker (not paid){" "}
+      {t.item.freeLabel}{" "}
       <select
         value={years}
         onChange={(e) => onChange(Number(e.target.value))}
@@ -159,7 +160,7 @@ function FreeExtra({
       >
         {[0, 1, 2, 3, 4, 5].map((y) => (
           <option key={y} value={y}>
-            {y === 0 ? "none" : `+${y} yr${y > 1 ? "s" : ""}`}
+            {y === 0 ? t.item.none : `+${t.guarantee.years(y)}`}
           </option>
         ))}
       </select>

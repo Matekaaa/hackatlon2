@@ -200,10 +200,10 @@ export default function Scanner() {
               {/* One place to fix Gemini's mistakes, after the result. */}
               <details className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
                 <summary className="cursor-pointer font-semibold">
-                  {t.scan.editCategories}
+                  ✏️ {t.scan.editTitle}
                 </summary>
                 <p className="mt-1 text-sm text-stone-500">
-                  {t.scan.editCategoriesHint}
+                  {t.scan.editText}
                 </p>
                 <ul className="mt-3 divide-y divide-stone-100 dark:divide-stone-800">
                   {items.map((l) => (

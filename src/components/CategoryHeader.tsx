@@ -25,8 +25,8 @@ export default function CategoryHeader({ slug }: { slug: string }) {
         {c.tagline}
         {category.durable &&
           (category.mandatoryWarranty
-            ? t.category.warrantyNote
-            : t.category.guaranteeNote)}
+            ? t.category.mandatoryNote
+            : t.category.legalNote)}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {c.examples.map((e) => (

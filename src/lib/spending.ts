@@ -10,6 +10,7 @@ export type Item = SavedReceipt["lines"][number] & {
   receiptId?: string;
   index?: number; // line position on its receipt
   coversName?: string; // paid warranty line: the product it covers
+  coversNameHu?: string; // the same, in Hungarian (if Gemini gave one)
 };
 
 // Stable id of one receipt line, used for stars.
@@ -34,6 +35,11 @@ export const allItems = (receipts: SavedReceipt[]): Item[] =>
         index,
         coversName:
           l.coversLine != null ? r.lines[l.coversLine]?.productName : undefined,
+        coversNameHu:
+          l.coversLine != null
+            ? r.lines[l.coversLine]?.productNameHu ||
+              r.lines[l.coversLine]?.rawName
+            : undefined,
       };
     }),
   );

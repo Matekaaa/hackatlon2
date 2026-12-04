@@ -25,6 +25,7 @@
 
 import { getCategory } from "./categories";
 import { convert, FALLBACK_RATES, type Rates } from "./currency";
+import type { Lang } from "./i18n";
 
 export type GuaranteeType = "warranty" | "legal" | "extended";
 
@@ -37,25 +38,36 @@ export type ExtraWarranty = {
 
 export const guaranteeTypes: Record<
   GuaranteeType,
-  { name: string; hu: string; description: string }
+  // name/description: English; huName/huDescription: Hungarian mode;
+  // hu: the Hungarian legal term, shown in both languages.
+  { name: string; hu: string; description: string; huName: string; huDescription: string }
 > = {
   warranty: {
     name: "Mandatory warranty",
     hu: "kötelező jótállás",
     description:
       "Durable goods from 10,000 Ft: 2 years, or 3 years above 250,000 Ft. The seller must repair or replace unless they prove you caused the fault.",
+    huName: "Kötelező jótállás",
+    huDescription:
+      "10 000 Ft feletti tartós cikkek: 2 év, 250 000 Ft felett 3 év. Az eladónak javítania vagy cserélnie kell, hacsak nem bizonyítja, hogy a hibát te okoztad.",
   },
   legal: {
     name: "Legal guarantee",
     hu: "kellékszavatosság",
     description:
       "Every product, 2 years. After the first year you have to show the fault was there at purchase.",
+    huName: "Kellékszavatosság",
+    huDescription:
+      "Minden termékre, 2 év. Az első év után neked kell bizonyítanod, hogy a hiba már a vásárláskor megvolt.",
   },
   extended: {
     name: "Extended warranty",
     hu: "önkéntes / kiterjesztett jótállás",
     description:
       "Extra years bought at the till (a separate line on the receipt) or given by the store or manufacturer, on top of the legal ones. Its terms are in its own contract.",
+    huName: "Kiterjesztett jótállás",
+    huDescription:
+      "A kasszánál vásárolt (külön sor a blokkon) vagy a bolttól, gyártótól kapott extra évek a törvényes időn felül. A feltételei a saját szerződésében vannak.",
   },
 };
 
@@ -131,22 +143,42 @@ export function paidWarrantyYears(text: string): number {
 }
 
 // Hover text for a guarantee, e.g. "2 yrs kötelező jótállás + 2 yrs paid on the receipt".
-export function guaranteeDetail(g: {
-  guaranteeType?: GuaranteeType | null;
-  guaranteeYears?: number | null;
-  extraWarranty?: ExtraWarranty | null;
-}) {
+export function guaranteeDetail(
+  g: {
+    guaranteeType?: GuaranteeType | null;
+    guaranteeYears?: number | null;
+    extraWarranty?: ExtraWarranty | null;
+  },
+  lang: Lang = "en",
+) {
   if (!g.guaranteeType) return "";
   const extra = g.extraWarranty?.years ?? 0;
   if (g.guaranteeType !== "extended" || !extra)
-    return `${guaranteeTypes[g.guaranteeType].hu}: ${guaranteeTypes[g.guaranteeType].description}`;
+    return `${guaranteeTypes[g.guaranteeType].hu}: ${guaranteeText(g.guaranteeType, lang).description}`;
   const base = (g.guaranteeYears ?? extra) - extra;
-  const from =
-    g.extraWarranty?.source === "receipt"
-      ? "paid, on the receipt"
-      : "free, from the store or manufacturer";
+  const paid = g.extraWarranty?.source === "receipt";
+  if (lang === "hu")
+    return `${base} év törvényes (jótállás vagy szavatosság) + ${extra} év extra, ${
+      paid ? "fizetős, a blokkon" : "ingyenes, a bolttól vagy a gyártótól"
+    }`;
+  const from = paid
+    ? "paid, on the receipt"
+    : "free, from the store or manufacturer";
   return `${base} yrs legal (jótállás or szavatosság) + ${extra} yrs extra, ${from}`;
 }
 
-export const guaranteeLabel = (g: { guaranteeType?: GuaranteeType | null }) =>
-  g.guaranteeType ? guaranteeTypes[g.guaranteeType].name : "Guarantee";
+// Name and description of a guarantee type in the chosen language.
+export const guaranteeText = (type: GuaranteeType, lang: Lang) =>
+  lang === "hu"
+    ? { name: guaranteeTypes[type].huName, description: guaranteeTypes[type].huDescription }
+    : { name: guaranteeTypes[type].name, description: guaranteeTypes[type].description };
+
+export const guaranteeLabel = (
+  g: { guaranteeType?: GuaranteeType | null },
+  lang: Lang = "en",
+) =>
+  g.guaranteeType
+    ? guaranteeText(g.guaranteeType, lang).name
+    : lang === "hu"
+      ? "Garancia"
+      : "Guarantee";
