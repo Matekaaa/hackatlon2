@@ -49,8 +49,9 @@ const en = {
     sumOff: (sum: string) => `⚠ Lines add up to ${sum}, not the total`,
     live: (model: string) => `Read live by ${model}`,
     mock: "Mock: sample answer (no GEMINI_API_KEY set)",
-    wrongCategory:
-      "Wrong category? Pick another one under the item; it moves to the other group if needed.",
+    editCategories: "✏️ Something in the wrong category? Edit categories",
+    editCategoriesHint:
+      "An item moves to Consumables or Valuables with its category, and its guarantee date follows.",
     seeOverview: "See your spending overview →",
   },
   errors: {
@@ -86,6 +87,8 @@ const en = {
   item: {
     expired: (d: string) => `Guarantee expired ${d}`,
     until: (d: string) => `Legal guarantee until ${d}`,
+    typeExpired: (type: string, d: string) => `${type} expired ${d}`,
+    untilDate: (d: string) => `until ${d}`,
     star: "Star",
     unstar: "Unstar",
     starItem: "Star item",
@@ -94,13 +97,21 @@ const en = {
   },
   category: {
     guaranteeNote:
-      " Every item gets a 2-year legal guarantee date, with its receipt kept.",
+      " Every item gets a 2-year legal guarantee (kellékszavatosság) date, with its receipt kept.",
+    warrantyNote:
+      " Items from 10,000 Ft get the mandatory warranty (kötelező jótállás, 2 or 3 years), cheaper ones the 2-year legal guarantee, with the receipt kept.",
     noItems: (name: string) => `No items in ${name} yet.`,
   },
   warranty: {
     title: (name: string) => `${name}: warranties`,
     intro:
-      "Items in this category with a 2-year legal guarantee: running ones first, then the ones that have expired.",
+      "Items in this category with a guarantee date: running ones first, then the ones that have expired.",
+    typeShort: (type: string | null | undefined, years?: number | null) =>
+      type === "warranty"
+        ? `Warranty ${years} yrs`
+        : type === "extended"
+          ? `Extended ${years} yrs`
+          : "Legal guarantee",
     none: (name: string) => `No ${name} items with a guarantee yet.`,
     seeAll: (name: string) => `See all ${name}`,
     under: (n: number) => `${n} ${s(n, "item", "items")} under guarantee`,
@@ -196,8 +207,9 @@ const hu: Dict = {
     sumOff: (sum) => `⚠ A sorok összege ${sum}, nem egyezik a végösszeggel`,
     live: (model) => `Élőben olvasta: ${model}`,
     mock: "Minta: előre megadott válasz (nincs GEMINI_API_KEY)",
-    wrongCategory:
-      "Rossz a kategória? Válassz másikat a tétel alatt; ha kell, átkerül a másik csoportba.",
+    editCategories: "✏️ Rossz kategóriában van valami? Kategóriák szerkesztése",
+    editCategoriesHint:
+      "A tétel a kategóriájával együtt átkerül a Fogyasztási cikkek vagy az Értéktárgyak közé, és a garanciadátuma is követi.",
     seeOverview: "Költések áttekintése →",
   },
   errors: {
@@ -233,6 +245,8 @@ const hu: Dict = {
   item: {
     expired: (d) => `Szavatosság lejárt: ${d}`,
     until: (d) => `Szavatosság eddig: ${d}`,
+    typeExpired: (type, d) => `${type} lejárt: ${d}`,
+    untilDate: (d) => `eddig: ${d}`,
     star: "Csillagozás",
     unstar: "Csillag levétele",
     starItem: "Tétel csillagozása",
@@ -241,13 +255,21 @@ const hu: Dict = {
   },
   category: {
     guaranteeNote:
-      " Minden tétel 2 éves szavatossági dátumot kap, a blokkja megmarad.",
+      " Minden tétel 2 éves kellékszavatossági dátumot kap, a blokkja megmarad.",
+    warrantyNote:
+      " A 10 000 Ft feletti tételek kötelező jótállást kapnak (2 vagy 3 év), az olcsóbbak 2 év kellékszavatosságot, a blokk megmarad.",
     noItems: (name) => `Még nincs tétel itt: ${name}.`,
   },
   warranty: {
     title: (name) => `${name}: garanciák`,
     intro:
-      "A kategória 2 éves szavatosságú tételei: előbb az érvényesek, aztán a lejártak.",
+      "A kategória garanciális dátummal rendelkező tételei: előbb az érvényesek, aztán a lejártak.",
+    typeShort: (type, years) =>
+      type === "warranty"
+        ? `Jótállás ${years} év`
+        : type === "extended"
+          ? `Kiterjesztett ${years} év`
+          : "Kellékszavatosság",
     none: (name) => `Még nincs szavatossággal rendelkező tétel itt: ${name}.`,
     seeAll: (name) => `${name}: minden tétel`,
     under: (n) => `${n} tétel szavatossággal`,

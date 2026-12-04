@@ -2,6 +2,12 @@
 // post-processing that is done in code (sum check, category rules, dates).
 
 import { categories, categorySlugs } from "./categories";
+import {
+  guaranteeFor,
+  paidWarrantyYears,
+  type ExtraWarranty,
+  type GuaranteeType,
+} from "./warranty";
 
 // What Gemini returns.
 export type RawLine = {
@@ -12,6 +18,7 @@ export type RawLine = {
   unitPrice: number;
   lineTotal: number;
   category: string; // slug from src/lib/categories.ts
+  warrantyYears?: number; // > 0 only on a paid extended-warranty line
 };
 
 export type RawReceipt = {
@@ -24,7 +31,11 @@ export type RawReceipt = {
 
 // What the API sends to the page.
 export type ReceiptLine = RawLine & {
-  guaranteeEnds: string | null; // legal guarantee (kellékszavatosság), 2 years
+  guaranteeEnds: string | null; // see src/lib/warranty.ts
+  guaranteeType?: GuaranteeType | null; // missing on receipts saved before it existed
+  guaranteeYears?: number | null;
+  extraWarranty?: ExtraWarranty | null; // paid on the receipt or added by hand
+  coversLine?: number; // on a paid warranty line: index of the product it covers
   edited?: boolean; // the user changed the category
 };
 
@@ -69,6 +80,11 @@ export const receiptJsonSchema = {
             description: "Amount for this line; negative for discounts",
           },
           category: { type: "string", enum: categorySlugs },
+          warrantyYears: {
+            type: "number",
+            description:
+              "Only if this line is itself a paid extended warranty or guarantee (e.g. 'GARANCIA +2 EV', 'Kiterjesztett garancia 36 ho'): the extra years it buys. 0 for every other line.",
+          },
         },
         required: [
           "rawName",
@@ -93,31 +109,35 @@ and unabbreviated, keeping brand names as they are (e.g. "TS TEJ 2,8% 1L" ->
 Do not include subtotal, VAT, payment or change lines.
 Set category by product type, not price:
 ${categories.map((c) => `- ${c.slug}: ${c.hint}`).join("\n")}
+A paid extended warranty ("garancia", "kiterjesztett jótállás") is its own line:
+category "other", warrantyYears = extra years (months / 12). Every other line has warrantyYears 0.
 Use numbers without currency symbols or thousands separators.`;
-
-function addYears(isoDate: string, years: number) {
-  const d = new Date(isoDate);
-  if (Number.isNaN(d.getTime())) return null;
-  d.setFullYear(d.getFullYear() + years);
-  return d.toISOString().slice(0, 10);
-}
-
-// Durable categories get a 2-year legal guarantee from the purchase date.
-export function guaranteeFor(category: string, date: string) {
-  return categories.find((c) => c.slug === category)?.durable
-    ? addYears(date, 2)
-    : null;
-}
 
 export function finishReceipt(
   raw: RawReceipt,
   source: ParsedReceipt["source"],
   model?: string,
 ): ParsedReceipt {
-  const lines = raw.lines.map((l): ReceiptLine => {
-    const category = categorySlugs.includes(l.category) ? l.category : "other";
-    return { ...l, category, guaranteeEnds: guaranteeFor(category, raw.date) };
+  const lines: ReceiptLine[] = raw.lines.map((l) => {
+    const years =
+      l.lineTotal > 0
+        ? l.warrantyYears || paidWarrantyYears(`${l.rawName} ${l.productName}`)
+        : 0;
+    const category =
+      years > 0
+        ? "other"
+        : categorySlugs.includes(l.category)
+          ? l.category
+          : "other";
+    return { ...l, category, warrantyYears: years, guaranteeEnds: null };
   });
+  attachPaidWarranties(lines);
+  for (const l of lines) {
+    const g = guaranteeFor(l, raw.date, raw.currency);
+    l.guaranteeEnds = g?.ends ?? null;
+    l.guaranteeType = g?.type ?? null;
+    l.guaranteeYears = g?.years ?? null;
+  }
   const linesSum = lines.reduce((s, l) => s + l.lineTotal, 0);
   return {
     ...raw,
@@ -127,6 +147,34 @@ export function finishReceipt(
     source,
     model,
   };
+}
+
+// A paid warranty line covers the durable product printed just above it
+// (that is how tills print it); failing that, the dearest durable product.
+function attachPaidWarranties(lines: ReceiptLine[]) {
+  const isProduct = (l: ReceiptLine) =>
+    !l.warrantyYears &&
+    l.lineTotal > 0 &&
+    !!categories.find((c) => c.slug === l.category)?.durable;
+  lines.forEach((w, i) => {
+    if (!w.warrantyYears) return;
+    let target = -1;
+    for (let j = i - 1; j >= 0 && target < 0; j--)
+      if (isProduct(lines[j])) target = j;
+    if (target < 0)
+      lines.forEach((l, j) => {
+        if (isProduct(l) && (target < 0 || l.unitPrice > lines[target].unitPrice))
+          target = j;
+      });
+    if (target < 0) return;
+    w.coversLine = target;
+    const prev = lines[target].extraWarranty;
+    lines[target].extraWarranty = {
+      years: (prev?.years ?? 0) + w.warrantyYears,
+      source: "receipt",
+      price: (prev?.price ?? 0) + w.lineTotal,
+    };
+  });
 }
 
 // The sample receipt in public/sample-receipt.png, as Gemini should read it.

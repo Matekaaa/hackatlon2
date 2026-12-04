@@ -43,7 +43,7 @@ export default function CategoryItems({ slug }: { slug: string }) {
         <span className="text-xl font-bold">{fmt(totalHuf)}</span>
       </div>
       <div className="mt-2">
-        <ItemList items={items} threshold={threshold} editable />
+        <ItemList items={items} threshold={threshold} editWarranty />
       </div>
     </section>
   );

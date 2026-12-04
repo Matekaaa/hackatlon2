@@ -1,6 +1,7 @@
 import { categories, getCategory, groupOf, type GroupId } from "./categories";
 import { convert, FALLBACK_RATES, type Rates } from "./currency";
 import type { SavedReceipt } from "./store";
+import { guaranteeFor } from "./warranty";
 
 export type Item = SavedReceipt["lines"][number] & {
   store?: string;
@@ -8,22 +9,33 @@ export type Item = SavedReceipt["lines"][number] & {
   currency?: string;
   receiptId?: string;
   index?: number; // line position on its receipt
+  coversName?: string; // paid warranty line: the product it covers
 };
 
 // Stable id of one receipt line, used for stars.
 export const itemKey = (receiptId: string, index: number) =>
   `${receiptId}#${index}`;
 
+// The guarantee is worked out again here, so receipts saved under older rules
+// (a flat 2 years for everything) get the current type and end date.
 export const allItems = (receipts: SavedReceipt[]): Item[] =>
   receipts.flatMap((r) =>
-    r.lines.map((l, index) => ({
-      ...l,
-      store: r.store,
-      date: r.date,
-      currency: r.currency,
-      receiptId: r.id,
-      index,
-    })),
+    r.lines.map((l, index) => {
+      const g = guaranteeFor(l, r.date, r.currency);
+      return {
+        ...l,
+        guaranteeEnds: g?.ends ?? null,
+        guaranteeType: g?.type ?? null,
+        guaranteeYears: g?.years ?? null,
+        store: r.store,
+        date: r.date,
+        currency: r.currency,
+        receiptId: r.id,
+        index,
+        coversName:
+          l.coversLine != null ? r.lines[l.coversLine]?.productName : undefined,
+      };
+    }),
   );
 
 export const itemGroup = (i: Item): GroupId => {

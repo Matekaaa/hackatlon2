@@ -6,11 +6,12 @@ import { useEffect, useRef, useState } from "react";
 import ItemList from "./ItemList";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
-import { categoryText, fmtDate, groupText, type Dict } from "@/lib/i18n";
-import { categoriesIn, groups } from "@/lib/categories";
+import { categoryText, fmtDate, groupText, itemName, type Dict } from "@/lib/i18n";
+import { categoriesIn, getCategory, groups } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
 import {
   addReceipt,
+  setLineCategory,
   useBigPurchaseThreshold,
   useReceipts,
 } from "@/lib/store";
@@ -190,15 +191,51 @@ export default function Scanner() {
                         </Link>
                       </h3>
                       <div className="mt-2">
-                        <ItemList items={lines} threshold={threshold} editable />
+                        <ItemList items={lines} threshold={threshold} />
                       </div>
                     </div>
                   ))}
                 </div>
               ))}
-              <p className="text-xs text-stone-500">
-                {t.scan.wrongCategory}
-              </p>
+              {/* One place to fix Gemini's mistakes, after the result. */}
+              <details className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+                <summary className="cursor-pointer font-semibold">
+                  {t.scan.editCategories}
+                </summary>
+                <p className="mt-1 text-sm text-stone-500">
+                  {t.scan.editCategoriesHint}
+                </p>
+                <ul className="mt-3 divide-y divide-stone-100 dark:divide-stone-800">
+                  {items.map((l) => (
+                    <li
+                      key={l.index}
+                      className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+                    >
+                      <span>
+                        {getCategory(l.category)?.emoji} {itemName(l, lang)}
+                      </span>
+                      <select
+                        value={l.category}
+                        onChange={(e) =>
+                          setLineCategory(saved!.id, l.index!, e.target.value)
+                        }
+                        aria-label={t.item.categoryOf(itemName(l, lang))}
+                        className="rounded-md border border-stone-200 bg-transparent px-2 py-1 text-sm dark:border-stone-700 dark:bg-stone-900"
+                      >
+                        {groups.map((g) => (
+                          <optgroup key={g.id} label={groupText(g, lang).name}>
+                            {categoriesIn(g.id).map((o) => (
+                              <option key={o.slug} value={o.slug}>
+                                {o.emoji} {categoryText(o, lang).name}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                    </li>
+                  ))}
+                </ul>
+              </details>
               <Link
                 href="/"
                 className="self-start rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
