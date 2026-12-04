@@ -86,6 +86,9 @@ export default function Sidebar() {
           <NavLink href="/scan" onClick={close}>
             📷 Scan a receipt
           </NavLink>
+          <NavLink href="/big-purchases" onClick={close} highlight>
+            💎 Big purchases
+          </NavLink>
 
           <p className="mt-4 px-3 text-xs font-semibold tracking-wide text-stone-500 uppercase">
             Categories
@@ -95,7 +98,6 @@ export default function Sidebar() {
               key={c.slug}
               href={`/categories/${c.slug}`}
               onClick={close}
-              highlight={c.featured}
             >
               <span>{c.emoji}</span>
               <span>{c.name}</span>
