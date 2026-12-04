@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import ItemList from "./ItemList";
+import Pagination from "./Pagination";
+import { usePagination } from "./usePagination";
+import { PAGE_SPECS } from "@/lib/pagination";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { getCategory } from "@/lib/categories";
@@ -16,6 +19,7 @@ export default function CategoryItems({ slug }: { slug: string }) {
   const { fmt, rates } = useMoney();
   const items = allItems(receipts).filter((i) => i.category === slug);
   const totalHuf = items.reduce((s, i) => s + toHuf(i, rates), 0);
+  const p = usePagination(items.length, PAGE_SPECS.items, "category-items");
 
   if (items.length === 0) {
     return (
@@ -34,7 +38,10 @@ export default function CategoryItems({ slug }: { slug: string }) {
   }
 
   return (
-    <section className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+    <section
+      id="category-items"
+      className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+    >
       <div className="flex items-baseline justify-between">
         <h2 className="font-semibold">
           {t.items(items.length)}
@@ -42,8 +49,9 @@ export default function CategoryItems({ slug }: { slug: string }) {
         <span className="text-xl font-bold">{fmt(totalHuf)}</span>
       </div>
       <div className="mt-2">
-        <ItemList items={items} editWarranty />
+        <ItemList items={p.slice(items)} editWarranty />
       </div>
+      <Pagination p={p} />
     </section>
   );
 }

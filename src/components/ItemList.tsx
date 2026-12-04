@@ -19,9 +19,13 @@ import GuaranteeBar from "./GuaranteeBar";
 export default function ItemList({
   items,
   editWarranty,
+  currentReceiptId,
 }: {
   items: Item[];
   editWarranty?: boolean; // lets the user add extra warranty years
+  // The receipt this list is shown on: its items get no "View receipt" link,
+  // which would only lead back to the same page.
+  currentReceiptId?: string;
 }) {
   const { fmt } = useMoney();
   const { isStarred, isAuto, toggle } = useStars();
@@ -151,13 +155,19 @@ export default function ItemList({
                   <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={todayIso()} />
                 )}
                 {l.receiptId != null && (
-                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                  <div
+                    className={`mt-1 flex flex-wrap items-center gap-2 ${
+                      l.receiptId === currentReceiptId ? "justify-end" : "justify-between"
+                    }`}
+                  >
+                    {l.receiptId !== currentReceiptId && (
                     <Link
                       href={`/receipts/${encodeURIComponent(l.receiptId)}`}
                       className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
                     >
                       🧾 {t.item.viewReceipt}
                     </Link>
+                    )}
                     {confirming === key ? (
                       <span className="flex items-center gap-2">
                         <span>{t.item.deleteAsk}</span>

@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import ItemList from "./ItemList";
+import Pagination from "./Pagination";
+import { usePagination } from "./usePagination";
+import { PAGE_SPECS } from "@/lib/pagination";
 import { useT } from "./useT";
 import { getCategory } from "@/lib/categories";
 import { categoryText } from "@/lib/i18n";
@@ -19,6 +22,8 @@ export default function WarrantyItems({ slug }: { slug: string }) {
   );
   const items = all.filter((i) => !i.expired);
   const expired = all.filter((i) => i.expired);
+  const pa = usePagination(items.length, PAGE_SPECS.warranties, "warranty-active");
+  const px = usePagination(expired.length, PAGE_SPECS.expiredWarranties, "warranty-expired");
 
   if (all.length === 0) {
     return (
@@ -38,14 +43,20 @@ export default function WarrantyItems({ slug }: { slug: string }) {
 
   return (
     <>
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+      <section
+        id="warranty-active"
+        className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+      >
         <h2 className="font-semibold">
           {t.warranty.under(items.length)}
         </h2>
         <p className="text-sm text-stone-500">{t.warranty.soonest}</p>
         <div className="mt-2">
           {items.length > 0 ? (
-            <ItemList items={items} editWarranty />
+            <>
+              <ItemList items={pa.slice(items)} editWarranty />
+              <Pagination p={pa} />
+            </>
           ) : (
             <p className="py-2 text-sm text-stone-500">
               {t.warranty.allExpired(name)}
@@ -54,13 +65,17 @@ export default function WarrantyItems({ slug }: { slug: string }) {
         </div>
       </section>
       {expired.length > 0 && (
-        <section className="rounded-2xl border border-stone-200 bg-white p-5 opacity-80 dark:border-stone-800 dark:bg-stone-900">
+        <section
+          id="warranty-expired"
+          className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 opacity-80 dark:border-stone-800 dark:bg-stone-900"
+        >
           <h2 className="font-semibold text-red-700 dark:text-red-400">
             {t.warranty.expiredCount(expired.length)}
           </h2>
           <div className="mt-2">
-            <ItemList items={expired} editWarranty />
+            <ItemList items={px.slice(expired)} editWarranty />
           </div>
+          <Pagination p={px} />
         </section>
       )}
       <section className="rounded-2xl border border-stone-200 bg-white p-5 text-sm dark:border-stone-800 dark:bg-stone-900">

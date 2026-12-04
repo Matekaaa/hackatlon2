@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import ItemList from "./ItemList";
+import Pagination from "./Pagination";
+import { usePagination } from "./usePagination";
+import { PAGE_SPECS } from "@/lib/pagination";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { fmtDate } from "@/lib/i18n";
@@ -42,6 +45,8 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
   }, [id]);
 
   const receipt = local ?? server;
+  const items = receipt ? allItems([{ ...receipt, id }]) : [];
+  const p = usePagination(items.length, PAGE_SPECS.items, "receipt-items");
   if (!receipt) {
     return (
       <p className="text-stone-600 dark:text-stone-400">
@@ -64,8 +69,8 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
         </p>
       </section>
 
-      <div className="grid gap-6 md:grid-cols-[260px_1fr]">
-        <section className={card}>
+      <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
+        <section className={`${card} self-start`}>
           <h2 className="font-semibold">{t.receipt.original}</h2>
           {fileType?.startsWith("image/") ? (
             <a href={fileUrl} target="_blank" rel="noreferrer">
@@ -92,11 +97,12 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
           )}
         </section>
 
-        <section className={card}>
+        <section id="receipt-items" className={`${card} min-w-0 scroll-mt-20`}>
           <h2 className="font-semibold">{t.receipt.items}</h2>
           <div className="mt-2">
-            <ItemList items={allItems([{ ...receipt, id }])} editWarranty />
+            <ItemList items={p.slice(items)} editWarranty currentReceiptId={id} />
           </div>
+          <Pagination p={p} />
         </section>
       </div>
     </div>

@@ -45,6 +45,9 @@ export type ParsedReceipt = Omit<RawReceipt, "lines"> & {
   sumMatches: boolean;
   source: "gemini" | "mock";
   model?: string;
+  // Set once the receipt has been checked against Árfigyelő prices (PRD F5,
+  // not built yet). The receipts ledger sums `overpaid` over checked ones.
+  priceCheck?: { overpaid: number; checkedAt: string } | null;
 };
 
 export const receiptJsonSchema = {
