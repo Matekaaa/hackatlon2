@@ -5,10 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ItemList from "./ItemList";
 import { useMoney } from "./useMoney";
-import { categoriesIn, groups } from "@/lib/categories";
+import { categoriesIn, getCategory, groups } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
 import {
   addReceipt,
+  setLineCategory,
   useBigPurchaseThreshold,
   useReceipts,
 } from "@/lib/store";
@@ -178,16 +179,52 @@ export default function Scanner() {
                         </Link>
                       </h3>
                       <div className="mt-2">
-                        <ItemList items={lines} threshold={threshold} editable />
+                        <ItemList items={lines} threshold={threshold} />
                       </div>
                     </div>
                   ))}
                 </div>
               ))}
-              <p className="text-xs text-stone-500">
-                Wrong category? Pick another one under the item; it moves to
-                the other group if needed.
-              </p>
+              {/* One place to fix Gemini's mistakes, after the result. */}
+              <details className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+                <summary className="cursor-pointer font-semibold">
+                  ✏️ Something in the wrong category? Edit categories
+                </summary>
+                <p className="mt-1 text-sm text-stone-500">
+                  An item moves to Consumables or Valuables with its category,
+                  and its guarantee date follows.
+                </p>
+                <ul className="mt-3 divide-y divide-stone-100 dark:divide-stone-800">
+                  {items.map((l) => (
+                    <li
+                      key={l.index}
+                      className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+                    >
+                      <span>
+                        {getCategory(l.category)?.emoji} {l.productName}
+                      </span>
+                      <select
+                        value={l.category}
+                        onChange={(e) =>
+                          setLineCategory(saved!.id, l.index!, e.target.value)
+                        }
+                        aria-label={`Category of ${l.productName}`}
+                        className="rounded-md border border-stone-200 bg-transparent px-2 py-1 text-sm dark:border-stone-700 dark:bg-stone-900"
+                      >
+                        {groups.map((g) => (
+                          <optgroup key={g.id} label={g.name}>
+                            {categoriesIn(g.id).map((o) => (
+                              <option key={o.slug} value={o.slug}>
+                                {o.emoji} {o.name}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                    </li>
+                  ))}
+                </ul>
+              </details>
               <Link
                 href="/"
                 className="self-start rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
