@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { allItems, matchesQuery, warrantyByCategory } from "@/lib/spending";
 import { useReceipts } from "@/lib/store";
+import { categoryText, fmtDate, itemName } from "@/lib/i18n";
+import { useT } from "./useT";
 
 // "Warranties" in the sidebar: an Active and an Expired group, each listing
 // categories, plus a product search that lists matching products under them.
@@ -14,16 +16,17 @@ export default function WarrantyNav({
   onNavigate: () => void;
 }) {
   const groups = warrantyByCategory(allItems(useReceipts()));
+  const { t, lang } = useT();
   const statuses = [
-    { id: "active", title: "Active", expired: false },
-    { id: "expired", title: "Expired", expired: true },
+    { id: "active", title: t.warranty.active, expired: false },
+    { id: "expired", title: t.warranty.expired, expired: true },
   ];
   const [query, setQuery] = useState("");
   const pathname = usePathname();
 
   if (groups.length === 0) {
     return (
-      <p className="px-3 py-2 text-sm text-stone-500">No warranties yet</p>
+      <p className="px-3 py-2 text-sm text-stone-500">{t.warranty.navNone}</p>
     );
   }
 
@@ -47,12 +50,12 @@ export default function WarrantyNav({
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search products…"
-        aria-label="Search products under warranty"
+        placeholder={t.warranty.placeholder}
+        aria-label={t.warranty.searchLabel}
         className="mx-1 mb-1 rounded-lg border border-stone-200 bg-transparent px-3 py-1.5 text-sm outline-none placeholder:text-stone-400 focus:border-emerald-500 dark:border-stone-700"
       />
       {nothingFound && (
-        <p className="px-3 py-2 text-sm text-stone-500">No matching products</p>
+        <p className="px-3 py-2 text-sm text-stone-500">{t.warranty.noMatch}</p>
       )}
       {sections
         .filter((st) => st.rows.length > 0)
@@ -85,9 +88,9 @@ export default function WarrantyNav({
                       className="flex flex-1 items-center gap-2 px-3 py-2"
                     >
                       <span>{c.emoji}</span>
-                      <span className="flex-1">{c.name}</span>
+                      <span className="flex-1">{categoryText(c, lang).name}</span>
                       <span
-                        title={`${matches.length} ${st.expired ? "expired" : "under guarantee"}`}
+                        title={t.warranty.countTitle(matches.length, st.expired)}
                         className="rounded-full bg-stone-100 px-2 text-xs text-stone-600 dark:bg-stone-800 dark:text-stone-300"
                       >
                         {matches.length}
@@ -106,15 +109,15 @@ export default function WarrantyNav({
                             }`}
                           >
                             <span className="block truncate">
-                              {i.productName}
+                              {itemName(i, lang)}
                             </span>
                             {i.expired ? (
                               <span className="text-red-600 dark:text-red-400">
-                                Expired {i.guaranteeEnds}
+                                {t.warranty.expiredOn(fmtDate(i.guaranteeEnds, lang))}
                               </span>
                             ) : (
                               <span className="text-stone-500">
-                                Until {i.guaranteeEnds}
+                                {t.warranty.untilShort(fmtDate(i.guaranteeEnds, lang))}
                               </span>
                             )}
                           </Link>

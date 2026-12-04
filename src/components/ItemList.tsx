@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useMoney } from "./useMoney";
+import { useT } from "./useT";
+import { categoryText, fmtDate, groupText, itemName } from "@/lib/i18n";
 import { categoriesIn, getCategory, groups } from "@/lib/categories";
 import { itemKey, todayIso, toHuf, type Item } from "@/lib/spending";
 import { setLineCategory, toggleStar, useStarred } from "@/lib/store";
@@ -19,6 +21,7 @@ export default function ItemList({
 }) {
   const { fmt, rates } = useMoney();
   const starred = useStarred();
+  const { t, lang } = useT();
   return (
     <ul className="divide-y divide-stone-100 dark:divide-stone-800">
       {items.map((l, i) => {
@@ -31,17 +34,17 @@ export default function ItemList({
         const meta = [
           showCategory && c ? (
             <Link key="c" href={`/categories/${c.slug}`} className="hover:underline">
-              {c.emoji} {c.name}
+              {c.emoji} {categoryText(c, lang).name}
             </Link>
           ) : null,
-          l.store ? `${l.store}, ${l.date}` : null,
+          l.store ? `${l.store}, ${l.date ? fmtDate(l.date, lang) : ""}` : null,
           l.guaranteeEnds ? (
             l.guaranteeEnds < todayIso() ? (
               <span key="g" className="text-red-600 dark:text-red-400">
-                Guarantee expired {l.guaranteeEnds}
+                {t.item.expired(fmtDate(l.guaranteeEnds, lang))}
               </span>
             ) : (
-              `Legal guarantee until ${l.guaranteeEnds}`
+              t.item.until(fmtDate(l.guaranteeEnds, lang))
             )
           ) : null,
         ].filter(Boolean);
@@ -52,8 +55,8 @@ export default function ItemList({
                 <button
                   onClick={() => toggleStar(key)}
                   aria-pressed={isStarred}
-                  aria-label={isStarred ? "Unstar item" : "Star item"}
-                  title={isStarred ? "Unstar" : "Star"}
+                  aria-label={isStarred ? t.item.unstarItem : t.item.starItem}
+                  title={isStarred ? t.item.unstar : t.item.star}
                   className={`self-start text-lg leading-5 ${
                     isStarred
                       ? "text-amber-500"
@@ -65,10 +68,10 @@ export default function ItemList({
               )}
               <div>
                 <div className="font-medium">
-                  {l.productName}
+                  {itemName(l, lang)}
                   {threshold != null && toHuf(l, rates) >= threshold && (
                     <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs whitespace-nowrap text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">
-                      💎 Big purchase
+                      💎 {t.big.badge}
                     </span>
                   )}
                 </div>
@@ -92,14 +95,14 @@ export default function ItemList({
                     onChange={(e) =>
                       setLineCategory(l.receiptId!, l.index!, e.target.value)
                     }
-                    aria-label={`Category of ${l.productName}`}
+                    aria-label={t.item.categoryOf(itemName(l, lang))}
                     className="mt-1 rounded-md border border-stone-200 bg-transparent px-1 py-0.5 text-xs text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300"
                   >
                     {groups.map((g) => (
-                      <optgroup key={g.id} label={g.name}>
+                      <optgroup key={g.id} label={groupText(g, lang).name}>
                         {categoriesIn(g.id).map((o) => (
                           <option key={o.slug} value={o.slug}>
-                            {o.emoji} {o.name}
+                            {o.emoji} {categoryText(o, lang).name}
                           </option>
                         ))}
                       </optgroup>

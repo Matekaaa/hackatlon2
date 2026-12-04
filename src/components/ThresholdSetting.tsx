@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMoney } from "./useMoney";
+import { useT } from "./useT";
 import { convert, FALLBACK_RATES } from "@/lib/currency";
 import {
   DEFAULT_BIG_PURCHASE_FT,
@@ -12,6 +13,7 @@ import {
 export default function ThresholdSetting() {
   const thresholdHuf = useBigPurchaseThreshold();
   const { fmt, currency, rates } = useMoney();
+  const { t } = useT();
   const r = rates ?? FALLBACK_RATES;
   const shown = Math.round(convert(thresholdHuf, "HUF", currency, r));
   const [draft, setDraft] = useState<string | null>(null);
@@ -27,7 +29,7 @@ export default function ThresholdSetting() {
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3">
       <label className="flex items-center gap-2">
-        <span className="text-sm">From</span>
+        <span className="text-sm">{t.settings.from}</span>
         <input
           type="number"
           min={1}
@@ -44,7 +46,7 @@ export default function ThresholdSetting() {
         onClick={() => setBigPurchaseThreshold(DEFAULT_BIG_PURCHASE_FT)}
         className="text-sm text-stone-500 underline hover:text-stone-800 dark:hover:text-stone-200"
       >
-        Reset to {fmt(DEFAULT_BIG_PURCHASE_FT)}
+        {t.settings.reset(fmt(DEFAULT_BIG_PURCHASE_FT))}
       </button>
     </div>
   );

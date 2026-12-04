@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import HtmlLang from "@/components/HtmlLang";
 import Sidebar from "@/components/Sidebar";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+        <HtmlLang />
         <div className="md:flex">
           <Sidebar />
           <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 md:px-8">

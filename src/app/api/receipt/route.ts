@@ -15,6 +15,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 // POST multipart/form-data with either a "file" (image or PDF)
 // or "sample=1" to read public/sample-receipt.png.
+// Errors carry a `code` the page translates (see errors in src/lib/i18n.ts).
 export async function POST(request: Request) {
   const form = await request.formData();
   const useSample = form.get("sample") === "1";
@@ -33,23 +34,24 @@ export async function POST(request: Request) {
   } else {
     const file = form.get("file");
     if (!(file instanceof File)) {
-      return Response.json({ error: "No file uploaded." }, { status: 400 });
+      return Response.json({ code: "no_file", error: "No file uploaded." }, { status: 400 });
     }
     if (file.size > MAX_BYTES) {
       return Response.json(
-        { error: "File is larger than 10 MB." },
+        { code: "too_large", error: "File is larger than 10 MB." },
         { status: 413 },
       );
     }
     if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
       return Response.json(
-        { error: "Upload an image or a PDF." },
+        { code: "bad_type", error: "Upload an image or a PDF." },
         { status: 415 },
       );
     }
     if (!apiKey) {
       return Response.json(
         {
+          code: "no_key",
           error:
             "GEMINI_API_KEY is not set. Add it to .env.local, or try the sample receipt.",
         },
@@ -85,7 +87,7 @@ export async function POST(request: Request) {
     console.error("Gemini receipt read failed", err);
     const message = err instanceof Error ? err.message : String(err);
     return Response.json(
-      { error: `Could not read the receipt: ${message}` },
+      { code: "read_failed", detail: message, error: `Could not read the receipt: ${message}` },
       { status: 502 },
     );
   }
