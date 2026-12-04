@@ -7,13 +7,12 @@ import { useT } from "./useT";
 import { getCategory } from "@/lib/categories";
 import { categoryText } from "@/lib/i18n";
 import { allItems, toHuf } from "@/lib/spending";
-import { useBigPurchaseThreshold, useReceipts } from "@/lib/store";
+import { useReceipts } from "@/lib/store";
 
 export default function CategoryItems({ slug }: { slug: string }) {
   const { t, lang } = useT();
   const name = categoryText(getCategory(slug)!, lang).name;
   const receipts = useReceipts();
-  const threshold = useBigPurchaseThreshold();
   const { fmt, rates } = useMoney();
   const items = allItems(receipts).filter((i) => i.category === slug);
   const totalHuf = items.reduce((s, i) => s + toHuf(i, rates), 0);
@@ -43,7 +42,7 @@ export default function CategoryItems({ slug }: { slug: string }) {
         <span className="text-xl font-bold">{fmt(totalHuf)}</span>
       </div>
       <div className="mt-2">
-        <ItemList items={items} threshold={threshold} editWarranty />
+        <ItemList items={items} editWarranty />
       </div>
     </section>
   );

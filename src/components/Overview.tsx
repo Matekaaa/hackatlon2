@@ -6,22 +6,23 @@ import { useT } from "./useT";
 import { categoryText, groupText } from "@/lib/i18n";
 import { groupOf, groups } from "@/lib/categories";
 import { allItems, spendingByCategory, toHuf } from "@/lib/spending";
-import { useBigPurchaseThreshold, useReceipts } from "@/lib/store";
+import { useReceipts } from "@/lib/store";
+import { useStars } from "./useStars";
 
 const card =
   "rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900";
 
 export default function Overview() {
   const receipts = useReceipts();
-  const threshold = useBigPurchaseThreshold();
+  const { isStarred } = useStars();
   const { fmt, rates } = useMoney();
   const { t, lang } = useT();
 
   const items = allItems(receipts);
   const byCategory = spendingByCategory(items, rates);
   const totalHuf = byCategory.reduce((s, x) => s + x.totalHuf, 0);
-  const big = items.filter((i) => toHuf(i, rates) >= threshold);
-  const bigHuf = big.reduce((s, i) => s + toHuf(i, rates), 0);
+  const starred = items.filter(isStarred);
+  const starredHuf = starred.reduce((s, i) => s + toHuf(i, rates), 0);
 
   if (receipts.length === 0) {
     return (
@@ -136,15 +137,15 @@ export default function Overview() {
       </section>
 
       <Link
-        href="/big-purchases"
+        href="/library?f=starred"
         className="group rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-white shadow-md transition hover:shadow-lg"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-bold">💎 {t.nav.big}</h2>
-          <span className="text-2xl font-bold">{fmt(bigHuf)}</span>
+          <h2 className="text-xl font-bold">⭐ {t.nav.starred}</h2>
+          <span className="text-2xl font-bold">{fmt(starredHuf)}</span>
         </div>
         <p className="mt-1 text-emerald-50">
-          {t.overview.bigText(big.length, fmt(threshold))}
+          {t.overview.starredText(starred.length)}
         </p>
         <span className="mt-3 inline-block text-sm font-medium underline-offset-4 group-hover:underline">
           {t.overview.open}

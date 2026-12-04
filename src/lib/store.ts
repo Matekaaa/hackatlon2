@@ -3,13 +3,15 @@
 import { useSyncExternalStore } from "react";
 import type { Currency } from "./currency";
 import type { Lang } from "./i18n";
-import type { ParsedReceipt } from "./receipt";
+import { currentSlug } from "./categories";
+import { receiptId, type ParsedReceipt } from "./receipt";
 import { guaranteeFor } from "./warranty";
 
-// Small localStorage-backed stores. Everything stays in the browser for now
-// (no database yet).
+// Small localStorage-backed stores: the app works from these. Every uploaded
+// receipt is also kept, with its original file, in the server database
+// (src/lib/db.ts), which the receipt page reads.
 
-function makeStore<T>(key: string, fallback: T) {
+function makeStore<T>(key: string, fallback: T, fix?: (v: T) => T) {
   const listeners = new Set<() => void>();
   const subscribe = (cb: () => void) => {
     listeners.add(cb);
@@ -19,7 +21,8 @@ function makeStore<T>(key: string, fallback: T) {
   const parse = (raw: string | null): T => {
     if (raw == null) return fallback;
     try {
-      return JSON.parse(raw) as T;
+      const v = JSON.parse(raw) as T;
+      return fix ? fix(v) : v;
     } catch {
       return fallback;
     }
@@ -35,11 +38,18 @@ function makeStore<T>(key: string, fallback: T) {
 
 // ---- Receipts ----
 export type SavedReceipt = ParsedReceipt & { id: string; savedAt: string };
-const receiptStore = makeStore<SavedReceipt[]>("receipts", []);
+// Receipts saved before categories were merged are read with the new slugs.
+const receiptStore = makeStore<SavedReceipt[]>("receipts", [], (list) =>
+  list.map((r) =>
+    r.lines.some((l) => currentSlug(l.category) !== l.category)
+      ? { ...r, lines: r.lines.map((l) => ({ ...l, category: currentSlug(l.category) })) }
+      : r,
+  ),
+);
 export const useReceipts = receiptStore.use;
 
 export function addReceipt(r: ParsedReceipt): SavedReceipt {
-  const id = `${r.store}|${r.date}|${r.total}`;
+  const id = receiptId(r);
   // Scanning the same receipt twice replaces it instead of counting it twice,
   // but keeps any category the user corrected on the old copy.
   const all = receiptStore.get();
@@ -122,27 +132,45 @@ export function setLineExtraWarranty(
     ),
   );
 }
-export const clearReceipts = () => receiptStore.set([]);
+export function clearReceipts() {
+  receiptStore.set([]);
+  starredStore.set([]);
+  unstarredStore.set([]);
+  // Also empty the server database of uploaded receipts.
+  fetch("/api/receipts", { method: "DELETE" }).catch(() => {});
+}
 
 // ---- Starred items ----
 // Item keys (see itemKey in spending.ts), kept apart from the receipts.
+// `starred`: stars set by hand. `unstarred`: auto-starred items the user
+// took the star off, so auto-starring does not put it back.
 const starredStore = makeStore<string[]>("starred", []);
+const unstarredStore = makeStore<string[]>("unstarred", []);
 export const useStarred = starredStore.use;
-export function toggleStar(key: string) {
-  const cur = starredStore.get();
-  starredStore.set(
-    cur.includes(key) ? cur.filter((x) => x !== key) : [...cur, key],
-  );
+export const useUnstarred = unstarredStore.use;
+
+const without = (list: string[], key: string) => list.filter((x) => x !== key);
+export function setStar(key: string, on: boolean, auto: boolean) {
+  const manual = without(starredStore.get(), key);
+  starredStore.set(on && !auto ? [...manual, key] : manual);
+  const off = without(unstarredStore.get(), key);
+  unstarredStore.set(!on && auto ? [...off, key] : off);
 }
 
-// ---- Settings ----
-export const DEFAULT_BIG_PURCHASE_FT = 50_000;
+// ---- Auto-starring ----
+// Items from this amount (stored in HUF) get a star automatically, unless
+// the user turns it off in Settings. The key keeps its old name so the
+// amount set under "Big purchases" carries over.
+export const DEFAULT_AUTO_STAR_FT = 50_000;
 const thresholdStore = makeStore<number>(
   "bigPurchaseThreshold",
-  DEFAULT_BIG_PURCHASE_FT,
+  DEFAULT_AUTO_STAR_FT,
 );
-export const useBigPurchaseThreshold = thresholdStore.use;
-export const setBigPurchaseThreshold = thresholdStore.set;
+export const useAutoStarThreshold = thresholdStore.use;
+export const setAutoStarThreshold = thresholdStore.set;
+const autoStarStore = makeStore<boolean>("autoStar", true);
+export const useAutoStar = autoStarStore.use;
+export const setAutoStar = autoStarStore.set;
 
 // ---- Currency ----
 const currencyStore = makeStore<Currency>("currency", "HUF");

@@ -6,7 +6,7 @@ import { useT } from "./useT";
 import { getCategory } from "@/lib/categories";
 import { categoryText } from "@/lib/i18n";
 import { allItems, warrantyItems } from "@/lib/spending";
-import { useBigPurchaseThreshold, useReceipts } from "@/lib/store";
+import { useReceipts } from "@/lib/store";
 import { guaranteeText, guaranteeTypes, type GuaranteeType } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
 
@@ -14,7 +14,6 @@ export default function WarrantyItems({ slug }: { slug: string }) {
   const { t, lang } = useT();
   const name = categoryText(getCategory(slug)!, lang).name;
   const receipts = useReceipts();
-  const threshold = useBigPurchaseThreshold();
   const all = warrantyItems(allItems(receipts)).filter(
     (i) => i.category === slug,
   );
@@ -46,7 +45,7 @@ export default function WarrantyItems({ slug }: { slug: string }) {
         <p className="text-sm text-stone-500">{t.warranty.soonest}</p>
         <div className="mt-2">
           {items.length > 0 ? (
-            <ItemList items={items} threshold={threshold} editWarranty />
+            <ItemList items={items} editWarranty />
           ) : (
             <p className="py-2 text-sm text-stone-500">
               {t.warranty.allExpired(name)}
@@ -60,7 +59,7 @@ export default function WarrantyItems({ slug }: { slug: string }) {
             {t.warranty.expiredCount(expired.length)}
           </h2>
           <div className="mt-2">
-            <ItemList items={expired} threshold={threshold} editWarranty />
+            <ItemList items={expired} editWarranty />
           </div>
         </section>
       )}

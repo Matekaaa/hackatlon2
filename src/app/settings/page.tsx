@@ -17,10 +17,10 @@ export default function SettingsPage() {
 
       <section className={card}>
         <h2 className="font-semibold">
-          <T k="settings.bigTitle" />
+          <T k="settings.autoTitle" />
         </h2>
         <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
-          <T k="settings.bigText" />
+          <T k="settings.autoText" />
         </p>
         <ThresholdSetting />
       </section>

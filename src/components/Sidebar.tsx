@@ -11,6 +11,7 @@ import {
   useReceipts,
 } from "@/lib/store";
 import WarrantyNav from "./WarrantyNav";
+import { useStars } from "./useStars";
 import { useT } from "./useT";
 import { categoryText, groupText } from "@/lib/i18n";
 
@@ -77,7 +78,10 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const { t, lang } = useT();
-  const counts = Object.groupBy(allItems(useReceipts()), (i) => i.category);
+  const items = allItems(useReceipts());
+  const counts = Object.groupBy(items, (i) => i.category);
+  const { isStarred } = useStars();
+  const starredCount = items.filter(isStarred).length;
 
   return (
     <>
@@ -130,11 +134,14 @@ export default function Sidebar() {
           <NavLink href="/library" onClick={close}>
             🔍 {t.nav.library}
           </NavLink>
-          <NavLink href="/big-purchases" onClick={close} highlight>
-            💎 {t.nav.big}
-          </NavLink>
-          <NavLink href="/library?f=starred" onClick={close}>
-            ⭐ {t.nav.starred}
+          <NavLink href="/library?f=starred" onClick={close} highlight>
+            <span>⭐</span>
+            <span className="flex-1">{t.nav.starred}</span>
+            {starredCount > 0 && (
+              <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
+                {starredCount}
+              </span>
+            )}
           </NavLink>
 
           {groups.map((g) => (

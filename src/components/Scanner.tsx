@@ -12,7 +12,6 @@ import { allItems, toHuf } from "@/lib/spending";
 import {
   addReceipt,
   setLineCategory,
-  useBigPurchaseThreshold,
   useReceipts,
 } from "@/lib/store";
 import type { ParsedReceipt } from "@/lib/receipt";
@@ -29,7 +28,6 @@ export default function Scanner() {
   const receipts = useReceipts();
   const [preview, setPreview] = useState<string | null>(null);
   const started = useRef(false);
-  const threshold = useBigPurchaseThreshold();
   const { fmt, rates } = useMoney();
   const { t, lang } = useT();
 
@@ -191,7 +189,7 @@ export default function Scanner() {
                         </Link>
                       </h3>
                       <div className="mt-2">
-                        <ItemList items={lines} threshold={threshold} />
+                        <ItemList items={lines} />
                       </div>
                     </div>
                   ))}
