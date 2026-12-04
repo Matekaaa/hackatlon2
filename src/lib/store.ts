@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { Currency } from "./currency";
+import type { Lang } from "./i18n";
 import type { ParsedReceipt } from "./receipt";
 import { guaranteeFor } from "./warranty";
 
@@ -147,6 +148,12 @@ export const setBigPurchaseThreshold = thresholdStore.set;
 const currencyStore = makeStore<Currency>("currency", "HUF");
 export const useCurrency = currencyStore.use;
 export const setCurrency = currencyStore.set;
+
+// ---- Language ----
+// English unless the user picks Hungarian in Settings.
+const langStore = makeStore<Lang>("lang", "en");
+export const useLang = (): Lang => (langStore.use() === "hu" ? "hu" : "en");
+export const setLang = langStore.set;
 
 // ---- Sidebar ----
 // Section ids the user collapsed; every section is open by default.

@@ -4,6 +4,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import ItemList from "./ItemList";
 import { useMoney } from "./useMoney";
+import { useT } from "./useT";
+import { groupText } from "@/lib/i18n";
 import { groups } from "@/lib/categories";
 import {
   allItems,
@@ -16,10 +18,10 @@ import {
 import { useBigPurchaseThreshold, useReceipts, useStarred } from "@/lib/store";
 
 const filters = [
-  { id: "all", label: "All" },
-  { id: "consumable", label: "🛒 Consumables" },
-  { id: "valuable", label: "💎 Valuables" },
-  { id: "starred", label: "⭐ Starred" },
+  { id: "all" },
+  { id: "consumable" },
+  { id: "valuable" },
+  { id: "starred" },
 ] as const;
 
 // Query (q) and filter (f) live in the URL, so other pages can link to a
@@ -38,6 +40,13 @@ export default function LibrarySearch() {
   const starred = useStarred();
   const threshold = useBigPurchaseThreshold();
   const { fmt, rates } = useMoney();
+  const { t, lang } = useT();
+  const filterLabel = (id: (typeof filters)[number]["id"]) =>
+    id === "all"
+      ? t.library.all
+      : id === "starred"
+        ? `⭐ ${t.nav.starred}`
+        : `${groups.find((g) => g.id === id)!.emoji} ${groupText(groups.find((g) => g.id === id)!, lang).name}`;
 
   function update(next: { q?: string; f?: string }) {
     const p = new URLSearchParams(params);
@@ -73,11 +82,11 @@ export default function LibrarySearch() {
             setQ(e.target.value);
             update({ q: e.target.value });
           }}
-          placeholder="Search products or stores…"
-          aria-label="Search the library"
+          placeholder={t.library.placeholder}
+          aria-label={t.library.searchLabel}
           className="rounded-xl border border-stone-200 bg-white px-4 py-2 outline-none placeholder:text-stone-400 focus:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
         />
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t.library.filterLabel}>
           {filters.map((x) => (
             <button
               key={x.id}
@@ -89,7 +98,7 @@ export default function LibrarySearch() {
                   : "bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
               }`}
             >
-              {x.label}
+              {filterLabel(x.id)}
             </button>
           ))}
         </div>
@@ -98,10 +107,10 @@ export default function LibrarySearch() {
       {sections.length === 0 ? (
         <section className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
           {receipts.length === 0
-            ? "No receipts yet. Scan one to fill your library."
+            ? t.library.noReceipts
             : f === "starred" && q === ""
-              ? "No starred items yet. Tap ☆ next to any item."
-              : "No matching items."}
+              ? t.library.noStarred
+              : t.library.noMatch}
         </section>
       ) : (
         sections.map((g) => (
@@ -111,9 +120,9 @@ export default function LibrarySearch() {
           >
             <div className="flex items-baseline justify-between">
               <h2 className="font-semibold">
-                {g.emoji} {g.name}{" "}
+                {g.emoji} {groupText(g, lang).name}{" "}
                 <span className="font-normal text-stone-500">
-                  · {g.items.length} item{g.items.length !== 1 && "s"}
+                  · {t.items(g.items.length)}
                 </span>
               </h2>
               <span className="text-xl font-bold">

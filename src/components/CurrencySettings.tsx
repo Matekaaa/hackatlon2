@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { useMoney } from "./useMoney";
+import { useT } from "./useT";
+import { fmtDate } from "@/lib/i18n";
 import { convert, CURRENCIES, formatMoney, type Currency } from "@/lib/currency";
 import { setCurrency } from "@/lib/store";
 
 export default function CurrencySettings() {
   const { currency, rates } = useMoney();
+  const { t, lang } = useT();
   const [amount, setAmount] = useState("10000");
   const [from, setFrom] = useState<Currency>("HUF");
   const [to, setTo] = useState<Currency>("EUR");
@@ -34,7 +37,7 @@ export default function CurrencySettings() {
       </div>
 
       <div className="rounded-xl bg-stone-50 p-4 dark:bg-stone-950">
-        <h3 className="text-sm font-semibold">Converter</h3>
+        <h3 className="text-sm font-semibold">{t.settings.converter}</h3>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input
             type="number"
@@ -56,7 +59,7 @@ export default function CurrencySettings() {
               setFrom(to);
               setTo(from);
             }}
-            aria-label="Swap currencies"
+            aria-label={t.settings.swap}
             className="px-2 text-lg"
           >
             ⇄
@@ -77,10 +80,14 @@ export default function CurrencySettings() {
         </div>
         <p className="mt-3 text-xs text-stone-500">
           {!rates
-            ? "Loading rates…"
+            ? t.settings.loadingRates
             : rates.source === "live"
-              ? `Live reference rates from Frankfurter, ${rates.date}. 1 EUR = ${formatMoney(convert(1, "EUR", "HUF", rates), "HUF")}, 1 USD = ${formatMoney(convert(1, "USD", "HUF", rates), "HUF")}.`
-              : "Could not reach the rate service; using approximate fallback rates."}
+              ? t.settings.liveRates(
+                  fmtDate(rates.date, lang),
+                  formatMoney(convert(1, "EUR", "HUF", rates), "HUF"),
+                  formatMoney(convert(1, "USD", "HUF", rates), "HUF"),
+                )
+              : t.settings.fallbackRates}
         </p>
       </div>
     </div>

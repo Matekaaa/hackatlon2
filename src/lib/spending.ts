@@ -44,11 +44,12 @@ export const itemGroup = (i: Item): GroupId => {
 };
 
 // Search rule shared by the library search and the warranty search.
+// Finds an item by its English or Hungarian name, whichever language is on.
 export const matchesQuery = (i: Item, query: string) => {
   const q = query.trim().toLowerCase();
   return (
     !q ||
-    `${i.productName} ${i.rawName} ${i.store ?? ""}`.toLowerCase().includes(q)
+    `${i.productName} ${i.productNameHu ?? ""} ${i.rawName} ${i.store ?? ""}`.toLowerCase().includes(q)
   );
 };
 

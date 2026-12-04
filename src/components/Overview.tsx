@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useMoney } from "./useMoney";
+import { useT } from "./useT";
+import { categoryText, groupText } from "@/lib/i18n";
 import { groupOf, groups } from "@/lib/categories";
 import { allItems, spendingByCategory, toHuf } from "@/lib/spending";
 import { useBigPurchaseThreshold, useReceipts } from "@/lib/store";
@@ -13,6 +15,7 @@ export default function Overview() {
   const receipts = useReceipts();
   const threshold = useBigPurchaseThreshold();
   const { fmt, rates } = useMoney();
+  const { t, lang } = useT();
 
   const items = allItems(receipts);
   const byCategory = spendingByCategory(items, rates);
@@ -24,24 +27,23 @@ export default function Overview() {
     return (
       <div className="flex flex-col items-start gap-4 py-10">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Photograph your receipt.
+          {t.overview.heroTitle}
         </h1>
         <p className="max-w-2xl text-lg text-stone-600 dark:text-stone-400">
-          See where your money goes by category, and keep every warranty,
-          return and insurance claim ready.
+          {t.overview.heroText}
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
             href="/scan"
             className="rounded-full bg-emerald-600 px-6 py-3 font-medium text-white hover:bg-emerald-700"
           >
-            📷 Scan a receipt
+            📷 {t.overview.scan}
           </Link>
           <Link
             href="/scan?sample=1"
             className="rounded-full border border-stone-300 px-6 py-3 font-medium hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
           >
-            🧾 Try the sample receipt
+            🧾 {t.overview.sample}
           </Link>
         </div>
       </div>
@@ -53,18 +55,17 @@ export default function Overview() {
       <section className={card}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-sm text-stone-500">Total spent</p>
+            <p className="text-sm text-stone-500">{t.overview.totalSpent}</p>
             <p className="text-4xl font-bold tracking-tight">{fmt(totalHuf)}</p>
             <p className="mt-1 text-sm text-stone-500">
-              {items.length} items from {receipts.length} receipt
-              {receipts.length > 1 && "s"}
+              {t.overview.itemsFromReceipts(items.length, receipts.length)}
             </p>
           </div>
           <Link
             href="/scan"
             className="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
           >
-            📷 Scan a receipt
+            📷 {t.overview.scan}
           </Link>
         </div>
 
@@ -72,7 +73,7 @@ export default function Overview() {
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           {groups.map((g) => {
             const rows = byCategory.filter((x) => groupOf(x.category) === g.id);
-            const t = rows.reduce((s, x) => s + x.totalHuf, 0);
+            const sum = rows.reduce((s, x) => s + x.totalHuf, 0);
             const n = rows.reduce((s, x) => s + x.count, 0);
             return (
               <Link
@@ -81,12 +82,12 @@ export default function Overview() {
                 className="rounded-xl border border-stone-200 p-4 transition hover:border-emerald-500 dark:border-stone-700"
               >
                 <p className="text-sm text-stone-500">
-                  {g.emoji} {g.name}
+                  {g.emoji} {groupText(g, lang).name}
                 </p>
-                <p className="text-2xl font-bold">{fmt(t)}</p>
+                <p className="text-2xl font-bold">{fmt(sum)}</p>
                 <p className="text-xs text-stone-500">
-                  {n} item{n !== 1 && "s"}
-                  {totalHuf > 0 && ` · ${Math.round((t / totalHuf) * 100)}%`}
+                  {t.items(n)}
+                  {totalHuf > 0 && ` · ${Math.round((sum / totalHuf) * 100)}%`}
                 </p>
               </Link>
             );
@@ -95,12 +96,12 @@ export default function Overview() {
 
         {/* Stacked bar */}
         <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
-          {byCategory.map(({ category, totalHuf: t }) => (
+          {byCategory.map(({ category, totalHuf: amount }) => (
             <div
               key={category.slug}
-              title={`${category.name}: ${fmt(t)}`}
+              title={`${categoryText(category, lang).name}: ${fmt(amount)}`}
               style={{
-                width: `${(t / totalHuf) * 100}%`,
+                width: `${(amount / totalHuf) * 100}%`,
                 backgroundColor: category.color,
               }}
             />
@@ -108,7 +109,7 @@ export default function Overview() {
         </div>
 
         <ul className="mt-5 divide-y divide-stone-100 dark:divide-stone-800">
-          {byCategory.map(({ category, totalHuf: t, count }) => (
+          {byCategory.map(({ category, totalHuf: amount, count }) => (
             <li key={category.slug}>
               <Link
                 href={`/categories/${category.slug}`}
@@ -119,15 +120,15 @@ export default function Overview() {
                   style={{ backgroundColor: category.color }}
                 />
                 <span className="flex-1">
-                  {category.emoji} {category.name}
+                  {category.emoji} {categoryText(category, lang).name}
                   <span className="ml-2 text-xs text-stone-500">
-                    {count} item{count > 1 && "s"}
+                    {t.items(count)}
                   </span>
                 </span>
                 <span className="text-sm text-stone-500">
-                  {Math.round((t / totalHuf) * 100)}%
+                  {Math.round((amount / totalHuf) * 100)}%
                 </span>
-                <span className="w-28 text-right font-medium">{fmt(t)}</span>
+                <span className="w-28 text-right font-medium">{fmt(amount)}</span>
               </Link>
             </li>
           ))}
@@ -139,16 +140,14 @@ export default function Overview() {
         className="group rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-white shadow-md transition hover:shadow-lg"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-bold">💎 Big purchases</h2>
+          <h2 className="text-xl font-bold">💎 {t.nav.big}</h2>
           <span className="text-2xl font-bold">{fmt(bigHuf)}</span>
         </div>
         <p className="mt-1 text-emerald-50">
-          {big.length} item{big.length === 1 ? "" : "s"} from {fmt(threshold)}{" "}
-          upwards, across all categories, with receipts and guarantee dates
-          kept.
+          {t.overview.bigText(big.length, fmt(threshold))}
         </p>
         <span className="mt-3 inline-block text-sm font-medium underline-offset-4 group-hover:underline">
-          Open →
+          {t.overview.open}
         </span>
       </Link>
     </div>

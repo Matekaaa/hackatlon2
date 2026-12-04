@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ItemList from "./ItemList";
 import { useMoney } from "./useMoney";
+import { useT } from "./useT";
+import { categoryText, fmtDate, groupText, itemName, type Dict } from "@/lib/i18n";
 import { categoriesIn, getCategory, groups } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
 import {
@@ -18,7 +20,10 @@ import type { ParsedReceipt } from "@/lib/receipt";
 export default function Scanner() {
   const autoSample = useSearchParams().get("sample") === "1";
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // A known error code from /api/receipt (shown translated), plus any detail.
+  const [error, setError] = useState<{ code: string; detail?: string } | null>(
+    null,
+  );
   const [result, setResult] = useState<ParsedReceipt | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
   const receipts = useReceipts();
@@ -26,6 +31,7 @@ export default function Scanner() {
   const started = useRef(false);
   const threshold = useBigPurchaseThreshold();
   const { fmt, rates } = useMoney();
+  const { t, lang } = useT();
 
   async function send(body: FormData, previewUrl: string | null) {
     setLoading(true);
@@ -35,11 +41,14 @@ export default function Scanner() {
     try {
       const res = await fetch("/api/receipt", { method: "POST", body });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? `HTTP ${res.status}`);
+      if (!res.ok) {
+        setError({ code: json.code ?? "generic", detail: json.detail ?? json.error });
+        return;
+      }
       setResult(json);
       setSavedId(addReceipt(json).id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError({ code: "generic", detail: e instanceof Error ? e.message : String(e) });
     } finally {
       setLoading(false);
     }
@@ -82,7 +91,7 @@ export default function Scanner() {
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900">
           <span className="text-4xl">📷</span>
-          <span className="font-medium">Choose a photo or PDF</span>
+          <span className="font-medium">{t.scan.choose}</span>
           <input
             type="file"
             accept="image/*,application/pdf"
@@ -101,21 +110,24 @@ export default function Scanner() {
           className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
         >
           <span className="text-4xl">🧾</span>
-          <span className="font-medium">Use the sample receipt</span>
+          <span className="font-medium">{t.scan.sample}</span>
           <span className="text-xs text-stone-500">
-            Groceries, tech, sneakers, LEGO, dog food and a 2015 Tokaji
+            {t.scan.sampleHint}
           </span>
         </button>
       </div>
 
       {loading && (
         <p className="animate-pulse text-stone-600 dark:text-stone-400">
-          Reading the receipt…
+          {t.scan.reading}
         </p>
       )}
       {error && (
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
-          {error}
+          {t.errors[error.code as keyof Dict["errors"]] ?? t.errors.generic}
+          {error.code === "read_failed" || error.code === "generic"
+            ? error.detail && ` (${error.detail})`
+            : null}
         </p>
       )}
 
@@ -125,7 +137,7 @@ export default function Scanner() {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={preview}
-              alt="Receipt"
+              alt={t.scan.receiptAlt}
               className="w-full rounded-lg border border-stone-200 dark:border-stone-800"
             />
           )}
@@ -135,7 +147,7 @@ export default function Scanner() {
               <div className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="text-xl font-semibold">{result.store}</h2>
-                  <span className="text-sm text-stone-500">{result.date}</span>
+                  <span className="text-sm text-stone-500">{fmtDate(result.date, lang)}</span>
                 </div>
                 <div className="mt-2 text-3xl font-bold">
                   {fmt(result.total, result.currency)}
@@ -149,13 +161,13 @@ export default function Scanner() {
                     }`}
                   >
                     {result.sumMatches
-                      ? `✓ ${result.lines.length} lines add up to the total`
-                      : `⚠ Lines add up to ${fmt(result.linesSum, result.currency)}, not the total`}
+                      ? t.scan.sumOk(result.lines.length)
+                      : t.scan.sumOff(fmt(result.linesSum, result.currency))}
                   </span>
                   <span className="rounded-full bg-stone-100 px-2 py-1 text-stone-700 dark:bg-stone-800 dark:text-stone-300">
                     {result.source === "gemini"
-                      ? `Read live by ${result.model}`
-                      : "Mock: sample answer (no GEMINI_API_KEY set)"}
+                      ? t.scan.live(result.model ?? "Gemini")
+                      : t.scan.mock}
                   </span>
                 </div>
               </div>
@@ -164,7 +176,7 @@ export default function Scanner() {
                 <div key={g.id} className="flex flex-col gap-3">
                   <div className="flex items-baseline justify-between px-1">
                     <h2 className="text-lg font-semibold">
-                      {g.emoji} {g.name}
+                      {g.emoji} {groupText(g, lang).name}
                     </h2>
                     <span className="font-semibold">{fmt(totalHuf)}</span>
                   </div>
@@ -175,7 +187,7 @@ export default function Scanner() {
                     >
                       <h3 className="font-semibold">
                         <Link href={`/categories/${c.slug}`} className="hover:underline">
-                          {c.emoji} {c.name}
+                          {c.emoji} {categoryText(c, lang).name}
                         </Link>
                       </h3>
                       <div className="mt-2">
@@ -188,11 +200,10 @@ export default function Scanner() {
               {/* One place to fix Gemini's mistakes, after the result. */}
               <details className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
                 <summary className="cursor-pointer font-semibold">
-                  ✏️ Something in the wrong category? Edit categories
+                  {t.scan.editCategories}
                 </summary>
                 <p className="mt-1 text-sm text-stone-500">
-                  An item moves to Consumables or Valuables with its category,
-                  and its guarantee date follows.
+                  {t.scan.editCategoriesHint}
                 </p>
                 <ul className="mt-3 divide-y divide-stone-100 dark:divide-stone-800">
                   {items.map((l) => (
@@ -201,21 +212,21 @@ export default function Scanner() {
                       className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
                     >
                       <span>
-                        {getCategory(l.category)?.emoji} {l.productName}
+                        {getCategory(l.category)?.emoji} {itemName(l, lang)}
                       </span>
                       <select
                         value={l.category}
                         onChange={(e) =>
                           setLineCategory(saved!.id, l.index!, e.target.value)
                         }
-                        aria-label={`Category of ${l.productName}`}
+                        aria-label={t.item.categoryOf(itemName(l, lang))}
                         className="rounded-md border border-stone-200 bg-transparent px-2 py-1 text-sm dark:border-stone-700 dark:bg-stone-900"
                       >
                         {groups.map((g) => (
-                          <optgroup key={g.id} label={g.name}>
+                          <optgroup key={g.id} label={groupText(g, lang).name}>
                             {categoriesIn(g.id).map((o) => (
                               <option key={o.slug} value={o.slug}>
-                                {o.emoji} {o.name}
+                                {o.emoji} {categoryText(o, lang).name}
                               </option>
                             ))}
                           </optgroup>
@@ -229,7 +240,7 @@ export default function Scanner() {
                 href="/"
                 className="self-start rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
               >
-                See your spending overview →
+                {t.scan.seeOverview}
               </Link>
             </div>
           )}

@@ -12,7 +12,8 @@ import {
 // What Gemini returns.
 export type RawLine = {
   rawName: string;
-  productName: string;
+  productName: string; // English
+  productNameHu?: string; // Hungarian; missing on receipts saved before it existed
   quantity: number;
   unitPrice: number;
   lineTotal: number;
@@ -64,7 +65,13 @@ export const receiptJsonSchema = {
           },
           productName: {
             type: "string",
-            description: "Readable product name with brand, if known",
+            description:
+              "Readable product name in English, with brand, if known",
+          },
+          productNameHu: {
+            type: "string",
+            description:
+              "The same readable product name in Hungarian, with brand, if known",
           },
           quantity: { type: "number" },
           unitPrice: { type: "number" },
@@ -82,6 +89,7 @@ export const receiptJsonSchema = {
         required: [
           "rawName",
           "productName",
+          "productNameHu",
           "quantity",
           "unitPrice",
           "lineTotal",
@@ -95,6 +103,9 @@ export const receiptJsonSchema = {
 
 export const receiptPrompt = `You read shop receipts, mostly Hungarian.
 Return every purchased line, including discount lines (negative lineTotal).
+Write productName in English and productNameHu in Hungarian, both readable
+and unabbreviated, keeping brand names as they are (e.g. "TS TEJ 2,8% 1L" ->
+"Tesco milk 2.8% 1 l" / "Tesco tej 2,8% 1 l").
 Do not include subtotal, VAT, payment or change lines.
 Set category by product type, not price:
 ${categories.map((c) => `- ${c.slug}: ${c.hint}`).join("\n")}
@@ -174,17 +185,17 @@ export const sampleReceipt: RawReceipt = {
   currency: "HUF",
   total: 327165,
   lines: [
-    { rawName: "TS VERNARANCS 1KG", productName: "Tesco blood orange 1 kg", quantity: 1, unitPrice: 899, lineTotal: 899, category: "groceries" },
-    { rawName: "MIZO TEJFOL 20% 330G", productName: "Mizo sour cream 20% 330 g", quantity: 1, unitPrice: 649, lineTotal: 649, category: "groceries" },
-    { rawName: "TS TEJ 2,8% 1L", productName: "Tesco milk 2.8% 1 l", quantity: 1, unitPrice: 389, lineTotal: 389, category: "groceries" },
-    { rawName: "BARNA KENYER 500G", productName: "Brown bread 500 g", quantity: 1, unitPrice: 599, lineTotal: 599, category: "groceries" },
-    { rawName: "GOUDA SAJT 200G", productName: "Gouda cheese 200 g", quantity: 1, unitPrice: 1199, lineTotal: 1199, category: "groceries" },
-    { rawName: "USB-C KABEL 1M", productName: "USB-C cable 1 m", quantity: 1, unitPrice: 2990, lineTotal: 2990, category: "tech" },
-    { rawName: "TOKAJI ASZU 5P 2015 0,5L", productName: "Tokaji Aszú 5 puttonyos 2015, 0.5 l", quantity: 1, unitPrice: 34990, lineTotal: 34990, category: "collectibles" },
-    { rawName: "JBL TUNE FEJHALLGATO", productName: "JBL Tune headphones", quantity: 1, unitPrice: 24990, lineTotal: 24990, category: "tech" },
-    { rawName: "SAMSUNG 55 UHD TV", productName: "Samsung 55\" UHD TV", quantity: 1, unitPrice: 189990, lineTotal: 189990, category: "tech" },
-    { rawName: "NIKE AIR MAX 90 42", productName: "Nike Air Max 90, size 42", quantity: 1, unitPrice: 54990, lineTotal: 54990, category: "fashion" },
-    { rawName: "LEGO CITY 60380", productName: "LEGO City 60380", quantity: 1, unitPrice: 12990, lineTotal: 12990, category: "kids" },
-    { rawName: "PEDIGREE ADULT 2KG", productName: "Pedigree adult dog food 2 kg", quantity: 1, unitPrice: 2490, lineTotal: 2490, category: "pets" },
+    { rawName: "TS VERNARANCS 1KG", productName: "Tesco blood orange 1 kg", productNameHu: "Tesco vérnarancs 1 kg", quantity: 1, unitPrice: 899, lineTotal: 899, category: "groceries" },
+    { rawName: "MIZO TEJFOL 20% 330G", productName: "Mizo sour cream 20% 330 g", productNameHu: "Mizo tejföl 20% 330 g", quantity: 1, unitPrice: 649, lineTotal: 649, category: "groceries" },
+    { rawName: "TS TEJ 2,8% 1L", productName: "Tesco milk 2.8% 1 l", productNameHu: "Tesco tej 2,8% 1 l", quantity: 1, unitPrice: 389, lineTotal: 389, category: "groceries" },
+    { rawName: "BARNA KENYER 500G", productName: "Brown bread 500 g", productNameHu: "Barna kenyér 500 g", quantity: 1, unitPrice: 599, lineTotal: 599, category: "groceries" },
+    { rawName: "GOUDA SAJT 200G", productName: "Gouda cheese 200 g", productNameHu: "Gouda sajt 200 g", quantity: 1, unitPrice: 1199, lineTotal: 1199, category: "groceries" },
+    { rawName: "USB-C KABEL 1M", productName: "USB-C cable 1 m", productNameHu: "USB-C kábel 1 m", quantity: 1, unitPrice: 2990, lineTotal: 2990, category: "tech" },
+    { rawName: "TOKAJI ASZU 5P 2015 0,5L", productName: "Tokaji Aszú 5 puttonyos 2015, 0.5 l", productNameHu: "Tokaji Aszú 5 puttonyos 2015, 0,5 l", quantity: 1, unitPrice: 34990, lineTotal: 34990, category: "collectibles" },
+    { rawName: "JBL TUNE FEJHALLGATO", productName: "JBL Tune headphones", productNameHu: "JBL Tune fejhallgató", quantity: 1, unitPrice: 24990, lineTotal: 24990, category: "tech" },
+    { rawName: "SAMSUNG 55 UHD TV", productName: "Samsung 55\" UHD TV", productNameHu: "Samsung 55\" UHD tévé", quantity: 1, unitPrice: 189990, lineTotal: 189990, category: "tech" },
+    { rawName: "NIKE AIR MAX 90 42", productName: "Nike Air Max 90, size 42", productNameHu: "Nike Air Max 90, 42-es méret", quantity: 1, unitPrice: 54990, lineTotal: 54990, category: "fashion" },
+    { rawName: "LEGO CITY 60380", productName: "LEGO City 60380", productNameHu: "LEGO City 60380", quantity: 1, unitPrice: 12990, lineTotal: 12990, category: "kids" },
+    { rawName: "PEDIGREE ADULT 2KG", productName: "Pedigree adult dog food 2 kg", productNameHu: "Pedigree felnőtt kutyatáp 2 kg", quantity: 1, unitPrice: 2490, lineTotal: 2490, category: "pets" },
   ],
 };

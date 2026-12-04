@@ -1,5 +1,7 @@
 import CurrencySettings from "@/components/CurrencySettings";
 import DataSettings from "@/components/DataSettings";
+import LanguagePicker from "@/components/LanguagePicker";
+import T from "@/components/T";
 import ThemePicker from "@/components/ThemePicker";
 import ThresholdSetting from "@/components/ThresholdSetting";
 
@@ -9,36 +11,47 @@ const card =
 export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">Settings</h1>
+      <h1 className="text-3xl font-bold">
+        <T k="settings.title" />
+      </h1>
 
       <section className={card}>
-        <h2 className="font-semibold">💎 Big purchases</h2>
+        <h2 className="font-semibold">
+          <T k="settings.bigTitle" />
+        </h2>
         <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
-          Any item from this amount upwards shows up in Big purchases,
-          whatever its category.
+          <T k="settings.bigText" />
         </p>
         <ThresholdSetting />
       </section>
 
       <section className={card}>
-        <h2 className="font-semibold">💱 Currency</h2>
+        <h2 className="font-semibold">
+          <T k="settings.currencyTitle" />
+        </h2>
         <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
-          Amounts across the app are shown in this currency, converted with
-          live exchange rates.
+          <T k="settings.currencyText" />
         </p>
         <CurrencySettings />
       </section>
 
       <section className={card}>
-        <h2 className="font-semibold">🌓 Appearance</h2>
+        <h2 className="font-semibold">
+          <T k="settings.appearanceTitle" />
+        </h2>
         <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
-          Choose light, dark, or follow your device.
+          <T k="settings.appearanceText" />
         </p>
-        <ThemePicker />
+        <div className="flex flex-col items-start">
+          <ThemePicker />
+          <LanguagePicker />
+        </div>
       </section>
 
       <section className={card}>
-        <h2 className="font-semibold">🗂️ Your data</h2>
+        <h2 className="font-semibold">
+          <T k="settings.dataTitle" />
+        </h2>
         <DataSettings />
       </section>
     </div>

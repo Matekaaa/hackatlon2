@@ -11,6 +11,8 @@ import {
   useReceipts,
 } from "@/lib/store";
 import WarrantyNav from "./WarrantyNav";
+import { useT } from "./useT";
+import { categoryText, groupText } from "@/lib/i18n";
 
 function NavLink({
   href,
@@ -74,6 +76,7 @@ function Section({
 export default function Sidebar() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { t, lang } = useT();
   const counts = Object.groupBy(allItems(useReceipts()), (i) => i.category);
 
   return (
@@ -85,7 +88,7 @@ export default function Sidebar() {
         </Link>
         <button
           onClick={() => setOpen(true)}
-          aria-label="Open menu"
+          aria-label={t.nav.openMenu}
           className="rounded-lg px-2 py-1 text-xl hover:bg-stone-100 dark:hover:bg-stone-800"
         >
           ☰
@@ -110,7 +113,7 @@ export default function Sidebar() {
           </Link>
           <button
             onClick={close}
-            aria-label="Close menu"
+            aria-label={t.nav.closeMenu}
             className="rounded-lg px-2 text-xl md:hidden"
           >
             ✕
@@ -119,23 +122,23 @@ export default function Sidebar() {
 
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3">
           <NavLink href="/" onClick={close}>
-            🏠 Home
+            🏠 {t.nav.home}
           </NavLink>
           <NavLink href="/scan" onClick={close}>
-            📷 Scan a receipt
+            📷 {t.nav.scan}
           </NavLink>
           <NavLink href="/library" onClick={close}>
-            🔍 Search library
+            🔍 {t.nav.library}
           </NavLink>
           <NavLink href="/big-purchases" onClick={close} highlight>
-            💎 Big purchases
+            💎 {t.nav.big}
           </NavLink>
           <NavLink href="/library?f=starred" onClick={close}>
-            ⭐ Starred
+            ⭐ {t.nav.starred}
           </NavLink>
 
           {groups.map((g) => (
-            <Section key={g.id} id={g.id} title={g.name}>
+            <Section key={g.id} id={g.id} title={groupText(g, lang).name}>
               {categoriesIn(g.id).map((c) => (
                 <NavLink
                   key={c.slug}
@@ -143,9 +146,9 @@ export default function Sidebar() {
                   onClick={close}
                 >
                   <span>{c.emoji}</span>
-                  <span className="flex-1">{c.name}</span>
+                  <span className="flex-1">{categoryText(c, lang).name}</span>
                   <span
-                    title={`${counts[c.slug]?.length ?? 0} items`}
+                    title={t.items(counts[c.slug]?.length ?? 0)}
                     className={`rounded-full px-2 text-xs ${
                       counts[c.slug]
                         ? "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
@@ -159,17 +162,17 @@ export default function Sidebar() {
             </Section>
           ))}
 
-          <Section id="warranties" title="Warranties">
+          <Section id="warranties" title={t.nav.warranties}>
             <WarrantyNav onNavigate={close} />
           </Section>
         </nav>
 
         <div className="flex flex-col gap-1 border-t border-stone-200 px-3 py-3 dark:border-stone-800">
           <NavLink href="/settings" onClick={close}>
-            ⚙️ Settings
+            ⚙️ {t.nav.settings}
           </NavLink>
           <NavLink href="/login" onClick={close}>
-            👤 Log in
+            👤 {t.nav.login}
           </NavLink>
         </div>
       </aside>

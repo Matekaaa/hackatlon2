@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useMoney } from "./useMoney";
+import { useT } from "./useT";
+import { categoryText, fmtDate, itemName } from "@/lib/i18n";
 import { getCategory } from "@/lib/categories";
 import { itemKey, todayIso, toHuf, type Item } from "@/lib/spending";
 import { setLineExtraWarranty, toggleStar, useStarred } from "@/lib/store";
@@ -23,6 +25,7 @@ export default function ItemList({
 }) {
   const { fmt, rates } = useMoney();
   const starred = useStarred();
+  const { t, lang } = useT();
   return (
     <ul className="divide-y divide-stone-100 dark:divide-stone-800">
       {items.map((l, i) => {
@@ -35,14 +38,14 @@ export default function ItemList({
         const meta = [
           showCategory && c ? (
             <Link key="c" href={`/categories/${c.slug}`} className="hover:underline">
-              {c.emoji} {c.name}
+              {c.emoji} {categoryText(c, lang).name}
             </Link>
           ) : null,
-          l.store ? `${l.store}, ${l.date}` : null,
+          l.store ? `${l.store}, ${l.date ? fmtDate(l.date, lang) : ""}` : null,
           l.guaranteeEnds ? (
             l.guaranteeEnds < todayIso() ? (
               <span key="g" className="text-red-600 dark:text-red-400">
-                {guaranteeLabel(l)} expired {l.guaranteeEnds}
+                {t.item.typeExpired(guaranteeLabel(l), fmtDate(l.guaranteeEnds, lang))}
               </span>
             ) : (
               <span key="g">
@@ -51,7 +54,7 @@ export default function ItemList({
                   years={l.guaranteeYears}
                   detail={guaranteeDetail(l)}
                 />{" "}
-                until {l.guaranteeEnds}
+                {t.item.untilDate(fmtDate(l.guaranteeEnds, lang))}
               </span>
             )
           ) : null,
@@ -79,8 +82,8 @@ export default function ItemList({
                 <button
                   onClick={() => toggleStar(key)}
                   aria-pressed={isStarred}
-                  aria-label={isStarred ? "Unstar item" : "Star item"}
-                  title={isStarred ? "Unstar" : "Star"}
+                  aria-label={isStarred ? t.item.unstarItem : t.item.starItem}
+                  title={isStarred ? t.item.unstar : t.item.star}
                   className={`self-start text-lg leading-5 ${
                     isStarred
                       ? "text-amber-500"
@@ -92,10 +95,10 @@ export default function ItemList({
               )}
               <div>
                 <div className="font-medium">
-                  {l.productName}
+                  {itemName(l, lang)}
                   {threshold != null && toHuf(l, rates) >= threshold && (
                     <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs whitespace-nowrap text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">
-                      💎 Big purchase
+                      💎 {t.big.badge}
                     </span>
                   )}
                 </div>
