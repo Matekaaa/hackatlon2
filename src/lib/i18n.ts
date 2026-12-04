@@ -3,6 +3,7 @@
 // To add a text: add it to `en`, then TypeScript will ask for it in `hu`.
 
 import type { Category, GroupId } from "./categories";
+import type { GuaranteeType } from "./warranty";
 
 export type Lang = "en" | "hu";
 export const LANGS: Lang[] = ["en", "hu"];
@@ -49,8 +50,9 @@ const en = {
     sumOff: (sum: string) => `⚠ Lines add up to ${sum}, not the total`,
     live: (model: string) => `Read live by ${model}`,
     mock: "Mock: sample answer (no GEMINI_API_KEY set)",
-    wrongCategory:
-      "Wrong category? Pick another one under the item; it moves to the other group if needed.",
+    editTitle: "Something in the wrong category? Edit categories",
+    editText:
+      "An item moves to Consumables or Valuables with its category, and its guarantee date follows.",
     seeOverview: "See your spending overview →",
   },
   errors: {
@@ -84,8 +86,13 @@ const en = {
     badge: "Big purchase",
   },
   item: {
-    expired: (d: string) => `Guarantee expired ${d}`,
-    until: (d: string) => `Legal guarantee until ${d}`,
+    expired: (label: string, d: string) => `${label} expired ${d}`,
+    until: (d: string) => `until ${d}`,
+    paidFor: (name: string) => `Paid extended warranty for ${name}`,
+    inclPaid: (y: number) => `incl. +${y} ${s(y, "yr", "yrs")} paid warranty from the receipt`,
+    freeAsk: "Got a free extra warranty?",
+    freeLabel: "Free extra from the store or maker (not paid)",
+    none: "none",
     star: "Star",
     unstar: "Unstar",
     starItem: "Star item",
@@ -93,14 +100,16 @@ const en = {
     categoryOf: (name: string) => `Category of ${name}`,
   },
   category: {
-    guaranteeNote:
-      " Every item gets a 2-year legal guarantee date, with its receipt kept.",
+    mandatoryNote:
+      " Items from 10,000 Ft get the mandatory warranty (kötelező jótállás, 2 or 3 years), cheaper ones the 2-year legal guarantee, with the receipt kept.",
+    legalNote:
+      " Every item gets a 2-year legal guarantee (kellékszavatosság) date, with its receipt kept.",
     noItems: (name: string) => `No items in ${name} yet.`,
   },
   warranty: {
     title: (name: string) => `${name}: warranties`,
     intro:
-      "Items in this category with a 2-year legal guarantee: running ones first, then the ones that have expired.",
+      "Items in this category with a guarantee date: running ones first, then the ones that have expired.",
     none: (name: string) => `No ${name} items with a guarantee yet.`,
     seeAll: (name: string) => `See all ${name}`,
     under: (n: number) => `${n} ${s(n, "item", "items")} under guarantee`,
@@ -116,7 +125,28 @@ const en = {
     countTitle: (n: number, expired: boolean) =>
       `${n} ${expired ? "expired" : "under guarantee"}`,
     expiredOn: (d: string) => `Expired ${d}`,
-    untilShort: (d: string) => `Until ${d}`,
+    kindShort: (type?: GuaranteeType | null, years?: number | null) =>
+      type === "warranty"
+        ? `Warranty ${years} yrs`
+        : type === "extended"
+          ? `Extended ${years} yrs`
+          : "Legal guarantee",
+    untilLower: (d: string) => `until ${d}`,
+  },
+  guarantee: {
+    generic: "Guarantee",
+    years: (n: number) => `${n} ${s(n, "yr", "yrs")}`,
+    barExpired: "expired",
+    daysLeft: (n: number) => `${n} ${s(n, "day", "days")} left`,
+    monthsLeft: (n: number) => `${n} ${s(n, "month", "months")} left`,
+    barLabel: "Guarantee time used",
+    barTitle: (pct: number, left: string) => `${pct}% of the guarantee used, ${left}`,
+    typesTitle: "Guarantee types in Hungary",
+    here: (n: number) => `${n} here`,
+    typesNote:
+      "A paid warranty bought at the till is read from the receipt and counted automatically. Only a free extra from the store or the manufacturer is entered by hand, with “Got a free extra warranty?” on the item.",
+    productNote:
+      "Product guarantee (termékszavatosság) against the manufacturer also lasts 2 years, from when it put the product on the market.",
   },
   settings: {
     title: "Settings",
@@ -196,8 +226,9 @@ const hu: Dict = {
     sumOff: (sum) => `⚠ A sorok összege ${sum}, nem egyezik a végösszeggel`,
     live: (model) => `Élőben olvasta: ${model}`,
     mock: "Minta: előre megadott válasz (nincs GEMINI_API_KEY)",
-    wrongCategory:
-      "Rossz a kategória? Válassz másikat a tétel alatt; ha kell, átkerül a másik csoportba.",
+    editTitle: "Rossz kategóriában van valami? Kategóriák szerkesztése",
+    editText:
+      "A tétel a kategóriájával együtt átkerül a Fogyasztási cikkek vagy az Értéktárgyak közé, és a garanciadátuma is követi.",
     seeOverview: "Költések áttekintése →",
   },
   errors: {
@@ -231,8 +262,13 @@ const hu: Dict = {
     badge: "Nagy vásárlás",
   },
   item: {
-    expired: (d) => `Szavatosság lejárt: ${d}`,
-    until: (d) => `Szavatosság eddig: ${d}`,
+    expired: (label, d) => `${label} lejárt: ${d}`,
+    until: (d) => `eddig: ${d}`,
+    paidFor: (name) => `Fizetős kiterjesztett jótállás ehhez: ${name}`,
+    inclPaid: (y) => `benne +${y} év fizetős jótállás a blokkról`,
+    freeAsk: "Kaptál ingyenes extra garanciát?",
+    freeLabel: "Ingyenes extra a bolttól vagy a gyártótól (nem fizetős)",
+    none: "nincs",
     star: "Csillagozás",
     unstar: "Csillag levétele",
     starItem: "Tétel csillagozása",
@@ -240,14 +276,16 @@ const hu: Dict = {
     categoryOf: (name) => `${name} kategóriája`,
   },
   category: {
-    guaranteeNote:
-      " Minden tétel 2 éves szavatossági dátumot kap, a blokkja megmarad.",
+    mandatoryNote:
+      " A 10 000 Ft feletti tételek kötelező jótállást kapnak (2 vagy 3 év), az olcsóbbak 2 év kellékszavatosságot, a blokk megőrzésével.",
+    legalNote:
+      " Minden tétel 2 éves kellékszavatossági dátumot kap, a blokk megőrzésével.",
     noItems: (name) => `Még nincs tétel itt: ${name}.`,
   },
   warranty: {
     title: (name) => `${name}: garanciák`,
     intro:
-      "A kategória 2 éves szavatosságú tételei: előbb az érvényesek, aztán a lejártak.",
+      "A kategória garanciadátummal rendelkező tételei: előbb az érvényesek, aztán a lejártak.",
     none: (name) => `Még nincs szavatossággal rendelkező tétel itt: ${name}.`,
     seeAll: (name) => `${name}: minden tétel`,
     under: (n) => `${n} tétel szavatossággal`,
@@ -262,7 +300,28 @@ const hu: Dict = {
     noMatch: "Nincs ilyen termék",
     countTitle: (n, expired) => `${n} ${expired ? "lejárt" : "szavatossággal"}`,
     expiredOn: (d) => `Lejárt: ${d}`,
-    untilShort: (d) => `Eddig: ${d}`,
+    kindShort: (type, years) =>
+      type === "warranty"
+        ? `Jótállás ${years} év`
+        : type === "extended"
+          ? `Kiterjesztett ${years} év`
+          : "Kellékszavatosság",
+    untilLower: (d) => `eddig: ${d}`,
+  },
+  guarantee: {
+    generic: "Garancia",
+    years: (n) => `${n} év`,
+    barExpired: "lejárt",
+    daysLeft: (n) => `még ${n} nap`,
+    monthsLeft: (n) => `még ${n} hónap`,
+    barLabel: "Eltelt garanciaidő",
+    barTitle: (pct, left) => `A garanciaidő ${pct}%-a eltelt, ${left}`,
+    typesTitle: "Garanciatípusok Magyarországon",
+    here: (n) => `${n} itt`,
+    typesNote:
+      "A kasszánál vásárolt fizetős jótállást a blokkról olvassuk be és automatikusan beszámítjuk. Csak a bolttól vagy gyártótól kapott ingyenes extrát kell kézzel megadni a tételnél, a „Kaptál ingyenes extra garanciát?” résznél.",
+    productNote:
+      "A gyártóval szembeni termékszavatosság szintén 2 évig tart, attól számítva, hogy a gyártó forgalomba hozta a terméket.",
   },
   settings: {
     title: "Beállítások",

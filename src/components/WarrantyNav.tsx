@@ -117,7 +117,8 @@ export default function WarrantyNav({
                               </span>
                             ) : (
                               <span className="text-stone-500">
-                                {t.warranty.untilShort(fmtDate(i.guaranteeEnds, lang))}
+                                {t.warranty.kindShort(i.guaranteeType, i.guaranteeYears)}{" "}
+                                · {t.warranty.untilLower(fmtDate(i.guaranteeEnds, lang))}
                               </span>
                             )}
                           </Link>
