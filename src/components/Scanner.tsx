@@ -10,7 +10,7 @@ import { categoryText, fmtDate, groupText, itemName, type Dict } from "@/lib/i18
 import { categoriesIn, getCategory, groups } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
 import { addReceipt, useReceipts } from "@/lib/store";
-import { addDraftLine, removeDraftLine, setDraftCategory } from "@/lib/draft";
+import { removeDraftLine, setDraftCategory } from "@/lib/draft";
 import type { ParsedReceipt } from "@/lib/receipt";
 
 export default function Scanner() {
@@ -313,8 +313,8 @@ function CategorySelect({
   );
 }
 
-// The review step: every line can be recategorised or removed, items can be
-// added by hand, and then the whole receipt is added or rejected.
+// The review step: every line can be recategorised or removed, then the
+// whole receipt is added or rejected.
 function ReviewEditor({
   receipt,
   onChange,
@@ -328,32 +328,6 @@ function ReviewEditor({
 }) {
   const { t, lang } = useT();
   const { fmt } = useMoney();
-  const [name, setName] = useState("");
-  const [price, setPrice] = useState("");
-  const [qty, setQty] = useState("1");
-  const [category, setCategory] = useState("groceries");
-  const priceNum = Number(price.replace(",", "."));
-  const qtyNum = Number(qty.replace(",", "."));
-  const canAdd = name.trim() !== "" && priceNum > 0 && qtyNum > 0;
-
-  function add() {
-    if (!canAdd) return;
-    onChange(
-      addDraftLine(receipt, {
-        name: name.trim(),
-        price: priceNum,
-        quantity: qtyNum,
-        category,
-      }),
-    );
-    setName("");
-    setPrice("");
-    setQty("1");
-  }
-
-  const input =
-    "rounded-md border border-stone-200 bg-transparent px-2 py-1 text-sm dark:border-stone-700";
-
   return (
     <div className="flex flex-col gap-4 rounded-2xl border-2 border-emerald-500 bg-white p-5 dark:bg-stone-900">
       <div>
@@ -376,17 +350,10 @@ function ReviewEditor({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">
                     {getCategory(l.category)?.emoji} {itemName(l, lang)}
-                    {l.manual && (
-                      <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-xs text-sky-900 dark:bg-sky-900/40 dark:text-sky-100">
-                        {t.scan.manual}
-                      </span>
-                    )}
                   </span>
-                  {!l.manual && (
-                    <span className="block truncate font-mono text-xs text-stone-500">
-                      {l.rawName}
-                    </span>
-                  )}
+                  <span className="block truncate font-mono text-xs text-stone-500">
+                    {l.rawName}
+                  </span>
                 </span>
                 <span className="shrink-0 tabular-nums">
                   {fmt(l.lineTotal, receipt.currency)}
@@ -410,52 +377,6 @@ function ReviewEditor({
           </ul>
         )}
       </div>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          add();
-        }}
-        className="flex flex-col gap-2 rounded-xl bg-stone-50 p-3 dark:bg-stone-950"
-      >
-        <h3 className="text-sm font-semibold">➕ {t.scan.addTitle}</h3>
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t.scan.itemName}
-            aria-label={t.scan.itemName}
-            className={`${input} min-w-40 flex-1`}
-          />
-          <input
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            placeholder={`${t.scan.price} (${receipt.currency})`}
-            aria-label={t.scan.price}
-            inputMode="decimal"
-            className={`${input} w-32`}
-          />
-          <input
-            value={qty}
-            onChange={(e) => setQty(e.target.value)}
-            aria-label={t.scan.qty}
-            inputMode="decimal"
-            className={`${input} w-16`}
-          />
-          <CategorySelect
-            value={category}
-            onChange={setCategory}
-            label={t.scan.addTitle}
-          />
-          <button
-            type="submit"
-            disabled={!canAdd}
-            className="rounded-full bg-stone-800 px-4 py-1.5 text-sm font-medium text-white disabled:opacity-40 dark:bg-stone-200 dark:text-stone-900"
-          >
-            {t.scan.add}
-          </button>
-        </div>
-      </form>
 
       <div className="flex flex-wrap gap-3">
         <button

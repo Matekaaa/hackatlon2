@@ -1,4 +1,4 @@
-// Edits to a scanned receipt before the user adds it. Pure functions: each
+// Edits to a receipt (during review, or deleting a saved item). Pure functions: each
 // returns a new receipt, with the sum check and guarantee dates recomputed.
 
 import type { ParsedReceipt, ReceiptLine } from "./receipt";
@@ -14,7 +14,7 @@ function withGuarantee(l: ReceiptLine, r: ParsedReceipt): ReceiptLine {
   };
 }
 
-function finish(r: ParsedReceipt, lines: ReceiptLine[]): ParsedReceipt {
+function finish<R extends ParsedReceipt>(r: R, lines: ReceiptLine[]): R {
   const linesSum = lines.reduce((s, l) => s + l.lineTotal, 0);
   return {
     ...r,
@@ -36,7 +36,7 @@ export function setDraftCategory(r: ParsedReceipt, index: number, slug: string) 
   );
 }
 
-export function removeDraftLine(r: ParsedReceipt, index: number) {
+export function removeDraftLine<R extends ParsedReceipt>(r: R, index: number): R {
   const removed = r.lines[index];
   const lines = r.lines
     .map((l, i): ReceiptLine => {
@@ -56,25 +56,4 @@ export function removeDraftLine(r: ParsedReceipt, index: number) {
         : l,
     );
   return finish(r, lines);
-}
-
-export function addDraftLine(
-  r: ParsedReceipt,
-  item: { name: string; price: number; quantity: number; category: string },
-) {
-  const line: ReceiptLine = withGuarantee(
-    {
-      rawName: item.name,
-      productName: item.name,
-      productNameHu: item.name,
-      quantity: item.quantity,
-      unitPrice: item.price,
-      lineTotal: Math.round(item.price * item.quantity * 100) / 100,
-      category: item.category,
-      guaranteeEnds: null,
-      manual: true,
-    },
-    r,
-  );
-  return finish(r, [...r.lines, line]);
 }

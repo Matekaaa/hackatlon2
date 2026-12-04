@@ -6,6 +6,7 @@ import type { Lang } from "./i18n";
 import { currentSlug } from "./categories";
 import { receiptId, type ParsedReceipt } from "./receipt";
 import { guaranteeFor } from "./warranty";
+import { removeDraftLine } from "./draft";
 
 // Small localStorage-backed stores: the app works from these. Every uploaded
 // receipt is also kept, with its original file, in the server database
@@ -132,6 +133,43 @@ export function setLineExtraWarranty(
     ),
   );
 }
+// The user deletes one item from a saved receipt. Later lines move up one
+// place, so their star keys (receiptId#index) move with them. Deleting the
+// last item deletes the receipt. The server copy is updated to match.
+export function deleteLine(receiptId: string, index: number) {
+  const all = receiptStore.get();
+  const r = all.find((x) => x.id === receiptId);
+  if (!r || !r.lines[index]) return;
+  const next = removeDraftLine(r, index);
+  const empty = next.lines.length === 0;
+  receiptStore.set(
+    empty ? all.filter((x) => x.id !== receiptId) : all.map((x) => (x.id === receiptId ? next : x)),
+  );
+
+  const prefix = `${receiptId}#`;
+  const shift = (keys: string[]) =>
+    keys.flatMap((k) => {
+      if (!k.startsWith(prefix)) return [k];
+      const i = Number(k.slice(prefix.length));
+      if (i === index) return [];
+      return [i > index ? `${prefix}${i - 1}` : k];
+    });
+  starredStore.set(shift(starredStore.get()));
+  unstarredStore.set(shift(unstarredStore.get()));
+
+  const url = `/api/receipts/${encodeURIComponent(receiptId)}`;
+  fetch(
+    url,
+    empty
+      ? { method: "DELETE" }
+      : {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(next),
+        },
+  ).catch(() => {});
+}
+
 export function clearReceipts() {
   receiptStore.set([]);
   starredStore.set([]);
