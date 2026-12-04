@@ -118,7 +118,7 @@ export default function LibrarySearch() {
               <h2 className="font-semibold">
                 {g.emoji} {groupText(g, lang).name}{" "}
                 <span className="font-normal text-stone-500">
-                  · {t.items(g.items.length)}
+                  · {t.itemsShort(g.items.length)}
                 </span>
               </h2>
               <span className="text-xl font-bold">

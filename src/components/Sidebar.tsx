@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { categoriesIn, groups } from "@/lib/categories";
+import { capCount } from "@/lib/format";
 import { allItems } from "@/lib/spending";
 import {
   toggleSection,
@@ -138,8 +139,11 @@ export default function Sidebar() {
             <span>⭐</span>
             <span className="flex-1">{t.nav.starred}</span>
             {starredCount > 0 && (
-              <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
-                {starredCount}
+              <span
+                title={t.items(starredCount)}
+                className="shrink-0 rounded-full bg-amber-100 px-2 text-xs whitespace-nowrap text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"
+              >
+                {capCount(starredCount)}
               </span>
             )}
           </NavLink>
@@ -156,13 +160,13 @@ export default function Sidebar() {
                   <span className="flex-1">{categoryText(c, lang).name}</span>
                   <span
                     title={t.items(counts[c.slug]?.length ?? 0)}
-                    className={`rounded-full px-2 text-xs ${
+                    className={`shrink-0 rounded-full px-2 text-xs whitespace-nowrap ${
                       counts[c.slug]
                         ? "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
                         : "text-stone-400 dark:text-stone-600"
                     }`}
                   >
-                    {counts[c.slug]?.length ?? 0}
+                    {capCount(counts[c.slug]?.length ?? 0)}
                   </span>
                 </NavLink>
               ))}

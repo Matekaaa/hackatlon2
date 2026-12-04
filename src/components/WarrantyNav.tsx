@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { allItems, matchesQuery, warrantyByCategory } from "@/lib/spending";
+import { capCount } from "@/lib/format";
 import { useReceipts } from "@/lib/store";
 import { categoryText, fmtDate, itemName } from "@/lib/i18n";
 import { useT } from "./useT";
@@ -91,9 +92,9 @@ export default function WarrantyNav({
                       <span className="flex-1">{categoryText(c, lang).name}</span>
                       <span
                         title={t.warranty.countTitle(matches.length, st.expired)}
-                        className="rounded-full bg-stone-100 px-2 text-xs text-stone-600 dark:bg-stone-800 dark:text-stone-300"
+                        className="shrink-0 rounded-full bg-stone-100 px-2 text-xs whitespace-nowrap text-stone-600 dark:bg-stone-800 dark:text-stone-300"
                       >
-                        {matches.length}
+                        {capCount(matches.length)}
                       </span>
                     </Link>
                   </div>
