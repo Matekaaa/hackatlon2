@@ -3,25 +3,16 @@ import path from "node:path";
 import { GoogleGenAI } from "@google/genai";
 import {
   finishReceipt,
-  receiptId,
   receiptJsonSchema,
   receiptPrompt,
   sampleReceipt,
   type ParsedReceipt,
   type RawReceipt,
 } from "@/lib/receipt";
-import { saveReceipt } from "@/lib/db";
 
-// Keep every scanned receipt, with its original file, in the database.
-// A failed save (e.g. a read-only disk) is logged and never blocks the scan.
-function saved(r: ParsedReceipt, file: { data: Buffer; type: string } | null) {
-  try {
-    saveReceipt(receiptId(r), r, file);
-  } catch (err) {
-    console.error("Saving the receipt to the database failed", err);
-  }
-  return Response.json(r);
-}
+// Scanning only reads the receipt. Nothing is saved until the user presses
+// "Add receipt" on the review screen (POST /api/receipts).
+const reply = (r: ParsedReceipt) => Response.json(r);
 
 const samplePath = () => path.join(process.cwd(), "public", "sample-receipt.png");
 
@@ -44,10 +35,7 @@ export async function POST(request: Request) {
     // No key: return the known answer for the sample, marked as a mock.
     data = await readFile(samplePath());
     if (!apiKey) {
-      return saved(finishReceipt(sampleReceipt, "mock"), {
-        data,
-        type: "image/png",
-      });
+      return reply(finishReceipt(sampleReceipt, "mock"));
     }
     mimeType = "image/png";
   } else {
@@ -101,7 +89,7 @@ export async function POST(request: Request) {
       },
     });
     const raw = JSON.parse(response.text ?? "") as RawReceipt;
-    return saved(finishReceipt(raw, "gemini", MODEL), { data, type: mimeType });
+    return reply(finishReceipt(raw, "gemini", MODEL));
   } catch (err) {
     console.error("Gemini receipt read failed", err);
     const message = err instanceof Error ? err.message : String(err);
