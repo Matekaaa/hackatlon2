@@ -174,18 +174,22 @@ export default function Scanner() {
       )}
 
       {(result || (loading && preview)) && (
-        <div className="grid gap-6 md:grid-cols-[220px_1fr]">
+        // Only a photo gets the narrow left column; a PDF (no preview) uses
+        // the full width. minmax(0, 1fr) lets long names shrink, not overflow.
+        <div
+          className={`grid gap-6 ${preview ? "md:grid-cols-[220px_minmax(0,1fr)]" : ""}`}
+        >
           {preview && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={preview}
               alt={t.scan.receiptAlt}
-              className="w-full rounded-lg border border-stone-200 dark:border-stone-800"
+              className="mx-auto w-full max-w-xs rounded-lg border border-stone-200 md:sticky md:top-6 md:max-w-none md:self-start dark:border-stone-800"
             />
           )}
 
           {result && (
-            <div className="flex flex-col gap-4">
+            <div className="flex min-w-0 flex-col gap-4">
               <div className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="text-xl font-semibold">{result.store}</h2>
@@ -278,7 +282,7 @@ export default function Scanner() {
 }
 
 const selectClass =
-  "rounded-md border border-stone-200 bg-transparent px-2 py-1 text-sm dark:border-stone-700 dark:bg-stone-900";
+  "w-full min-w-0 rounded-md border border-stone-200 bg-transparent px-2 py-1.5 text-sm dark:border-stone-700 dark:bg-stone-900";
 
 function CategorySelect({
   value,
@@ -345,17 +349,22 @@ function ReviewEditor({
             {receipt.lines.map((l, i) => (
               <li
                 key={`${i}-${l.rawName}`}
-                className="flex flex-wrap items-center gap-2 py-2 text-sm"
+                // Phone: name and price, then category and delete below.
+                // Wider: one row with name, price, category, delete.
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto_minmax(10rem,14rem)_auto]"
               >
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate">
+                <span className="min-w-0">
+                  <span className="block font-medium break-words">
                     {getCategory(l.category)?.emoji} {itemName(l, lang)}
                   </span>
-                  <span className="block truncate font-mono text-xs text-stone-500">
+                  <span
+                    title={l.rawName}
+                    className="block truncate font-mono text-xs text-stone-500"
+                  >
                     {l.rawName}
                   </span>
                 </span>
-                <span className="shrink-0 tabular-nums">
+                <span className="text-right whitespace-nowrap tabular-nums">
                   {fmt(l.lineTotal, receipt.currency)}
                 </span>
                 <CategorySelect
@@ -368,7 +377,7 @@ function ReviewEditor({
                   onClick={() => onChange(removeDraftLine(receipt, i))}
                   aria-label={t.scan.removeLabel(itemName(l, lang))}
                   title={t.scan.remove}
-                  className="rounded-md px-2 py-1 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
+                  className="justify-self-end rounded-md px-2 py-1 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
                 >
                   🗑️
                 </button>
