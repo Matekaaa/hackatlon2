@@ -37,7 +37,6 @@ export type ReceiptLine = RawLine & {
   extraWarranty?: ExtraWarranty | null; // paid on the receipt or added by hand
   coversLine?: number; // on a paid warranty line: index of the product it covers
   edited?: boolean; // the user changed the category
-  manual?: boolean; // added by hand during review, not read from the receipt
 };
 
 export type ParsedReceipt = Omit<RawReceipt, "lines"> & {

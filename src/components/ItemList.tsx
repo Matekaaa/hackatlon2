@@ -7,7 +7,7 @@ import { useT } from "./useT";
 import { categoryText, fmtDate, itemName } from "@/lib/i18n";
 import { getCategory } from "@/lib/categories";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
-import { setLineExtraWarranty } from "@/lib/store";
+import { deleteLine, setLineExtraWarranty } from "@/lib/store";
 import { useStars } from "./useStars";
 import { guaranteeDetail, guaranteeLabel } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
@@ -27,6 +27,7 @@ export default function ItemList({
   const { isStarred, isAuto, toggle } = useStars();
   const { t, lang } = useT();
   const [open, setOpen] = useState<string[]>([]);
+  const [confirming, setConfirming] = useState<string | null>(null);
   return (
     <ul className="divide-y divide-stone-100 dark:divide-stone-800">
       {items.map((l, i) => {
@@ -150,12 +151,43 @@ export default function ItemList({
                   <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={todayIso()} />
                 )}
                 {l.receiptId != null && (
-                  <Link
-                    href={`/receipts/${encodeURIComponent(l.receiptId)}`}
-                    className="self-start font-medium text-emerald-700 hover:underline dark:text-emerald-400"
-                  >
-                    🧾 {t.item.viewReceipt}
-                  </Link>
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                    <Link
+                      href={`/receipts/${encodeURIComponent(l.receiptId)}`}
+                      className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                    >
+                      🧾 {t.item.viewReceipt}
+                    </Link>
+                    {confirming === key ? (
+                      <span className="flex items-center gap-2">
+                        <span>{t.item.deleteAsk}</span>
+                        <button
+                          onClick={() => {
+                            deleteLine(l.receiptId!, l.index!);
+                            setConfirming(null);
+                            // Later items move up one place; close them all.
+                            setOpen([]);
+                          }}
+                          className="rounded-full bg-red-600 px-3 py-1 font-medium text-white hover:bg-red-700"
+                        >
+                          {t.item.deleteYes}
+                        </button>
+                        <button
+                          onClick={() => setConfirming(null)}
+                          className="rounded-full border border-stone-300 px-3 py-1 hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-700"
+                        >
+                          {t.item.deleteNo}
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => setConfirming(key)}
+                        className="rounded-full px-2 py-1 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
+                      >
+                        {t.item.delete}
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             )}

@@ -107,6 +107,17 @@ export function getReceiptFile(id: string) {
   return row?.file && row.file_type ? { data: row.file, type: row.file_type } : null;
 }
 
+// Replace the parsed data of a saved receipt, keeping its file.
+export function updateReceiptData(id: string, r: ParsedReceipt) {
+  open()
+    .prepare("UPDATE receipts SET data = ?, total = ? WHERE id = ?")
+    .run(JSON.stringify(r), r.total, id);
+}
+
+export function deleteReceipt(id: string) {
+  open().prepare("DELETE FROM receipts WHERE id = ?").run(id);
+}
+
 export function deleteAllReceipts() {
   open().exec("DELETE FROM receipts");
 }
