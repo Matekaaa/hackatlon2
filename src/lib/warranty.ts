@@ -31,7 +31,7 @@ export type GuaranteeType = "warranty" | "legal" | "extended";
 // Extra years on top of the statutory guarantee, stored on the product line.
 export type ExtraWarranty = {
   years: number;
-  source: "receipt" | "manual"; // paid line on the receipt, or typed in
+  source: "receipt" | "manual"; // paid line on the receipt, or a free extra typed in
   price?: number; // what the paid warranty line cost
 };
 
@@ -144,7 +144,7 @@ export function guaranteeDetail(g: {
   const from =
     g.extraWarranty?.source === "receipt"
       ? "paid, on the receipt"
-      : "from the store or manufacturer";
+      : "free, from the store or manufacturer";
   return `${base} yrs legal (jótállás or szavatosság) + ${extra} yrs extra, ${from}`;
 }
 

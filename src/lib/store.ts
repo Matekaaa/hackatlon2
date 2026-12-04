@@ -45,13 +45,18 @@ export function addReceipt(r: ParsedReceipt): SavedReceipt {
   const old = all.find((x) => x.id === id);
   const lines = r.lines.map((l) => {
     const prev = old?.lines.find((o) => o.edited && o.rawName === l.rawName);
-    // An extra warranty typed in by hand survives a rescan too.
+    // A free extra typed in by hand survives a rescan too, unless the new
+    // scan found a paid one for this product (never count both).
     const manual = old?.lines.find(
       (o) => o.rawName === l.rawName && o.extraWarranty?.source === "manual",
     )?.extraWarranty;
     const next = prev ? { ...l, category: prev.category, edited: true } : l;
-    return prev || manual
-      ? withGuarantee({ ...next, extraWarranty: manual ?? next.extraWarranty }, r)
+    const keepManual = manual && !next.extraWarranty;
+    return prev || keepManual
+      ? withGuarantee(
+          { ...next, extraWarranty: keepManual ? manual : next.extraWarranty },
+          r,
+        )
       : l;
   });
   const saved = { ...r, lines, id, savedAt: new Date().toISOString() };
@@ -78,7 +83,7 @@ export function setLineCategory(receiptId: string, index: number, slug: string) 
         : {
             ...r,
             lines: r.lines.map((l, i) =>
-              i !== index
+              i !== index || l.extraWarranty?.source === "receipt"
                 ? l
                 : withGuarantee({ ...l, category: slug, edited: true }, r),
             ),
@@ -86,8 +91,9 @@ export function setLineCategory(receiptId: string, index: number, slug: string) 
     ),
   );
 }
-// The user sets extra warranty years by hand (a free store or manufacturer
-// extra, or a paid one the receipt did not show). 0 removes it.
+// The user sets free extra warranty years by hand (from the store or the
+// manufacturer). 0 removes it. A paid warranty found on the receipt is never
+// overwritten, so it cannot be counted twice.
 export function setLineExtraWarranty(
   receiptId: string,
   index: number,
@@ -100,7 +106,7 @@ export function setLineExtraWarranty(
         : {
             ...r,
             lines: r.lines.map((l, i) =>
-              i !== index
+              i !== index || l.extraWarranty?.source === "receipt"
                 ? l
                 : withGuarantee(
                     {

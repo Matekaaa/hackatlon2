@@ -82,8 +82,10 @@ export default function WarrantyItems({
           ))}
         </ul>
         <p className="mt-2 text-xs text-stone-500">
-          Got a free extra year from the store or the manufacturer? Set it
-          with “Extra warranty” on the item.
+          A paid warranty bought at the till is read from the receipt and
+          counted automatically. Only a free extra from the store or the
+          manufacturer is entered by hand, with “Got a free extra warranty?”
+          on the item.
         </p>
         <p className="mt-1 text-xs text-stone-500">
           Product guarantee (termékszavatosság) against the manufacturer also
