@@ -135,7 +135,7 @@ export default function Sidebar() {
             ))}
           </Section>
 
-          <Section id="warranty-categories" title="Warranty categories">
+          <Section id="warranties" title="Warranties">
             <WarrantyNav onNavigate={close} />
           </Section>
         </nav>
