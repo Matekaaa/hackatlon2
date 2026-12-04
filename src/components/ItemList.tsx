@@ -6,26 +6,27 @@ import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { categoryText, fmtDate, itemName } from "@/lib/i18n";
 import { getCategory } from "@/lib/categories";
-import { itemKey, todayIso, toHuf, type Item } from "@/lib/spending";
-import { setLineExtraWarranty, toggleStar, useStarred } from "@/lib/store";
+import { itemKey, todayIso, type Item } from "@/lib/spending";
+import { setLineExtraWarranty } from "@/lib/store";
+import { useStars } from "./useStars";
 import { guaranteeDetail, guaranteeLabel } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
 import GuaranteeBar from "./GuaranteeBar";
 
+// Each row shows only the star, name and price. Clicking it opens the rest:
+// receipt text, category, store and date, guarantee, and a link to the
+// saved receipt it came from.
 export default function ItemList({
   items,
-  showCategory,
-  threshold,
   editWarranty,
 }: {
   items: Item[];
-  showCategory?: boolean;
-  threshold?: number; // HUF; marks items at or above it
   editWarranty?: boolean; // lets the user add extra warranty years
 }) {
-  const { fmt, rates } = useMoney();
-  const starred = useStarred();
+  const { fmt } = useMoney();
+  const { isStarred, isAuto, toggle } = useStars();
   const { t, lang } = useT();
+  const [open, setOpen] = useState<string[]>([]);
   return (
     <ul className="divide-y divide-stone-100 dark:divide-stone-800">
       {items.map((l, i) => {
@@ -33,15 +34,19 @@ export default function ItemList({
         const key =
           l.receiptId != null && l.index != null
             ? itemKey(l.receiptId, l.index)
-            : null;
-        const isStarred = key != null && starred.includes(key);
+            : `row-${i}`;
+        const starred = isStarred(l);
+        const expanded = open.includes(key);
         const meta = [
-          showCategory && c ? (
+          c ? (
             <Link key="c" href={`/categories/${c.slug}`} className="hover:underline">
               {c.emoji} {categoryText(c, lang).name}
             </Link>
           ) : null,
           l.store ? `${l.store}, ${l.date ? fmtDate(l.date, lang) : ""}` : null,
+          starred && isAuto(l) ? t.item.autoStarred : null,
+        ].filter(Boolean);
+        const guarantee = [
           l.guaranteeEnds ? (
             l.guaranteeEnds < todayIso() ? (
               <span key="g" className="text-red-600 dark:text-red-400">
@@ -67,7 +72,7 @@ export default function ItemList({
             <span key="p" className="text-violet-700 dark:text-violet-300">
               {t.item.inclPaid(l.extraWarranty.years)}
             </span>
-          ) : editWarranty && key && l.coversLine == null && (l.guaranteeEnds || c?.durable) ? (
+          ) : editWarranty && l.receiptId != null && l.coversLine == null && (l.guaranteeEnds || c?.durable) ? (
             <FreeExtra
               key="e"
               years={l.extraWarranty?.years ?? 0}
@@ -76,39 +81,64 @@ export default function ItemList({
           ) : null,
         ].filter(Boolean);
         return (
-          <li key={key ?? i} className="flex justify-between gap-4 py-2 text-sm">
-            <div className="flex gap-2">
-              {key && (
+          <li key={key} className="py-1 text-sm">
+            <div className="flex items-center gap-2">
+              {l.receiptId != null && (
                 <button
-                  onClick={() => toggleStar(key)}
-                  aria-pressed={isStarred}
-                  aria-label={isStarred ? t.item.unstarItem : t.item.starItem}
-                  title={isStarred ? t.item.unstar : t.item.star}
-                  className={`self-start text-lg leading-5 ${
-                    isStarred
+                  onClick={() => toggle(l)}
+                  aria-pressed={starred}
+                  aria-label={starred ? t.item.unstarItem : t.item.starItem}
+                  title={starred ? t.item.unstar : t.item.star}
+                  className={`text-lg leading-5 ${
+                    starred
                       ? "text-amber-500"
                       : "text-stone-300 hover:text-amber-500 dark:text-stone-600"
                   }`}
                 >
-                  {isStarred ? "★" : "☆"}
+                  {starred ? "★" : "☆"}
                 </button>
               )}
-              <div>
-                <div className="font-medium">
-                  {itemName(l, lang)}
-                  {threshold != null && toHuf(l, rates) >= threshold && (
-                    <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs whitespace-nowrap text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">
-                      💎 {t.big.badge}
-                    </span>
-                  )}
-                </div>
-                <div className="font-mono text-xs text-stone-500">
+              <button
+                onClick={() =>
+                  setOpen((o) =>
+                    o.includes(key) ? o.filter((x) => x !== key) : [...o, key],
+                  )
+                }
+                aria-expanded={expanded}
+                title={expanded ? t.item.hideDetails : t.item.details}
+                className="flex flex-1 items-center justify-between gap-4 rounded-lg px-1 py-1 text-left hover:bg-stone-50 dark:hover:bg-stone-800/60"
+              >
+                <span className="font-medium">{itemName(l, lang)}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  {fmt(l.lineTotal, l.currency)}
+                  <span
+                    aria-hidden
+                    className={`text-xs text-stone-400 transition-transform ${expanded ? "" : "-rotate-90"}`}
+                  >
+                    ▾
+                  </span>
+                </span>
+              </button>
+            </div>
+            {expanded && (
+              <div className="mt-1 mb-2 ml-7 flex flex-col gap-1 rounded-lg bg-stone-50 p-3 text-xs text-stone-600 dark:bg-stone-800/50 dark:text-stone-300">
+                <div className="font-mono text-stone-500">
                   {l.rawName}
                   {l.quantity !== 1 && ` × ${l.quantity}`}
                 </div>
                 {meta.length > 0 && (
-                  <div className="text-xs text-stone-500">
+                  <div>
                     {meta.map((m, j) => (
+                      <span key={j}>
+                        {j > 0 && " · "}
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {guarantee.length > 0 && (
+                  <div>
+                    {guarantee.map((m, j) => (
                       <span key={j}>
                         {j > 0 && " · "}
                         {m}
@@ -119,9 +149,16 @@ export default function ItemList({
                 {l.guaranteeEnds && l.date && (
                   <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={todayIso()} />
                 )}
+                {l.receiptId != null && (
+                  <Link
+                    href={`/receipts/${encodeURIComponent(l.receiptId)}`}
+                    className="self-start font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                  >
+                    🧾 {t.item.viewReceipt}
+                  </Link>
+                )}
               </div>
-            </div>
-            <div className="shrink-0">{fmt(l.lineTotal, l.currency)}</div>
+            )}
           </li>
         );
       })}
@@ -141,16 +178,19 @@ function FreeExtra({
 }) {
   const [open, setOpen] = useState(years > 0);
   const { t } = useT();
+  // Always collapsible, whether or not anything was picked.
   if (!open)
     return (
       <button
         onClick={() => setOpen(true)}
+        aria-expanded={false}
         className="text-emerald-700 hover:underline dark:text-emerald-400"
       >
-        {t.item.freeAsk}
+        {years > 0 ? `${t.item.freeAsk} +${t.guarantee.years(years)}` : t.item.freeAsk}
       </button>
     );
   return (
+    <span className="inline-flex flex-wrap items-center gap-2">
     <label className="whitespace-nowrap">
       {t.item.freeLabel}{" "}
       <select
@@ -165,5 +205,13 @@ function FreeExtra({
         ))}
       </select>
     </label>
+    <button
+      onClick={() => setOpen(false)}
+      aria-expanded
+      className="text-stone-500 underline hover:text-stone-800 dark:hover:text-stone-200"
+    >
+      {t.item.hide}
+    </button>
+    </span>
   );
 }

@@ -15,7 +15,6 @@ const en = {
     home: "Home",
     scan: "Scan a receipt",
     library: "Search library",
-    big: "Big purchases",
     starred: "Starred",
     warranties: "Warranties",
     settings: "Settings",
@@ -33,8 +32,8 @@ const en = {
     totalSpent: "Total spent",
     itemsFromReceipts: (n: number, r: number) =>
       `${n} ${s(n, "item", "items")} from ${r} ${s(r, "receipt", "receipts")}`,
-    bigText: (n: number, from: string) =>
-      `${n} ${s(n, "item", "items")} from ${from} upwards, across all categories, with receipts and guarantee dates kept.`,
+    starredText: (n: number) =>
+      `${n} starred ${s(n, "item", "items")}, across all categories, with receipts and guarantee dates kept.`,
     open: "Open →",
   },
   scan: {
@@ -76,15 +75,6 @@ const en = {
     noStarred: "No starred items yet. Tap ☆ next to any item.",
     noMatch: "No matching items.",
   },
-  big: {
-    title: "Big purchases",
-    intro:
-      "Your most expensive items from every category, with receipt and guarantee dates kept, ready for a warranty or insurance claim.",
-    showing: (from: string) => `Showing every item from ${from} upwards.`,
-    change: "Change in Settings",
-    none: (from: string) => `No items from ${from} upwards yet.`,
-    badge: "Big purchase",
-  },
   item: {
     expired: (label: string, d: string) => `${label} expired ${d}`,
     until: (d: string) => `until ${d}`,
@@ -98,6 +88,23 @@ const en = {
     starItem: "Star item",
     unstarItem: "Unstar item",
     categoryOf: (name: string) => `Category of ${name}`,
+    autoStarred: "Starred automatically for its price",
+    details: "Show details",
+    hideDetails: "Hide details",
+    hide: "Hide",
+    viewReceipt: "Open the saved receipt →",
+  },
+  receipt: {
+    title: "Saved receipt",
+    loading: "Loading the receipt…",
+    notFound: "This receipt is not in the database.",
+    noFile:
+      "Scanned before receipts were saved to the database, so the original file is not available.",
+    original: "Original receipt",
+    openFile: "Open the original file",
+    items: "Items on this receipt",
+    total: "Total",
+    scanned: (d: string) => `Scanned ${d}`,
   },
   category: {
     mandatoryNote:
@@ -150,9 +157,10 @@ const en = {
   },
   settings: {
     title: "Settings",
-    bigTitle: "💎 Big purchases",
-    bigText:
-      "Any item from this amount upwards shows up in Big purchases, whatever its category.",
+    autoTitle: "⭐ Auto-starring",
+    autoText:
+      "Expensive items get a star automatically, so they show up under Starred. Turn it off to star only by hand.",
+    autoOn: "Star items automatically from this amount",
     currencyTitle: "💱 Currency",
     currencyText:
       "Amounts across the app are shown in this currency, converted with live exchange rates.",
@@ -173,7 +181,7 @@ const en = {
     fallbackRates:
       "Could not reach the rate service; using approximate fallback rates.",
     saved: (n: number) =>
-      `${n} ${s(n, "receipt", "receipts")} saved in this browser. Accounts and sync come later.`,
+      `${n} ${s(n, "receipt", "receipts")} saved. Deleting also removes the uploaded files.`,
     deleteAll: "Delete all receipts",
   },
   login: {
@@ -192,7 +200,6 @@ const hu: Dict = {
     home: "Főoldal",
     scan: "Blokk beolvasása",
     library: "Keresés a tárban",
-    big: "Nagy vásárlások",
     starred: "Csillagozott",
     warranties: "Garanciák",
     settings: "Beállítások",
@@ -209,8 +216,8 @@ const hu: Dict = {
     sample: "Mintablokk kipróbálása",
     totalSpent: "Összes költés",
     itemsFromReceipts: (n, r) => `${n} tétel ${r} blokkról`,
-    bigText: (n, from) =>
-      `${n} tétel ${from} felett, minden kategóriából, megőrzött blokkal és szavatossági dátummal.`,
+    starredText: (n) =>
+      `${n} csillagozott tétel minden kategóriából, megőrzött blokkal és garanciadátummal.`,
     open: "Megnyitás →",
   },
   scan: {
@@ -252,15 +259,6 @@ const hu: Dict = {
     noStarred: "Még nincs csillagozott tétel. Koppints a ☆ jelre bármelyik tétel mellett.",
     noMatch: "Nincs találat.",
   },
-  big: {
-    title: "Nagy vásárlások",
-    intro:
-      "A legdrágább tételeid minden kategóriából, megőrzött blokkal és szavatossági dátummal, garanciális vagy biztosítási igényhez.",
-    showing: (from) => `Minden tétel ${from} felett.`,
-    change: "Módosítás a Beállításokban",
-    none: (from) => `Még nincs ${from} feletti tétel.`,
-    badge: "Nagy vásárlás",
-  },
   item: {
     expired: (label, d) => `${label} lejárt: ${d}`,
     until: (d) => `eddig: ${d}`,
@@ -274,6 +272,23 @@ const hu: Dict = {
     starItem: "Tétel csillagozása",
     unstarItem: "Csillag levétele a tételről",
     categoryOf: (name) => `${name} kategóriája`,
+    autoStarred: "Az ára miatt automatikusan csillagozva",
+    details: "Részletek",
+    hideDetails: "Részletek elrejtése",
+    hide: "Elrejtés",
+    viewReceipt: "A mentett blokk megnyitása →",
+  },
+  receipt: {
+    title: "Mentett blokk",
+    loading: "Blokk betöltése…",
+    notFound: "Ez a blokk nincs az adatbázisban.",
+    noFile:
+      "Még azelőtt olvastad be, hogy a blokkok az adatbázisba kerültek, ezért az eredeti fájl nem érhető el.",
+    original: "Eredeti blokk",
+    openFile: "Az eredeti fájl megnyitása",
+    items: "Tételek a blokkon",
+    total: "Összesen",
+    scanned: (d) => `Beolvasva: ${d}`,
   },
   category: {
     mandatoryNote:
@@ -325,9 +340,10 @@ const hu: Dict = {
   },
   settings: {
     title: "Beállítások",
-    bigTitle: "💎 Nagy vásárlások",
-    bigText:
-      "Minden tétel ettől az összegtől felfelé megjelenik a Nagy vásárlások között, kategóriától függetlenül.",
+    autoTitle: "⭐ Automatikus csillagozás",
+    autoText:
+      "A drága tételek automatikusan csillagot kapnak, így a Csillagozott között jelennek meg. Kapcsold ki, ha csak kézzel csillagoznál.",
+    autoOn: "Tételek automatikus csillagozása ettől az összegtől",
     currencyTitle: "💱 Pénznem",
     currencyText:
       "Az összegek ebben a pénznemben jelennek meg, élő árfolyamokkal átváltva.",
@@ -348,7 +364,7 @@ const hu: Dict = {
     fallbackRates:
       "Az árfolyam-szolgáltatás nem érhető el; közelítő tartalék árfolyamokat használunk.",
     saved: (n) =>
-      `${n} blokk mentve ebben a böngészőben. Fiókok és szinkronizálás később jönnek.`,
+      `${n} blokk mentve. A törlés a feltöltött fájlokat is eltávolítja.`,
     deleteAll: "Minden blokk törlése",
   },
   login: {
@@ -367,19 +383,15 @@ export const dict: Record<Lang, Dict> = { en, hu };
 // these are the Hungarian names shown in Hungarian mode.
 const huCategories: Record<string, { name: string; tagline: string; examples: string[] }> = {
   groceries: { name: "Élelmiszer", tagline: "Ételek és mindennapi italok.", examples: ["Tej", "Kenyér", "Gyümölcs", "Sajt"] },
-  drugstore: { name: "Drogéria és szépségápolás", tagline: "Tisztálkodószerek, kozmetikumok és tisztítószerek.", examples: ["Sampon", "Fogkrém", "Mosószer", "Smink"] },
-  health: { name: "Egészség és gyógyszertár", tagline: "Gyógyszerek, vitaminok és orvosi eszközök.", examples: ["Vitaminok", "Fájdalomcsillapító", "Lázmérő", "Szemüveg"] },
-  tech: { name: "Technika és elektronika", tagline: "Telefonok, laptopok, tévék és kütyük.", examples: ["Telefon", "Laptop", "Tévé", "Fejhallgató"] },
-  appliances: { name: "Háztartási gépek", tagline: "Nagy és kis konyhai és háztartási gépek.", examples: ["Mosógép", "Hűtő", "Porszívó", "Kávéfőző"] },
-  home: { name: "Otthon és bútor", tagline: "Bútorok, dekoráció és háztartási cikkek.", examples: ["Kanapé", "Lámpa", "Edénykészlet", "Ágynemű"] },
-  fashion: { name: "Cipő és divat", tagline: "Cipők, ruhák, táskák és kiegészítők.", examples: ["Sportcipő", "Kabát", "Táska", "Óra"] },
-  sports: { name: "Sport és szabadidő", tagline: "Kerékpárok, edzőeszközök és kemping.", examples: ["E-bike", "Futóóra", "Sátor", "Súlyzók"] },
-  kids: { name: "Gyerek és játék", tagline: "Játékok, babafelszerelés és iskolaszerek.", examples: ["LEGO", "Babakocsi", "Gyerekülés", "Társasjáték"] },
-  entertainment: { name: "Játék, könyv és média", tagline: "Konzolok, videójátékok, könyvek és zene.", examples: ["Konzol", "Videójáték", "Könyvek", "Bakelit"] },
-  "car-diy": { name: "Autó és barkács", tagline: "Szerszámok, kert és autós kiegészítők.", examples: ["Fúrógép", "Fűnyíró", "Gumiabroncs", "Menetrögzítő"] },
+  drugstore: { name: "Drogéria és egészség", tagline: "Tisztálkodószerek, tisztítószerek, gyógyszerek és vitaminok.", examples: ["Sampon", "Mosószer", "Vitaminok", "Fájdalomcsillapító"] },
   pets: { name: "Háziállat", tagline: "Állateledel és kiegészítők.", examples: ["Kutyatáp", "Macskaalom", "Póráz", "Kutyafekhely"] },
+  other: { name: "Egyéb", tagline: "Minden más.", examples: ["Ajándékkártya", "Betétdíj", "Üzemanyag"] },
+  tech: { name: "Elektronika és háztartási gépek", tagline: "Telefonok, laptopok, tévék és háztartási gépek.", examples: ["Telefon", "Laptop", "Tévé", "Mosógép"] },
+  home: { name: "Otthon, barkács és autó", tagline: "Bútorok, szerszámok, kert és autós alkatrészek.", examples: ["Kanapé", "Lámpa", "Fúrógép", "Gumiabroncs"] },
+  sports: { name: "Sport és szabadidő", tagline: "Kerékpárok, edzőeszközök és kemping.", examples: ["E-bike", "Futóóra", "Sátor", "Súlyzók"] },
+  fashion: { name: "Divat", tagline: "Cipők, ruhák, táskák és kiegészítők.", examples: ["Sportcipő", "Kabát", "Táska", "Óra"] },
+  entertainment: { name: "Játék, könyv és média", tagline: "Játékok, babafelszerelés, konzolok, könyvek és zene.", examples: ["LEGO", "Konzol", "Könyvek", "Babakocsi"] },
   collectibles: { name: "Gyűjtemény", tagline: "Évjáratos bor, érlelt whisky és más értéktárgyak.", examples: ["Évjáratos bor", "18 éves whisky", "Konyak", "Műalkotás"] },
-  other: { name: "Egyéb", tagline: "Minden más.", examples: ["Ajándékkártya", "Betétdíj", "Szolgáltatási díj"] },
 };
 
 const huGroups: Record<GroupId, { name: string; tagline: string }> = {

@@ -10,12 +10,11 @@ import { groups } from "@/lib/categories";
 import {
   allItems,
   itemGroup,
-  itemKey,
   matchesQuery,
   toHuf,
-  type Item,
 } from "@/lib/spending";
-import { useBigPurchaseThreshold, useReceipts, useStarred } from "@/lib/store";
+import { useReceipts } from "@/lib/store";
+import { useStars } from "./useStars";
 
 const filters = [
   { id: "all" },
@@ -37,8 +36,7 @@ export default function LibrarySearch() {
     : "all";
 
   const receipts = useReceipts();
-  const starred = useStarred();
-  const threshold = useBigPurchaseThreshold();
+  const { isStarred } = useStars();
   const { fmt, rates } = useMoney();
   const { t, lang } = useT();
   const filterLabel = (id: (typeof filters)[number]["id"]) =>
@@ -58,8 +56,6 @@ export default function LibrarySearch() {
     router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false });
   }
 
-  const isStarred = (i: Item) =>
-    starred.includes(itemKey(i.receiptId!, i.index!));
   const items = allItems(receipts)
     .filter(
       (i) =>
@@ -130,7 +126,7 @@ export default function LibrarySearch() {
               </span>
             </div>
             <div className="mt-2">
-              <ItemList items={g.items} showCategory threshold={threshold} />
+              <ItemList items={g.items} />
             </div>
           </section>
         ))

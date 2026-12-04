@@ -1,7 +1,7 @@
 // Shared receipt types, the JSON schema Gemini must follow, and the
 // post-processing that is done in code (sum check, category rules, dates).
 
-import { categories, categorySlugs } from "./categories";
+import { categories, categorySlugs, currentSlug } from "./categories";
 import {
   guaranteeFor,
   paidWarrantyYears,
@@ -113,6 +113,11 @@ A paid extended warranty ("garancia", "kiterjesztett jótállás") is its own li
 category "other", warrantyYears = extra years (months / 12). Every other line has warrantyYears 0.
 Use numbers without currency symbols or thousands separators.`;
 
+// One id per receipt, the same in the browser and the server database:
+// scanning the same receipt again replaces it.
+export const receiptId = (r: { store: string; date: string; total: number }) =>
+  `${r.store}|${r.date}|${r.total}`;
+
 export function finishReceipt(
   raw: RawReceipt,
   source: ParsedReceipt["source"],
@@ -126,8 +131,8 @@ export function finishReceipt(
     const category =
       years > 0
         ? "other"
-        : categorySlugs.includes(l.category)
-          ? l.category
+        : categorySlugs.includes(currentSlug(l.category))
+          ? currentSlug(l.category)
           : "other";
     return { ...l, category, warrantyYears: years, guaranteeEnds: null };
   });
@@ -195,7 +200,7 @@ export const sampleReceipt: RawReceipt = {
     { rawName: "JBL TUNE FEJHALLGATO", productName: "JBL Tune headphones", productNameHu: "JBL Tune fejhallgató", quantity: 1, unitPrice: 24990, lineTotal: 24990, category: "tech" },
     { rawName: "SAMSUNG 55 UHD TV", productName: "Samsung 55\" UHD TV", productNameHu: "Samsung 55\" UHD tévé", quantity: 1, unitPrice: 189990, lineTotal: 189990, category: "tech" },
     { rawName: "NIKE AIR MAX 90 42", productName: "Nike Air Max 90, size 42", productNameHu: "Nike Air Max 90, 42-es méret", quantity: 1, unitPrice: 54990, lineTotal: 54990, category: "fashion" },
-    { rawName: "LEGO CITY 60380", productName: "LEGO City 60380", productNameHu: "LEGO City 60380", quantity: 1, unitPrice: 12990, lineTotal: 12990, category: "kids" },
+    { rawName: "LEGO CITY 60380", productName: "LEGO City 60380", productNameHu: "LEGO City 60380", quantity: 1, unitPrice: 12990, lineTotal: 12990, category: "entertainment" },
     { rawName: "PEDIGREE ADULT 2KG", productName: "Pedigree adult dog food 2 kg", productNameHu: "Pedigree felnőtt kutyatáp 2 kg", quantity: 1, unitPrice: 2490, lineTotal: 2490, category: "pets" },
   ],
 };

@@ -1,0 +1,104 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import ItemList from "./ItemList";
+import { useMoney } from "./useMoney";
+import { useT } from "./useT";
+import { fmtDate } from "@/lib/i18n";
+import { allItems } from "@/lib/spending";
+import { useReceipts } from "@/lib/store";
+import type { StoredReceipt } from "@/lib/db";
+
+const card =
+  "rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900";
+
+const decode = (s: string) => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};
+
+// One saved receipt: the original file from the server database, and its
+// items. Items come from this browser's copy when it has one, so stars and
+// corrected categories show; otherwise from the database.
+export default function ReceiptView({ id: rawId }: { id: string }) {
+  const id = decode(rawId);
+  const local = useReceipts().find((r) => r.id === id);
+  const [server, setServer] = useState<StoredReceipt | null | undefined>();
+  const { fmt } = useMoney();
+  const { t, lang } = useT();
+
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/receipts/${encodeURIComponent(id)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null)
+      .then((r) => live && setServer(r));
+    return () => {
+      live = false;
+    };
+  }, [id]);
+
+  const receipt = local ?? server;
+  if (!receipt) {
+    return (
+      <p className="text-stone-600 dark:text-stone-400">
+        {server === undefined ? t.receipt.loading : t.receipt.notFound}
+      </p>
+    );
+  }
+  const fileUrl = `/api/receipts/${encodeURIComponent(id)}/file`;
+  const fileType = server?.fileType;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section>
+        <p className="text-sm text-stone-500">🧾 {t.receipt.title}</p>
+        <h1 className="mt-1 text-3xl font-bold">{receipt.store}</h1>
+        <p className="mt-1 text-stone-600 dark:text-stone-400">
+          {fmtDate(receipt.date, lang)} · {t.receipt.total}{" "}
+          <span className="font-semibold">{fmt(receipt.total, receipt.currency)}</span>
+          {server && ` · ${t.receipt.scanned(fmtDate(server.savedAt.slice(0, 10), lang))}`}
+        </p>
+      </section>
+
+      <div className="grid gap-6 md:grid-cols-[260px_1fr]">
+        <section className={card}>
+          <h2 className="font-semibold">{t.receipt.original}</h2>
+          {fileType?.startsWith("image/") ? (
+            <a href={fileUrl} target="_blank" rel="noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={fileUrl}
+                alt={t.receipt.original}
+                className="mt-3 w-full rounded-lg border border-stone-200 dark:border-stone-800"
+              />
+            </a>
+          ) : fileType ? (
+            <a
+              href={fileUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-block text-emerald-700 underline dark:text-emerald-400"
+            >
+              📄 {t.receipt.openFile}
+            </a>
+          ) : (
+            <p className="mt-2 text-sm text-stone-500">
+              {server === undefined ? t.receipt.loading : t.receipt.noFile}
+            </p>
+          )}
+        </section>
+
+        <section className={card}>
+          <h2 className="font-semibold">{t.receipt.items}</h2>
+          <div className="mt-2">
+            <ItemList items={allItems([{ ...receipt, id }])} editWarranty />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
