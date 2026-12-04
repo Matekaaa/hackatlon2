@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { categories } from "@/lib/categories";
+import { toggleSection, useCollapsedSections } from "@/lib/store";
+import WarrantyNav from "./WarrantyNav";
 
 function NavLink({
   href,
@@ -31,6 +33,36 @@ function NavLink({
     >
       {children}
     </Link>
+  );
+}
+
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  const collapsed = useCollapsedSections().includes(id);
+  return (
+    <div className="mt-4 flex flex-col gap-1">
+      <button
+        onClick={() => toggleSection(id)}
+        aria-expanded={!collapsed}
+        className="flex items-center justify-between rounded-lg px-3 py-1 text-xs font-semibold tracking-wide text-stone-500 uppercase hover:bg-stone-100 dark:hover:bg-stone-800"
+      >
+        <span>{title}</span>
+        <span
+          aria-hidden
+          className={`transition-transform ${collapsed ? "-rotate-90" : ""}`}
+        >
+          ▾
+        </span>
+      </button>
+      {!collapsed && children}
+    </div>
   );
 }
 
@@ -90,19 +122,22 @@ export default function Sidebar() {
             💎 Big purchases
           </NavLink>
 
-          <p className="mt-4 px-3 text-xs font-semibold tracking-wide text-stone-500 uppercase">
-            Categories
-          </p>
-          {categories.map((c) => (
-            <NavLink
-              key={c.slug}
-              href={`/categories/${c.slug}`}
-              onClick={close}
-            >
-              <span>{c.emoji}</span>
-              <span>{c.name}</span>
-            </NavLink>
-          ))}
+          <Section id="product-categories" title="Product categories">
+            {categories.map((c) => (
+              <NavLink
+                key={c.slug}
+                href={`/categories/${c.slug}`}
+                onClick={close}
+              >
+                <span>{c.emoji}</span>
+                <span>{c.name}</span>
+              </NavLink>
+            ))}
+          </Section>
+
+          <Section id="warranties" title="Warranties">
+            <WarrantyNav onNavigate={close} />
+          </Section>
         </nav>
 
         <div className="flex flex-col gap-1 border-t border-stone-200 px-3 py-3 dark:border-stone-800">

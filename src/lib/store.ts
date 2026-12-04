@@ -60,3 +60,14 @@ export const setBigPurchaseThreshold = thresholdStore.set;
 const currencyStore = makeStore<Currency>("currency", "HUF");
 export const useCurrency = currencyStore.use;
 export const setCurrency = currencyStore.set;
+
+// ---- Sidebar ----
+// Section ids the user collapsed; every section is open by default.
+const collapsedStore = makeStore<string[]>("sidebarCollapsed", []);
+export const useCollapsedSections = collapsedStore.use;
+export function toggleSection(id: string) {
+  const cur = collapsedStore.get();
+  collapsedStore.set(
+    cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
+  );
+}

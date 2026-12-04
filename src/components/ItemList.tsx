@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMoney } from "./useMoney";
 import { getCategory } from "@/lib/categories";
-import { toHuf, type Item } from "@/lib/spending";
+import { todayIso, toHuf, type Item } from "@/lib/spending";
 
 export default function ItemList({
   items,
@@ -26,7 +26,15 @@ export default function ItemList({
             </Link>
           ) : null,
           l.store ? `${l.store}, ${l.date}` : null,
-          l.guaranteeEnds ? `Legal guarantee until ${l.guaranteeEnds}` : null,
+          l.guaranteeEnds ? (
+            l.guaranteeEnds < todayIso() ? (
+              <span key="g" className="text-red-600 dark:text-red-400">
+                Guarantee expired {l.guaranteeEnds}
+              </span>
+            ) : (
+              `Legal guarantee until ${l.guaranteeEnds}`
+            )
+          ) : null,
         ].filter(Boolean);
         return (
           <li key={i} className="flex justify-between gap-4 py-2 text-sm">
