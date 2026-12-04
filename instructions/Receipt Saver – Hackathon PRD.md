@@ -188,12 +188,6 @@ The grocery loop and the importer must work end to end by Saturday 18:00. Protec
 | Sun 00:00–10:00 | Fix matching errors; test claim scenarios; real-vs-mock screen; sleep in shifts | 7 of 10 lines matched on every test receipt |
 | Sun 10:00–12:00 | Freeze features, rehearse demo 3 times, backup video | Code freeze 12:00 |
 
-**Team of four (roles, assign names):**
-
-- **Receipts and AI:** vision extraction, rerank prompts, claim assistant prompts, test set.
-- **Data and back end:** Árfigyelő loader, search, savings maths, Gmail importer, legal date rules.
-- **Front end:** upload, report, twin, inventory and claim screens (Lovable), PDF export.
-- **Product and pitch (you):** test receipts and order emails, claim scenarios, Hungarian letter templates, real-vs-mock list, demo script, Q&A prep. Also the team leader who signs the prize contract.
 
 **Demo script (aim for 3 to 4 minutes; confirm the slot length at the scope check):**
 
