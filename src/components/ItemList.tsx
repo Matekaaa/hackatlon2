@@ -8,6 +8,7 @@ import { itemKey, todayIso, toHuf, type Item } from "@/lib/spending";
 import { setLineExtraWarranty, toggleStar, useStarred } from "@/lib/store";
 import { guaranteeDetail, guaranteeLabel } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
+import GuaranteeBar from "./GuaranteeBar";
 
 export default function ItemList({
   items,
@@ -111,6 +112,9 @@ export default function ItemList({
                       </span>
                     ))}
                   </div>
+                )}
+                {l.guaranteeEnds && l.date && (
+                  <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={todayIso()} />
                 )}
               </div>
             </div>
