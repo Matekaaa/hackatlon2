@@ -87,7 +87,7 @@ export default function Overview() {
                 </p>
                 <p className="text-2xl font-bold">{fmt(sum)}</p>
                 <p className="text-xs text-stone-500">
-                  {t.items(n)}
+                  {t.itemsShort(n)}
                   {totalHuf > 0 && ` · ${Math.round((sum / totalHuf) * 100)}%`}
                 </p>
               </Link>
@@ -123,7 +123,7 @@ export default function Overview() {
                 <span className="flex-1">
                   {category.emoji} {categoryText(category, lang).name}
                   <span className="ml-2 text-xs text-stone-500">
-                    {t.items(count)}
+                    {t.itemsShort(count)}
                   </span>
                 </span>
                 <span className="text-sm text-stone-500">

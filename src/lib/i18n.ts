@@ -4,6 +4,7 @@
 
 import type { Category, GroupId } from "./categories";
 import type { GuaranteeType } from "./warranty";
+import { capCount } from "./format";
 
 export type Lang = "en" | "hu";
 export const LANGS: Lang[] = ["en", "hu"];
@@ -23,6 +24,8 @@ const en = {
     closeMenu: "Close menu",
   },
   items: (n: number) => `${n} ${s(n, "item", "items")}`,
+  // Same, but shows 99+ above 99 (for tight labels).
+  itemsShort: (n: number) => `${capCount(n)} ${s(n, "item", "items")}`,
   overview: {
     heroTitle: "Photograph your receipt.",
     heroText:
@@ -149,7 +152,7 @@ const en = {
     barLabel: "Guarantee time used",
     barTitle: (pct: number, left: string) => `${pct}% of the guarantee used, ${left}`,
     typesTitle: "Guarantee types in Hungary",
-    here: (n: number) => `${n} here`,
+    here: (n: number) => `${capCount(n)} here`,
     typesNote:
       "A paid warranty bought at the till is read from the receipt and counted automatically. Only a free extra from the store or the manufacturer is entered by hand, with “Got a free extra warranty?” on the item.",
     productNote:
@@ -208,6 +211,7 @@ const hu: Dict = {
     closeMenu: "Menü bezárása",
   },
   items: (n) => `${n} tétel`,
+  itemsShort: (n) => `${capCount(n)} tétel`,
   overview: {
     heroTitle: "Fotózd le a blokkodat.",
     heroText:
@@ -332,7 +336,7 @@ const hu: Dict = {
     barLabel: "Eltelt garanciaidő",
     barTitle: (pct, left) => `A garanciaidő ${pct}%-a eltelt, ${left}`,
     typesTitle: "Garanciatípusok Magyarországon",
-    here: (n) => `${n} itt`,
+    here: (n) => `${capCount(n)} itt`,
     typesNote:
       "A kasszánál vásárolt fizetős jótállást a blokkról olvassuk be és automatikusan beszámítjuk. Csak a bolttól vagy gyártótól kapott ingyenes extrát kell kézzel megadni a tételnél, a „Kaptál ingyenes extra garanciát?” résznél.",
     productNote:
