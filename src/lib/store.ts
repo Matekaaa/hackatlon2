@@ -638,11 +638,6 @@ const warrantyAlertStore = makeStore<boolean>("warrantyAlertsEverywhere", true);
 export const useWarrantyAlertsEverywhere = warrantyAlertStore.use;
 export const setWarrantyAlertsEverywhere = warrantyAlertStore.set;
 
-// The red "R" on items that match a product recall: on every list, or off.
-const recallMarkStore = makeStore<boolean>("recallMarks", true);
-export const useRecallMarks = recallMarkStore.use;
-export const setRecallMarks = recallMarkStore.set;
-
 // ---- Collectibles (F6) ----
 // A drink from this price per bottle (stored in HUF) is a collectible.
 const collectibleStore = makeStore<number>("collectibleMinFt", DEFAULT_COLLECTIBLE_MIN_FT);
