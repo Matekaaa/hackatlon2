@@ -204,8 +204,6 @@ const en = {
   },
   library: {
     title: "Search items",
-    intro:
-      "Every item from every receipt, split into consumables and valuables. Star an item to find it again under Starred.",
     all: "All",
     placeholder: "Search products or stores…",
     searchLabel: "Search your items",
@@ -221,6 +219,8 @@ const en = {
     noWatched: "No item is price watched. Star one or tap “Watch price” on it.",
     recalled: "Recalled",
     noRecalled: "None of your items is recalled.",
+    used: "Used",
+    noUsed: "None of your items is marked as used.",
     closeFilters: "Close filters",
     removeFilter: (name: string) => `Remove filter: ${name}`,
     or: "or",
@@ -276,7 +276,7 @@ const en = {
     store: "Store",
     bought: "Bought",
     delivered: "Delivered",
-    addDelivery: "Bought online? Add the delivery date",
+    addDelivery: "Add",
     deliveryLabel: "Delivery date",
     edit: "Edit",
     clear: "Remove",
@@ -287,7 +287,6 @@ const en = {
     photoReplace: "Replace",
     photoRemove: "Remove",
     photoAlt: (name: string) => `Photo of ${name}`,
-    photoWhy: "A photo of the item and its serial number helps with insurance and warranty claims.",
     photoFailed: "The photo could not be saved.",
     photoNoServer: "Save the receipt first to add a photo.",
     guaranteeTitle: "Guarantee",
@@ -296,8 +295,8 @@ const en = {
     bothEnd: "Warranty and legal guarantee end",
     extendedEnds: "Extended warranty ends",
     ended: "Ended",
-    usedNote: "Used item: the seller may shorten it to 1 year for used goods; check your receipt or contract. No mandatory warranty.",
     usedLabel: "Used item",
+    usedTag: "Used",
     usedOn: "☑ Used item",
     usedOff: "☐ Used item",
     proofTitle: "Proof of ownership and value",
@@ -310,8 +309,6 @@ const en = {
   },
   ledger: {
     title: "Receipts",
-    intro:
-      "Every receipt you added, newest purchase first. Open one to see the original file and its items.",
     count: (n: number) => `${n} ${s(n, "receipt", "receipts")}`,
     receiptsLabel: "Receipts",
     spent: "Total spent",
@@ -716,21 +713,14 @@ const en = {
   },
   recalls: {
     title: "Product recalls",
-    intro:
-      "Your products are compared with the EU Safety Gate alerts on dangerous products, by brand, model number and barcode.",
     cardTitle: (n: number) =>
       n === 1 ? "1 of your products was recalled" : `${n} of your products were recalled`,
-    cardText: "Stop using it and check the official notice.",
     details: "See details",
     none: (n: number) => `No recall found among your ${n} ${s(n, "product", "products")}.`,
     checking: "Checking…",
     checkNow: "Check now",
     failed: "The check failed. Try again later.",
     source: "Source: EU Safety Gate",
-    status: (alerts: number, weeks: number, when: string) =>
-      weeks
-        ? `${alerts} alerts from the last ${weeks} weekly reports, downloaded ${when}.`
-        : "The live list could not be downloaded yet; only built-in alerts are checked.",
     bought: (store: string, date: string) => `Bought at ${store} on ${date}`,
     alertFor: "Alert",
     model: "Model",
@@ -769,7 +759,6 @@ const en = {
   priceDrops: {
     cardTitle: (n: number) =>
       n === 1 ? "1 thing you bought got cheaper" : `${n} things you bought got cheaper`,
-    cardText: "Bought in the last 30 days and sold for less now. You may get the difference back.",
     paidNow: (paid: string, now: string, chain: string) => `You paid ${paid}, now ${now} at ${chain}`,
     saving: (amount: string, pct: number) => `−${amount} (−${pct}%)`,
     elsewhere: (chain: string, price: string) => `Even cheaper at ${chain}: ${price}`,
@@ -1082,8 +1071,6 @@ const hu: Dict = {
   },
   library: {
     title: "Tételek keresése",
-    intro:
-      "Minden tétel minden blokkról, fogyasztási cikkekre és értéktárgyakra bontva. Csillagozz meg egy tételt, hogy a Csillagozott alatt újra megtaláld.",
     all: "Összes",
     placeholder: "Termékek vagy boltok keresése…",
     searchLabel: "Keresés a tételek között",
@@ -1099,6 +1086,8 @@ const hu: Dict = {
     noWatched: "Egy tétel árát sem figyeljük. Csillagozz meg egyet, vagy koppints rajta az „Ár figyelése” gombra.",
     recalled: "Visszahívott",
     noRecalled: "Egyik tételedet sem hívták vissza.",
+    used: "Használt",
+    noUsed: "Egyik tételed sincs használtnak jelölve.",
     closeFilters: "Szűrők bezárása",
     removeFilter: (name) => `Szűrő eltávolítása: ${name}`,
     or: "vagy",
@@ -1154,7 +1143,7 @@ const hu: Dict = {
     store: "Bolt",
     bought: "Vásárlás",
     delivered: "Kézbesítés",
-    addDelivery: "Online vetted? Add meg a kézbesítés napját",
+    addDelivery: "Megadás",
     deliveryLabel: "Kézbesítés napja",
     edit: "Módosítás",
     clear: "Törlés",
@@ -1165,7 +1154,6 @@ const hu: Dict = {
     photoReplace: "Csere",
     photoRemove: "Törlés",
     photoAlt: (name: string) => `${name} fotója`,
-    photoWhy: "A tárgyról és a sorozatszámáról készült fotó segít a biztosítási és garanciális ügyekben.",
     photoFailed: "A fotót nem sikerült menteni.",
     photoNoServer: "Előbb mentsd a blokkot, utána adhatsz hozzá fotót.",
     guaranteeTitle: "Garancia",
@@ -1174,8 +1162,8 @@ const hu: Dict = {
     bothEnd: "Jótállás és kellékszavatosság vége",
     extendedEnds: "Kiterjesztett jótállás vége",
     ended: "Lejárt",
-    usedNote: "Használt termék: az eladó 1 évre rövidítheti a szavatosságot; nézd meg a blokkot vagy a szerződést. Kötelező jótállás nincs.",
     usedLabel: "Használt termék",
+    usedTag: "Használt",
     usedOn: "☑ Használt termék",
     usedOff: "☐ Használt termék",
     proofTitle: "Tulajdon és érték igazolása",
@@ -1188,8 +1176,6 @@ const hu: Dict = {
   },
   ledger: {
     title: "Blokkok",
-    intro:
-      "Minden hozzáadott blokk, a legutóbbi vásárlással kezdve. Nyiss meg egyet az eredeti fájlért és a tételeiért.",
     count: (n) => `${n} blokk`,
     receiptsLabel: "Blokkok",
     spent: "Összes költés",
@@ -1588,20 +1574,13 @@ const hu: Dict = {
   },
   recalls: {
     title: "Termékvisszahívások",
-    intro:
-      "A termékeidet összevetjük az EU Safety Gate veszélyes termékekről szóló riasztásaival márka, típusszám és vonalkód alapján.",
     cardTitle: (n: number) => `${n} termékedet visszahívták`,
-    cardText: "Ne használd tovább, és nézd meg a hivatalos bejelentést.",
     details: "Részletek",
     none: (n: number) => `A ${n} termékedből egyiket sem hívták vissza.`,
     checking: "Ellenőrzés…",
     checkNow: "Ellenőrzés most",
     failed: "Az ellenőrzés nem sikerült. Próbáld újra később.",
     source: "Forrás: EU Safety Gate",
-    status: (alerts: number, weeks: number, when: string) =>
-      weeks
-        ? `${alerts} riasztás az utolsó ${weeks} heti jelentésből, letöltve: ${when}.`
-        : "Az élő listát még nem sikerült letölteni, csak a beépített riasztásokat nézzük.",
     bought: (store: string, date: string) => `Vásárolva: ${store}, ${date}`,
     alertFor: "Riasztás",
     model: "Típus",
@@ -1638,7 +1617,6 @@ const hu: Dict = {
   },
   priceDrops: {
     cardTitle: (n: number) => `${n} megvett termékednek csökkent az ára`,
-    cardText: "Az elmúlt 30 napban vetted, és most olcsóbban árulják. Lehet, hogy visszakaphatod a különbözetet.",
     paidNow: (paid: string, now: string, chain: string) => `Fizettél: ${paid}, most: ${now} (${chain})`,
     saving: (amount: string, pct: number) => `−${amount} (−${pct}%)`,
     elsewhere: (chain: string, price: string) => `Még olcsóbb itt: ${chain}, ${price}`,

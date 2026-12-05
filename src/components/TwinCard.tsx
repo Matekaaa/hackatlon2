@@ -200,16 +200,12 @@ export default function TwinCard({
               )
             : editing || delivered
               ? fact(t.twin.delivered, deliveryInput, "d")
-              : (
-                  <div key="d" className="flex flex-col gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setEditing(true)}
-                      className="self-start text-tint hover:underline"
-                    >
-                      {t.twin.addDelivery}
-                    </button>
-                  </div>
+              : fact(
+                  t.twin.delivered,
+                  <button type="button" onClick={() => setEditing(true)} className="text-tint hover:underline">
+                    {t.twin.addDelivery}
+                  </button>,
+                  "d",
                 ))}
       </dl>
 
@@ -280,7 +276,6 @@ export default function TwinCard({
           </figure>
         )}
       </div>
-      {saved && <p className="text-label-2">{t.twin.photoWhy}</p>}
       {photoError && <p role="alert" className="text-danger">{photoError}</p>}
 
       {collectible ? (
@@ -293,7 +288,14 @@ export default function TwinCard({
         </div>
       ) : g ? (
         <div data-testid="twin-guarantees" className="flex flex-col gap-1 border-t border-sep pt-3">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-label-2">{t.twin.guaranteeTitle}</h4>
+          <div className="flex items-center gap-2">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-label-2">{t.twin.guaranteeTitle}</h4>
+            {g.used && (
+              <span data-testid="twin-used-tag" className="rounded-full bg-warn-soft px-2 py-0.5 font-medium text-warn">
+                {t.twin.usedTag}
+              </span>
+            )}
+          </div>
           <dl className="flex flex-col gap-1">
             {g.warrantyEnds === g.legalEnds ? (
               <EndRow id="twin-both" label={t.twin.bothEnd} date={g.legalEnds} today={today} />
@@ -306,7 +308,6 @@ export default function TwinCard({
             {g.extraYears > 0 && <EndRow id="twin-extended" label={t.twin.extendedEnds} date={g.ends} today={today} />}
           </dl>
           {extra && <div className="flex flex-col gap-1 text-label-2">{extra}</div>}
-          {g.used && <p className="text-amber-700 dark:text-amber-400">{t.twin.usedNote}</p>}
           <GuaranteeBar from={g.start} to={g.ends} today={today} />
         </div>
       ) : null}

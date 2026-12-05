@@ -104,6 +104,7 @@ export default function FilterMenu({
           {row("expiring", `${t.library.expiring}`)}
           {row("watched", `${t.library.watched}`)}
           {row("recalled", `${t.library.recalled}`)}
+          {row("used", `${t.library.used}`)}
           {groups.map((g) => [
             line(`line-${g.id}`),
             ...categoriesIn(g.id).map((c) =>
@@ -121,6 +122,7 @@ export function filterLabel(token: string, t: ReturnType<typeof useT>["t"], lang
   if (token === "expiring") return `${t.library.expiring}`;
   if (token === "watched") return `${t.library.watched}`;
   if (token === "recalled") return `${t.library.recalled}`;
+  if (token === "used") return `${t.library.used}`;
   if (token.startsWith(CAT)) {
     const c = getCategory(token.slice(CAT.length));
     return c ? categoryText(c, lang).name : token;

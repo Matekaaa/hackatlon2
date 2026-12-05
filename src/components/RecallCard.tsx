@@ -28,7 +28,6 @@ export default function RecallCard() {
   return (
     <section data-testid="recall-card" className="rounded-[18px] bg-cell p-6 shadow-card">
       <h2 className="text-headline text-danger">{t.recalls.cardTitle(hits.length)}</h2>
-      <p className="mt-1 text-subhead text-label-2">{t.recalls.cardText}</p>
       <ul className="mt-3 flex flex-col gap-3">
         {hits.slice(0, 5).map((h) => {
           const level = h.alert[lang].level;

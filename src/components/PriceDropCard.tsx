@@ -47,7 +47,6 @@ export default function PriceDropCard() {
           </button>
         )}
       </div>
-      <p className="mt-1 text-subhead text-label-2">{t.priceDrops.cardText}</p>
       <ul className="mt-3 flex flex-col gap-3">
         {hits.slice(0, 5).map((h) => {
           const line = h.receipt.lines[h.index];
