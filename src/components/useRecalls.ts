@@ -82,6 +82,18 @@ export function useRecalledKeys() {
   );
 }
 
+// The recalls for one item (not hidden), with a way to hide one. Reads the
+// last check only, like useRecalledKeys.
+export function useItemRecalls(key: string) {
+  const stored = useRecallCheck();
+  const dismissed = useDismissedRecalls();
+  const id = (h: RecallHit) => `${h.key}|${h.alert.id}`;
+  return {
+    hits: (stored?.hits ?? []).filter((h) => h.key === key && !dismissed.includes(id(h))),
+    dismiss: (h: RecallHit) => setDismissedRecalls([...dismissed, id(h)]),
+  };
+}
+
 // The user's products that match a recall alert. Checks when the app opens:
 // again only after a day, or when the products change.
 export function useRecalls() {
