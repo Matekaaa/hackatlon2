@@ -3,6 +3,7 @@ import CurrencySettings from "@/components/CurrencySettings";
 import AccountSettings from "@/components/AccountSettings";
 import DataSettings from "@/components/DataSettings";
 import LanguagePicker from "@/components/LanguagePicker";
+import SettingsGroup from "@/components/SettingsGroup";
 import T from "@/components/T";
 import PriceDropNotify from "@/components/PriceDropNotify";
 import ThemePicker from "@/components/ThemePicker";
@@ -10,8 +11,7 @@ import ThresholdSetting from "@/components/ThresholdSetting";
 import RecallMarkSetting from "@/components/RecallMarkSetting";
 import WarrantyAlertSetting from "@/components/WarrantyAlertSetting";
 
-const card =
-  "rounded-[18px] bg-cell shadow-card p-5";
+const card = "rounded-[18px] bg-cell shadow-card p-5";
 
 export default function SettingsPage() {
   return (
@@ -46,76 +46,76 @@ export default function SettingsPage() {
         <CurrencySettings />
       </section>
 
-      {/* One card for both auto-star amounts (items, whole receipts), each
+      <SettingsGroup title={<T k="settings.advancedTitle" />}>
+        {/* One card for both auto-star amounts (items, whole receipts), each
           half its own section. */}
-      <div className={card}>
-        <section>
+        <div className={card}>
+          <section>
+            <h2 className="font-semibold">
+              <T k="settings.autoTitle" />
+            </h2>
+            <p className="mt-1 text-sm text-label-2 dark:text-label-3">
+              <T k="settings.autoText" />
+            </p>
+            <ThresholdSetting />
+          </section>
+          <section className="mt-5 border-t border-sep/70 pt-5">
+            <h3 className="font-semibold">
+              <T k="settings.receiptAutoTitle" />
+            </h3>
+            <p className="mt-1 text-sm text-label-2 dark:text-label-3">
+              <T k="settings.receiptAutoText" />
+            </p>
+            <ThresholdSetting kind="receipts" />
+          </section>
+        </div>
+
+        <section className={card}>
           <h2 className="font-semibold">
-            <T k="settings.autoTitle" />
+            <T k="settings.alertTitle" />
           </h2>
           <p className="mt-1 text-sm text-label-2 dark:text-label-3">
-            <T k="settings.autoText" />
+            <T k="settings.alertText" />
           </p>
-          <ThresholdSetting />
+          <WarrantyAlertSetting />
+          <p className="mt-4 text-sm text-label-2 dark:text-label-3">
+            <T k="recalls.markText" />
+          </p>
+          <RecallMarkSetting />
         </section>
-        <section className="mt-5 border-t border-sep/70 pt-5">
-          <h3 className="font-semibold">
-            <T k="settings.receiptAutoTitle" />
-          </h3>
+
+        <section className={card}>
+          <h2 className="font-semibold">
+            <T k="priceDrops.settingsTitle" />
+          </h2>
           <p className="mt-1 text-sm text-label-2 dark:text-label-3">
-            <T k="settings.receiptAutoText" />
+            <T k="priceDrops.settingsText" />
           </p>
-          <ThresholdSetting kind="receipts" />
+          <PriceDropNotify />
         </section>
-      </div>
 
-      <section className={card}>
-        <h2 className="font-semibold">
-          <T k="settings.alertTitle" />
-        </h2>
-        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
-          <T k="settings.alertText" />
-        </p>
-        <WarrantyAlertSetting />
-        <p className="mt-4 text-sm text-label-2 dark:text-label-3">
-          <T k="recalls.markText" />
-        </p>
-        <RecallMarkSetting />
-      </section>
+        <section className={card}>
+          <h2 className="font-semibold">
+            <T k="settings.collectTitle" />
+          </h2>
+          <p className="mt-1 text-sm text-label-2 dark:text-label-3">
+            <T k="settings.collectText" />
+          </p>
+          <CollectibleSetting />
+        </section>
+      </SettingsGroup>
 
-      <section className={card}>
-        <h2 className="font-semibold">
-          <T k="priceDrops.settingsTitle" />
-        </h2>
-        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
-          <T k="priceDrops.settingsText" />
-        </p>
-        <PriceDropNotify />
-      </section>
+      <SettingsGroup title={<T k="settings.dataTitle" />}>
+        <section className={card}>
+          <DataSettings />
+        </section>
+      </SettingsGroup>
 
-      <section className={card}>
-        <h2 className="font-semibold">
-          <T k="settings.collectTitle" />
-        </h2>
-        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
-          <T k="settings.collectText" />
-        </p>
-        <CollectibleSetting />
-      </section>
-
-      <section className={card}>
-        <h2 className="font-semibold">
-          <T k="settings.dataTitle" />
-        </h2>
-        <DataSettings />
-      </section>
-
-      <section className={card} id="account">
-        <h2 className="font-semibold">
-          <T k="account.title" />
-        </h2>
-        <AccountSettings />
-      </section>
+      <SettingsGroup id="account" title={<T k="account.title" />}>
+        <section className={card}>
+          <AccountSettings />
+        </section>
+      </SettingsGroup>
     </div>
   );
 }
