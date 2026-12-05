@@ -32,6 +32,12 @@ test("sample receipts show a price drop card with what to do", async ({ page }) 
   // Over the auto-star amount, so it is watched for notifications too.
   await expect(coffee).toContainText("⭐ watched");
 
+  // The link opens the item itself, not its receipt.
+  await coffee.getByRole("link", { name: "Item →" }).click();
+  await expect(page).toHaveURL(/\/categories\/[^/]+\/.+/);
+  await expect(page.getByTestId("item-page").filter({ visible: true })).toContainText("Philips EP2231");
+  await page.goBack();
+
   await page.getByTestId("price-drop").filter({ hasText: "Balea" }).getByRole("button", { name: "Hide" }).click();
   await expect(page.getByTestId("price-drop")).toHaveCount(1);
 });
