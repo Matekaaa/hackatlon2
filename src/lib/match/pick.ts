@@ -4,10 +4,40 @@
 import { MATCH_THRESHOLD, type LineMatch } from "./types.ts";
 import { categoryOf } from "../savings/equivalents.ts";
 
-// Does this line ask the user? Under the threshold (an AI "none" counts, it
-// has confidence 0), not yet answered, and with candidates to pick from.
-export const needsPick = (m: LineMatch | null | undefined): m is LineMatch =>
-  !!m && !m.confirmed && m.confidence < MATCH_THRESHOLD && m.candidates.length > 0;
+type LineText = { rawName: string; quantity: number };
+
+// A loose product sold by the kilo, as Árfigyelő names it ("... Ft/kg", "lédig").
+const looseName = /ft\s*\/\s*kg|l[eé]dig/i;
+// A receipt line sold by weight: a fractional quantity or a "kg" in the text.
+const weighedLine = (l: LineText) => !Number.isInteger(l.quantity) || /\bkg\b/i.test(l.rawName);
+
+// An obvious match that is unsure only because it is sold by the kilo: a
+// weighed line matched to a loose "Ft/kg" product. Gemini is told to give
+// these 0.5-0.65 (only the kind can be checked), and the user's tap could not
+// add anything, so they are not asked. Savings treat them as before.
+export const looseMatch = (m: LineMatch | null | undefined, line?: LineText) =>
+  !!m?.ean && !!line && !!m.name && looseName.test(m.name) && weighedLine(line);
+
+// Does this line need the user? Under the threshold (an AI "none" counts, it
+// has confidence 0), not yet answered, with candidates to pick from, and not
+// an obvious by-the-kilo match.
+export const needsPick = (m: LineMatch | null | undefined, line?: LineText): m is LineMatch =>
+  !!m &&
+  !m.confirmed &&
+  m.confidence < MATCH_THRESHOLD &&
+  m.candidates.length > 0 &&
+  !looseMatch(m, line);
+
+// Lines that repeat an earlier line of the same receipt (same printed text):
+// only the first one asks, and one answer applies to all of them.
+export function repeatOfEarlier(lines: { rawName: string }[]): boolean[] {
+  const seen = new Set<string>();
+  return lines.map((l) => {
+    const dup = seen.has(l.rawName);
+    seen.add(l.rawName);
+    return dup;
+  });
+}
 
 // The match after the user tapped a candidate (`ean`) or "None of these" (null).
 // The candidates stay, so the choice can be changed later.

@@ -164,6 +164,8 @@ const en = {
     confirmed: "✓ Confirmed by you",
     confirmedNone: "You said none of these match",
     change: "Change",
+    loose: "sold by the kilo",
+    sameAsAbove: "Your answer above applies here too.",
   },
   errors: {
     no_file: "No file uploaded.",
@@ -849,6 +851,8 @@ const hu: Dict = {
     confirmed: "✓ Ön megerősítette",
     confirmedNone: "Ön szerint egyik sem egyezik",
     change: "Módosítás",
+    loose: "kilóra mérve",
+    sameAsAbove: "A fenti válasza erre is érvényes.",
   },
   errors: {
     no_file: "Nincs feltöltött fájl.",

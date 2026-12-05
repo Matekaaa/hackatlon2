@@ -4,17 +4,23 @@ import { useState } from "react";
 import { useT } from "./useT";
 import { useMoney } from "./useMoney";
 import { MATCH_THRESHOLD, type LineMatch } from "@/lib/match/types";
-import { needsPick } from "@/lib/match/pick";
+import { looseMatch, needsPick } from "@/lib/match/pick";
 import { CATEGORY_FLOOR } from "@/lib/savings/equivalents";
 
 // One line's Árfigyelő product, with how sure the match is. With `onPick`
 // (F4), an unsure match asks the user to tap the right one of its candidates,
-// closest first, or "None of these"; a confirmed one can be changed.
+// closest first, or "None of these"; a confirmed one can be changed. It only
+// asks when the user's answer is needed: not for an obvious by-the-kilo
+// match, and only once for lines that repeat an earlier one (`repeat`).
 export default function MatchLine({
   match,
+  line,
+  repeat,
   onPick,
 }: {
   match: LineMatch;
+  line?: { rawName: string; quantity: number };
+  repeat?: boolean;
   onPick?: (ean: string | null) => void;
 }) {
   const { t } = useT();
@@ -24,11 +30,13 @@ export default function MatchLine({
     onPick?.(ean);
   };
 
-  if (onPick && match.candidates.length > 0 && (changing || needsPick(match))) {
+  const loose = !match.confirmed && looseMatch(match, line);
+  const ask = needsPick(match, line);
+  if (onPick && match.candidates.length > 0 && (changing || (ask && !repeat))) {
     return <Picker match={match} onPick={pick} />;
   }
 
-  const change = onPick && match.confirmed && match.candidates.length > 0 && (
+  const change = onPick && (match.confirmed || loose) && match.candidates.length > 0 && (
     <button
       type="button"
       onClick={() => setChanging(true)}
@@ -53,7 +61,7 @@ export default function MatchLine({
       </span>
     );
   }
-  const unsure = !match.confirmed && match.confidence < MATCH_THRESHOLD;
+  const unsure = !match.confirmed && !loose && match.confidence < MATCH_THRESHOLD;
   const pct = Math.round(match.confidence * 100);
   return (
     <span
@@ -75,8 +83,13 @@ export default function MatchLine({
             : "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100"
         }`}
       >
-        {match.confirmed ? t.match.confirmed : `${unsure ? `⚠ ${t.match.unsure}, ` : ""}${t.match.confidence(pct)}`}
+        {match.confirmed
+          ? t.match.confirmed
+          : loose
+            ? t.match.loose
+            : `${unsure ? `⚠ ${t.match.unsure}, ` : ""}${t.match.confidence(pct)}`}
       </span>
+      {ask && repeat && onPick && <span className="text-stone-500">{t.match.sameAsAbove}</span>}
       {change}
     </span>
   );
