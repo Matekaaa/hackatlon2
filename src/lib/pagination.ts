@@ -30,6 +30,8 @@ export const PAGE_SPECS = {
   scanAdded: { key: "a", options: [1, 2, 3], fallback: 1 },
   // E-receipt emails found in Gmail.
   gmail: { key: "g", options: [5, 7, 10], fallback: 5 },
+  // Recall cards are tall (photo, details, buttons), so pages are tiny.
+  recalls: { key: "", options: [3, 4, 5], fallback: 5 },
   // The receipts ledger: icon, badges and a menu on every row.
   receipts: { key: "", options: [5, 10, 20], fallback: 10 },
 } satisfies Record<string, PageSpec>;
