@@ -42,11 +42,11 @@ const ITEM_PAGE = /\/categories\/[^/]+\/[^/?]+$/;
 async function open(page: Page, name: string | RegExp) {
   if (ITEM_PAGE.test(new URL(page.url()).pathname)) {
     await page.goBack();
-    // Leaving the scan page clears its added receipts: go to the receipt instead.
-    if (new URL(page.url()).pathname === "/scan") {
-      const id = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
-      await page.goto(`/receipts/${encodeURIComponent(id)}`);
-    }
+  }
+  // The scan page no longer lists an added receipt's items: use its page.
+  if (new URL(page.url()).pathname === "/scan") {
+    const id = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
+    await page.goto(`/receipts/${encodeURIComponent(id)}`);
   }
   await page.getByTestId("item-link").filter({ hasText: name }).first().click();
   await expect(page).toHaveURL(ITEM_PAGE);
@@ -93,7 +93,7 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
 
   const laptop = (await open(page, /Lenovo/)).getByTestId("twin-card");
   await expect(laptop.getByTestId("twin-warranty")).toHaveText("Mandatory warranty (jótállás) ends 20 Dec 2026");
-  await expect(laptop.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 20 Dec 2025 · ended");
+  await expect(laptop.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 20 Dec 2025 · Ended");
   // No IM-list or "from purchase" flavour line.
   await expect(laptop).not.toContainText("On the IM list");
   await expect(laptop).not.toContainText("from purchase");

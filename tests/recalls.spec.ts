@@ -28,6 +28,11 @@ test("a recalled product shows a warning on the home page and the recalls page",
   // Laid out like the price drop card: the risk level, no risk-type label.
   await expect(card.getByTestId("recall-row")).toContainText("Serious risk");
   await expect(card).not.toContainText("Chemical");
+  // Hidden from the card like a price drop, and back again.
+  await card.getByTestId("recall-hide").click();
+  await expect(page.getByTestId("recall-card")).toHaveCount(0);
+  await page.getByTestId("show-hidden-recalls").click();
+  await expect(card).toBeVisible();
   await card.getByRole("link", { name: /See details/ }).click();
 
   const hit = page.getByTestId("recall-hit");

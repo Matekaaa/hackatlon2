@@ -85,7 +85,9 @@ test("on a phone, opening a fold grows the page downwards, its header stays put"
   await summary.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 150));
   const before = (await summary.boundingBox())!.y;
   await summary.click();
-  await expect(page.getByText("Edit items")).toBeVisible();
+  await expect(page.locator("[data-testid=review-lines] ul").first()).toBeVisible();
+  // No "Edit items" heading and its text under the fold's own title.
+  await expect(page.getByText("Edit items")).toHaveCount(0);
   expect(Math.abs((await summary.boundingBox())!.y - before)).toBeLessThan(2);
 });
 
@@ -103,6 +105,28 @@ test("leaving the scan page clears its added receipts; phones get no overview bu
   await expect(page).toHaveURL(/\/scan/);
   await expect(page.getByRole("button", { name: /Use a sample receipt/ })).toBeVisible();
   await expect(page.locator("#scan-added")).toHaveCount(0);
+});
+
+test("after adding: back at the top, no item lists, open receipt left and overview right", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/scan?sample=1");
+  const add = page.getByRole("button", { name: /Add receipt/ });
+  await add.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 3000);
+  await add.click();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  // The receipt's lines were checked before adding; its page has them.
+  const added = page.locator("#scan-added");
+  await expect(added.getByRole("heading", { name: "Consumables" })).toHaveCount(0);
+  await expect(added.getByRole("heading", { name: "Valuables" })).toHaveCount(0);
+  // Opposite ends: the tinted Open receipt left, the plain overview right.
+  const open = (await page.getByTestId("open-added-receipt").boundingBox())!;
+  const overview = (await page.getByTestId("see-overview").boundingBox())!;
+  const row = (await added.boundingBox())!;
+  expect(Math.abs(open.x - row.x)).toBeLessThan(2);
+  expect(Math.abs(overview.x + overview.width - (row.x + row.width))).toBeLessThan(2);
+  await expect(page.getByTestId("open-added-receipt")).toHaveClass(/sm:bg-tint/);
 });
 
 test("the empty home page only offers scanning, not the sample receipt", async ({ page }) => {

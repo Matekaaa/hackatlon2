@@ -219,4 +219,11 @@ test("download my data", async ({ page, context }) => {
   expect(res.headers()["content-disposition"]).toMatch(/attachment/);
   const body = (await res.json()) as { receipts: unknown[]; files: unknown[] };
   expect(body.receipts).toHaveLength(1);
+  // In Settings it sits under Your data, above deleting all receipts.
+  await page.goto("/settings");
+  const exp = (await page.getByTestId("export-data").boundingBox())!;
+  const del = (await page.getByRole("button", { name: "Delete all receipts" }).boundingBox())!;
+  const signOut = (await page.getByRole("button", { name: "Sign out" }).last().boundingBox())!;
+  expect(exp.y).toBeLessThan(del.y);
+  expect(del.y).toBeLessThan(signOut.y);
 });

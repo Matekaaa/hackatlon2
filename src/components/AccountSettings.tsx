@@ -8,7 +8,7 @@ import { useT } from "./useT";
 
 const btn = "pressable rounded-full px-4 py-1.5 text-subhead";
 
-// Settings → Account: who is signed in, download my data, and delete the
+// Settings → Account: who is signed in, sign out, and delete the
 // account (or, for the shared demo account, reset its data instead).
 export default function AccountSettings() {
   const session = useSession();
@@ -54,15 +54,11 @@ export default function AccountSettings() {
         {t.account.signedInAs(user.isDemo ? t.account.demoUser : (user.email ?? ""))}
         {method && !user.isDemo && <span className="text-label-2"> {t.account.via(method)}</span>}
       </p>
-      <div className="flex flex-wrap gap-2">
-        <a href="/api/account/export" download className={`${btn} bg-fill hover:bg-fill-2`}>
-          {t.account.export}
-        </a>
+      <div>
         <button onClick={() => signOut()} className={`${btn} bg-fill hover:bg-fill-2`}>
           {t.account.signOut}
         </button>
       </div>
-      <p className="text-footnote text-label-2">{t.account.exportText}</p>
 
       {user.isDemo ? (
         <div className="border-t border-sep/70 pt-4">

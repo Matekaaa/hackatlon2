@@ -28,10 +28,7 @@ export default function WarrantyNav() {
       </Link>
 
       {groups.length === 0 ? (
-        <div>
-          <p className="text-body text-label-2">{t.warranty.navNone}</p>
-          <EmptyActions />
-        </div>
+        <EmptyActions />
       ) : (
         <ul className="overflow-hidden rounded-[18px] bg-cell shadow-card">
           {groups.map(({ category: c, items, active }) => (

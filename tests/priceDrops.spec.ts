@@ -89,3 +89,21 @@ test("used-up goods are only checked for price drops when the setting is on", as
   await page.goto("/");
   await expect(page.getByTestId("price-drop")).toHaveCount(2);
 });
+
+test("the online order sample has a big drop on the headphones, still returnable", async ({ page }) => {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /eMAG/ }).click();
+  await page.getByRole("button", { name: "Add 1 to check" }).click();
+  await page.getByRole("button", { name: /Add receipt/ }).first().click();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
+
+  await page.goto("/");
+  const sony = page.getByTestId("price-drop").filter({ hasText: "Sony WH-1000XM5" });
+  await expect(sony).toHaveCount(1);
+  await expect(sony).toContainText(/35[\s  ]?000/);
+  await expect(sony).toContainText("29%");
+  await expect(sony).toContainText("Demo price (sample receipt)");
+  // Delivered 11 days ago: 3 days of the online withdrawal are left.
+  await expect(sony).toContainText(/withdraw/i);
+});

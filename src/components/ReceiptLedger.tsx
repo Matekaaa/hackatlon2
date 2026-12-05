@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import EmptyActions from "./EmptyActions";
 import { useState } from "react";
 import Pagination from "./Pagination";
 import ReceiptStar from "./ReceiptStar";
@@ -85,23 +86,7 @@ export default function ReceiptLedger() {
     return !hydrated ? (
       <p className="text-label-2">{t.ledger.loading}</p>
     ) : (
-      <section className={`${card} p-8 text-center`}>
-        <p className="text-lg font-semibold">{t.ledger.empty}</p>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
-          <Link
-            href="/scan"
-            className="rounded-full pressable bg-tint px-5 py-2 text-sm font-medium text-white hover:brightness-110 dark:text-black"
-          >
-            {t.ledger.scan}
-          </Link>
-          <Link
-            href="/scan?sample=1"
-            className="text-sm font-medium text-tint underline"
-          >
-            {t.ledger.trySample}
-          </Link>
-        </div>
-      </section>
+      <EmptyActions />
     );
   }
 

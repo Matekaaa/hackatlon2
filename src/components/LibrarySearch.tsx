@@ -251,11 +251,11 @@ export default function LibrarySearch() {
         )}
       </div>
 
-      {sections.length === 0 && foundReceipts.length === 0 ? (
+      {receipts.length === 0 ? (
+        <EmptyActions />
+      ) : sections.length === 0 && foundReceipts.length === 0 ? (
         <section className="rounded-[18px] bg-cell p-10 text-center text-label-2 shadow-card">
-          {receipts.length === 0
-            ? t.library.noReceipts
-            : tokens.join() === "starred" && q === ""
+          {tokens.join() === "starred" && q === ""
               ? t.library.noStarred
               : tokens.join() === "expiring" && q === ""
                 ? t.library.noExpiring
@@ -264,11 +264,6 @@ export default function LibrarySearch() {
                   : tokens.join() === "recalled" && q === ""
                     ? t.library.noRecalled
                     : t.library.noMatch}
-          {receipts.length === 0 && (
-            <div className="flex justify-center">
-              <EmptyActions />
-            </div>
-          )}
         </section>
       ) : (
         <div id="library-results" className="flex flex-col gap-6">
