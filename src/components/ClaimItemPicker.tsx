@@ -30,6 +30,17 @@ export default function ClaimItemPicker({ category }: { category: string | null 
       <section>
         <h1 className="text-large-title">{t.claim.helpTitle}</h1>
         <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">{t.claim.helpIntro}</p>
+        {/* What the assistant can help with. Plain text, not buttons: the
+            choice comes after an item is picked. */}
+        <p className="mt-4 text-sm text-label-2">{t.claim.helpCasesLead}</p>
+        <ul data-testid="help-cases" className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm text-label-2">
+          {t.claim.helpCases.map((c) => (
+            <li key={c.text} className="flex items-center gap-1.5">
+              <span aria-hidden>{c.icon}</span>
+              {c.text}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="rounded-[18px] bg-cell shadow-card p-5">

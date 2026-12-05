@@ -74,8 +74,20 @@ test("the empty home page only offers scanning, not the sample receipt", async (
   await expect(page).toHaveURL(/\/scan$/);
 });
 
-test("the warranty help page has no list of problem blocks", async ({ page }) => {
+test("the warranty help page lists the problems as plain text, not buttons", async ({ page }) => {
   await page.goto("/warranties/help");
   await expect(page.getByRole("heading", { name: /Help with a purchase/i })).toBeVisible();
-  await expect(page.locator("main li").filter({ hasText: /faulty or stopped|damaged in an accident|was stolen|want to return it/ })).toHaveCount(0);
+  await expect(page.getByText("Pick an item below, then you can choose one of these:")).toBeVisible();
+  const cases = page.getByTestId("help-cases").locator("li");
+  await expect(cases).toHaveCount(4);
+  await expect(cases.filter({ hasText: "You want to return it" })).toBeVisible();
+  // Nothing in the list looks or acts like a button or a link.
+  await expect(page.getByTestId("help-cases").locator("a, button")).toHaveCount(0);
+  for (const li of await cases.all()) {
+    const look = await li.evaluate((e) => {
+      const s = getComputedStyle(e);
+      return { bg: s.backgroundColor, border: s.borderTopWidth, shadow: s.boxShadow };
+    });
+    expect(look).toEqual({ bg: "rgba(0, 0, 0, 0)", border: "0px", shadow: "none" });
+  }
 });

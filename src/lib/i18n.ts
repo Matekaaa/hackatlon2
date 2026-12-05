@@ -556,6 +556,13 @@ const en = {
     helpTitle: "Get help with a purchase",
     helpIntro:
       "Pick the item and answer a few quick questions. You'll see what you're entitled to under Hungarian consumer rules, what to do next, and a ready-to-send letter.",
+    helpCasesLead: "Pick an item below, then you can choose one of these:",
+    helpCases: [
+      { icon: "🔧", text: "It's faulty or stopped working" },
+      { icon: "💥", text: "It got damaged in an accident" },
+      { icon: "🚨", text: "It was stolen" },
+      { icon: "↩️", text: "You want to return it" },
+    ],
     pickTitle: "Which item is it about?",
     showAll: "Show all items",
     pickSearch: "Search your items…",
@@ -1403,6 +1410,13 @@ const hu: Dict = {
     helpTitle: "Segítség egy vásárláshoz",
     helpIntro:
       "Válaszd ki a terméket, és válaszolj néhány gyors kérdésre. Megmutatjuk, mi jár neked a magyar fogyasztóvédelmi szabályok szerint, mi a következő lépés, és kapsz egy elküldhető levelet.",
+    helpCasesLead: "Válassz lent egy terméket, és utána ezek közül választhatsz:",
+    helpCases: [
+      { icon: "🔧", text: "Hibás vagy elromlott" },
+      { icon: "💥", text: "Balesetben megsérült" },
+      { icon: "🚨", text: "Ellopták" },
+      { icon: "↩️", text: "Vissza szeretnéd vinni" },
+    ],
     pickTitle: "Melyik termékről van szó?",
     showAll: "Minden termék mutatása",
     pickSearch: "Keresés a termékeid között…",
