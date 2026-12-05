@@ -158,23 +158,6 @@ export default function Sidebar() {
             <WarrantyNav onNavigate={close} />
           </Section>
 
-          <Section id="receipts" title={t.nav.receipts}>
-            <NavLink href="/receipts" onClick={close}>
-              <span>🧾</span>
-              <span className="flex-1">{t.nav.allReceipts}</span>
-              <span
-                title={t.ledger.count(receiptCount)}
-                className={`shrink-0 rounded-full px-2 text-xs whitespace-nowrap ${
-                  receiptCount
-                    ? "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
-                    : "text-stone-400 dark:text-stone-600"
-                }`}
-              >
-                {capCount(receiptCount)}
-              </span>
-            </NavLink>
-          </Section>
-
           {groups.map((g) => (
             <Section key={g.id} id={g.id} title={groupText(g, lang).name}>
               {categoriesIn(g.id).map((c) => (
@@ -200,6 +183,22 @@ export default function Sidebar() {
             </Section>
           ))}
 
+          <Section id="receipts" title={t.nav.receipts}>
+            <NavLink href="/receipts" onClick={close}>
+              <span>🧾</span>
+              <span className="flex-1">{t.nav.allReceipts}</span>
+              <span
+                title={t.ledger.count(receiptCount)}
+                className={`shrink-0 rounded-full px-2 text-xs whitespace-nowrap ${
+                  receiptCount
+                    ? "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
+                    : "text-stone-400 dark:text-stone-600"
+                }`}
+              >
+                {capCount(receiptCount)}
+              </span>
+            </NavLink>
+          </Section>
         </nav>
 
         <div className="flex flex-col gap-1 border-t border-stone-200 px-3 py-3 dark:border-stone-800">
