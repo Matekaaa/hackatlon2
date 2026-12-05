@@ -87,7 +87,7 @@ test("the recall mark letter follows the language", async ({ page }) => {
   await expect(page.getByTestId("recall-mark")).toHaveText("V");
 });
 
-test("the item page shows the recall details and can hide them", async ({ page }) => {
+test("the item page has a recall warning that opens the Recalls page", async ({ page }) => {
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Rossmann/ }).click();
@@ -98,9 +98,10 @@ test("the item page shows the recall details and can hide them", async ({ page }
   await page.goto("/library");
   await page.getByTestId("recall-mark").waitFor();
   await page.getByTestId("item-link").filter({ hasText: /Nivea/ }).click();
-  const box = page.getByTestId("item-recall");
-  await expect(box).toContainText("SR/03529/26");
-  await expect(box.getByRole("link", { name: /Official notice/ })).toBeVisible();
-  await box.getByRole("button", { name: "Not mine, hide" }).click();
-  await expect(box).toHaveCount(0);
+  const warning = page.getByTestId("item-recall");
+  await expect(warning).toContainText("This product has been recalled");
+  await expect(page.getByText("SR/03529/26")).toHaveCount(0);
+  await warning.click();
+  await expect(page).toHaveURL(/\/recalls$/);
+  await expect(page.getByTestId("recall-hit")).toHaveCount(1);
 });
