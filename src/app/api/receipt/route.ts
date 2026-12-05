@@ -26,12 +26,17 @@ const emailNote = `This is an order confirmation or e-receipt email, not a photo
 Read the ordered items as receipt lines; shipping and handling fees are lines too.
 Use the order or invoice date, and the shop (not the delivery company) as store.`;
 
+// Most files that make up one receipt (a long receipt photographed in parts).
+const MAX_PARTS = 6;
+const multiNote = (n: number) =>
+  `The ${n} files above are consecutive parts of ONE receipt (for example a long receipt photographed in pieces, or the pages of one PDF). Return a single receipt: read the store, date and total from whichever part shows them, include every line once, and do not repeat lines that appear in the overlap of two parts.`;
+
 // Gemini can take 10-30 s on a long receipt. Without Fluid compute Vercel's
 // default limit is 10 s, which cuts the read off with a plain-text 504.
 export const maxDuration = 60;
 
 // POST multipart/form-data with either a "file" (image, PDF, or the text of
-// an order email)
+// an order email; repeat "file" for the parts of one receipt)
 // or "sample=1" to read public/sample-receipt.png.
 // Errors carry a `code` the page translates (see errors in src/lib/i18n.ts).
 export async function POST(request: Request) {
@@ -41,6 +46,8 @@ export async function POST(request: Request) {
 
   let data: Buffer;
   let mimeType: string;
+  // Extra pages of the same receipt (photos or PDFs), read together.
+  const more: { data: Buffer; mimeType: string }[] = [];
 
   if (useSample) {
     // No key: return the known answer for the sample, marked as a mock.
@@ -50,18 +57,21 @@ export async function POST(request: Request) {
     }
     mimeType = "image/png";
   } else {
-    const file = form.get("file");
-    if (!(file instanceof File)) {
+    const files = form.getAll("file").filter((f): f is File => f instanceof File);
+    const file = files[0];
+    if (!file) {
       return Response.json({ code: "no_file", error: "No file uploaded." }, { status: 400 });
     }
-    if (file.size > MAX_BYTES) {
+    if (files.length > MAX_PARTS || files.reduce((n, f) => n + f.size, 0) > MAX_BYTES) {
       return Response.json(
         { code: "too_large", error: "File is larger than 4 MB." },
         { status: 413 },
       );
     }
+    const okType = (f: File) =>
+      f.type.startsWith("image/") || f.type === "application/pdf" || f.type.startsWith("text/plain");
     const isText = file.type.startsWith("text/plain");
-    if (!file.type.startsWith("image/") && file.type !== "application/pdf" && !isText) {
+    if (!files.every(okType)) {
       return Response.json(
         { code: "bad_type", error: "Upload an image or a PDF." },
         { status: 415 },
@@ -79,14 +89,22 @@ export async function POST(request: Request) {
     }
     data = Buffer.from(await file.arrayBuffer());
     mimeType = isText ? "text/plain" : file.type;
+    for (const f of files.slice(1)) {
+      more.push({
+        data: Buffer.from(await f.arrayBuffer()),
+        mimeType: f.type.startsWith("text/plain") ? "text/plain" : f.type,
+      });
+    }
   }
 
   // An order email imported from Gmail (idea #17, src/lib/gmail.ts) arrives
   // as its text; photos and PDFs go in as inline files.
-  const input =
-    mimeType === "text/plain"
-      ? { text: `${emailNote}\n\n${data.toString("utf8")}` }
-      : { inlineData: { data: data.toString("base64"), mimeType } };
+  const toPart = (d: Buffer, m: string) =>
+    m === "text/plain"
+      ? { text: `${emailNote}\n\n${d.toString("utf8")}` }
+      : { inlineData: { data: d.toString("base64"), mimeType: m } };
+  const inputs = [toPart(data, mimeType), ...more.map((x) => toPart(x.data, x.mimeType))];
+  if (more.length > 0) inputs.push({ text: multiNote(inputs.length) });
 
   try {
     const response = await ai.models.generateContent({
@@ -95,7 +113,7 @@ export async function POST(request: Request) {
         {
           role: "user",
           parts: [
-            input,
+            ...inputs,
             { text: receiptPrompt },
           ],
         },

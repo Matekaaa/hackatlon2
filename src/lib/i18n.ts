@@ -106,6 +106,8 @@ const en = {
     removeLabel: (name: string) => `Remove ${name}`,
     noLines: "No items left. Reject the receipt, or scan it again.",
     chooseMany: "Choose photos or PDFs",
+    parts: "One receipt, several files",
+    partsHint: (n: number) => `Pick every photo or page of the same receipt, up to ${n}`,
     chooseHint: (n: number) => `Several at once is fine, up to ${n}`,
     tooMany: (n: number, max: number) =>
       `You picked ${n} files. Only the first ${max} are read; add the rest in another batch.`,
@@ -836,6 +838,8 @@ const hu: Dict = {
     removeLabel: (name) => `${name} törlése`,
     noLines: "Nem maradt tétel. Utasítsd el a blokkot, vagy olvasd be újra.",
     chooseMany: "Fotók vagy PDF-ek kiválasztása",
+    parts: "Egy blokk, több fájl",
+    partsHint: (n) => `Válaszd ki ugyanannak a blokknak minden fotóját vagy oldalát, legfeljebb ${n}-et`,
     chooseHint: (n) => `Egyszerre többet is választhatsz, legfeljebb ${n}-et`,
     tooMany: (n, max) =>
       `${n} fájlt választottál. Csak az első ${max} kerül beolvasásra, a többit add hozzá egy újabb körben.`,

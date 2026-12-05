@@ -30,11 +30,14 @@ import { MAX_UPLOAD_BYTES, readJson, shrinkImage } from "@/lib/upload";
 // Most files read in one batch, so a huge selection can't flood the AI quota
 // or the page.
 const MAX_BATCH = 10;
+// Most files that can be the parts of one receipt.
+const MAX_PARTS = 6;
 
 // One receipt in the batch, from upload to added. Rejected ones are dropped.
 type Entry = {
   key: string;
   file: File | null;
+  extra?: File[]; // more files of the same receipt (src/app/api/receipt)
   sample: string | null; // sample id (src/lib/samples.ts)
   preview: string | null;
   status: "reading" | "error" | "review" | "accepted";
@@ -54,7 +57,7 @@ export default function Scanner() {
   const autoSample = useSearchParams().get("sample") === "1";
   // Nothing is saved before "Add receipt" on that receipt.
   const [entries, setEntries] = useState<Entry[]>([]);
-  const [tooMany, setTooMany] = useState<number | null>(null);
+  const [tooMany, setTooMany] = useState<[number, number] | null>(null);
   const [rejected, setRejected] = useState<"rejected" | "skipped" | null>(null);
   const [picking, setPicking] = useState(false);
   const [gmail, setGmail] = useState(false);
@@ -87,12 +90,13 @@ export default function Scanner() {
     setPicking(false);
   }
 
-  function enqueue(file: File) {
+  // One receipt from one file, or from several files that are its parts.
+  function enqueue(file: File, extra: File[] = []) {
     const key = String(nextKey++);
     const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
     setEntries((es) => [
       ...es,
-      { key, file, sample: null, preview, status: "reading" },
+      { key, file, extra: extra.length ? extra : undefined, sample: null, preview, status: "reading" },
     ]);
     setRejected(null);
     queue.current = queue.current.then(async () => {
@@ -101,12 +105,13 @@ export default function Scanner() {
         // The smaller copy is also what gets saved with the receipt.
         const upload = await shrinkImage(file);
         if (upload !== file) patch(key, { file: upload });
-        if (upload.size > MAX_UPLOAD_BYTES) {
+        const others = await Promise.all(extra.map(shrinkImage));
+        if ([upload, ...others].reduce((n, f) => n + f.size, 0) > MAX_UPLOAD_BYTES) {
           patch(key, { status: "error", error: { code: "too_large" } });
           return;
         }
         const body = new FormData();
-        body.set("file", upload);
+        for (const f of [upload, ...others]) body.append("file", f);
         const res = await fetch("/api/receipt", { method: "POST", body });
         const json = await readJson(res);
         if (!res.ok) {
@@ -162,8 +167,16 @@ export default function Scanner() {
   }
 
   function sendFiles(files: File[]) {
-    setTooMany(files.length > MAX_BATCH ? files.length : null);
+    setTooMany(files.length > MAX_BATCH ? [files.length, MAX_BATCH] : null);
     for (const file of files.slice(0, MAX_BATCH)) enqueue(file);
+  }
+
+  // The several-files tile: all picked files are the parts of one receipt.
+  function sendParts(files: File[]) {
+    setTooMany(null);
+    if (files.length > MAX_PARTS) setTooMany([files.length, MAX_PARTS]);
+    const parts = files.slice(0, MAX_PARTS);
+    if (parts.length > 0) enqueue(parts[0], parts.slice(1));
   }
 
   async function accept(e: Entry) {
@@ -263,7 +276,7 @@ export default function Scanner() {
       {/* On phones, receipts being scanned come first, above the buttons,
           so they show without scrolling. */}
       <div className={`flex flex-col gap-6 ${entries.length > 0 ? "max-sm:order-last" : ""}`}>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900">
           <span className="text-4xl">📷</span>
           <span className="font-medium">{t.scan.chooseMany}</span>
@@ -275,6 +288,24 @@ export default function Scanner() {
             className="sr-only"
             onChange={(e) => {
               sendFiles(Array.from(e.target.files ?? []));
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <label
+          data-testid="scan-parts"
+          className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
+        >
+          <span className="text-4xl">🗂️</span>
+          <span className="font-medium">{t.scan.parts}</span>
+          <span className="text-xs text-stone-500">{t.scan.partsHint(MAX_PARTS)}</span>
+          <input
+            type="file"
+            multiple
+            accept="image/*,application/pdf"
+            className="sr-only"
+            onChange={(e) => {
+              sendParts(Array.from(e.target.files ?? []));
               e.target.value = "";
             }}
           />
@@ -299,7 +330,7 @@ export default function Scanner() {
             setPicking(false);
           }}
           aria-expanded={gmail}
-          className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 sm:col-span-2 lg:col-span-1 dark:border-stone-700 dark:bg-stone-900"
+          className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
         >
           <span className="text-4xl">📧</span>
           <span className="font-medium">{t.gmail.card}</span>
@@ -315,7 +346,7 @@ export default function Scanner() {
 
       {tooMany != null && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-          {t.scan.tooMany(tooMany, MAX_BATCH)}
+          {t.scan.tooMany(tooMany[0], tooMany[1])}
         </p>
       )}
       {rejected && (
@@ -440,8 +471,8 @@ function ReceiptCard({ entry, children }: { entry: Entry; children: React.ReactN
           </div>
         ) : (
           entry.file && (
-            <p className="truncate text-sm text-stone-500" title={entry.file.name}>
-              {entry.file.name}
+            <p className="truncate text-sm text-stone-500" title={[entry.file, ...(entry.extra ?? [])].map((f) => f.name).join(", ")}>
+              {[entry.file, ...(entry.extra ?? [])].map((f) => f.name).join(", ")}
             </p>
           )
         )}

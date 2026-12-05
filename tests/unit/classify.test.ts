@@ -125,3 +125,8 @@ test("the samples split as the PRD acceptance asks", () => {
   assert.deepEqual(kindOf("aruhaz", "SINGLE MALT WHISKY 18 EVES 0,7L"), { kind: "collectible", why: "age", ageYears: 18 });
   assert.equal(kindOf("aruhaz", "IBUPROFEN 400MG 20X").kind, "consumable");
 });
+
+test("shipping and packaging fees are not products", () => {
+  for (const n of ["SZALLITASI DIJ", "Shipping", "Csomagolasi dij", "Postakoltseg"])
+    assert.equal(lineKind(line(n, 1490, "other"), r2023).why, "not_product");
+});
