@@ -17,10 +17,10 @@ export type PageSpec = {
 // Page sizes per kind of list. Rows with more on them get smaller pages.
 export const PAGE_SPECS = {
   // Plain item rows (details only open on click).
-  items: { key: "", options: [10, 25, 50], fallback: 25 },
+  items: { key: "", options: [5, 10, 25], fallback: 25 },
   // Warranty rows carry badges and dates.
-  warranties: { key: "", options: [10, 25, 50], fallback: 10 },
-  expiredWarranties: { key: "x", options: [10, 25, 50], fallback: 10 },
+  warranties: { key: "", options: [5, 10, 25], fallback: 10 },
+  expiredWarranties: { key: "x", options: [5, 10, 25], fallback: 10 },
   // The review editor: every row has a dropdown and a delete button.
   review: { key: "r", options: [5, 10, 20, 40], fallback: 20 },
   // A batch of scanned receipts: each one is a whole card (photo, summary,
