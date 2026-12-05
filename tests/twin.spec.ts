@@ -1,0 +1,275 @@
+import { expect, test, type Page } from "@playwright/test";
+import path from "node:path";
+
+// F6 (consumable / kept / collectible) and F7 (the digital twin card).
+// No GEMINI_API_KEY: the samples use their stored answers.
+
+const PHOTO = path.join(__dirname, "fixtures", "photo.png");
+
+// `allow404`: URLs whose 404 is expected (a receipt kept only in the browser
+// has no server copy, and the receipt page asks for one).
+function watchErrors(page: Page, allow404?: RegExp) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() !== "error") return;
+    if (allow404 && / 404 /.test(m.text()) && allow404.test(m.location().url)) return;
+    errors.push(`${m.text()} ${m.location().url}`);
+  });
+  return errors;
+}
+
+// Pick one sample in the picker; it goes straight to review.
+async function reviewSample(page: Page, store: RegExp) {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: store }).click();
+  await page.getByRole("button", { name: "Add 1 to check" }).click();
+}
+
+async function addSample(page: Page, store: RegExp) {
+  await reviewSample(page, store);
+  await page.getByRole("button", { name: /Add receipt|↻ Replace/ }).first().click();
+  await expect(page.getByText(/Receipt added/)).toBeVisible();
+  return page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
+}
+
+const row = (page: Page, name: string | RegExp) =>
+  page.locator("button[aria-expanded]", { hasText: name }).first();
+
+async function open(page: Page, name: string | RegExp) {
+  const r = row(page, name);
+  if ((await r.getAttribute("aria-expanded")) !== "true") await r.click();
+  return page.locator("li", { has: r }).first();
+}
+
+test.beforeEach(async ({ page, request }) => {
+  await request.delete("/api/receipts");
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+});
+
+test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guarantees", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/scan?sample=1&rper=40");
+  const review = page.locator("#scan-queue");
+  const tokajiKind = review.getByRole("group", { name: /Kind of Tokaji/ });
+  await expect(tokajiKind.getByRole("button", { name: "Collectible" })).toHaveAttribute("aria-pressed", "true");
+  await expect(review.getByText("Collectible: vintage 2015")).toBeVisible();
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.getByText("Receipt added")).toBeVisible();
+
+  const tokaji = await open(page, /Tokaji/);
+  const card = tokaji.getByTestId("twin-card");
+  await expect(card.getByTestId("twin-proof")).toContainText("Proof of ownership and value");
+  await expect(card.getByTestId("twin-proof")).toContainText("Vintage 2015");
+  await expect(card.getByTestId("twin-guarantees")).toHaveCount(0);
+  await expect(card.getByRole("progressbar")).toHaveCount(0);
+
+  const laptop = (await open(page, /Lenovo/)).getByTestId("twin-card");
+  await expect(laptop.getByTestId("twin-warranty")).toHaveText("Mandatory warranty (jótállás) ends 20 Dec 2026");
+  await expect(laptop.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 20 Dec 2025");
+  await expect(laptop).toContainText("On the IM list: 16. információtechnikai készülék");
+  await expect(laptop).toContainText("from purchase");
+  expect(errors).toEqual([]);
+});
+
+test("MediaMarkt sample: the HDMI cable is a twin with the legal guarantee only", async ({ page }) => {
+  await addSample(page, /MediaMarkt/);
+  const card = (await open(page, "HDMI cable 2 m")).getByTestId("twin-card");
+  await expect(card.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 28 Nov 2028");
+  await expect(card.getByTestId("twin-warranty")).toHaveCount(0);
+  await expect(card).toContainText("On the IM list: 38. a fentiek tartozéka, alkotórésze");
+});
+
+test("new sample: glasses are a twin on a Warranties page, the used item gets 1 year, the cheap wine is used up", async ({ page }) => {
+  const errors = watchErrors(page);
+  await reviewSample(page, /Belvárosi/);
+  const review = page.locator("#scan-queue");
+  await expect(review.getByText("Collectible: aged 18 years")).toBeVisible();
+  await expect(review.getByText("Kept item: on the IM list as 33. látásjavító eszköz")).toBeVisible();
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.getByText("Receipt added")).toBeVisible();
+
+  const glasses = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
+  await expect(glasses.getByTestId("twin-warranty")).toHaveText("Mandatory warranty (jótállás) ends 20 Nov 2028");
+
+  const dryer = (await open(page, /hair dryer, used/)).getByTestId("twin-card");
+  await expect(dryer.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 20 Nov 2027");
+  await expect(dryer.getByTestId("twin-warranty")).toHaveCount(0);
+  await expect(dryer).toContainText("may shorten it to 1 year for used goods");
+
+  const wine = await open(page, /Egri Bikavér/);
+  await expect(wine.getByTestId("twin-card")).toHaveCount(0);
+  await expect(wine.getByTestId("kind-why")).toHaveText("Used up: no twin, compared with Árfigyelő prices");
+
+  await page.goto("/warranties/drugstore");
+  await expect(page.locator("#warranty-active")).toContainText("Prescription glasses");
+  await expect(page.locator("#warranty-active")).toContainText("Microlife digital thermometer");
+  await expect(page.locator("aside a[href='/warranties/drugstore']").first()).toBeAttached();
+  expect(errors).toEqual([]);
+});
+
+test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ page }) => {
+  await reviewSample(page, /MediaMarkt/);
+  const kind = page.locator("#scan-queue").getByRole("group", { name: /Kind of Duracell/ });
+  await expect(kind.getByRole("button", { name: "Used up" })).toHaveAttribute("aria-pressed", "true");
+  await kind.getByRole("button", { name: "Keep (twin)" }).click();
+  await expect(kind.getByRole("button", { name: "Keep (twin)" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.getByText("Receipt added")).toBeVisible();
+
+  await page.goto("/warranties/other");
+  await expect(page.locator("#warranty-active")).toContainText("Duracell");
+
+  // The same receipt again: the fix survives.
+  await addSample(page, /MediaMarkt/);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!));
+  expect(saved).toHaveLength(1);
+  const duracell = saved[0].lines.find((l: { rawName: string }) => l.rawName.startsWith("DURACELL"));
+  expect(duracell).toMatchObject({ kind: "durable", kindEdited: true });
+  await page.goto("/warranties/other");
+  await expect(page.locator("#warranty-active")).toContainText("Duracell");
+
+  // And back from the item details.
+  const li = await open(page, /Duracell/);
+  await li.getByRole("group", { name: /Kind of Duracell/ }).getByRole("button", { name: "Used up" }).click();
+  await expect(page.getByText(/No Other items with a guarantee yet/)).toBeVisible();
+});
+
+test("the collectible amount in Settings re-sorts a saved bottle at once", async ({ page }) => {
+  const id = await addSample(page, /Belvárosi/);
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  let wine = await open(page, /Egri Bikavér/);
+  await expect(wine.getByTestId("twin-card")).toHaveCount(0);
+
+  await page.goto("/settings");
+  const input = page.getByLabel("Treat a bottle as a collectible from");
+  await expect(input).toHaveValue("30000");
+  await input.fill("2000");
+  await input.press("Enter");
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  wine = await open(page, /Egri Bikavér/);
+  await expect(wine.getByTestId("twin-card")).toBeVisible();
+  await expect(wine.getByTestId("kind-why")).toHaveText(/Collectible: over 2\D?000\s*Ft a bottle/);
+
+  await page.goto("/settings");
+  await page.getByRole("button", { name: /Reset to/ }).last().click();
+  await expect(page.getByLabel("Treat a bottle as a collectible from")).toHaveValue("30000");
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  wine = await open(page, /Egri Bikavér/);
+  await expect(wine.getByTestId("twin-card")).toHaveCount(0);
+});
+
+test("a delivery date moves the guarantee end dates", async ({ page }) => {
+  const id = await addSample(page, /Belvárosi/);
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  const card = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
+  await expect(card.getByTestId("twin-warranty")).toHaveText(/ends 20 Nov 2028/);
+  await card.getByRole("button", { name: "Bought online? Add the delivery date" }).click();
+  await card.getByLabel("Delivery date").fill("2026-11-30");
+  await expect(card.getByTestId("twin-warranty")).toHaveText(/ends 30 Nov 2028/);
+  await expect(card.getByTestId("twin-legal")).toHaveText(/ends 30 Nov 2028/);
+  await expect(card).toContainText("from delivery, 30 Nov 2026");
+  await expect(card).toContainText(/Delivered\s*30 Nov 2026/);
+  // The server copy has it too.
+  const server = await page.request.get(`/api/receipts/${encodeURIComponent(id)}`);
+  expect((await server.json()).deliveredOn).toBe("2026-11-30");
+});
+
+test("a product photo is saved, kept, removed, and deleted with its receipt", async ({ page }) => {
+  const errors = watchErrors(page);
+  const id = await addSample(page, /Belvárosi/);
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  let card = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
+  await expect(card).toContainText("helps with insurance and warranty claims");
+  await card.locator("input[type=file]").setInputFiles(PHOTO);
+  const img = card.getByRole("img", { name: /Photo of Prescription glasses/ });
+  await expect(img).toBeVisible();
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+
+  await page.reload();
+  card = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
+  await expect(img).toBeVisible();
+  const src = (await img.getAttribute("src"))!.replace(/\?.*$/, "");
+  expect((await page.request.get(src)).status()).toBe(200);
+
+  await card.getByRole("button", { name: "Remove" }).click();
+  await expect(img).toHaveCount(0);
+  expect((await page.request.get(src)).status()).toBe(404);
+
+  await card.locator("input[type=file]").setInputFiles(PHOTO);
+  await expect(img).toBeVisible();
+  expect((await page.request.get(src)).status()).toBe(200);
+  // Only images are taken.
+  const bad = await page.request.put(src, { headers: { "Content-Type": "application/pdf" }, data: "%PDF" });
+  expect(bad.status()).toBe(415);
+  await page.request.delete(`/api/receipts/${encodeURIComponent(id)}`);
+  expect((await page.request.get(src)).status()).toBe(404);
+  expect(errors).toEqual([]);
+});
+
+test("“Something wrong with it?” opens the claim assistant with the item filled in", async ({ page }) => {
+  await addSample(page, /MediaMarkt/);
+  const card = (await open(page, /coffee machine/)).getByTestId("twin-card");
+  await card.getByRole("link", { name: /Something wrong with it\?/ }).click();
+  await expect(page).toHaveURL(/\/warranties\/help\?r=.+&i=1/);
+  await expect(page.locator("main")).toContainText("Philips EP2231 coffee machine");
+
+  // A collectible opens it with theft picked.
+  await addSample(page, /Tesco/);
+  const tokaji = (await open(page, /Tokaji/)).getByTestId("twin-card");
+  await tokaji.getByRole("link", { name: /Stolen or damaged\?/ }).click();
+  await expect(page).toHaveURL(/cause=theft/);
+  await expect(page.locator("main")).toContainText("Tokaji");
+});
+
+test("a receipt saved before F6/F7 opens and shows an estimated guarantee", async ({ page }) => {
+  const errors = watchErrors(page, /\/api\/receipts\/Old%20Shop[^/]*$/);
+  await page.evaluate(() => {
+    const old = {
+      id: "Old Shop|2025-06-01|189990",
+      savedAt: "2025-06-01T10:00:00.000Z",
+      store: "Old Shop",
+      date: "2025-06-01",
+      currency: "HUF",
+      total: 189990,
+      linesSum: 189990,
+      sumMatches: true,
+      source: "mock",
+      lines: [
+        { rawName: "SAMSUNG 55 TV", productName: "Samsung 55\" TV", quantity: 1, unitPrice: 189990, lineTotal: 189990, category: "tech", guaranteeEnds: "2027-06-01" },
+      ],
+    };
+    localStorage.setItem("receipts", JSON.stringify([old]));
+  });
+  await page.goto(`/receipts/${encodeURIComponent("Old Shop|2025-06-01|189990")}`);
+  const card = (await open(page, /Samsung 55/)).getByTestId("twin-card");
+  await expect(card).toContainText("estimated from the category");
+  await expect(card.getByTestId("twin-warranty")).toHaveText(/ends 1 Jun 2027/);
+  await page.goto("/warranties/tech");
+  await expect(page.locator("#warranty-active")).toContainText("Samsung 55");
+  expect(errors).toEqual([]);
+});
+
+test("the twin card is in Hungarian, and fits a 375 px screen", async ({ page }) => {
+  const errors = watchErrors(page);
+  const id = await addSample(page, /Belvárosi/);
+  await page.evaluate(() => localStorage.setItem("lang", JSON.stringify("hu")));
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  const card = (await open(page, /Szemüveg/)).getByTestId("twin-card");
+  await expect(card.getByTestId("twin-warranty")).toContainText("Kötelező jótállás vége");
+  await expect(card.getByTestId("twin-legal")).toContainText("Kellékszavatosság vége");
+  await expect(card).toContainText("Az IM-listán: 33. látásjavító eszköz");
+  await expect(card.getByRole("link", { name: /Valami baj van vele/ })).toBeVisible();
+  const whisky = (await open(page, /whisky/)).getByTestId("twin-card");
+  await expect(whisky).toContainText("Tulajdon és érték igazolása");
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  for (const c of await page.getByTestId("twin-card").all()) {
+    expect(await c.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  }
+  expect(errors).toEqual([]);
+});

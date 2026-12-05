@@ -2,10 +2,11 @@
 // returns a new receipt, with the sum check and guarantee dates recomputed.
 
 import type { ParsedReceipt, ReceiptLine } from "./receipt";
+import type { Kind } from "./classify";
 import { guaranteeFor } from "./warranty";
 
 function withGuarantee(l: ReceiptLine, r: ParsedReceipt): ReceiptLine {
-  const g = guaranteeFor(l, r.date, r.currency);
+  const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn);
   return {
     ...l,
     guaranteeEnds: g?.ends ?? null,
@@ -32,6 +33,16 @@ export function setDraftCategory(r: ParsedReceipt, index: number, slug: string) 
       i !== index || l.extraWarranty?.source === "receipt"
         ? l
         : withGuarantee({ ...l, category: slug, edited: true }, r),
+    ),
+  );
+}
+
+// F6 one-tap fix: used up, kept (twin) or collectible.
+export function setDraftKind(r: ParsedReceipt, index: number, kind: Kind) {
+  return finish(
+    r,
+    r.lines.map((l, i) =>
+      i !== index ? l : withGuarantee({ ...l, kind, kindEdited: true }, r),
     ),
   );
 }

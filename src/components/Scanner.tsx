@@ -14,7 +14,9 @@ import { fmtOn } from "@/lib/format";
 import { categoriesIn, getCategory, groups, type GroupId } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
 import { addReceipt, useReceipts } from "@/lib/store";
-import { removeDraftLine, setDraftCategory } from "@/lib/draft";
+import { removeDraftLine, setDraftCategory, setDraftKind } from "@/lib/draft";
+import { KindControl, useKindWhy, useLineKind } from "./TwinCard";
+import { guaranteeFor } from "@/lib/warranty";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
@@ -167,7 +169,8 @@ export default function Scanner() {
     patch(e.key, { status: "accepted", savedId: saved.id, dbSaved: true, replaced });
     // The server copy keeps the original file for the receipt page.
     const fd = new FormData();
-    fd.set("receipt", JSON.stringify(e.result));
+    // The merged copy: a rescan keeps what the user set on the old one.
+    fd.set("receipt", JSON.stringify(saved));
     if (e.sample) fd.set("sample", e.sample);
     else if (e.file) fd.set("file", e.file);
     try {
@@ -532,6 +535,8 @@ function ReviewEditor({
   const { t, lang } = useT();
   const { fmt } = useMoney();
   const anchor = `review-lines-${slot}`;
+  const kindOf = useLineKind();
+  const whyOf = useKindWhy();
   const pager = usePagination(receipt.lines.length, inSlot(PAGE_SPECS.review, slot), anchor);
   return (
     <div className="flex flex-col gap-4 rounded-2xl border-2 border-emerald-500 bg-white p-5 dark:bg-stone-900">
@@ -616,6 +621,21 @@ function ReviewEditor({
                   label={t.item.categoryOf(itemName(l, lang))}
                   disabled={l.extraWarranty?.source === "receipt"}
                 />
+                {(() => {
+                  const k = kindOf(l, receipt);
+                  if (k.why === "not_product") return null;
+                  return (
+                    // Its own row under the line, on phones and wider screens.
+                    <div className="order-last col-span-full">
+                      <KindControl
+                        value={k.kind}
+                        name={itemName(l, lang)}
+                        why={whyOf(k, guaranteeFor(l, receipt.date, receipt.currency, undefined, receipt.deliveredOn))}
+                        onChange={(kind) => onChange(setDraftKind(receipt, i, kind))}
+                      />
+                    </div>
+                  );
+                })()}
                 <button
                   onClick={() => onChange(removeDraftLine(receipt, i))}
                   aria-label={t.scan.removeLabel(itemName(l, lang))}

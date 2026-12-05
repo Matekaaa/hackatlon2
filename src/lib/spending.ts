@@ -1,8 +1,9 @@
 import { categories, getCategory, groupOf, type GroupId } from "./categories";
 import { convert, FALLBACK_RATES, type Rates } from "./currency";
 import type { SavedReceipt } from "./store";
-import { guaranteeFor } from "./warranty";
+import { guaranteeFor, type Guarantee } from "./warranty";
 import { chainName } from "./chains";
+import { photoUrl } from "./receipt";
 
 export type Item = SavedReceipt["lines"][number] & {
   store?: string;
@@ -12,6 +13,9 @@ export type Item = SavedReceipt["lines"][number] & {
   index?: number; // line position on its receipt
   coversName?: string; // paid warranty line: the product it covers
   coversNameHu?: string; // the same, in Hungarian (if Gemini gave one)
+  guarantee?: Guarantee | null; // both end dates, start, IM item (F7)
+  receiptDeliveredOn?: string | null; // the receipt's delivery date
+  photoUrl?: string; // where its product photo is (F7), whether or not one exists
 };
 
 // Stable id of one receipt line, used for stars.
@@ -23,9 +27,12 @@ export const itemKey = (receiptId: string, index: number) =>
 export const allItems = (receipts: SavedReceipt[]): Item[] =>
   receipts.flatMap((r) =>
     r.lines.map((l, index) => {
-      const g = guaranteeFor(l, r.date, r.currency);
+      const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn);
       return {
         ...l,
+        guarantee: g,
+        receiptDeliveredOn: r.deliveredOn ?? null,
+        photoUrl: photoUrl(r.id, r.lines, index),
         guaranteeEnds: g?.ends ?? null,
         guaranteeType: g?.type ?? null,
         guaranteeYears: g?.years ?? null,

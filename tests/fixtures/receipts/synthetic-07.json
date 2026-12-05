@@ -18,7 +18,8 @@
         "aldi-320671001",
         "aldi-320671002"
       ],
-      "expectedName": "Gyulai/Csabai szeletelt szárazkolbász 100g"
+      "expectedName": "Gyulai/Csabai szeletelt szárazkolbász 100g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "TOALETTPAPIR 4 RETEGU, 10DB",
@@ -29,7 +30,8 @@
       "lineTotal": 1395,
       "category": "groceries",
       "expectedEan": "aldi-524817",
-      "expectedName": "Toalettpapír 4 rétegű, 10x200"
+      "expectedName": "Toalettpapír 4 rétegű, 10x200",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "BIO ZABITAL 1L",
@@ -43,7 +45,8 @@
         "aldi-574185001",
         "aldi-574185002"
       ],
-      "expectedName": "Bio Zabital 1l"
+      "expectedName": "Bio Zabital 1l",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "PREMIUM GYUM. JOGHURT 0,2KG",
@@ -66,7 +69,8 @@
         "aldi-202693010",
         "aldi-202693011"
       ],
-      "expectedName": "Prémium gyüm. joghurt 200g"
+      "expectedName": "Prémium gyüm. joghurt 200g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "SZELETELT SAJTOK EDAME 0,2KG",
@@ -77,7 +81,8 @@
       "lineTotal": 549,
       "category": "groceries",
       "expectedEan": "aldi-111088001",
-      "expectedName": "Szeletelt sajtok Edamer 200g"
+      "expectedName": "Szeletelt sajtok Edamer 200g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "BELLASAN KOCK 70% ZSIR 0,25KG",
@@ -88,7 +93,8 @@
       "lineTotal": 410,
       "category": "groceries",
       "expectedEan": "aldi-266789",
-      "expectedName": "Bellasan kockamargarin 70% zsírtartalom 250 g"
+      "expectedName": "Bellasan kockamargarin 70% zsírtartalom 250 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "PAPRIKA LECSO 0,75KG",
@@ -99,7 +105,8 @@
       "lineTotal": 749,
       "category": "groceries",
       "expectedEan": "aldi-572984",
-      "expectedName": "Paprika lecsó 750 g"
+      "expectedName": "Paprika lecsó 750 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "BIO GYUM 100 0,1KG",
@@ -116,7 +123,8 @@
         "aldi-472668004",
         "aldi-472668005"
       ],
-      "expectedName": "Bio gyümölcspüré 100"
+      "expectedName": "Bio gyümölcspüré 100",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KREMFURDO 1L",
@@ -131,7 +139,8 @@
         "aldi-522087002",
         "aldi-522087003"
       ],
-      "expectedName": "Krémfürdő 1l"
+      "expectedName": "Krémfürdő 1l",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "NORVEG LAZACFILESZELET 0,75KG",
@@ -142,7 +151,8 @@
       "lineTotal": 5399,
       "category": "groceries",
       "expectedEan": "aldi-484618",
-      "expectedName": "Norvég lazacfilészelet 750g"
+      "expectedName": "Norvég lazacfilészelet 750g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "POTTYOS TR PISZ 0,21KG",
@@ -153,7 +163,8 @@
       "lineTotal": 1699,
       "category": "groceries",
       "expectedEan": "1290752886",
-      "expectedName": "Pöttyös TR pisztácia 6x35g"
+      "expectedName": "Pöttyös TR pisztácia 6x35g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "BIO MIX MENU 0,19KG",
@@ -169,7 +180,8 @@
         "aldi-456583003",
         "aldi-456583004"
       ],
-      "expectedName": "Bio mix menü 190g"
+      "expectedName": "Bio mix menü 190g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "VIZES ZSEMLE 1DB",
@@ -183,7 +195,8 @@
         "aldi-320702",
         "penny-1311"
       ],
-      "expectedName": "Vizes zsemle"
+      "expectedName": "Vizes zsemle",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "VENUSZ 100% ELSO PRESE 1L",
@@ -194,7 +207,8 @@
       "lineTotal": 899,
       "category": "groceries",
       "expectedEan": "5997003581139",
-      "expectedName": "Vénusz 100% első préselésű, finomított napraforgó-étolaj 1 l"
+      "expectedName": "Vénusz 100% első préselésű, finomított napraforgó-étolaj 1 l",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "FA TUSFURDO 0,25L",
@@ -250,7 +264,8 @@
         "9000101626407",
         "9000101641158"
       ],
-      "expectedName": "Fa tusfürdő 250ml"
+      "expectedName": "Fa tusfürdő 250ml",
+      "expectedKind": "consumable"
     }
   ]
 }

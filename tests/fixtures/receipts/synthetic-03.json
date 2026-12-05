@@ -15,7 +15,8 @@
       "lineTotal": 245,
       "category": "drugstore",
       "expectedEan": "4053776019024",
-      "expectedName": "SENSIDENT FOGKRÉM FRESH 125ML"
+      "expectedName": "SENSIDENT FOGKRÉM FRESH 125ML",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "SOFTSTAR PAPIR 4RETEG 48DB",
@@ -26,7 +27,8 @@
       "lineTotal": 440,
       "category": "drugstore",
       "expectedEan": "4053776074566",
-      "expectedName": "SOFTSTAR PAPÍRZSEBKENDŐ 6X8 DB 4RÉTEG ÁR"
+      "expectedName": "SOFTSTAR PAPÍRZSEBKENDŐ 6X8 DB 4RÉTEG ÁR",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "MOSOPARFUM SZUPERKONCE 0,2L",
@@ -37,7 +39,8 @@
       "lineTotal": 1590,
       "category": "drugstore",
       "expectedEan": "5999567262110",
-      "expectedName": "Mosóparfüm szuperkoncentrált Sweet Dreams, 40 mosás"
+      "expectedName": "Mosóparfüm szuperkoncentrált Sweet Dreams, 40 mosás",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "HIDRO FUGAL KLASSIK 0,055L",
@@ -48,7 +51,8 @@
       "lineTotal": 1385,
       "category": "drugstore",
       "expectedEan": "4006000294797",
-      "expectedName": "HIDRO FUGAL KLASSIK PUMPÁS DEZODOR 55 ml ÁR"
+      "expectedName": "HIDRO FUGAL KLASSIK PUMPÁS DEZODOR 55 ml ÁR",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "WELLA SP SAMPON COLOR 0,25L",
@@ -59,7 +63,8 @@
       "lineTotal": 2465,
       "category": "drugstore",
       "expectedEan": "4064666097480",
-      "expectedName": "WELLA SP SAMPON COLOR SAVE 250ML"
+      "expectedName": "WELLA SP SAMPON COLOR SAVE 250ML",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "NIVEA GOLY IZZ.GATLO 0,05L",
@@ -70,7 +75,8 @@
       "lineTotal": 1325,
       "category": "drugstore",
       "expectedEan": "42495376",
-      "expectedName": "NIVEA GOLY IZZ.GÁTLÓ FFI DERM CONT.CLIN..50ML"
+      "expectedName": "NIVEA GOLY IZZ.GÁTLÓ FFI DERM CONT.CLIN..50ML",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "TEE 0,05KG",
@@ -96,7 +102,8 @@
         "5997005344695",
         "6901206010012"
       ],
-      "expectedName": "TEE"
+      "expectedName": "TEE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "FRUCTIS SAMPON ERO CSI 0,3L",
@@ -107,7 +114,8 @@
       "lineTotal": 1015,
       "category": "drugstore",
       "expectedEan": "3600542040068",
-      "expectedName": "FRUCTIS SAMPON ERŐ& CSILLOGÁS 300ML ÁR"
+      "expectedName": "FRUCTIS SAMPON ERŐ& CSILLOGÁS 300ML ÁR",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "BEAUTY BABY BIO MENU12 0,25KG",
@@ -118,7 +126,8 @@
       "lineTotal": 525,
       "category": "drugstore",
       "expectedEan": "4053776007816",
-      "expectedName": "BEAUTY BABY BIO MENÜ12M SPAGHETTI BOLO 250G*NEU"
+      "expectedName": "BEAUTY BABY BIO MENÜ12M SPAGHETTI BOLO 250G*NEU",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "JEAN LEN GOLYOS DEZOD 0,05L",
@@ -132,7 +141,8 @@
         "4262500781285",
         "4262500781308"
       ],
-      "expectedName": "JEAN&LEN GOLYÓS DEZODOR RÓZSAVÍZ 50ML *AF"
+      "expectedName": "JEAN&LEN GOLYÓS DEZODOR RÓZSAVÍZ 50ML *AF",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "S.OLIVER MAN SUPERIOR 0,2L",
@@ -143,7 +153,8 @@
       "lineTotal": 4970,
       "category": "drugstore",
       "expectedEan": "4011700858439",
-      "expectedName": "S.OLIVER MAN SUPERIOR TUSFÜRDŐ ÉS SAMPON 200ml"
+      "expectedName": "S.OLIVER MAN SUPERIOR TUSFÜRDŐ ÉS SAMPON 200ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "ALWAYS ULTRA BINDE GP 40DB",
@@ -160,7 +171,8 @@
         "8006530125734",
         "8006530125963"
       ],
-      "expectedName": "ALWAYS ULTRA BINDE GP NORMAL M.FLÜGEL 34ST"
+      "expectedName": "ALWAYS ULTRA BINDE GP NORMAL M.FLÜGEL 34ST",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "ORGANIC SHOP BELLINI 1DB",
@@ -171,7 +183,8 @@
       "lineTotal": 965,
       "category": "drugstore",
       "expectedEan": "4743318103969",
-      "expectedName": "ORGANIC SHOP BELLINI PLE HYDR. TUSFÜR. BARACK&DIN"
+      "expectedName": "ORGANIC SHOP BELLINI PLE HYDR. TUSFÜR. BARACK&DIN",
+      "expectedKind": "consumable"
     }
   ]
 }

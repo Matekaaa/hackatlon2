@@ -4,8 +4,10 @@ import WarrantyHeader from "@/components/WarrantyHeader";
 import WarrantyItems from "@/components/WarrantyItems";
 import { categories, getCategory } from "@/lib/categories";
 
+// Every category: a kept item can sit in a consumable one (glasses in
+// Drugstore). The sidebar lists only categories with such items (F6).
 export function generateStaticParams() {
-  return categories.filter((c) => c.durable).map((c) => ({ slug: c.slug }));
+  return categories.map((c) => ({ slug: c.slug }));
 }
 
 export default async function WarrantyPage({

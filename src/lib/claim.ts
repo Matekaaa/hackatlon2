@@ -48,6 +48,10 @@ export type ClaimItem = {
   rawName: string;
   store: string;
   date: string; // purchase, YYYY-MM-DD
+  // Delivery (handover) date when known: withdrawal, the 3-working-day swap
+  // and the 1-year presumption count from it (online orders arrive later).
+  deliveredOn?: string | null;
+  used?: boolean; // a used item: no mandatory warranty, legal guarantee may be 1 year
   priceHuf: number; // one piece, in forints
   guaranteeType: GuaranteeType | null; // what the item shows (extended if extra years)
   guaranteeEnds: string | null; // end of all cover, extra years included
@@ -135,9 +139,10 @@ export function assessClaim(item: ClaimItem, a: ClaimAnswers, today: string): As
   const inBase = !!item.baseEnds && item.baseEnds >= today;
   const mandatory = item.baseType === "warranty";
 
-  const withdrawalEnds = addDays(item.date, WITHDRAWAL_DAYS);
-  const swapEnds = addWorkingDays(item.date, SWAP_WORKING_DAYS);
-  const presumptionEnds = addDays(item.date, 365);
+  const from = item.deliveredOn || item.date;
+  const withdrawalEnds = addDays(from, WITHDRAWAL_DAYS);
+  const swapEnds = addWorkingDays(from, SWAP_WORKING_DAYS);
+  const presumptionEnds = addDays(from, 365);
 
   let route: Route;
   if (a.cause === "accident" || a.cause === "theft") {

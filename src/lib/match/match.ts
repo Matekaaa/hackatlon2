@@ -4,6 +4,7 @@
 
 import { chainName } from "../chains.ts";
 import { categories } from "../categories.ts";
+import { lineKind, type Kind } from "../classify.ts";
 import { dataInfo, findCandidates, isTrackedChain } from "./products.ts";
 import { formatPack, parsePack } from "./normalize.ts";
 import { fuzzyPick, rerank, type RerankLine, type RerankResult } from "./rerank.ts";
@@ -19,15 +20,25 @@ type Line = {
   lineTotal: number;
   category: string;
   warrantyYears?: number;
+  kind?: Kind;
+  kindEdited?: boolean;
+  drink?: boolean;
+  vintage?: number | null;
+  ageYears?: number | null;
 };
 
 const consumable = new Set(categories.filter((c) => !c.durable && c.slug !== "other").map((c) => c.slug));
 const notAProduct = /betetdij|betét|visszavalt|kedvezm|engedm|kupon|akcio -|^-/i;
 
-// Lines worth matching: consumable products with a price.
-export function matchable(l: Line): boolean {
+// Lines worth matching: consumable products with a price. The line's own
+// kind decides too (F6): glasses filed under Drugstore are not looked up.
+export function matchable(
+  l: Line,
+  receipt: { date: string; currency: string } = { date: "", currency: "HUF" },
+): boolean {
   return (
     consumable.has(l.category) &&
+    lineKind(l, receipt).kind === "consumable" &&
     l.lineTotal > 0 &&
     !l.warrantyYears &&
     !notAProduct.test(l.rawName.normalize("NFD").replace(/[̀-ͯ]/g, ""))
@@ -37,7 +48,7 @@ export function matchable(l: Line): boolean {
 export type GenAI = Parameters<typeof rerank>[0];
 
 export async function matchLines(
-  receipt: { store: string; lines: Line[] },
+  receipt: { store: string; date?: string; currency?: string; lines: Line[] },
   ai: { client: GenAI; model: string } | null,
 ): Promise<{ matches: (LineMatch | null)[]; info: MatchInfo } | null> {
   const info0 = dataInfo();
@@ -48,7 +59,7 @@ export async function matchLines(
 
   const todo: RerankLine[] = [];
   receipt.lines.forEach((l, i) => {
-    if (!matchable(l)) return;
+    if (!matchable(l, { date: receipt.date ?? "", currency: receipt.currency ?? "HUF" })) return;
     const texts = [l.rawName, l.productNameHu ?? "", l.productName].filter(Boolean);
     todo.push({
       line: i,

@@ -112,14 +112,16 @@ export default function ClaimAssistant() {
   const item: ClaimItem | null = useMemo(() => {
     if (!line?.date) return null;
     const unit = line.unitPrice || line.lineTotal / (line.quantity || 1);
-    const g = guaranteeFor(line, line.date, line.currency ?? "HUF");
-    const baseEnds = g ? addYears(line.date, g.years - g.extraYears) : null;
+    const g = guaranteeFor(line, line.date, line.currency ?? "HUF", undefined, line.receiptDeliveredOn);
+    const baseEnds = g ? addYears(g.start, g.years - g.extraYears) : null;
     return {
       name: line.productName || line.rawName,
       nameHu: line.productNameHu || line.rawName,
       rawName: line.rawName,
       store: line.store ?? "",
       date: line.date,
+      deliveredOn: line.deliveredOn || line.receiptDeliveredOn || null,
+      used: !!line.used,
       priceHuf: Math.round(convert(unit, line.currency ?? "HUF", "HUF", FALLBACK_RATES)),
       guaranteeType: g?.type ?? null,
       guaranteeEnds: g?.ends ?? null,
@@ -129,7 +131,13 @@ export default function ClaimAssistant() {
   }, [line]);
 
   const [description, setDescription] = useState("");
-  const [cause, setCause] = useState<Cause>();
+  // "Stolen or damaged?" on a collectible opens this with ?cause=theft.
+  const causeParam = params.get("cause");
+  const [cause, setCause] = useState<Cause | undefined>(
+    causeParam === "theft" || causeParam === "accident" || causeParam === "fault" || causeParam === "changed_mind"
+      ? causeParam
+      : undefined,
+  );
   const [channel, setChannel] = useState<Channel>();
   const [wish, setWish] = useState<Wish>();
   const [repairs, setRepairs] = useState(0);

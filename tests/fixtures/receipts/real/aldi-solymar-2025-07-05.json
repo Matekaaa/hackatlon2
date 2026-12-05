@@ -13,7 +13,8 @@
       "unitPrice": 379,
       "lineTotal": 379,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Datterini par.sz.",
@@ -22,7 +23,8 @@
       "unitPrice": 599,
       "lineTotal": 599,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Datterini par.sz.",
@@ -31,7 +33,8 @@
       "unitPrice": 599,
       "lineTotal": 599,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Bond. kukorica340g",
@@ -43,7 +46,8 @@
       "expectedEan": [
         "3083680002875",
         "3083680053303"
-      ]
+      ],
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Tonhal olívao.",
@@ -52,7 +56,8 @@
       "unitPrice": 749,
       "lineTotal": 749,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Tonhal olívao.",
@@ -61,7 +66,8 @@
       "unitPrice": 749,
       "lineTotal": 749,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Piroska szörp 0,7l",
@@ -70,7 +76,8 @@
       "unitPrice": 839,
       "lineTotal": 839,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -79,7 +86,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Tonhal olívao.",
@@ -88,7 +96,8 @@
       "unitPrice": 749,
       "lineTotal": 749,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Fahéjas gab.pehely",
@@ -97,7 +106,8 @@
       "unitPrice": 1199,
       "lineTotal": 1199,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Maggi inst. tleves",
@@ -106,7 +116,8 @@
       "unitPrice": 249,
       "lineTotal": 1743,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Saláta mix 125g",
@@ -115,7 +126,8 @@
       "unitPrice": 349,
       "lineTotal": 349,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "GösserNZ 0,0% 0,5l",
@@ -124,7 +136,8 @@
       "unitPrice": 389,
       "lineTotal": 389,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -133,7 +146,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Sörperec 180/160g",
@@ -142,7 +156,8 @@
       "unitPrice": 599,
       "lineTotal": 599,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Burgonyapál. 125g",
@@ -151,7 +166,8 @@
       "unitPrice": 549,
       "lineTotal": 549,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Citrom 750g",
@@ -160,7 +176,8 @@
       "unitPrice": 999,
       "lineTotal": 999,
       "category": "groceries",
-      "expectedEan": "aldi-506485"
+      "expectedEan": "aldi-506485",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Chips 200g",
@@ -169,7 +186,8 @@
       "unitPrice": 799,
       "lineTotal": 799,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Snack 450g/400g",
@@ -178,7 +196,8 @@
       "unitPrice": 1499,
       "lineTotal": 1499,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Salátakrém 500 ml",
@@ -187,7 +206,8 @@
       "unitPrice": 699,
       "lineTotal": 699,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Coors doboz 0,5l",
@@ -196,7 +216,8 @@
       "unitPrice": 399,
       "lineTotal": 399,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -205,7 +226,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Coors doboz 0,5l",
@@ -214,7 +236,8 @@
       "unitPrice": 399,
       "lineTotal": 399,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -223,7 +246,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Pepsi Cream 250ml",
@@ -232,7 +256,8 @@
       "unitPrice": 289,
       "lineTotal": 289,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -241,7 +266,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Nissin inst tészta",
@@ -250,7 +276,8 @@
       "unitPrice": 499,
       "lineTotal": 499,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Nissin inst tészta",
@@ -259,7 +286,8 @@
       "unitPrice": 499,
       "lineTotal": 499,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Nissin inst tészta",
@@ -268,7 +296,8 @@
       "unitPrice": 499,
       "lineTotal": 499,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Fűszer topping",
@@ -277,7 +306,8 @@
       "unitPrice": 699,
       "lineTotal": 699,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Engedmény 50,0%",
@@ -286,7 +316,8 @@
       "unitPrice": -350,
       "lineTotal": -350,
       "category": "groceries",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     }
   ],
   "note": "Transcribed by hand from the photo and checked against the Árfigyelő file of 2026-12-05. expectedEan: one EAN, or a list when the receipt cannot tell variants apart; \"NONE\" = a product Árfigyelő does not list (the right answer is no match); null = not a product (deposit, bag, discount)."

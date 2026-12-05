@@ -1,14 +1,19 @@
-// Hungarian guarantee rules for new consumer goods (as of 2026).
+// Hungarian guarantee rules for consumer goods (as of 2026). Rules live here,
+// in code; Gemini never decides a date, a duration or whether a right applies.
 //
 // - Mandatory warranty, "kötelező jótállás" (151/2003. (IX. 22.) Korm.
-//   rendelet): for new durable goods on the 10/2024. (VI. 28.) IM list, with a
-//   gross sale price of at least 10,000 Ft. At least 2 years up to 250,000 Ft,
-//   at least 3 years above that. Starts on handover (or installation). The
-//   seller must prove the fault is the buyer's, so it is the stronger right.
-// - Legal guarantee, "kellékszavatosság" (Ptk. 6:159-6:167): every product,
-//   any price, 2 years for consumers. The buyer must prove the fault after the
-//   first year. Applies alongside the warranty, so we only show it when no
-//   warranty applies.
+//   rendelet): only for NEW durable goods on the 10/2024. (VI. 28.) IM list
+//   (src/lib/imList.ts), with a gross sale price of at least 10,000 Ft. At
+//   least 2 years up to 250,000 Ft, at least 3 years above that. Starts on
+//   handover, or on installation by the seller (151/2003 4. §). The seller
+//   must prove the fault is the buyer's, so it is the stronger right.
+//   Never for used goods.
+// - Legal guarantee, "kellékszavatosság" (Ptk. 6:159-6:167): every product
+//   bought from a business, any price, 2 years for consumers, from
+//   performance (delivery). For used goods the seller may shorten it to 1 year
+//   (Ptk. 6:163), so we count 1 year and say to check the contract. The buyer
+//   must prove the fault after the first year. It runs alongside the
+//   warranty: `guaranteeFor` returns both end dates.
 // - Product guarantee, "termékszavatosság" (Ptk. 6:168-6:170): a claim
 //   against the manufacturer, 2 years from when the manufacturer put the
 //   product on the market. That date is not on the receipt, so we do not track
@@ -20,11 +25,15 @@
 //   after the statutory period, which is how most Hungarian shops sell it;
 //   the contract can differ, so the hover text says where it came from.
 //
-// The IM list is approximated by category (see `mandatoryWarranty` in
-// categories.ts): a sneaker or a LEGO set is durable, but not on the list.
+// Start date: the line's delivery date if known, else the receipt's, else the
+// purchase date (online orders arrive days later).
+// Which lines get dates at all: durable ones (src/lib/classify.ts). Receipts
+// saved before the IM list item was read fall back to the category's
+// `mandatoryWarranty` and are labelled "estimated from the category".
 
-import { getCategory } from "./categories";
-import { convert, FALLBACK_RATES, type Rates } from "./currency";
+import { getCategory } from "./categories.ts";
+import { convert, FALLBACK_RATES, type Rates } from "./currency.ts";
+import { lineKind, type KindLine } from "./classify.ts";
 import type { Lang } from "./i18n";
 
 export type GuaranteeType = "warranty" | "legal" | "extended";
@@ -74,12 +83,31 @@ export const guaranteeTypes: Record<
 export const WARRANTY_MIN_HUF = 10_000;
 export const WARRANTY_3Y_ABOVE_HUF = 250_000;
 
+// Collectible drinks show "Proof of ownership and value" instead of a
+// guarantee bar: what matters for a 2015 Tokaji is proving you own it and
+// what it cost, not a fault claim. The legal guarantee still applies by law;
+// flip this to show it.
+export const COLLECTIBLE_SHOWS_GUARANTEE = false;
+
+export const USED_LEGAL_YEARS = 1;
+export const LEGAL_YEARS = 2;
+
 export type Guarantee = {
-  type: GuaranteeType;
+  type: GuaranteeType; // the strongest cover, for the badge and the bar
   years: number; // total, extra years included
-  ends: string; // YYYY-MM-DD
+  ends: string; // YYYY-MM-DD, end of all cover
   baseType: Exclude<GuaranteeType, "extended">;
   extraYears: number;
+  // Both statutory rights, each with its own end date.
+  legalEnds: string;
+  legalYears: number;
+  warrantyEnds: string | null; // null: no mandatory warranty
+  warrantyYears: number | null;
+  start: string; // the date the guarantees count from
+  startFrom: "delivery" | "purchase";
+  imItem: number; // IM list item, 0 = not on the list
+  imEstimated: boolean; // no item read: guessed from the category
+  used: boolean;
 };
 
 function addYears(isoDate: string, years: number) {
@@ -89,40 +117,64 @@ function addYears(isoDate: string, years: number) {
   return d.toISOString().slice(0, 10);
 }
 
-// Which guarantee a receipt line gets, from its category and the gross price
-// of one piece (the law looks at the product's sale price, not the line).
-// Extra years on top are added at the end (see "Extended warranty" above).
+export type GuaranteeLine = KindLine & {
+  extraWarranty?: ExtraWarranty | null;
+  imItem?: number | null;
+  used?: boolean;
+  deliveredOn?: string | null;
+};
+
+// Which guarantees a receipt line gets, from its kind, its IM list item and
+// the gross price of one piece (the law looks at the product's sale price,
+// not the line). Extra years on top are added at the end (see "Extended
+// warranty" above). `deliveredOn` is the receipt's delivery date.
 export function guaranteeFor(
-  line: {
-    category: string;
-    unitPrice: number;
-    lineTotal: number;
-    quantity: number;
-    extraWarranty?: ExtraWarranty | null;
-  },
+  line: GuaranteeLine,
   date: string,
   currency: string,
   rates: Rates = FALLBACK_RATES,
+  deliveredOn?: string | null,
 ): Guarantee | null {
-  const c = getCategory(line.category);
   const extraYears = Math.max(0, line.extraWarranty?.years ?? 0);
-  // Non-durable lines only get a date when someone added extra years.
-  if (!c?.durable && extraYears === 0) return null;
+  const { kind } = lineKind(line, { date, currency }, { rates });
+  const covered =
+    kind === "durable" || (kind === "collectible" && COLLECTIBLE_SHOWS_GUARANTEE);
+  // Other lines only get a date when someone added extra years by hand.
+  if (!covered && extraYears === 0) return null;
   const unit = line.unitPrice || line.lineTotal / (line.quantity || 1);
   if (unit <= 0) return null; // discount or deposit lines
   const priceHuf = convert(unit, currency || "HUF", "HUF", rates);
-  const warranty = !!c?.mandatoryWarranty && priceHuf >= WARRANTY_MIN_HUF;
+  const used = !!line.used;
+  const imEstimated = line.imItem == null;
+  const imItem = imEstimated ? 0 : Math.max(0, Math.round(line.imItem!));
+  const onList = imEstimated ? !!getCategory(line.category)?.mandatoryWarranty : imItem > 0;
+  const warranty = !used && onList && priceHuf >= WARRANTY_MIN_HUF;
+  const warrantyYears = warranty ? (priceHuf > WARRANTY_3Y_ABOVE_HUF ? 3 : 2) : null;
+  const legalYears = used ? USED_LEGAL_YEARS : LEGAL_YEARS;
+  const delivery = line.deliveredOn || deliveredOn || null;
+  const start = delivery || date;
+  const legalEnds = addYears(start, legalYears);
+  if (!legalEnds) return null;
+  const warrantyEnds = warrantyYears ? addYears(start, warrantyYears) : null;
   const baseType = warranty ? "warranty" : "legal";
-  const baseYears = warranty && priceHuf > WARRANTY_3Y_ABOVE_HUF ? 3 : 2;
+  const baseYears = warrantyYears ?? legalYears;
   const years = baseYears + extraYears;
-  const ends = addYears(date, years);
-  if (!ends) return null;
+  const ends = addYears(start, years)!;
   return {
     type: extraYears > 0 ? "extended" : baseType,
     years,
     ends,
     baseType,
     extraYears,
+    legalEnds,
+    legalYears,
+    warrantyEnds,
+    warrantyYears,
+    start,
+    startFrom: delivery ? "delivery" : "purchase",
+    imItem,
+    imEstimated,
+    used,
   };
 }
 
