@@ -88,6 +88,19 @@ const en = {
     dismiss: "Dismiss",
     allChecked: "All receipts checked.",
   },
+  match: {
+    checking: "Looking up the products in Árfigyelő…",
+    source: (date: string | null) =>
+      `Árfigyelő prices (GVH)${date ? `, data from ${date}` : ""}.`,
+    fuzzy: "Text match only, no AI check (no GEMINI_API_KEY).",
+    noData: "Árfigyelő prices are not loaded on this server, so products were not looked up.",
+    failed: "The Árfigyelő lookup failed. The receipt can still be added.",
+    storeNotTracked: "This store is not in Árfigyelő; matched across all chains.",
+    label: "Árfigyelő",
+    none: "No matching product found",
+    unsure: "unsure",
+    confidence: (pct: number) => `${pct}% sure`,
+  },
   errors: {
     no_file: "No file uploaded.",
     too_large: "File is larger than 10 MB.",
@@ -349,6 +362,19 @@ const hu: Dict = {
     addedTitle: (n) => `Hozzáadva · ${n}`,
     dismiss: "Elvetés",
     allChecked: "Minden blokk ellenőrizve.",
+  },
+  match: {
+    checking: "A termékek keresése az Árfigyelőben…",
+    source: (date: string | null) =>
+      `Árfigyelő árak (GVH)${date ? `, ${date}-i adatok` : ""}.`,
+    fuzzy: "Csak szöveges egyezés, AI-ellenőrzés nélkül (nincs GEMINI_API_KEY).",
+    noData: "Az Árfigyelő árai nincsenek betöltve ezen a szerveren, így a termékek keresése elmaradt.",
+    failed: "Az Árfigyelő-keresés nem sikerült. A blokk így is hozzáadható.",
+    storeNotTracked: "Ez a bolt nem szerepel az Árfigyelőben; minden láncban kerestünk.",
+    label: "Árfigyelő",
+    none: "Nincs egyező termék",
+    unsure: "bizonytalan",
+    confidence: (pct: number) => `${pct}%-ban biztos`,
   },
   errors: {
     no_file: "Nincs feltöltött fájl.",

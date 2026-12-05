@@ -1,0 +1,113 @@
+// Match the consumable lines of a receipt to Árfigyelő products (PRD F3):
+// search candidates in code, then the AI picks one (or none).
+// Server only. Relative .ts imports: the eval script runs this with Node.
+
+import { chainName } from "../chains.ts";
+import { categories } from "../categories.ts";
+import { dataInfo, findCandidates, isTrackedChain } from "./products.ts";
+import { formatPack, parsePack } from "./normalize.ts";
+import { fuzzyPick, rerank, type RerankLine, type RerankResult } from "./rerank.ts";
+import type { LineMatch, MatchInfo } from "./types.ts";
+
+type Line = {
+  rawName: string;
+  productName: string;
+  productNameHu?: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  category: string;
+  warrantyYears?: number;
+};
+
+const consumable = new Set(categories.filter((c) => !c.durable && c.slug !== "other").map((c) => c.slug));
+const notAProduct = /betetdij|betét|visszavalt|kedvezm|engedm|kupon|akcio -|^-/i;
+
+// Lines worth matching: consumable products with a price.
+export function matchable(l: Line): boolean {
+  return (
+    consumable.has(l.category) &&
+    l.lineTotal > 0 &&
+    !l.warrantyYears &&
+    !notAProduct.test(l.rawName.normalize("NFD").replace(/[̀-ͯ]/g, ""))
+  );
+}
+
+export type GenAI = Parameters<typeof rerank>[0];
+
+export async function matchLines(
+  receipt: { store: string; lines: Line[] },
+  ai: { client: GenAI; model: string } | null,
+): Promise<{ matches: (LineMatch | null)[]; info: MatchInfo } | null> {
+  const info0 = dataInfo();
+  if (!info0) return null; // no table loaded
+  const t0 = Date.now();
+  const chain = chainName(receipt.store);
+  const tracked = isTrackedChain(chain);
+
+  const todo: RerankLine[] = [];
+  receipt.lines.forEach((l, i) => {
+    if (!matchable(l)) return;
+    const texts = [l.rawName, l.productNameHu ?? "", l.productName].filter(Boolean);
+    todo.push({
+      line: i,
+      rawName: l.rawName,
+      name: l.productNameHu || l.productName,
+      quantity: l.quantity,
+      unitPrice: l.unitPrice,
+      pack: formatPack(parsePack(l.rawName) ?? parsePack(l.productNameHu ?? "")),
+      candidates: findCandidates(texts.slice(0, 2), tracked ? chain : null),
+    });
+  });
+  const tSearch = Date.now();
+
+  let picks: RerankResult[];
+  let method: "ai" | "fuzzy" = "fuzzy";
+  const withCands = todo.filter((l) => l.candidates.length > 0);
+  if (ai && withCands.length > 0) {
+    try {
+      picks = await rerank(ai.client, ai.model, withCands);
+      method = "ai";
+    } catch (err) {
+      console.error("Árfigyelő rerank failed, using text match only", err);
+      picks = withCands.map(fuzzyPick);
+    }
+  } else {
+    picks = withCands.map(fuzzyPick);
+  }
+  const tAi = Date.now();
+  console.log(
+    `[match] ${todo.length} lines: search ${tSearch - t0} ms, ${method} ${tAi - tSearch} ms`,
+  );
+
+  const matches: (LineMatch | null)[] = receipt.lines.map(() => null);
+  for (const l of todo) {
+    const p = picks.find((x) => x.line === l.line);
+    const chosen = p?.ean ? l.candidates.find((c) => c.ean === p.ean) : undefined;
+    const rest = l.candidates.filter((c) => c !== chosen);
+    const top3 = (chosen ? [chosen, ...rest] : rest).slice(0, 3).map(strip);
+    matches[l.line] = {
+      ean: chosen?.ean ?? null,
+      name: chosen?.name,
+      chain: chosen?.chain,
+      packSize: chosen?.packSize,
+      confidence: chosen ? (p?.confidence ?? 0) : 0,
+      reason: p?.reason,
+      method,
+      storeTracked: tracked,
+      candidates: top3,
+    };
+  }
+  return {
+    matches,
+    info: { dataDate: info0.fileDate, matchedAt: new Date().toISOString(), method, ms: tAi - t0 },
+  };
+}
+
+// Candidates as stored on the line (no search internals).
+function strip<T extends { score?: number; pack?: unknown }>(c: T) {
+  const { score: _s, pack: _p, ...rest } = c;
+  void _s;
+  void _p;
+  return rest;
+}

@@ -8,17 +8,21 @@ const PORT = 3210;
 
 export default defineConfig({
   testDir: "tests",
+  testIgnore: ["unit/**"],
   fullyParallel: false,
   workers: 1,
   use: { baseURL: `http://localhost:${PORT}`, trace: "off" },
   webServer: {
-    command: `npm run build && npx next start -p ${PORT}`,
+    command: `npm run -s data:arfigyelo -- tests/fixtures/arfigyelo-e2e.xlsx --date 2026-12-01 && npm run build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     timeout: 240_000,
     reuseExistingServer: false,
     env: {
       GEMINI_API_KEY: "",
       RECEIPTS_DB_PATH: "data/e2e-receipts.db",
+      // A tiny Árfigyelő-shaped table (tests/fixtures/arfigyelo-e2e.xlsx),
+      // loaded before the server starts, so matching runs without the real file.
+      ARFIGYELO_DB_PATH: "data/e2e-arfigyelo.db",
     },
   },
 });

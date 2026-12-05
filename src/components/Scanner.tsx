@@ -15,6 +15,7 @@ import { allItems, toHuf } from "@/lib/spending";
 import { addReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory } from "@/lib/draft";
 import type { ParsedReceipt } from "@/lib/receipt";
+import MatchLine from "./MatchLine";
 
 // Most files read in one batch, so a huge selection can't flood the AI quota
 // or the page.
@@ -31,6 +32,8 @@ type Entry = {
   error?: { code: string; detail?: string };
   savedId?: string;
   dbSaved?: boolean;
+  // Árfigyelő lookup (PRD F3), started once the receipt is read.
+  matching?: "running" | "done" | "no_data" | "failed";
 };
 
 let nextKey = 0;
@@ -71,7 +74,8 @@ export default function Scanner() {
             error: { code: json.code ?? "generic", detail: json.detail ?? json.error },
           });
         } else {
-          patch(key, { status: "review", result: json });
+          patch(key, { status: "review", result: json, matching: "running" });
+          void lookUp(key, json);
         }
       } catch (e) {
         patch(key, {
@@ -80,6 +84,39 @@ export default function Scanner() {
         });
       }
     });
+  }
+
+  // Adds the Árfigyelő matches to the lines, keeping any edits the user made
+  // while the lookup ran (lines are paired by their printed text).
+  async function lookUp(key: string, read: ParsedReceipt) {
+    try {
+      const res = await fetch("/api/match", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(read),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        patch(key, { matching: json.code === "no_data" ? "no_data" : "failed" });
+        return;
+      }
+      const matched = json as ParsedReceipt;
+      setEntries((es) =>
+        es.map((e) => {
+          if (e.key !== key || !e.result) return e;
+          const pool = [...matched.lines];
+          const lines = e.result.lines.map((l) => {
+            const k = pool.findIndex((m) => m.rawName === l.rawName);
+            if (k < 0) return l;
+            const [m] = pool.splice(k, 1);
+            return { ...l, match: m.match ?? null };
+          });
+          return { ...e, matching: "done", result: { ...e.result, lines, match: matched.match } };
+        }),
+      );
+    } catch {
+      patch(key, { matching: "failed" });
+    }
   }
 
   function sendFiles(files: File[]) {
@@ -191,6 +228,7 @@ export default function Scanner() {
               ) : (
                 <ReviewEditor
                   slot={k}
+                  matching={e.matching}
                   receipt={e.result!}
                   onChange={(r) => patch(e.key, { result: r })}
                   onAccept={() => accept(e)}
@@ -367,12 +405,14 @@ function CategorySelect({
 // whole receipt is added or rejected.
 function ReviewEditor({
   slot,
+  matching,
   receipt,
   onChange,
   onAccept,
   onReject,
 }: {
   slot: number;
+  matching?: Entry["matching"];
   receipt: ParsedReceipt;
   onChange: (r: ParsedReceipt) => void;
   onAccept: () => void;
@@ -388,6 +428,8 @@ function ReviewEditor({
         <h3 className="text-lg font-semibold">{t.scan.reviewTitle}</h3>
         <p className="text-sm text-stone-500">{t.scan.reviewText}</p>
       </div>
+
+      <MatchStatus matching={matching} receipt={receipt} />
 
       <div>
         <h3 className="font-semibold">✏️ {t.scan.editTitle}</h3>
@@ -416,6 +458,7 @@ function ReviewEditor({
                   >
                     {l.rawName}
                   </span>
+                  {l.match && <MatchLine match={l.match} />}
                 </span>
                 <span className="text-right whitespace-nowrap tabular-nums">
                   {fmt(l.lineTotal, receipt.currency)}
@@ -514,5 +557,42 @@ function ScanGroup({
         <Pagination p={pager} bare />
       </div>
     </div>
+  );
+}
+
+// The state of the Árfigyelő lookup for a receipt under review.
+function MatchStatus({
+  matching,
+  receipt,
+}: {
+  matching?: Entry["matching"];
+  receipt: ParsedReceipt;
+}) {
+  const { t } = useT();
+  if (!matching) return null;
+  const tracked = receipt.lines.find((l) => l.match)?.match?.storeTracked;
+  const text =
+    matching === "running"
+      ? t.match.checking
+      : matching === "no_data"
+        ? t.match.noData
+        : matching === "failed"
+          ? t.match.failed
+          : [
+              t.match.source(receipt.match?.dataDate ?? null),
+              receipt.match?.method === "fuzzy" ? t.match.fuzzy : null,
+              tracked === false ? t.match.storeNotTracked : null,
+            ]
+              .filter(Boolean)
+              .join(" ");
+  return (
+    <p
+      data-testid="match-status"
+      className={`rounded-lg bg-stone-100 p-3 text-xs text-stone-700 dark:bg-stone-800 dark:text-stone-300 ${
+        matching === "running" ? "animate-pulse" : ""
+      }`}
+    >
+      🔎 {text}
+    </p>
   );
 }

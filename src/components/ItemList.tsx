@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import MatchLine from "./MatchLine";
 import { useState } from "react";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
@@ -171,6 +172,7 @@ export default function ItemList({
                     ))}
                   </div>
                 )}
+                {l.match && <MatchLine match={l.match} />}
                 {l.guaranteeEnds && l.date && (
                   <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={today} />
                 )}
