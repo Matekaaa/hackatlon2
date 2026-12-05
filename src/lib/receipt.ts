@@ -162,6 +162,10 @@ Write productName in English and productNameHu in Hungarian, both readable
 and unabbreviated, keeping brand names as they are (e.g. "TS TEJ 2,8% 1L" ->
 "Tesco milk 2.8% 1 l" / "Tesco tej 2,8% 1 l").
 Do not include subtotal, VAT, payment or change lines.
+Fees such as shipping, delivery or packaging are lines too (category other).
+"total" is what was actually paid, and the lines must add up to it. If the
+printed item prices already include a discount (the discount is only shown for
+information), do not also return it as a negative line.
 Set category by product type, not price:
 ${categories.map((c) => `- ${c.slug}: ${c.hint}`).join("\n")}
 Set kind by product type, not price: consumable = used up (food, drinks
@@ -236,15 +240,44 @@ export function finishReceipt(
     l.guaranteeType = g?.type ?? null;
     l.guaranteeYears = g?.years ?? null;
   }
-  const linesSum = lines.reduce((s, l) => s + l.lineTotal, 0);
+  const kept = dropCountedDiscounts(lines, raw.total);
+  const linesSum = kept.reduce((s, l) => s + l.lineTotal, 0);
   return {
     ...raw,
-    lines,
+    lines: kept,
     linesSum,
     sumMatches: Math.abs(linesSum - raw.total) <= Math.abs(raw.total) * 0.01,
     source,
     model,
   };
+}
+
+const close = (sum: number, total: number) =>
+  Math.abs(sum - total) <= Math.abs(total) * 0.01;
+
+// When the printed prices already include a discount, the model may still
+// return the discount as a negative line and the lines no longer add up to the
+// total paid. If dropping some negative lines (the fewest possible) makes them
+// add up, those discounts were counted twice: leave them out.
+export function dropCountedDiscounts(lines: ReceiptLine[], total: number): ReceiptLine[] {
+  const sum = lines.reduce((s, l) => s + l.lineTotal, 0);
+  if (close(sum, total)) return lines;
+  const neg = lines.flatMap((l, i) => (l.lineTotal < 0 ? [i] : []));
+  if (neg.length === 0 || neg.length > 8) return lines;
+  let best: number[] | null = null;
+  for (let mask = 1; mask < 1 << neg.length; mask++) {
+    const drop = neg.filter((_, b) => mask & (1 << b));
+    if (best && drop.length >= best.length) continue;
+    const rest = sum - drop.reduce((s, i) => s + lines[i].lineTotal, 0);
+    if (close(rest, total)) best = drop;
+  }
+  if (!best) return lines;
+  const out = new Set(best);
+  // Lines that point at another line (paid warranties) keep pointing at it.
+  const shift = (i: number) => i - [...out].filter((o) => o < i).length;
+  return lines
+    .filter((_, i) => !out.has(i))
+    .map((l) => (l.coversLine != null ? { ...l, coversLine: shift(l.coversLine) } : l));
 }
 
 // A paid warranty line covers the durable product printed just above it

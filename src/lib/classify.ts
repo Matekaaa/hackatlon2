@@ -75,7 +75,7 @@ const texts = (l: KindLine) =>
 // Wine and spirits words (accents folded). Beer is left out on purpose.
 const DRINK_RE =
   /\b(?:\w*bor|wine|champagne|pezsgo|prosecco|cava|whiske?y|scotch|bourbon|cognac|konyak|brandy|armagnac|calvados|palinka|vodka|rum|gin|likor|liqueur|grappa|tequila|tokaji|aszu|szamorodni|sherry|porto?)\b/;
-const NOT_PRODUCT_RE = /betetdij|betet\b|deposit|visszavalt|\bdrs\b|kedvezm|engedm|kupon|discount/;
+const NOT_PRODUCT_RE = /betetdij|betet\b|deposit|visszavalt|\bdrs\b|kedvezm|engedm|kupon|discount|szallitas|szallitasi|szallitasi dij|postakoltseg|postadij|kezelesi|csomagolasi|futar|shipping|delivery|postage|handling|packaging|surcharge|service fee|\bfee\b/;
 
 export const looksLikeDrink = (l: KindLine) => DRINK_RE.test(texts(l));
 

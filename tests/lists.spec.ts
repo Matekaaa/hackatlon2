@@ -132,7 +132,7 @@ test("several receipts are checked one per page", async ({ page }) => {
 
   // Several files at once: each is read on its own (no key here, so each fails
   // with its own message and can be dismissed).
-  await page.locator('input[type="file"]').setInputFiles([
+  await page.locator('input[type="file"]').first().setInputFiles([
     { name: "a.png", mimeType: "image/png", buffer: Buffer.from("x") },
     { name: "b.png", mimeType: "image/png", buffer: Buffer.from("y") },
   ]);
