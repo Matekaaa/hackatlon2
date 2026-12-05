@@ -42,12 +42,6 @@ export default function Overview() {
           >
             📷 {t.overview.scan}
           </Link>
-          <Link
-            href="/scan?sample=1"
-            className="rounded-full border border-stone-300 px-6 py-3 font-medium hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
-          >
-            🧾 {t.overview.sample}
-          </Link>
         </div>
       </div>
     );

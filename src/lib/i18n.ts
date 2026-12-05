@@ -55,7 +55,6 @@ const en = {
     heroText:
       "See where your money goes by category, and keep every warranty, return and insurance claim ready.",
     scan: "Scan a receipt",
-    sample: "Try the sample receipt",
     totalSpent: "Total spent",
     itemsFromReceipts: (n: number, r: number) =>
       `${n} ${s(n, "item", "items")} from ${r} ${s(r, "receipt", "receipts")}`,
@@ -816,7 +815,6 @@ const hu: Dict = {
     heroText:
       "Lásd kategóriánként, mire megy el a pénzed, és legyen kéznél minden garancia, csere és biztosítási igény.",
     scan: "Blokk beolvasása",
-    sample: "Mintablokk kipróbálása",
     totalSpent: "Összes költés",
     itemsFromReceipts: (n, r) => `${n} tétel ${r} blokkról`,
     starredText: (n) =>
