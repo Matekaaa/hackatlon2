@@ -54,7 +54,7 @@ export default function WarrantyItems({ slug }: { slug: string }) {
         <div className="mt-2">
           {items.length > 0 ? (
             <>
-              <ItemList items={pa.slice(items)} editWarranty />
+              <ItemList items={pa.slice(items)} editWarranty warrantyPage />
               <Pagination p={pa} />
             </>
           ) : (
@@ -73,7 +73,7 @@ export default function WarrantyItems({ slug }: { slug: string }) {
             {t.warranty.expiredCount(expired.length)}
           </h2>
           <div className="mt-2">
-            <ItemList items={px.slice(expired)} editWarranty />
+            <ItemList items={px.slice(expired)} editWarranty warrantyPage />
           </div>
           <Pagination p={px} />
         </section>

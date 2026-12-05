@@ -226,6 +226,12 @@ const autoStarStore = makeStore<boolean>("autoStar", true);
 export const useAutoStar = autoStarStore.use;
 export const setAutoStar = autoStarStore.set;
 
+// The "!" on items whose guarantee runs out soon: on every list, or only on
+// the Warranties pages (opened from the sidebar).
+const warrantyAlertStore = makeStore<boolean>("warrantyAlertsEverywhere", true);
+export const useWarrantyAlertsEverywhere = warrantyAlertStore.use;
+export const setWarrantyAlertsEverywhere = warrantyAlertStore.set;
+
 // ---- Currency ----
 const currencyStore = makeStore<Currency>("currency", "HUF");
 export const useCurrency = currencyStore.use;

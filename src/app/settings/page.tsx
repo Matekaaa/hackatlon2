@@ -4,6 +4,7 @@ import LanguagePicker from "@/components/LanguagePicker";
 import T from "@/components/T";
 import ThemePicker from "@/components/ThemePicker";
 import ThresholdSetting from "@/components/ThresholdSetting";
+import WarrantyAlertSetting from "@/components/WarrantyAlertSetting";
 
 const card =
   "rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900";
@@ -23,6 +24,16 @@ export default function SettingsPage() {
           <T k="settings.autoText" />
         </p>
         <ThresholdSetting />
+      </section>
+
+      <section className={card}>
+        <h2 className="font-semibold">
+          <T k="settings.alertTitle" />
+        </h2>
+        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+          <T k="settings.alertText" />
+        </p>
+        <WarrantyAlertSetting />
       </section>
 
       <section className={card}>

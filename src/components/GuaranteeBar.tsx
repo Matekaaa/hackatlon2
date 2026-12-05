@@ -1,6 +1,7 @@
 "use client";
 
 import { fmtDate } from "@/lib/i18n";
+import { warrantyStage } from "@/lib/warranty";
 import { useT } from "./useT";
 
 // How much of the guarantee has passed, from the purchase date to its end.
@@ -30,8 +31,13 @@ export default function GuaranteeBar({
       : daysLeft < 60
         ? t.guarantee.daysLeft(daysLeft)
         : t.guarantee.monthsLeft(Math.round(daysLeft / 30.44));
+  const stage = warrantyStage(from, to, today);
   const color =
-    share >= 1 ? "bg-red-500" : share >= 0.75 ? "bg-amber-500" : "bg-emerald-500";
+    stage === "soon" || stage === "expired"
+      ? "bg-red-500"
+      : stage === "half"
+        ? "bg-amber-500"
+        : "bg-emerald-500";
 
   return (
     <div className="mt-1 hidden items-center gap-2 text-xs text-stone-500 sm:flex">

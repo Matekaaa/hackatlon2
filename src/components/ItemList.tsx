@@ -7,9 +7,9 @@ import { useT } from "./useT";
 import { categoryText, fmtDate, itemName } from "@/lib/i18n";
 import { getCategory } from "@/lib/categories";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
-import { deleteLine, setLineExtraWarranty } from "@/lib/store";
+import { deleteLine, setLineExtraWarranty, useWarrantyAlertsEverywhere } from "@/lib/store";
 import { useStars } from "./useStars";
-import { guaranteeDetail, guaranteeLabel } from "@/lib/warranty";
+import { guaranteeDetail, guaranteeLabel, warrantyStage } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
 import GuaranteeBar from "./GuaranteeBar";
 
@@ -20,18 +20,26 @@ export default function ItemList({
   items,
   editWarranty,
   currentReceiptId,
+  warrantyPage,
 }: {
   items: Item[];
   editWarranty?: boolean; // lets the user add extra warranty years
   // The receipt this list is shown on: its items get no "View receipt" link,
   // which would only lead back to the same page.
   currentReceiptId?: string;
+  // Shown on a Warranties page: the "!" for guarantees running out always
+  // shows here; elsewhere only if the setting allows it.
+  warrantyPage?: boolean;
 }) {
   const { fmt } = useMoney();
   const { isStarred, isAuto, toggle } = useStars();
   const { t, lang } = useT();
   const [open, setOpen] = useState<string[]>([]);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const alertsEverywhere = useWarrantyAlertsEverywhere();
+  const showAlerts = warrantyPage || alertsEverywhere;
+  // The clock is only read when some item has a guarantee date.
+  const today = items.some((l) => l.guaranteeEnds) ? todayIso() : "";
   return (
     <ul className="divide-y divide-stone-100 dark:divide-stone-800">
       {items.map((l, i) => {
@@ -42,6 +50,8 @@ export default function ItemList({
             : `row-${i}`;
         const starred = isStarred(l);
         const expanded = open.includes(key);
+        const soon =
+          showAlerts && warrantyStage(l.date, l.guaranteeEnds, today) === "soon";
         const meta = [
           c ? (
             <Link key="c" href={`/categories/${c.slug}`} className="hover:underline">
@@ -115,6 +125,16 @@ export default function ItemList({
               >
                 <span className="font-medium">{itemName(l, lang)}</span>
                 <span className="flex shrink-0 items-center gap-2">
+                  {soon && (
+                    <span
+                      role="img"
+                      aria-label={t.guarantee.soonTitle}
+                      title={t.guarantee.soonTitle}
+                      className="grid h-4 w-4 place-items-center rounded-full bg-red-100 text-[10px] leading-none font-bold text-red-700 dark:bg-red-900/50 dark:text-red-300"
+                    >
+                      !
+                    </span>
+                  )}
                   {fmt(l.lineTotal, l.currency)}
                   <span
                     aria-hidden
@@ -152,7 +172,7 @@ export default function ItemList({
                   </div>
                 )}
                 {l.guaranteeEnds && l.date && (
-                  <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={todayIso()} />
+                  <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={today} />
                 )}
                 {l.receiptId != null && (
                   <div

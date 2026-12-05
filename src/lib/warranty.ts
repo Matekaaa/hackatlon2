@@ -182,3 +182,30 @@ export const guaranteeLabel = (
     : lang === "hu"
       ? "Garancia"
       : "Guarantee";
+
+// Where a guarantee stands today, for the bar colour and the "!" on rows:
+// - "soon": under a month left, or 90% of the time gone (red)
+// - "half": over half of the time gone (amber)
+// - "ok": otherwise (green); "expired" once the end date has passed.
+export type WarrantyStage = "ok" | "half" | "soon" | "expired";
+
+export function warrantyStage(
+  from: string | null | undefined, // purchase date, YYYY-MM-DD
+  to: string | null | undefined, // guarantee end, YYYY-MM-DD
+  today: string,
+): WarrantyStage | null {
+  if (!to) return null;
+  if (to < today) return "expired";
+  // "Under a month left": the end is before the same day next month.
+  const [y, m, d] = today.split("-").map(Number);
+  const inAMonth = new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+  const start = from ? Date.parse(from) : NaN;
+  const end = Date.parse(to);
+  const share =
+    Number.isNaN(start) || end <= start
+      ? 0
+      : (Date.parse(today) - start) / (end - start);
+  if (to < inAMonth || share >= 0.9) return "soon";
+  if (share > 0.5) return "half";
+  return "ok";
+}
