@@ -4,7 +4,7 @@ import { deleteAllReceipts, listReceipts, saveReceipt } from "@/lib/db";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import { getSample } from "@/lib/samples";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024; // Vercel caps request bodies at ~4.5 MB
 
 // Every receipt in the database, newest purchase first (without files).
 export function GET() {
