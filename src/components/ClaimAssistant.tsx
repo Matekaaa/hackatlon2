@@ -30,19 +30,23 @@ import {
 } from "@/lib/claim";
 import { claimLetter, type LetterLang } from "@/lib/claimLetter";
 import ClaimItemPicker from "./ClaimItemPicker";
+import Icon, { type IconName } from "./Icon";
 
 const card =
   "rounded-[18px] bg-cell shadow-card p-5";
 
-const routeColor: Record<string, string> = {
-  swap: "border-tint bg-tint-soft",
-  withdrawal: "border-tint bg-tint-soft",
-  warranty: "border-sky-500 bg-sky-50 dark:bg-sky-950/40",
-  legal: "border-sky-500 bg-sky-50 dark:bg-sky-950/40",
-  extended: "border-violet-500 bg-violet-50 dark:bg-violet-950/40",
-  insurance: "border-amber-500 bg-warn-soft",
-  store_policy: "border-amber-500 bg-warn-soft",
-  expired: "border-label-3 bg-fill",
+// The route card is the page's lead: the same card surface as the cards below it, with an
+// icon badge that carries the tone (green = the law is on your side, amber = depends on a
+// contract or policy, grey = no cover left).
+const routeTone: Record<string, { icon: IconName; badge: string }> = {
+  swap: { icon: "check", badge: "bg-tint-soft text-tint" },
+  withdrawal: { icon: "check", badge: "bg-tint-soft text-tint" },
+  warranty: { icon: "shield", badge: "bg-tint-soft text-tint" },
+  legal: { icon: "shield", badge: "bg-tint-soft text-tint" },
+  extended: { icon: "shield", badge: "bg-tint-soft text-tint" },
+  insurance: { icon: "doc", badge: "bg-warn-soft text-warn" },
+  store_policy: { icon: "tag", badge: "bg-warn-soft text-warn" },
+  expired: { icon: "close", badge: "bg-fill text-label-2" },
 };
 
 type Letter = { subject: string; body: string };
@@ -349,15 +353,28 @@ export default function ClaimAssistant() {
       ) : (
         assessment && (
           <>
-            <section className={`rounded-[18px] border-l-4 p-5 ${routeColor[assessment.route]}`}>
-              <h2 className="text-xl font-semibold">{t.claim.route[assessment.route].title}</h2>
-              <p className="mt-1">{t.claim.route[assessment.route].text}</p>
-              {assessment.sellerMustProve && (
-                <p className="mt-2 text-sm font-medium">✓ {t.claim.sellerProves}</p>
-              )}
-              {assessment.strongerRemedy && assessment.route !== "swap" && (
-                <p className="mt-1 text-sm font-medium">✓ {t.claim.stronger}</p>
-              )}
+            <section className={`${card} flex gap-4`}>
+              <span
+                className={`grid size-11 shrink-0 place-items-center rounded-full ${routeTone[assessment.route].badge}`}
+              >
+                <Icon name={routeTone[assessment.route].icon} size={22} strokeWidth={2} />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-xl font-semibold">{t.claim.route[assessment.route].title}</h2>
+                <p className="mt-1 text-label-2">{t.claim.route[assessment.route].text}</p>
+                {assessment.sellerMustProve && (
+                  <p className="mt-3 flex items-start gap-1.5 text-sm font-medium">
+                    <Icon name="check" size={16} strokeWidth={2.25} className="mt-0.5 text-tint" />
+                    {t.claim.sellerProves}
+                  </p>
+                )}
+                {assessment.strongerRemedy && assessment.route !== "swap" && (
+                  <p className="mt-1.5 flex items-start gap-1.5 text-sm font-medium">
+                    <Icon name="check" size={16} strokeWidth={2.25} className="mt-0.5 text-tint" />
+                    {t.claim.stronger}
+                  </p>
+                )}
+              </div>
             </section>
 
             {help?.check && !help.check.fits && help.check.note && (
