@@ -2,12 +2,15 @@ import { dataInfo, ensureProducts } from "@/lib/match/products";
 import { findDrops } from "@/lib/priceDrops/drops";
 import type { DropItem, DropResult } from "@/lib/priceDrops/types";
 import { tablePrices } from "@/lib/savings/prices";
+import { requireUser } from "@/lib/server/auth";
 
 // Price drop watcher: POST { items: DropItem[] } (recent receipt lines) and
 // get back the ones whose same-chain Árfigyelő price is now below what was
 // paid. No AI. Works without the table too: then only sample receipts'
 // built-in demo prices can give a hit, and dataDate is null.
 export async function POST(req: Request) {
+  const user = await requireUser();
+  if (user instanceof Response) return user;
   let items: DropItem[];
   try {
     const body = (await req.json()) as { items?: unknown };

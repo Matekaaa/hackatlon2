@@ -6,7 +6,7 @@ import { useT } from "./useT";
 import { categoryText, groupText } from "@/lib/i18n";
 import { groupOf, groups } from "@/lib/categories";
 import { allItems, spendingByCategory, toHuf } from "@/lib/spending";
-import { useReceipts } from "@/lib/store";
+import { useHydrated, useReceipts } from "@/lib/store";
 import { useStars } from "./useStars";
 import RecallCard from "./RecallCard";
 import PriceDropCard from "./PriceDropCard";
@@ -16,6 +16,7 @@ import Icon from "./Icon";
 // The home page, calm and editorial: one big number, then where it went.
 export default function Overview() {
   const receipts = useReceipts();
+  const hydrated = useHydrated();
   const { isStarred } = useStars();
   const { fmt, rates } = useMoney();
   const { t, lang } = useT();
@@ -27,6 +28,9 @@ export default function Overview() {
   const starred = items.filter(isStarred);
   const starredHuf = starred.reduce((s, i) => s + toHuf(i, rates), 0);
 
+  if (receipts.length === 0 && !hydrated) {
+    return <p className="pt-6 text-label-2">{t.sync.loading}</p>;
+  }
   if (receipts.length === 0) {
     return (
       <div className="flex flex-col gap-16 md:gap-24">

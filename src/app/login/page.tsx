@@ -1,32 +1,16 @@
-"use client";
+import { Suspense } from "react";
+import LoginForm from "@/components/LoginForm";
+import { authMode } from "@/lib/server/authMode";
 
-import { useT } from "@/components/useT";
-
+// The sign-in page. Which options show depends on the server: the demo button
+// only when DEMO_EMAIL and DEMO_PASSWORD are set (the password itself never
+// reaches the browser), and nothing but a note when accounts are off.
 export default function LoginPage() {
-  const { t } = useT();
+  const mode = authMode();
+  const demo = mode === "supabase" && Boolean(process.env.DEMO_EMAIL && process.env.DEMO_PASSWORD);
   return (
-    <div className="mx-auto flex max-w-sm flex-col gap-4 py-8">
-      <h1 className="text-large-title">{t.login.title}</h1>
-      <p className="text-sm text-label-2 dark:text-label-3">
-        {t.login.notBuilt}
-      </p>
-      <input
-        disabled
-        placeholder={t.login.email}
-        className="rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-3 py-2"
-      />
-      <input
-        disabled
-        type="password"
-        placeholder={t.login.password}
-        className="rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-3 py-2"
-      />
-      <button
-        disabled
-        className="rounded-full bg-fill px-4 py-2 font-medium text-label-3"
-      >
-        {t.login.soon}
-      </button>
-    </div>
+    <Suspense>
+      <LoginForm mode={mode} demo={demo} />
+    </Suspense>
   );
 }

@@ -1,5 +1,6 @@
 import CollectibleSetting from "@/components/CollectibleSetting";
 import CurrencySettings from "@/components/CurrencySettings";
+import AccountSettings from "@/components/AccountSettings";
 import DataSettings from "@/components/DataSettings";
 import LanguagePicker from "@/components/LanguagePicker";
 import T from "@/components/T";
@@ -99,6 +100,13 @@ export default function SettingsPage() {
           <T k="settings.dataTitle" />
         </h2>
         <DataSettings />
+      </section>
+
+      <section className={card} id="account">
+        <h2 className="font-semibold">
+          <T k="account.title" />
+        </h2>
+        <AccountSettings />
       </section>
     </div>
   );

@@ -28,6 +28,11 @@ export default defineConfig({
       // Product recalls: no download in tests, only the built-in alert (src/lib/recalls/snapshot.ts).
       RECALLS_OFFLINE: "1",
       RECALLS_CACHE_PATH: "data/e2e-recalls.json",
+      // Accounts without Supabase: the cookie afterbuy-test-user picks the user
+      // (tests/accounts.spec.ts); with no cookie every other spec is the local user.
+      AFTERBUY_TEST_AUTH: "1",
+      NEXT_PUBLIC_SUPABASE_URL: "",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "",
     },
   },
 });

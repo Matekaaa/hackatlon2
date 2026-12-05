@@ -34,7 +34,7 @@ import {
   todayIso,
   toHuf,
 } from "@/lib/spending";
-import { usePriceWatch, useReceipts, type SavedReceipt } from "@/lib/store";
+import { useHydrated, usePriceWatch, useReceipts, type SavedReceipt } from "@/lib/store";
 import { useStars } from "./useStars";
 import { InsuranceBar, InsuranceIntro, InsuranceStart, keyOf } from "./InsurancePdf";
 
@@ -59,6 +59,7 @@ export default function LibrarySearch() {
   const scopeOn = fl.groups.size + fl.cats.size > 0;
 
   const receipts = useReceipts();
+  const hydrated = useHydrated();
   const { isStarred } = useStars();
   const receiptStars = useReceiptStars();
   const priceWatch = usePriceWatch();
@@ -168,6 +169,10 @@ export default function LibrarySearch() {
     `pressable inline-flex min-h-8 items-center rounded-full px-3.5 text-subhead transition-colors ${
       on ? "bg-label text-ground" : "bg-fill text-label hover:bg-fill-2"
     }`;
+
+  if (receipts.length === 0 && !hydrated) {
+    return <p className="text-label-2">{t.sync.loading}</p>;
+  }
 
   return (
     <>

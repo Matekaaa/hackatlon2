@@ -1,10 +1,11 @@
-import { deleteItemPhoto, getItemPhoto, getReceipt, saveItemPhoto } from "@/lib/db";
+import { requireUser } from "@/lib/server/auth";
+import { getData } from "@/lib/server/data";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload";
 
 // F7: the product photo of one receipt line. [line] is the line's stable key
 // (lineKey in src/lib/receipt.ts) as base64url, because printed names often
 // hold "%" or "/" (see photoUrl). Images only; the browser
-// shrinks them first (shrinkImage).
+// shrinks them first (shrinkImage). Only the signed-in user's own receipts.
 
 type Ctx = RouteContext<"/api/receipts/[id]/lines/[line]/photo">;
 
@@ -14,8 +15,10 @@ const ids = async ({ params }: Ctx) => {
 };
 
 export async function GET(_request: Request, ctx: Ctx) {
+  const user = await requireUser();
+  if (user instanceof Response) return user;
   const { id, line } = await ids(ctx);
-  const photo = getItemPhoto(id, line);
+  const photo = await (await getData()).getItemPhoto(user.id, id, line);
   if (!photo) return new Response("Not found", { status: 404 });
   return new Response(Buffer.from(photo.data), {
     headers: { "Content-Type": photo.type, "Cache-Control": "private, max-age=3600" },
@@ -24,6 +27,8 @@ export async function GET(_request: Request, ctx: Ctx) {
 
 // The body is the image itself (Content-Type image/*).
 export async function PUT(request: Request, ctx: Ctx) {
+  const user = await requireUser();
+  if (user instanceof Response) return user;
   const { id, line } = await ids(ctx);
   const type = (request.headers.get("content-type") ?? "").split(";")[0].trim();
   if (!type.startsWith("image/")) {
@@ -34,13 +39,15 @@ export async function PUT(request: Request, ctx: Ctx) {
   if (data.length > MAX_UPLOAD_BYTES) {
     return Response.json({ error: "The photo is too large." }, { status: 413 });
   }
-  if (!getReceipt(id)) return Response.json({ error: "Receipt not found." }, { status: 404 });
-  const savedAt = saveItemPhoto(id, line, { data, type });
+  const savedAt = await (await getData()).saveItemPhoto(user.id, id, line, { data, type });
+  if (!savedAt) return Response.json({ error: "Receipt not found." }, { status: 404 });
   return Response.json({ savedAt });
 }
 
 export async function DELETE(_request: Request, ctx: Ctx) {
+  const user = await requireUser();
+  if (user instanceof Response) return user;
   const { id, line } = await ids(ctx);
-  deleteItemPhoto(id, line);
+  await (await getData()).deleteItemPhoto(user.id, id, line);
   return new Response(null, { status: 204 });
 }

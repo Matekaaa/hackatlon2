@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import HtmlLang from "@/components/HtmlLang";
+import SessionProvider from "@/components/SessionProvider";
 import Sidebar from "@/components/Sidebar";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full bg-ground text-label">
         <HtmlLang />
         <Sidebar />
+        <SessionProvider />
         <main className="mx-auto w-full max-w-5xl min-w-0 px-5 pt-8 pb-24 md:px-6 md:pt-14">
           {children}
         </main>

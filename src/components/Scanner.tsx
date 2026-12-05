@@ -13,7 +13,7 @@ import { categoryText, fmtDate, groupText, itemName, type Dict } from "@/lib/i18
 import { fmtOn } from "@/lib/format";
 import { categoriesIn, getCategory, groupOfKind, groups, type GroupId } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
-import { addReceipt, useReceipts } from "@/lib/store";
+import { addReceipt, postReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory, setDraftKind, setDraftMatch } from "@/lib/draft";
 import { matchSig, repeatOfEarlier } from "@/lib/match/pick";
 import { KindControl, useKindWhy, useLineKind } from "./TwinCard";
@@ -186,18 +186,19 @@ export default function Scanner() {
     const replaced = savedReceipts.some((r) => r.id === receiptId(e.result!));
     const saved = addReceipt(e.result);
     patch(e.key, { status: "accepted", savedId: saved.id, dbSaved: true, replaced });
-    // The server copy keeps the original file for the receipt page.
-    const fd = new FormData();
-    // The merged copy: a rescan keeps what the user set on the old one.
-    fd.set("receipt", JSON.stringify(saved));
-    if (e.sample) fd.set("sample", e.sample);
-    else if (e.file) fd.set("file", e.file);
-    try {
-      const res = await fetch("/api/receipts", { method: "POST", body: fd });
-      patch(e.key, { dbSaved: res.ok });
-    } catch {
-      patch(e.key, { dbSaved: false });
-    }
+    // The server copy keeps the original file for the receipt page; a failed
+    // save is retried (src/lib/sync.ts).
+    const form = () => {
+      const fd = new FormData();
+      // The merged copy: a rescan keeps what the user set on the old one.
+      const { fileType: _f, ...body } = saved;
+      void _f;
+      fd.set("receipt", JSON.stringify(body));
+      if (e.sample) fd.set("sample", e.sample);
+      else if (e.file) fd.set("file", e.file);
+      return fd;
+    };
+    patch(e.key, { dbSaved: await postReceipt(saved.id, form) });
   }
 
   // Rejecting (or dismissing a failed read) drops the receipt from the list.

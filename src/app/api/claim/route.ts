@@ -1,6 +1,7 @@
 import { geminiClient } from "@/lib/geminiKey";
 import { assessClaim, type ClaimAnswers, type ClaimItem } from "@/lib/claim";
 import { claimLetter, type LetterLang } from "@/lib/claimLetter";
+import { requireUser } from "@/lib/server/auth";
 
 // gemini-3.5-flash is on the Gemini API free tier. Override with GEMINI_MODEL.
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
@@ -55,6 +56,8 @@ Draft body:
 ${letter.body}`;
 
 export async function POST(request: Request) {
+  const user = await requireUser();
+  if (user instanceof Response) return user;
   let item: ClaimItem, answers: ClaimAnswers, lang: string, letterLang: LetterLang, today: string;
   try {
     const b = await request.json();

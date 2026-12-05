@@ -14,45 +14,310 @@ import type { DropResult } from "./priceDrops/types";
 import { guaranteeFor } from "./warranty";
 import { removeDraftLine } from "./draft";
 
-// Small localStorage-backed stores: the app works from these. Every uploaded
-// receipt is also kept, with its original file, in the server database
-// (src/lib/db.ts), which the receipt page reads.
+import { cancel, cancelAll, enqueue } from "./sync";
+import { SETTING_KEYS, type SettingKey, type Settings } from "./settings";
 
-function makeStore<T>(key: string, fallback: T, fix?: (v: T) => T) {
+// Small localStorage-backed stores: the app works from these, as a fast cache.
+// With accounts the server is the source of truth: on load the signed-in
+// user's receipts and settings are fetched (hydrate), and every change is
+// written back (src/lib/sync.ts retries failed writes).
+//
+// User data lives under per-user keys ("u:<userId>:receipts"), so a shared
+// browser never shows the previous person's data; signing out clears them.
+// The local user (no accounts on the server) keeps the old plain keys.
+// Device-only keys (sidebar, caches) are never per user.
+
+type Mode = "supabase" | "local" | "test";
+let uid: string | null = null;
+let mode: Mode | null = null;
+const UID_KEY = "afterbuy-uid";
+const allStores = new Set<() => void>();
+const notifyAll = () => allStores.forEach((n) => n());
+
+// Before the session is known, only a cached local user is trusted at once.
+if (typeof window !== "undefined") {
+  try {
+    if (localStorage.getItem(UID_KEY) === "local") {
+      uid = "local";
+      mode = null;
+    }
+  } catch {}
+}
+
+// The storage key of a user-data key for the current user (null: no user yet).
+export function userKey(key: string): string | null {
+  if (uid === null) return null;
+  return uid === "local" ? key : `u:${uid}:${key}`;
+}
+
+let quiet = false; // true while writing what the server sent (no write-back)
+let settingsTimer: ReturnType<typeof setTimeout> | null = null;
+const settingsStores = new Map<SettingKey, { get: () => unknown; raw: () => string | null; setQuiet: (v: unknown) => void; clear: () => void }>();
+
+function makeStore<T>(
+  key: string,
+  fallback: T,
+  opts: { fix?: (v: T) => T; device?: boolean; deviceFallback?: boolean } = {},
+) {
   const listeners = new Set<() => void>();
+  const notify = () => listeners.forEach((l) => l());
+  allStores.add(notify);
   const subscribe = (cb: () => void) => {
     listeners.add(cb);
     return () => listeners.delete(cb);
   };
-  const getRaw = () => localStorage.getItem(key);
+  const storageKey = () => (opts.device ? key : userKey(key));
+  const getRaw = () => {
+    const k = storageKey();
+    const v = k ? localStorage.getItem(k) : null;
+    // e.g. the language picked on the sign-in page, before any user.
+    return v == null && opts.deviceFallback ? localStorage.getItem(key) : v;
+  };
   const parse = (raw: string | null): T => {
     if (raw == null) return fallback;
     try {
       const v = JSON.parse(raw) as T;
-      return fix ? fix(v) : v;
+      return opts.fix ? opts.fix(v) : v;
     } catch {
       return fallback;
     }
   };
-  const set = (value: T) => {
-    localStorage.setItem(key, JSON.stringify(value));
-    listeners.forEach((l) => l());
+  const write = (value: T) => {
+    const k = storageKey();
+    if (!k) {
+      // No user yet (e.g. the sign-in page): only the device-wide copy.
+      if (opts.deviceFallback) {
+        localStorage.setItem(key, JSON.stringify(value));
+        notify();
+      }
+      return;
+    }
+    localStorage.setItem(k, JSON.stringify(value));
+    if (opts.deviceFallback && k !== key) localStorage.setItem(key, JSON.stringify(value));
+    notify();
   };
+  const set = (value: T) => {
+    write(value);
+    if (!opts.device && !quiet && (SETTING_KEYS as string[]).includes(key)) scheduleSettingsPush();
+  };
+  if ((SETTING_KEYS as string[]).includes(key) && !opts.device) {
+    settingsStores.set(key as SettingKey, {
+      get: () => parse(getRaw()),
+      raw: () => {
+        const k = storageKey();
+        return k ? localStorage.getItem(k) : null;
+      },
+      setQuiet: (v) => write(v as T),
+      clear: () => {
+        const k = storageKey();
+        if (k) localStorage.removeItem(k);
+        notify();
+      },
+    });
+  }
   const use = (): T =>
     parse(useSyncExternalStore(subscribe, getRaw, () => null));
   return { use, set, get: () => parse(getRaw()) };
 }
 
+const accounts = () => mode === "supabase" || mode === "test";
+const syncedUser = () => accounts() && uid !== null && uid !== "local";
+
+// The settings object as the server keeps it (only keys the user has set).
+function collectSettings(): Settings {
+  const out: Settings = {};
+  for (const [key, st] of settingsStores) if (st.raw() != null) out[key] = st.get();
+  return out;
+}
+
+function scheduleSettingsPush() {
+  if (!syncedUser()) return;
+  if (settingsTimer) clearTimeout(settingsTimer);
+  settingsTimer = setTimeout(() => {
+    const body = JSON.stringify(collectSettings());
+    enqueue("settings", () =>
+      fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body }),
+    );
+  }, 500);
+}
+
+// ---- Session and hydration ----
+let hydrated = false;
+const hydratedListeners = new Set<() => void>();
+const setHydrated = (v: boolean) => {
+  hydrated = v;
+  hydratedListeners.forEach((l) => l());
+};
+// False until the signed-in user's data has arrived: lists show "loading",
+// not "no receipts".
+export const useHydrated = () =>
+  useSyncExternalStore(
+    (cb) => {
+      hydratedListeners.add(cb);
+      return () => hydratedListeners.delete(cb);
+    },
+    () => hydrated,
+    () => false,
+  );
+
+// Called by SessionProvider once /api/session answered.
+export function setStoreUser(nextUid: string | null, nextMode: Mode) {
+  mode = nextMode;
+  if (nextUid !== uid) {
+    uid = nextUid;
+    setHydrated(false);
+    notifyAll();
+  }
+  try {
+    if (nextUid === "local") localStorage.setItem(UID_KEY, "local");
+    else localStorage.removeItem(UID_KEY);
+    // Only the signed-in user's copy stays in this browser: another user's
+    // (signed in here before, without signing out) is removed.
+    const mine = nextUid && nextUid !== "local" ? `u:${nextUid}:` : null;
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k?.startsWith("u:") && (!mine || !k.startsWith(mine))) localStorage.removeItem(k);
+    }
+  } catch {}
+}
+
+type ServerReceipt = ParsedReceipt & { id: string; savedAt: string; fileType: string | null };
+
+// Load the user's receipts and settings from the server. For an account the
+// server copy replaces the cache. For the local user (no accounts) the
+// browser copy stays the list, as before; the server only adds what it knows
+// about files (fileType).
+export async function hydrate(): Promise<void> {
+  if (uid === null) return;
+  if (!accounts() || uid === "local") {
+    setHydrated(true);
+    try {
+      const res = await fetch("/api/receipts");
+      if (!res.ok) return;
+      const types = new Map((await res.json() as ServerReceipt[]).map((r) => [r.id, r.fileType ?? null]));
+      const cur = receiptStore.get();
+      if (cur.some((r) => types.has(r.id) && r.fileType !== types.get(r.id))) {
+        quiet = true;
+        receiptStore.set(cur.map((r) => (types.has(r.id) ? { ...r, fileType: types.get(r.id) } : r)));
+        quiet = false;
+      }
+    } catch {}
+    return;
+  }
+  const forUid = uid;
+  const [rs, st] = await Promise.all([fetch("/api/receipts"), fetch("/api/settings")]);
+  if (!rs.ok || !st.ok) throw new Error("hydrate failed");
+  const list = (await rs.json()) as ServerReceipt[];
+  const settings = (await st.json()) as Settings;
+  if (forUid !== uid) return; // signed out meanwhile
+  quiet = true;
+  try {
+    receiptStore.set(list);
+    for (const [key, store] of settingsStores) {
+      if (settings[key] !== undefined) store.setQuiet(settings[key]);
+      else store.clear();
+    }
+  } finally {
+    quiet = false;
+  }
+  setHydrated(true);
+}
+
+// Signing out: forget everything of this user in this browser.
+export function clearUserData() {
+  cancelAll();
+  if (settingsTimer) clearTimeout(settingsTimer);
+  if (uid && uid !== "local") {
+    const prefix = `u:${uid}:`;
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(prefix)) localStorage.removeItem(k);
+    }
+  }
+  try {
+    localStorage.removeItem(UID_KEY);
+  } catch {}
+  uid = null;
+  setHydrated(false);
+  notifyAll();
+}
+
+// ---- Data from before accounts (plain keys) ----
+const LEGACY_KEYS = ["receipts", ...SETTING_KEYS] as const;
+// What this browser kept before the user signed in (not for the local user,
+// whose data already lives under the plain keys).
+export function legacyData(): { receipts: unknown[]; settings: Settings } | null {
+  if (uid === null || uid === "local") return null;
+  let receipts: unknown[] = [];
+  const settings: Record<string, unknown> = {};
+  let any = false;
+  for (const key of LEGACY_KEYS) {
+    const raw = localStorage.getItem(key);
+    if (raw == null) continue;
+    try {
+      const v = JSON.parse(raw);
+      if (key === "receipts") {
+        if (Array.isArray(v) && v.length) {
+          receipts = v;
+          any = true;
+        }
+      } else if (key !== "lang") {
+        // The language also lives as a device key (the sign-in page reads it).
+        settings[key] = v;
+        if (!(Array.isArray(v) && v.length === 0)) any = true;
+      }
+    } catch {}
+  }
+  return any ? { receipts, settings } : null;
+}
+export function clearLegacyData() {
+  for (const key of LEGACY_KEYS) if (key !== "lang") localStorage.removeItem(key);
+}
+
+// ---- Writes to the server ----
+const receiptUrl = (id: string) => `/api/receipts/${encodeURIComponent(id)}`;
+function pushReceipt(r: SavedReceipt) {
+  const { fileType: _f, ...body } = r;
+  void _f;
+  const json = JSON.stringify(body);
+  return enqueue(`receipt:${r.id}`, () =>
+    fetch(receiptUrl(r.id), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: json }),
+  );
+}
+function pushDelete(id: string) {
+  cancel(`post:${id}`);
+  return enqueue(`receipt:${id}`, () => fetch(receiptUrl(id), { method: "DELETE" }));
+}
+
+// "Add receipt": the merged copy and its original file (or sample image).
+// Resolves to whether the server saved it on the first try (it keeps retrying).
+export function postReceipt(id: string, form: () => FormData) {
+  return enqueue(
+    `post:${id}`,
+    () => fetch("/api/receipts", { method: "POST", body: form() }),
+    async (res) => {
+      const body = (await res.json().catch(() => null)) as { fileType?: string | null } | null;
+      if (body && "fileType" in body) {
+        quiet = true;
+        receiptStore.set(receiptStore.get().map((r) => (r.id === id ? { ...r, fileType: body.fileType ?? null } : r)));
+        quiet = false;
+      }
+    },
+  );
+}
+
 // ---- Receipts ----
-export type SavedReceipt = ParsedReceipt & { id: string; savedAt: string };
+// fileType: the original file's type on the server (null: none).
+export type SavedReceipt = ParsedReceipt & { id: string; savedAt: string; fileType?: string | null };
 // Receipts saved before categories were merged are read with the new slugs.
-const receiptStore = makeStore<SavedReceipt[]>("receipts", [], (list) =>
-  list.map((r) =>
-    r.lines.some((l) => currentSlug(l.category) !== l.category)
-      ? { ...r, lines: r.lines.map((l) => ({ ...l, category: currentSlug(l.category) })) }
-      : r,
-  ),
-);
+const receiptStore = makeStore<SavedReceipt[]>("receipts", [], {
+  fix: (list) =>
+    list.map((r) =>
+      r.lines.some((l) => currentSlug(l.category) !== l.category)
+        ? { ...r, lines: r.lines.map((l) => ({ ...l, category: currentSlug(l.category) })) }
+        : r,
+    ),
+});
 export const useReceipts = receiptStore.use;
 
 export function addReceipt(r: ParsedReceipt): SavedReceipt {
@@ -80,7 +345,7 @@ export function addReceipt(r: ParsedReceipt): SavedReceipt {
       next.extraWarranty = o.extraWarranty;
     return withGuarantee(next, { ...r, deliveredOn });
   });
-  const saved = { ...r, deliveredOn, lines, id, savedAt: new Date().toISOString() };
+  const saved: SavedReceipt = { ...r, deliveredOn, lines, id, savedAt: new Date().toISOString(), fileType: old?.fileType ?? null };
   receiptStore.set([saved, ...all.filter((x) => x.id !== id)]);
   return saved;
 }
@@ -93,11 +358,7 @@ function updateReceipt(receiptId: string, fn: (r: SavedReceipt) => SavedReceipt)
   if (!r) return;
   const next = fn(r);
   receiptStore.set(all.map((x) => (x.id === receiptId ? next : x)));
-  fetch(`/api/receipts/${encodeURIComponent(receiptId)}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(next),
-  }).catch(() => {});
+  pushReceipt(next);
 }
 
 const updateLine = (
@@ -149,11 +410,7 @@ export function setReceiptSavings(
   if (!r) return;
   const next = { ...r, ...patch };
   receiptStore.set(all.map((x) => (x.id === receiptId ? next : x)));
-  fetch(`/api/receipts/${encodeURIComponent(receiptId)}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(next),
-  }).catch(() => {});
+  pushReceipt(next);
 }
 
 // F4: the user confirmed or fixed a saved line's Árfigyelő match. Drops the
@@ -175,11 +432,7 @@ export function setLineMatch(receiptId: string, index: number, ean: string | nul
     priceCheck: null,
   };
   receiptStore.set(all.map((x) => (x.id === receiptId ? next : x)));
-  fetch(`/api/receipts/${encodeURIComponent(receiptId)}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(next),
-  }).catch(() => {});
+  pushReceipt(next);
 }
 
 // Recompute a line's guarantee after the user changed something on it.
@@ -194,20 +447,14 @@ function withGuarantee<L extends SavedReceipt["lines"][number]>(
 // The user moves one line to another category (and so maybe to the other
 // main group); its guarantee date follows the new category.
 export function setLineCategory(receiptId: string, index: number, slug: string) {
-  receiptStore.set(
-    receiptStore.get().map((r) =>
-      r.id !== receiptId
-        ? r
-        : {
-            ...r,
-            lines: r.lines.map((l, i) =>
-              i !== index || l.extraWarranty?.source === "receipt"
-                ? l
-                : withGuarantee({ ...l, category: slug, edited: true }, r),
-            ),
-          },
+  updateReceipt(receiptId, (r) => ({
+    ...r,
+    lines: r.lines.map((l, i) =>
+      i !== index || l.extraWarranty?.source === "receipt"
+        ? l
+        : withGuarantee({ ...l, category: slug, edited: true }, r),
     ),
-  );
+  }));
 }
 // The user sets free extra warranty years by hand (from the store or the
 // manufacturer). 0 removes it. A paid warranty found on the receipt is never
@@ -217,27 +464,17 @@ export function setLineExtraWarranty(
   index: number,
   years: number,
 ) {
-  receiptStore.set(
-    receiptStore.get().map((r) =>
-      r.id !== receiptId
-        ? r
-        : {
-            ...r,
-            lines: r.lines.map((l, i) =>
-              i !== index || l.extraWarranty?.source === "receipt"
-                ? l
-                : withGuarantee(
-                    {
-                      ...l,
-                      extraWarranty:
-                        years > 0 ? { years, source: "manual" as const } : null,
-                    },
-                    r,
-                  ),
-            ),
-          },
+  updateReceipt(receiptId, (r) => ({
+    ...r,
+    lines: r.lines.map((l, i) =>
+      i !== index || l.extraWarranty?.source === "receipt"
+        ? l
+        : withGuarantee(
+            { ...l, extraWarranty: years > 0 ? { years, source: "manual" as const } : null },
+            r,
+          ),
     ),
-  );
+  }));
 }
 // The item page saves all its edits to one line at once: the line itself,
 // the receipt's delivery date, and (if a match was picked) the same pick on
@@ -290,17 +527,8 @@ export function deleteLine(receiptId: string, index: number) {
   starredStore.set(shift(starredStore.get()));
   unstarredStore.set(shift(unstarredStore.get()));
 
-  const url = `/api/receipts/${encodeURIComponent(receiptId)}`;
-  fetch(
-    url,
-    empty
-      ? { method: "DELETE" }
-      : {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(next),
-        },
-  ).catch(() => {});
+  if (empty) pushDelete(receiptId);
+  else pushReceipt(next);
 }
 
 // The user deletes a whole receipt (receipts ledger): the browser copy, its
@@ -313,22 +541,21 @@ export function deleteReceipt(receiptId: string) {
   unstarredStore.set(keep(unstarredStore.get()));
   starredReceiptStore.set(without(starredReceiptStore.get(), receiptId));
   unstarredReceiptStore.set(without(unstarredReceiptStore.get(), receiptId));
-  return fetch(`/api/receipts/${encodeURIComponent(receiptId)}`, {
-    method: "DELETE",
-  }).then(
-    (res) => res.ok,
-    () => false,
-  );
+  return pushDelete(receiptId);
 }
 
 export function clearReceipts() {
+  for (const r of receiptStore.get()) {
+    cancel(`receipt:${r.id}`);
+    cancel(`post:${r.id}`);
+  }
   receiptStore.set([]);
   starredStore.set([]);
   unstarredStore.set([]);
   starredReceiptStore.set([]);
   unstarredReceiptStore.set([]);
-  // Also empty the server database of uploaded receipts.
-  fetch("/api/receipts", { method: "DELETE" }).catch(() => {});
+  // Also delete them on the server (only this user's).
+  enqueue("receipts:all", () => fetch("/api/receipts", { method: "DELETE" }));
 }
 
 // ---- Starred items ----
@@ -427,13 +654,13 @@ export const setCurrency = currencyStore.set;
 
 // ---- Language ----
 // English unless the user picks Hungarian in Settings.
-const langStore = makeStore<Lang>("lang", "en");
+const langStore = makeStore<Lang>("lang", "en", { deviceFallback: true });
 export const useLang = (): Lang => (langStore.use() === "hu" ? "hu" : "en");
 export const setLang = langStore.set;
 
 // ---- Sidebar ----
 // Section ids the user collapsed; every section is open by default.
-const collapsedStore = makeStore<string[]>("sidebarCollapsed", []);
+const collapsedStore = makeStore<string[]>("sidebarCollapsed", [], { device: true });
 export const useCollapsedSections = collapsedStore.use;
 export function toggleSection(id: string) {
   const cur = collapsedStore.get();
@@ -446,7 +673,7 @@ export function toggleSection(id: string) {
 // The last check against EU Safety Gate alerts (src/lib/recalls), redone once
 // a day or when the products change. `sig` says which products were checked.
 export type RecallCheck = RecallResult & { sig: string; checkedAt: string };
-const recallStore = makeStore<RecallCheck | null>("recallCheck", null);
+const recallStore = makeStore<RecallCheck | null>("recallCheck", null, { device: true });
 export const useRecallCheck = recallStore.use;
 export const getRecallCheck = recallStore.get;
 export const setRecallCheck = recallStore.set;
@@ -460,7 +687,7 @@ export const setDismissedRecalls = dismissedRecallStore.set;
 // The last price drop check (src/lib/priceDrops), redone once a day or when
 // the watched lines change. `sig` says which lines were checked.
 export type DropCheck = DropResult & { sig: string; checkedAt: string };
-const dropStore = makeStore<DropCheck | null>("priceDropCheck", null);
+const dropStore = makeStore<DropCheck | null>("priceDropCheck", null, { device: true });
 export const useDropCheck = dropStore.use;
 export const getDropCheck = dropStore.get;
 export const setDropCheck = dropStore.set;

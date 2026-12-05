@@ -2,10 +2,13 @@ import { connection } from "next/server";
 import { findRecalls } from "@/lib/recalls/match";
 import { getAlerts } from "@/lib/recalls/source";
 import type { RecallItem, RecallResult } from "@/lib/recalls/types";
+import { requireUser } from "@/lib/server/auth";
 
 // Checks the posted products against EU Safety Gate recall alerts.
 // Body: { items: RecallItem[] }. No AI: plain text and barcode rules.
 export async function POST(req: Request) {
+  const user = await requireUser();
+  if (user instanceof Response) return user;
   await connection();
   let items: RecallItem[];
   try {
@@ -29,6 +32,8 @@ export async function POST(req: Request) {
 
 // Which alerts the server has (for a quick look in the browser).
 export async function GET() {
+  const user = await requireUser();
+  if (user instanceof Response) return user;
   await connection();
   const { info } = await getAlerts();
   return Response.json(info);
