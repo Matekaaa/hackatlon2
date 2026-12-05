@@ -31,7 +31,7 @@ async function reviewSample(page: Page, store: RegExp) {
 async function addSample(page: Page, store: RegExp) {
   await reviewSample(page, store);
   await page.getByRole("button", { name: /Add receipt|↻ Replace/ }).first().click();
-  await expect(page.getByText(/Receipt added/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   return page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
 }
 
@@ -82,7 +82,7 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
   const milkCat = review.getByRole("combobox", { name: /Category of .*[Mm]ilk/ }).first();
   await expect(milkCat.locator("option")).toHaveText(["Groceries", "Drugstore & health", "Pets", "Other"]);
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   const tokaji = await open(page, /Tokaji/);
   const card = tokaji.getByTestId("twin-card");
@@ -114,7 +114,7 @@ test("new sample: glasses are a twin on a Warranties page, the used item gets 1 
   // No "why" line under the kind switch.
   await expect(review.getByTestId("kind-why")).toHaveCount(0);
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   const glasses = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
   // Both end on the same day: one merged row.
@@ -151,7 +151,7 @@ test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ pag
   await expect(cat).toHaveValue("valuables-other");
   await cat.selectOption("tech");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   await page.goto("/warranties/tech");
   await expect(page.locator("#warranty-active")).toContainText("Duracell");

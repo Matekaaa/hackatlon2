@@ -16,7 +16,7 @@ const savedLine = (page: import("@playwright/test").Page, raw: string) =>
 test("an item opens on its own page; changes wait for Save, and a new category moves the address", async ({ page }) => {
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   await page.goto("/library");
   await page.getByTestId("item-link").filter({ hasText: /Lenovo/ }).click();
@@ -93,9 +93,11 @@ test("leaving the scan page clears its added receipts; phones get no overview bu
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   await expect(page.getByRole("link", { name: /See your spending overview/ })).toBeHidden();
-  await page.getByRole("link", { name: /Open receipt/ }).click();
+  // One plain "Open receipt" button, no arrows.
+  await expect(page.getByRole("link", { name: "Open receipt", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Open receipt", exact: true }).click();
   await expect(page).toHaveURL(/\/receipts\//);
   await page.goBack();
   await expect(page).toHaveURL(/\/scan/);

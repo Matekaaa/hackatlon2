@@ -440,16 +440,29 @@ export default function Scanner() {
           <div className="rounded-[18px] bg-cell px-5 py-3 empty:hidden">
             <Pagination p={pa} bare />
           </div>
-          {/* Phones have the Overview tab one tap away: no button there. */}
-          {pending.length === 0 && !reading && (
-            <Link
-              href="/"
-              className="pressable hidden min-h-12 items-center justify-center gap-2 self-start rounded-full bg-tint px-6 text-headline text-white sm:flex dark:text-black"
-            >
-              {t.scan.seeOverview}
-              <Icon name="arrowRight" size={18} strokeWidth={2} />
-            </Link>
-          )}
+          {/* Open the receipt shown above; the overview only on wider screens
+              (phones have its tab one tap away). Plain buttons, not tinted. */}
+          {(() => {
+            const shown = pa.slice(added)[0];
+            const done = pending.length === 0 && !reading;
+            if (!shown?.savedId && !done) return null;
+            const btn =
+              "pressable flex min-h-12 items-center justify-center rounded-full bg-fill px-6 text-headline hover:bg-fill-2";
+            return (
+              <div className="flex flex-col gap-3 sm:flex-row">
+                {shown?.savedId && (
+                  <Link href={`/receipts/${encodeURIComponent(shown.savedId)}`} className={btn}>
+                    {t.scan.openReceipt}
+                  </Link>
+                )}
+                {done && (
+                  <Link href="/" className={`${btn} hidden sm:flex`}>
+                    {t.scan.seeOverview}
+                  </Link>
+                )}
+              </div>
+            );
+          })()}
         </section>
       )}
     </div>
@@ -631,24 +644,9 @@ function AddedReceipt({ entry, slot }: { entry: Entry; slot: number }) {
 
   return (
     <ReceiptCard entry={entry}>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-tint-soft p-4 text-subhead">
-        <span className="flex gap-2.5">
-          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-tint text-white dark:text-black">
-            <Icon name="check" size={15} strokeWidth={2.5} />
-          </span>
-          <span>
-            {entry.dbSaved ? t.scan.accepted : t.scan.acceptedNoDb}
-          </span>
-        </span>
-        {entry.savedId && (
-          <Link
-            href={`/receipts/${encodeURIComponent(entry.savedId)}`}
-            className="flex items-center gap-0.5 font-semibold text-tint hover:underline"
-          >
-            {t.scan.openReceipt}
-          </Link>
-        )}
-      </div>
+      {entry.dbSaved === false && (
+        <p className="px-1 text-footnote text-label-2">{t.scan.acceptedNoDb}</p>
+      )}
       {/* The savings check comes after adding: it may still be running. */}
       {saved && (
         <SavingsReport

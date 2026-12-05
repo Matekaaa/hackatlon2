@@ -17,7 +17,7 @@ test("online sample: countdown per parcel in three colours, Árukereső link on 
   await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /eMAG/ }).click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).first().click();
-  await expect(page.getByText(/Receipt added/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   const id = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
 
   await page.goto(`/receipts/${encodeURIComponent(id)}`);

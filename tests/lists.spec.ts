@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 async function addSample(page: Page) {
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   return page.evaluate(
     () => JSON.parse(localStorage.getItem("receipts")!)[0].id as string,
   );
@@ -143,7 +143,9 @@ test("several receipts are checked one per page", async ({ page }) => {
   const added = page.locator("#scan-added");
   await expect(added.getByText("Added · 2")).toBeVisible();
   await expect(added.getByText("1 of 2")).toBeVisible();
-  await expect(added.getByText("Receipt added.")).toHaveCount(1);
+  // No confirmation text: the heading says it, the receipt opens from a button.
+  await expect(added.getByText("Receipt added.")).toHaveCount(0);
+  await expect(added.getByRole("link", { name: "Open receipt" })).toHaveCount(1);
 
   // Several files at once: each is read on its own (no key here, so each fails
   // with its own message and can be dismissed).

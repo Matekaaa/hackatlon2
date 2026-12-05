@@ -57,7 +57,7 @@ test("an added receipt fills the ledger and keeps its report after a reload", as
   await page.goto("/scan?sample=1");
   // Added straight away, before the lookup and savings check finish.
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].priceCheck?.overpaid)).toBe(1268);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0]);
@@ -110,7 +110,7 @@ test("receipts saved before F3 and F5 still open", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   await expect(page.getByTestId("savings-big")).toBeVisible();
   const id = await page.evaluate(() => {
     const r = JSON.parse(localStorage.getItem("receipts")!);

@@ -19,7 +19,7 @@ test("a recalled product shows a warning on the home page and the recalls page",
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   await page.goto("/");
   const card = page.getByTestId("recall-card");
@@ -55,7 +55,7 @@ test("a recalled product shows a warning on the home page and the recalls page",
 test("other samples raise no recall", async ({ page }) => {
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   await page.goto("/recalls");
   await expect(
     page.getByText(/No recall found among your \d+ products/),
@@ -73,7 +73,7 @@ test("a recalled product gets a red R on every list, can be filtered, and the ma
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   await page.goto("/library");
   const marks = page.getByTestId("recall-mark");
@@ -107,7 +107,7 @@ test("the recall mark letter follows the language", async ({ page }) => {
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   await page.goto("/settings");
   await page
     .getByRole("group", { name: "Language" })
@@ -128,7 +128,7 @@ test("the item page has a recall warning that opens the Recalls page", async ({
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   await page.goto("/library");
   await page.getByTestId("recall-mark").waitFor();

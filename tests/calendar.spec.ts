@@ -7,7 +7,7 @@ test.beforeEach(async ({ page, request }) => {
   await page.evaluate(() => localStorage.clear());
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 });
 
 test("one item and the whole warranty list download as .ics", async ({ page }) => {
