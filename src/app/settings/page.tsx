@@ -105,13 +105,10 @@ export default function SettingsPage() {
         </section>
       </SettingsGroup>
 
-      <SettingsGroup title={<T k="settings.dataTitle" />}>
+      <SettingsGroup id="account" title={<T k="settings.dataAccountTitle" />}>
         <section className={card}>
           <DataSettings />
         </section>
-      </SettingsGroup>
-
-      <SettingsGroup id="account" title={<T k="account.title" />}>
         <section className={card}>
           <AccountSettings />
         </section>
