@@ -82,15 +82,13 @@ export function useRecalledKeys() {
   );
 }
 
-// The recalls for one item (not hidden), with a way to hide one. Reads the
-// last check only, like useRecalledKeys.
+// The recalls for one item (not hidden). Reads the last check only, like
+// useRecalledKeys.
 export function useItemRecalls(key: string) {
   const stored = useRecallCheck();
   const dismissed = useDismissedRecalls();
-  const id = (h: RecallHit) => `${h.key}|${h.alert.id}`;
   return {
-    hits: (stored?.hits ?? []).filter((h) => h.key === key && !dismissed.includes(id(h))),
-    dismiss: (h: RecallHit) => setDismissedRecalls([...dismissed, id(h)]),
+    hits: (stored?.hits ?? []).filter((h) => h.key === key && !dismissed.includes(`${h.key}|${h.alert.id}`)),
   };
 }
 
