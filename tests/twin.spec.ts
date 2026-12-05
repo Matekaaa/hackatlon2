@@ -61,7 +61,11 @@ const save = async (page: Page) => {
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  // These checks read the item page's details: open it in the detailed view.
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("itemView", JSON.stringify("detailed"));
+  });
 });
 
 test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guarantees", async ({ page }) => {
@@ -92,7 +96,7 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
   await expect(card.getByRole("progressbar")).toHaveCount(0);
 
   const laptop = (await open(page, /Lenovo/)).getByTestId("twin-card");
-  await expect(laptop.getByTestId("twin-warranty")).toHaveText("Mandatory warranty (jótállás) ends 20 Dec 2026");
+  await expect(laptop.getByTestId("twin-warranty")).toHaveText("Mandatory warranty (jótállás) ends 20 Dec 2026 · Ends soon");
   await expect(laptop.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 20 Dec 2025 · Ended");
   // No IM-list or "from purchase" flavour line.
   await expect(laptop).not.toContainText("On the IM list");

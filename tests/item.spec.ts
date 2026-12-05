@@ -158,3 +158,49 @@ test("the warranty help page has no list of problem blocks", async ({ page }) =>
   await expect(page.getByRole("heading", { name: /Help with a purchase/i })).toBeVisible();
   await expect(page.locator("main li").filter({ hasText: /faulty or stopped|damaged in an accident|was stolen|want to return it/ })).toHaveCount(0);
 });
+
+test("item pages open compact by default; the switch shows the details for this visit only, Settings changes the default", async ({ page }) => {
+  await page.goto("/scan?sample=1");
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
+  await page.goto("/library");
+  await page.getByTestId("item-link").filter({ hasText: /Lenovo/ }).click();
+  await expect(page).toHaveURL(/\/categories\/tech\//);
+  const url = page.url();
+  const view = page.getByTestId("view-switch");
+
+  // Compact: the essentials and the end dates, no receipt, actions or category.
+  await expect(view).toHaveAttribute("aria-checked", "false");
+  await expect(view).not.toHaveText(/\S/); // a picture only, no text
+  await expect(page.getByText("Category", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Saved receipt" })).toHaveCount(0);
+  await expect(page.getByTestId("twin-warranty")).toBeVisible();
+  // The banner's ! is explained where the date is.
+  await expect(page.getByTestId("item-banner").getByTestId("soon-mark")).toHaveText("!");
+  await expect(page.getByTestId("twin-warranty")).toContainText("Ends soon");
+
+  // Detailed, for this visit.
+  await view.click();
+  await expect(view).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("Category", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Saved receipt" })).toBeVisible();
+  // Editing always shows everything, and the switch steps aside.
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(view).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Delete item" })).toBeVisible();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+
+  // Leaving and coming back: compact again.
+  await page.goto("/library");
+  await page.goto(url);
+  await expect(page.getByTestId("view-switch")).toHaveAttribute("aria-checked", "false");
+
+  // Settings: open in detailed.
+  await page.goto("/settings");
+  const setting = page.getByTestId("view-switch");
+  await setting.click();
+  await expect(setting).toHaveAttribute("aria-checked", "true");
+  await page.goto(url);
+  await expect(page.getByTestId("view-switch")).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("Category", { exact: true })).toBeVisible();
+});

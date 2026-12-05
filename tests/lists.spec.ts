@@ -13,7 +13,11 @@ async function addSample(page: Page) {
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  // These checks read the item page's details: open it in the detailed view.
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("itemView", JSON.stringify("detailed"));
+  });
 });
 
 test("a receipt page never links to itself", async ({ page }) => {
