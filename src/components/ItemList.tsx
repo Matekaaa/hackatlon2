@@ -6,7 +6,8 @@ import { useT } from "./useT";
 import Icon from "./Icon";
 import { itemName } from "@/lib/i18n";
 import { itemHref, itemKey, todayIso, type Item } from "@/lib/spending";
-import { useWarrantyAlertsEverywhere } from "@/lib/store";
+import { useRecallMarks, useWarrantyAlertsEverywhere } from "@/lib/store";
+import { useRecalledKeys } from "./useRecalls";
 import { useStars } from "./useStars";
 import { warrantyStage } from "@/lib/warranty";
 import { ReturnChip } from "./ReturnCountdown";
@@ -38,6 +39,8 @@ export default function ItemList({
   const { t, lang } = useT();
   const alertsEverywhere = useWarrantyAlertsEverywhere();
   const showAlerts = warrantyPage || alertsEverywhere;
+  const recallMarks = useRecallMarks();
+  const recalled = useRecalledKeys();
   // The clock is only read when some item has a guarantee date.
   const today = items.some((l) => l.guaranteeEnds) ? todayIso() : "";
   return (
@@ -72,6 +75,17 @@ export default function ItemList({
             )}
             <span className="flex shrink-0 items-center gap-2">
               {l.guaranteeEnds && <ReturnChip deliveredOn={l.deliveredOn || l.receiptDeliveredOn} today={today} compact />}
+              {recallMarks && saved && recalled.has(key) && (
+                <span
+                  role="img"
+                  aria-label={t.recalls.markTitle}
+                  title={t.recalls.markTitle}
+                  data-testid="recall-mark"
+                  className="grid h-5 w-5 place-items-center rounded-full bg-danger-soft text-xs leading-none font-semibold text-danger"
+                >
+                  R
+                </span>
+              )}
               {soon && (
                 <span
                   role="img"

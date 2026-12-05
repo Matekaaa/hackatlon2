@@ -226,6 +226,8 @@ const en = {
     noExpiring: "No guarantee runs out soon.",
     watched: "Price watched",
     noWatched: "No item is price watched. Star one or tap “Watch price” on it.",
+    recalled: "Recalled",
+    noRecalled: "None of your items is recalled.",
     closeFilters: "Close filters",
     removeFilter: (name: string) => `Remove filter: ${name}`,
     or: "or",
@@ -764,6 +766,9 @@ const en = {
     dismiss: "Not mine, hide",
     hidden: (n: number) => `${n} hidden`,
     showHidden: "Show again",
+    markTitle: "This product has been recalled",
+    markText: "Products that match an EU Safety Gate recall get a red R next to the price.",
+    markSetting: "Show the red R on every list",
   },
   returnWindow: {
     left: (days: number) =>
@@ -1114,6 +1119,8 @@ const hu: Dict = {
     noExpiring: "Egyik garancia sem jár le hamarosan.",
     watched: "Árfigyelt",
     noWatched: "Egy tétel árát sem figyeljük. Csillagozz meg egyet, vagy koppints rajta az „Ár figyelése” gombra.",
+    recalled: "Visszahívott",
+    noRecalled: "Egyik tételedet sem hívták vissza.",
     closeFilters: "Szűrők bezárása",
     removeFilter: (name) => `Szűrő eltávolítása: ${name}`,
     or: "vagy",
@@ -1645,6 +1652,9 @@ const hu: Dict = {
     dismiss: "Nem az enyém, elrejtés",
     hidden: (n: number) => `${n} elrejtve`,
     showHidden: "Mutasd újra",
+    markTitle: "Ezt a terméket visszahívták",
+    markText: "Az EU Safety Gate visszahívásaival egyező termékek mellett piros R jelenik meg az ár mellett.",
+    markSetting: "A piros R minden listán jelenjen meg",
   },
   returnWindow: {
     left: (days: number) => (days === 0 ? "Ma van az utolsó nap visszaküldeni" : `Még ${days} nap visszaküldeni`),
