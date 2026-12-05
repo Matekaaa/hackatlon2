@@ -513,10 +513,37 @@ test("with no receipts, Receipts, Items, Warranties and Recalls show the same ce
       await expect(card).toHaveClass(/bg-cell/);
       await expect(card.getByRole("link", { name: "Scan a receipt" })).toBeVisible();
       await expect(page.getByText("Try the sample receipt")).toHaveCount(0);
+      // Nothing to search, filter or sort, and no help banner on Warranties.
+      await expect(page.getByRole("searchbox")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "More filters" })).toHaveCount(0);
+      await expect(page.getByText("Sort", { exact: true })).toHaveCount(0);
+      await expect(page.getByText("Something broke, or want to return something?")).toHaveCount(0);
       // The button sits in the middle of the card.
       const c = (await card.boundingBox())!;
       const b = (await card.getByRole("link").boundingBox())!;
       expect(Math.abs(b.x + b.width / 2 - (c.x + c.width / 2))).toBeLessThan(2);
     }
   }
+});
+
+test("on a phone with no receipts the menu's Consumables and Valuables are plain headings", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /menu/i }).first().click();
+  await expect(page.getByTestId("sheet-heading")).toHaveCount(2);
+  await expect(page.locator("#nav-sheet").getByRole("link", { name: /^Consumables$|^Valuables$/ })).toHaveCount(0);
+  // The categories under them still open their pages.
+  await expect(page.locator("#nav-sheet").getByRole("link", { name: "Groceries" })).toBeVisible();
+
+  await addSample(page);
+  await page.getByRole("button", { name: /menu/i }).first().click();
+  await expect(page.getByTestId("sheet-heading")).toHaveCount(0);
+  await expect(page.locator("#nav-sheet").getByRole("link", { name: "Valuables", exact: true })).toBeVisible();
+});
+
+test("a Valuables category page has no Hungarian guarantee rules text", async ({ page }) => {
+  await page.goto("/categories/tech");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("mandatory warranty");
+  await expect(page.locator("main")).not.toContainText("legal guarantee");
 });

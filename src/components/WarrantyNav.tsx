@@ -11,8 +11,12 @@ import { useT } from "./useT";
 // The Warranties index: help with a claim first, then every category that
 // holds something with a guarantee, with how many are still running.
 export default function WarrantyNav() {
-  const groups = warrantyByCategory(allItems(useReceipts()));
+  const items = allItems(useReceipts());
+  const groups = warrantyByCategory(items);
   const { t, lang } = useT();
+
+  // Nothing uploaded yet: no help banner either, only the way to add a receipt.
+  if (items.length === 0) return <EmptyActions />;
 
   return (
     <div className="flex flex-col gap-8">
@@ -27,9 +31,7 @@ export default function WarrantyNav() {
         <Icon name="chevronRight" size={20} strokeWidth={2} className="text-tint transition-transform group-hover:translate-x-0.5" />
       </Link>
 
-      {groups.length === 0 ? (
-        <EmptyActions />
-      ) : (
+      {groups.length === 0 ? null : (
         <ul className="overflow-hidden rounded-[18px] bg-cell shadow-card">
           {groups.map(({ category: c, items, active }) => (
             <li key={c.slug} className="group/w">

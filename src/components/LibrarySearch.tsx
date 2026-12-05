@@ -181,6 +181,9 @@ export default function LibrarySearch() {
     return <p className="text-label-2">{t.sync.loading}</p>;
   }
 
+  // No receipts: nothing to search, filter or sort, only the way to add one.
+  if (receipts.length === 0) return <EmptyActions />;
+
   return (
     <>
       <div className="flex flex-col gap-3">
@@ -251,9 +254,7 @@ export default function LibrarySearch() {
         )}
       </div>
 
-      {receipts.length === 0 ? (
-        <EmptyActions />
-      ) : sections.length === 0 && foundReceipts.length === 0 ? (
+      {sections.length === 0 && foundReceipts.length === 0 ? (
         <section className="rounded-[18px] bg-cell p-10 text-center text-label-2 shadow-card">
           {tokens.join() === "starred" && q === ""
               ? t.library.noStarred

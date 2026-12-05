@@ -60,7 +60,7 @@ export type GroupId = "consumable" | "valuable";
 
 export const groups: { id: GroupId; name: string; emoji: string; tagline: string }[] = [
   { id: "consumable", name: "Consumables", emoji: "🛒", tagline: "Groceries and everyday things that get used up." },
-  { id: "valuable", name: "Valuables", emoji: "💎", tagline: "Things you keep, with a 2-year legal guarantee." },
+  { id: "valuable", name: "Valuables", emoji: "💎", tagline: "Things you keep." },
 ];
 
 export const groupOf = (c: Category): GroupId =>

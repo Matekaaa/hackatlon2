@@ -10,6 +10,7 @@ import { useT } from "./useT";
 import { useRecalls } from "./useRecalls";
 import { useSession } from "@/lib/session";
 import { signOut } from "@/lib/signOut";
+import { useHydrated, useReceipts } from "@/lib/store";
 
 // The global navigation, after apple.com: one thin translucent bar with the
 // few places there are. On phones the menu opens as a sheet below the bar,
@@ -24,6 +25,11 @@ export default function Sidebar() {
   const who = account ? (account.isDemo ? t.account.demoUser : (account.email ?? "")) : "";
   const pathname = usePathname();
   const recalls = useRecalls().hits.length;
+  // With no receipts the group headings below have nowhere useful to go
+  // (their search page is just the empty card): they stay plain text.
+  const hydrated = useHydrated();
+  const receiptCount = useReceipts().length;
+  const noReceipts = hydrated && receiptCount === 0;
   // Nobody signed in (e.g. reading /privacy before signing in): every app
   // link would only bounce to /login, so the bar shows just the name.
   const signedOut =
@@ -179,6 +185,7 @@ export default function Sidebar() {
                   index={links.length + gi * 4}
                   href={`/library?f=${g.id}`}
                   active={false}
+                  plain={noReceipts}
                 >
                   {groupText(g, lang).name}
                 </SheetItem>
@@ -280,6 +287,7 @@ function SheetItem({
   active,
   dot,
   small = false,
+  plain = false,
   children,
 }: {
   open: boolean;
@@ -289,8 +297,13 @@ function SheetItem({
   dot?: boolean;
   // Categories under a group: 30% smaller than the main links.
   small?: boolean;
+  // Not a link: a heading only.
+  plain?: boolean;
   children: React.ReactNode;
 }) {
+  const cls = `flex items-center gap-2 font-semibold tracking-[-0.015em] ${
+    small ? "py-1 text-[1.225rem] leading-snug" : "py-1.5 text-[1.75rem] leading-tight"
+  }`;
   return (
     <li
       style={{ transitionDelay: open ? `${40 + Math.min(index, 16) * 20}ms` : "0ms" }}
@@ -298,18 +311,20 @@ function SheetItem({
         open ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
       }`}
     >
-      <Link
-        href={href}
-        aria-current={active ? "page" : undefined}
-        className={`flex items-center gap-2 font-semibold tracking-[-0.015em] ${
-          small ? "py-1 text-[1.225rem] leading-snug" : "py-1.5 text-[1.75rem] leading-tight"
-        } ${
-          active ? "text-label" : "text-label/80 hover:text-label"
-        }`}
-      >
-        {children}
-        {dot && <span aria-hidden className="h-2 w-2 rounded-full bg-red-500" />}
-      </Link>
+      {plain ? (
+        <span data-testid="sheet-heading" className={`${cls} text-label-2`}>
+          {children}
+        </span>
+      ) : (
+        <Link
+          href={href}
+          aria-current={active ? "page" : undefined}
+          className={`${cls} ${active ? "text-label" : "text-label/80 hover:text-label"}`}
+        >
+          {children}
+          {dot && <span aria-hidden className="h-2 w-2 rounded-full bg-red-500" />}
+        </Link>
+      )}
     </li>
   );
 }

@@ -70,6 +70,7 @@ const en = {
       `${n} starred ${s(n, "item", "items")}, across all categories, with receipts and guarantee dates kept.`,
     open: "Open →",
     see: "Open",
+    showAllHidden: "Show all hidden",
     byCategory: "By category",
     groups: "Consumables and valuables",
     pillars: [
@@ -268,8 +269,6 @@ const en = {
     whyAge: (n: number) => `Collectible: aged ${n} years`,
     whyPrice: (amount: string) => `Collectible: over ${amount} a bottle`,
     whyCategory: "Collectible: filed under Collectibles",
-    whyIm: (n: number, name: string) => `Valuable: on the IM list as ${n}. ${name}`,
-    whyNotIm: "Valuable: not on the IM list (legal guarantee only)",
     whyEstimated: "Valuable (guarantee estimated from the category)",
     whyConsumable: "Consumable: no digital twin, compared with Árfigyelő prices",
     whyNotProduct: "Not a product: no digital twin",
@@ -297,8 +296,6 @@ const en = {
     bothEnd: "Warranty and legal guarantee end",
     extendedEnds: "Extended warranty ends",
     ended: "Ended",
-    imOn: (n: number, name: string) => `On the IM list: ${n}. ${name}`,
-    imNot: "Not on the IM list",
     usedNote: "Used item: the seller may shorten it to 1 year for used goods; check your receipt or contract. No mandatory warranty.",
     usedLabel: "Used item",
     usedOn: "☑ Used item",
@@ -358,10 +355,6 @@ const en = {
     unstar: "Unstar receipt",
   },
   category: {
-    mandatoryNote:
-      " Items from 10,000 Ft get the mandatory warranty (kötelező jótállás, 2 or 3 years), cheaper ones the 2-year legal guarantee, with the receipt kept.",
-    legalNote:
-      " Every item gets a 2-year legal guarantee (kellékszavatosság) date, with its receipt kept.",
     noItems: (name: string) => `No items in ${name} yet.`,
   },
   calendar: {
@@ -727,7 +720,7 @@ const en = {
     cardTitle: (n: number) =>
       n === 1 ? "1 of your products was recalled" : `${n} of your products were recalled`,
     cardText: "Stop using it and check the official notice.",
-    details: "See details →",
+    details: "See details",
     none: (n: number) => `No recall found among your ${n} ${s(n, "product", "products")}.`,
     checking: "Checking…",
     checkNow: "Check now",
@@ -787,7 +780,7 @@ const en = {
     source: (date: string) => `Same product, same chain. Prices: Árfigyelő, ${date}.`,
     dismiss: "Hide",
     showHidden: (n: number) => `Show ${n} hidden`,
-    openItem: "Item →",
+    openItem: "Item",
     followed: "Watched",
     notifyTitle: (name: string, saving: string) => `Cheaper now: ${name} ${saving}`,
     notifyAsk: "Notify me",
@@ -957,6 +950,7 @@ const hu: Dict = {
       `${n} csillagozott tétel minden kategóriából, megőrzött blokkal és garanciadátummal.`,
     open: "Megnyitás →",
     see: "Megnyitás",
+    showAllHidden: "Összes elrejtett megjelenítése",
     byCategory: "Kategóriánként",
     groups: "Fogyasztási cikkek és értéktárgyak",
     pillars: [
@@ -1152,8 +1146,6 @@ const hu: Dict = {
     whyAge: (n: number) => `Gyűjtemény: ${n} éves érlelés`,
     whyPrice: (amount: string) => `Gyűjtemény: palackonként ${amount} felett`,
     whyCategory: "Gyűjtemény: a Gyűjtemény kategóriában",
-    whyIm: (n: number, name: string) => `Értéktárgy: az IM-listán ${n}. ${name}`,
-    whyNotIm: "Értéktárgy: nincs az IM-listán (csak kellékszavatosság)",
     whyEstimated: "Értéktárgy (a garancia a kategóriából becsült)",
     whyConsumable: "Fogyasztási cikk: nincs digitális iker, az Árfigyelő áraival vetjük össze",
     whyNotProduct: "Nem termék: nincs digitális iker",
@@ -1181,8 +1173,6 @@ const hu: Dict = {
     bothEnd: "Jótállás és kellékszavatosság vége",
     extendedEnds: "Kiterjesztett jótállás vége",
     ended: "Lejárt",
-    imOn: (n: number, name: string) => `Az IM-listán: ${n}. ${name}`,
-    imNot: "Nincs az IM-listán",
     usedNote: "Használt termék: az eladó 1 évre rövidítheti a szavatosságot; nézd meg a blokkot vagy a szerződést. Kötelező jótállás nincs.",
     usedLabel: "Használt termék",
     usedOn: "☑ Használt termék",
@@ -1240,10 +1230,6 @@ const hu: Dict = {
     unstar: "Blokk csillagának levétele",
   },
   category: {
-    mandatoryNote:
-      " A 10 000 Ft feletti tételek kötelező jótállást kapnak (2 vagy 3 év), az olcsóbbak 2 év kellékszavatosságot, a blokk megőrzésével.",
-    legalNote:
-      " Minden tétel 2 éves kellékszavatossági dátumot kap, a blokk megőrzésével.",
     noItems: (name) => `Még nincs tétel itt: ${name}.`,
   },
   calendar: {
@@ -1604,7 +1590,7 @@ const hu: Dict = {
       "A termékeidet összevetjük az EU Safety Gate veszélyes termékekről szóló riasztásaival márka, típusszám és vonalkód alapján.",
     cardTitle: (n: number) => `${n} termékedet visszahívták`,
     cardText: "Ne használd tovább, és nézd meg a hivatalos bejelentést.",
-    details: "Részletek →",
+    details: "Részletek",
     none: (n: number) => `A ${n} termékedből egyiket sem hívták vissza.`,
     checking: "Ellenőrzés…",
     checkNow: "Ellenőrzés most",
@@ -1662,7 +1648,7 @@ const hu: Dict = {
     source: (date: string) => `Ugyanaz a termék, ugyanabban a láncban. Árak: Árfigyelő, ${date}.`,
     dismiss: "Elrejtés",
     showHidden: (n: number) => `${n} elrejtett megjelenítése`,
-    openItem: "Termék →",
+    openItem: "Termék",
     followed: "Figyelt",
     notifyTitle: (name: string, saving: string) => `Olcsóbb lett: ${name} ${saving}`,
     notifyAsk: "Értesítést kérek",
@@ -1795,7 +1781,7 @@ const huCategories: Record<string, { name: string; tagline: string; examples: st
 
 const huGroups: Record<GroupId, { name: string; tagline: string }> = {
   consumable: { name: "Fogyasztási cikkek", tagline: "Élelmiszer és mindennapi, elhasználódó dolgok." },
-  valuable: { name: "Értéktárgyak", tagline: "Tartós dolgok, legalább 2 év szavatossággal." },
+  valuable: { name: "Értéktárgyak", tagline: "Amit megtartasz." },
 };
 
 export function categoryText(c: Category, lang: Lang) {
