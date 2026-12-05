@@ -92,6 +92,9 @@ test("receipts saved before matching existed still open", async ({ page }) => {
 test("F4: one tap confirms an unsure match and keeps it when added", async ({ page }) => {
   await page.goto("/scan?sample=1&rper=40");
   await expect(page.getByTestId("match-picker")).toHaveCount(1);
+  // The picker starts folded on every screen size.
+  await expect(page.getByTestId("match-candidate").first()).toBeHidden();
+  await page.getByTestId("match-picker").locator("summary").click();
   await page.getByTestId("match-candidate").first().click();
   await expect(page.getByTestId("match-picker")).toHaveCount(0);
   await expect(page.getByText("✓ Confirmed by you")).toBeVisible();

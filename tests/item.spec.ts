@@ -24,8 +24,8 @@ test("an item opens on its own page; changes wait for Save, and a new category m
   const id = new URL(page.url()).pathname.split("/").pop()!;
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Lenovo");
   const kind = page.getByRole("group", { name: /Kind of Lenovo/ });
-  const valuable = kind.getByRole("button", { name: "Valuable (digital twin)" });
-  const consumable = kind.getByRole("button", { name: "Consumable (used up)" });
+  const valuable = kind.getByRole("button", { name: "Valuable", exact: true });
+  const consumable = kind.getByRole("button", { name: "Consumable", exact: true });
 
   // Switching to Consumables: the item stays on screen, nothing is stored yet.
   await consumable.click();

@@ -34,7 +34,7 @@ export default function MatchLine({
   const loose = !match.confirmed && looseMatch(match, line);
   const ask = needsPick(match, line);
   if (onPick && match.candidates.length > 0 && (changing || (ask && !repeat))) {
-    return <Picker match={match} onPick={pick} />;
+    return <Picker match={match} onPick={pick} open={changing} />;
   }
 
   const change = onPick && (match.confirmed || loose) && match.candidates.length > 0 && (
@@ -95,15 +95,26 @@ export default function MatchLine({
 }
 
 // The three candidates as buttons, closest first, then "None of these".
-function Picker({ match, onPick }: { match: LineMatch; onPick: (ean: string | null) => void }) {
+// Folded on every screen until tapped, so a long receipt stays short; it opens
+// at once when the user asked to change a confirmed match.
+function Picker({
+  match,
+  onPick,
+  open,
+}: {
+  match: LineMatch;
+  onPick: (ean: string | null) => void;
+  open: boolean;
+}) {
   const { t } = useT();
   const { fmt } = useMoney();
   return (
-    <span data-testid="match-picker" className="flex flex-col overflow-hidden rounded-xl bg-warn-soft text-subhead">
-      <span className="flex items-center gap-2 px-3 pt-2.5 pb-2 font-semibold text-warn">
-        <Icon name="alert" size={16} />
-        {t.match.ask}
-      </span>
+    <details data-testid="match-picker" open={open} className="group/pick flex flex-col overflow-hidden rounded-xl bg-warn-soft text-subhead">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 font-semibold text-warn [&::-webkit-details-marker]:hidden">
+        <Icon name="alert" size={16} className="shrink-0" />
+        <span className="flex-1">{t.match.ask}</span>
+        <Icon name="chevronRight" size={16} strokeWidth={2.25} className="shrink-0 transition-transform group-open/pick:rotate-90" />
+      </summary>
       <span className="mx-1.5 flex flex-col overflow-hidden rounded-lg bg-cell">
         {match.candidates.slice(0, 3).map((c) => (
           <button
@@ -132,6 +143,6 @@ function Picker({ match, onPick }: { match: LineMatch; onPick: (ean: string | nu
       >
         {t.match.noneOfThese}
       </button>
-    </span>
+    </details>
   );
 }
