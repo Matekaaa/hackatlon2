@@ -163,3 +163,26 @@ test("a line with no Árfigyelő match can be priced from a web price, labelled 
   await expect(page.getByTestId("savings-how")).toContainText("Web price, not Árfigyelő");
   await expect(page.getByTestId("savings-how")).toContainText("kifli.hu");
 });
+
+test("a receipt with no grocery lines shows no savings card", async ({ page, request }) => {
+  const receipt = {
+    store: "MOVTECH", date: "2026-12-04", currency: "HUF", total: 25000, linesSum: 25000,
+    sumMatches: true, source: "mock",
+    lines: [{ rawName: "USB KABEL", productName: "USB cable", quantity: 1, unitPrice: 25000, lineTotal: 25000, category: "electronics", guaranteeEnds: null }],
+  };
+  const matched = await (await request.post("/api/match", { data: receipt })).json();
+  const res = await (await request.post("/api/savings", { data: matched })).json();
+  expect(res.savings.state).toBe("noMatches");
+  const id = "MOVTECH|2026-12-04|25000";
+  await page.goto("/");
+  await page.evaluate(
+    ([r, rid]) =>
+      localStorage.setItem("receipts", JSON.stringify([{ ...(r as object), id: rid, savedAt: "2026-12-04T10:00:00Z" }])),
+    [{ ...matched, ...res }, id],
+  );
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  await expect(page.getByText("MOVTECH").first()).toBeVisible();
+  await expect(page.getByTestId("savings")).toHaveCount(0);
+  await expect(page.getByTestId("savings-status")).toHaveCount(0);
+  await expect(page.getByText("Árfigyelő")).toHaveCount(0);
+});
