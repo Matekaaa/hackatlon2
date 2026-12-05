@@ -2,11 +2,10 @@
 
 // F11: "N more days to send it back" for an online order (14-day withdrawal,
 // see returnWindow in src/lib/claim.ts), green, then yellow, then red, then
-// "expired" for a week. The full form adds the end date and a link to
-// Árukereső's search for the product (a link only, nothing is fetched).
+// "expired" for a week. The item page shows the end date and the Árukereső
+// link (a link only, nothing is fetched) next to it.
 
-import { arukeresoUrl, returnWindow, type ReturnLevel } from "@/lib/claim";
-import { fmtDate } from "@/lib/i18n";
+import { returnWindow, type ReturnLevel } from "@/lib/claim";
 import { todayIso } from "@/lib/spending";
 import { useT } from "./useT";
 
@@ -50,40 +49,5 @@ export function ReturnChip({
         long
       )}
     </span>
-  );
-}
-
-export default function ReturnCountdown({
-  deliveredOn,
-  name,
-}: {
-  deliveredOn?: string | null;
-  name: string;
-}) {
-  const { t, lang } = useT();
-  const today = todayIso();
-  const w = returnWindow(deliveredOn, today);
-  if (!w) return null;
-  return (
-    <div data-testid="return-window" className="flex flex-col items-start gap-1.5">
-      <ReturnChip deliveredOn={deliveredOn} today={today} />
-      <span className="text-stone-500">
-        {w.level === "expired"
-          ? t.returnWindow.expiredText(fmtDate(w.ends, lang))
-          : t.returnWindow.until(fmtDate(w.ends, lang))}
-      </span>
-      {w.level !== "expired" && (
-        <a
-          href={arukeresoUrl(name)}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={t.returnWindow.checkPriceTitle(name)}
-          data-testid="arukereso-link"
-          className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
-        >
-          {t.returnWindow.checkPrice} ↗
-        </a>
-      )}
-    </div>
   );
 }

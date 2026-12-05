@@ -23,6 +23,11 @@ test("an item opens on its own page; changes wait for Save, and a new category m
   await expect(page).toHaveURL(/\/categories\/tech\/[^/]+$/);
   const id = new URL(page.url()).pathname.split("/").pop()!;
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Lenovo");
+  // Read-only until Edit: no kind switch, no category picker, no delete.
+  await expect(page.getByRole("group", { name: /Kind of Lenovo/ })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: /Category of Lenovo/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Delete item" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
   const kind = page.getByRole("group", { name: /Kind of Lenovo/ });
   const valuable = kind.getByRole("button", { name: "Valuable", exact: true });
   const consumable = kind.getByRole("button", { name: "Consumable", exact: true });
@@ -37,7 +42,10 @@ test("an item opens on its own page; changes wait for Save, and a new category m
   const bg = await page.getByTestId("unsaved-bar").evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).toMatch(/^rgb\(/);
 
-  // Discard: back to how it was.
+  // While there are changes, the bar is the way out (no Done button).
+  await expect(page.getByRole("button", { name: "Done", exact: true })).toHaveCount(0);
+
+  // Discard: back to how it was, still editing.
   await page.getByRole("button", { name: "Discard" }).click();
   await expect(valuable).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("You have unsaved changes.")).toHaveCount(0);
@@ -49,6 +57,8 @@ test("an item opens on its own page; changes wait for Save, and a new category m
   await expect(page).toHaveURL(new RegExp(`/categories/home/${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Lenovo");
   expect((await savedLine(page, "LENOVO")).category).toBe("home");
+  // Saving ends editing.
+  await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
 
   // The old address still finds it.
   await page.goto(`/categories/tech/${id}`);

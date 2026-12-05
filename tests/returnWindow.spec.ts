@@ -32,7 +32,9 @@ test("online sample: countdown per parcel in three colours, Árukereső link on 
 
   await row(/Sony/).click();
   const twin = page.locator("[data-testid=twin-card]:visible");
-  await expect(twin.getByTestId("return-window")).toContainText("you can withdraw without a reason until");
+  await expect(twin.getByTestId("return-window")).toContainText("Return period ends");
+  // The days left are a tag in the banner.
+  await expect(twin.getByTestId("item-banner").getByTestId("return-countdown")).toHaveAttribute("data-level", "urgent");
   const link = twin.getByTestId("arukereso-link");
   await expect(link).toHaveText(/Check the price on Árukereső/);
   await expect(link).toHaveAttribute("href", /arukereso\.hu\/CategorySearch\.php\?st=Sony\+WH-1000XM5/);
