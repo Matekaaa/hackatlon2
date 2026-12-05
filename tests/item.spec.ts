@@ -63,6 +63,20 @@ test("on a phone, receipts being scanned show above the scan buttons; no model o
   await expect(page.getByText(/lines? adds? up to the total|Read live by/)).toHaveCount(0);
 });
 
+test("on a phone, adding receipts scrolls up to the To check heading", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Belvárosi/ }).click();
+  const add = page.getByRole("button", { name: "Add 1 to check" });
+  await add.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 3000); // the page is scrolled down, at the scan buttons
+  await add.click();
+  const heading = page.getByRole("heading", { name: /To check · 1/ });
+  await expect(heading).toBeInViewport();
+  await expect.poll(async () => (await heading.boundingBox())!.y).toBeLessThan(200);
+});
+
 test("the empty home page only offers scanning, not the sample receipt", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());

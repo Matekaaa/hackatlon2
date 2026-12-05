@@ -13,36 +13,16 @@ import { fmtDate, itemName } from "@/lib/i18n";
 import { chainName } from "@/lib/chains";
 import { lineKind, type Kind, type KindLine, type KindResult } from "@/lib/classify";
 import { FALLBACK_RATES } from "@/lib/currency";
-import { getImItem, imShort } from "@/lib/imList";
+
 import { setLinePhoto, setLineUsed, setReceiptDelivered, useCollectibleMinFt } from "@/lib/store";
 import { todayIso, type Item } from "@/lib/spending";
 import { MAX_UPLOAD_BYTES, shrinkImage } from "@/lib/upload";
-import type { Guarantee } from "@/lib/warranty";
 
 // The kind of a line with the user's collectible amount from Settings.
 export function useLineKind() {
   const minFt = useCollectibleMinFt();
   return (l: KindLine, r: { date: string; currency: string }) =>
     lineKind(l, r, { collectibleMinFt: minFt, rates: FALLBACK_RATES });
-}
-
-// One line under the kind control: why the item is in this group.
-export function useKindWhy() {
-  const { t } = useT();
-  const { fmt } = useMoney();
-  const minFt = useCollectibleMinFt();
-  return (k: KindResult, g: Guarantee | null | undefined) => {
-    if (k.why === "user") return `${t.twin.kind[k.kind]}: ${t.twin.whyUser}`;
-    if (k.why === "not_product") return t.twin.whyNotProduct;
-    if (k.why === "vintage") return t.twin.whyVintage(k.vintage!);
-    if (k.why === "age") return t.twin.whyAge(k.ageYears!);
-    if (k.why === "price") return t.twin.whyPrice(fmt(minFt));
-    if (k.why === "category") return t.twin.whyCategory;
-    if (k.kind === "consumable") return t.twin.whyConsumable;
-    if (!g || g.imEstimated) return t.twin.whyEstimated;
-    const im = getImItem(g.imItem);
-    return im ? t.twin.whyIm(im.n, imShort(im, "hu")) : t.twin.whyNotIm;
-  };
 }
 
 // The two groups: Consumables (used up) and Valuables (digital twin). A
@@ -54,12 +34,10 @@ const KINDS: Kind[] = ["consumable", "durable"];
 export function KindControl({
   value,
   name,
-  why,
   onChange,
 }: {
   value: Kind;
   name: string;
-  why: string;
   onChange: (k: Kind) => void;
 }) {
   const { t } = useT();
@@ -86,11 +64,6 @@ export function KindControl({
           </button>
         ))}
       </div>
-      {why && (
-        <p data-testid="kind-why" className="text-footnote text-label-2">
-          {why}
-        </p>
-      )}
     </div>
   );
 }
@@ -202,8 +175,6 @@ export default function TwinCard({
       )}
     </span>
   );
-
-  const im = g && !g.imEstimated ? getImItem(g.imItem) : undefined;
 
   return (
     <section
@@ -324,20 +295,17 @@ export default function TwinCard({
         <div data-testid="twin-guarantees" className="flex flex-col gap-1 border-t border-sep pt-3">
           <h4 className="text-xs font-semibold uppercase tracking-wide text-label-2">{t.twin.guaranteeTitle}</h4>
           <dl className="flex flex-col gap-1">
-            {g.warrantyEnds && <EndRow id="twin-warranty" label={t.twin.warrantyEnds} date={g.warrantyEnds} today={today} />}
-            <EndRow id="twin-legal" label={t.twin.legalEnds} date={g.legalEnds} today={today} />
+            {g.warrantyEnds === g.legalEnds ? (
+              <EndRow id="twin-both" label={t.twin.bothEnd} date={g.legalEnds} today={today} />
+            ) : (
+              <>
+                {g.warrantyEnds && <EndRow id="twin-warranty" label={t.twin.warrantyEnds} date={g.warrantyEnds} today={today} />}
+                <EndRow id="twin-legal" label={t.twin.legalEnds} date={g.legalEnds} today={today} />
+              </>
+            )}
             {g.extraYears > 0 && <EndRow id="twin-extended" label={t.twin.extendedEnds} date={g.ends} today={today} />}
           </dl>
           {extra && <div className="flex flex-col gap-1 text-label-2">{extra}</div>}
-          <p className="text-label-2">
-            {g.imEstimated
-              ? `IM: ${t.twin.imEstimated}`
-              : im
-                ? t.twin.imOn(im.n, imShort(im, "hu"))
-                : t.twin.imNot}
-            {" · "}
-            {g.startFrom === "delivery" ? t.twin.fromDelivery(fmtDate(g.start, lang)) : t.twin.fromPurchase}
-          </p>
           {g.used && <p className="text-amber-700 dark:text-amber-400">{t.twin.usedNote}</p>}
           <GuaranteeBar from={g.start} to={g.ends} today={today} />
         </div>

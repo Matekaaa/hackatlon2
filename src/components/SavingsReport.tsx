@@ -78,9 +78,6 @@ export default function SavingsReport({
               <p data-testid="savings-big" className="mt-3 text-title-2 text-balance">
                 {t.savings.headline(best.chain, fmt(best.saving))}
               </p>
-              <p data-testid="savings-basis" className="mt-1 text-footnote text-label-2">
-                {t.savings.basis(Math.round(best.percent * 100), fmt(best.paid), fmt(best.cost), best.lines, best.of)}
-              </p>
               {year && (
                 <p data-testid="savings-yearly" className="mt-2 text-subhead font-semibold text-tint">
                   {year.basis === "own"

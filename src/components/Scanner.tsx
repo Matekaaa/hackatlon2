@@ -17,9 +17,8 @@ import { addReceipt, postReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory, setDraftKind, setDraftMatch } from "@/lib/draft";
 import { matchSig, repeatOfEarlier } from "@/lib/match/pick";
 import { useAutoOpen } from "./Collapsible";
-import { KindControl, useKindWhy, useLineKind } from "./TwinCard";
+import { KindControl, useLineKind } from "./TwinCard";
 import CategorySelect from "./CategorySelect";
-import { guaranteeFor } from "@/lib/warranty";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
 import Icon, { CategoryTile, Tile } from "./Icon";
@@ -60,6 +59,7 @@ export default function Scanner() {
   const autoSample = useSearchParams().get("sample") === "1";
   // Nothing is saved before "Add receipt" on that receipt.
   const [entries, setEntries] = useState<Entry[]>([]);
+  const showQueue = useRef(false); // scroll to the queue once new receipts are in
   const [tooMany, setTooMany] = useState<[number, number] | null>(null);
   const [rejected, setRejected] = useState<"rejected" | "skipped" | null>(null);
   const [picking, setPicking] = useState(false);
@@ -87,6 +87,7 @@ export default function Scanner() {
       matching: "running" as const,
     }));
     setEntries((es) => [...es, ...added]);
+    showQueue.current = true;
     // Samples skip the reader, not the Árfigyelő lookup.
     for (const e of added) void lookUp(e.key, e.result);
     setRejected(null);
@@ -101,6 +102,7 @@ export default function Scanner() {
       ...es,
       { key, file, extra: extra.length ? extra : undefined, sample: null, preview, status: "reading" },
     ]);
+    showQueue.current = true;
     setRejected(null);
     queue.current = queue.current.then(async () => {
       try {
@@ -270,6 +272,15 @@ export default function Scanner() {
   });
 
   const pending = entries.filter((e) => e.status !== "accepted");
+
+  // On phones the queue sits at the top, above the scan buttons the user
+  // just tapped: once new receipts are in, bring its heading into view.
+  useEffect(() => {
+    if (!showQueue.current || pending.length === 0) return;
+    showQueue.current = false;
+    if (!window.matchMedia("(max-width: 639px)").matches) return;
+    document.getElementById("scan-queue")?.scrollIntoView({ block: "start" });
+  }, [pending.length]);
   const added = entries.filter((e) => e.status === "accepted");
   const pq = usePagination(pending.length, PAGE_SPECS.scanQueue, "scan-queue");
   const pa = usePagination(added.length, PAGE_SPECS.scanAdded, "scan-added");
@@ -659,7 +670,6 @@ function ReviewEditor({
   const { fmt } = useMoney();
   const anchor = `review-lines-${slot}`;
   const kindOf = useLineKind();
-  const whyOf = useKindWhy();
   const pager = usePagination(receipt.lines.length, inSlot(PAGE_SPECS.review, slot), anchor);
   const linesFold = useAutoOpen();
   const repeats = repeatOfEarlier(receipt.lines); // F4 asks once per repeated line
@@ -763,7 +773,6 @@ function ReviewEditor({
                         <KindControl
                           value={kind.kind}
                           name={itemName(l, lang)}
-                          why={whyOf(kind, guaranteeFor(l, receipt.date, receipt.currency, undefined, receipt.deliveredOn))}
                           onChange={(next) => onChange(setDraftKind(receipt, i, next))}
                         />
                       )}
