@@ -49,9 +49,9 @@ export default function GuaranteeBar({
         aria-valuemax={100}
         aria-valuenow={Math.round(share * 100)}
         title={t.guarantee.barTitle(Math.round(share * 100), left)}
-        className="h-1.5 w-48 overflow-hidden rounded-full bg-fill"
+        className="h-2.5 w-48 overflow-hidden rounded-full border border-label-3 bg-fill p-px"
       >
-        <div className={`h-full ${color}`} style={{ width: `${share * 100}%` }} />
+        <div className={`h-full rounded-full ${color}`} style={{ width: `${share * 100}%` }} />
       </div>
       <span className="tabular-nums">{fmtDate(to, lang)}</span>
       <span>{left}</span>
