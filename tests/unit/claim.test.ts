@@ -112,3 +112,18 @@ test("in the extra years the extended warranty's own terms apply", () => {
     ["statutory", "guarantee"],
   );
 });
+
+test("letter is English by default and Hungarian on request, with blanks", async () => {
+  const { claimLetter } = await import("../../src/lib/claimLetter.ts");
+  const answers = { ...fault, card: "missing" as const };
+  const as = assessClaim(tv, answers, "2027-03-01");
+  const en = claimLetter({ ...tv, nameHu: "Samsung 55\" UHD tévé" }, answers, as, "2027-03-01");
+  assert.match(en.subject, /^Warranty claim – Samsung 55" UHD TV$/);
+  assert.match(en.body, /mandatory warranty \(kötelező jótállás/);
+  assert.match(en.body, /I do not have the warranty card/);
+  assert.match(en.body, /\[Your name\]/);
+  const hu = claimLetter({ ...tv, nameHu: "Samsung 55\" UHD tévé" }, answers, as, "2027-03-01", "hu");
+  assert.match(hu.subject, /^Jótállási igény bejelentése – Samsung 55" UHD tévé$/);
+  assert.match(hu.body, /jótállási jegy nincs a birtokomban/);
+  assert.match(hu.body, /\[Az Ön neve\]/);
+});

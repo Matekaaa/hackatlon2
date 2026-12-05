@@ -19,14 +19,34 @@ export default function WarrantyNav({
   const { t, lang } = useT();
   const pathname = usePathname();
 
+  // Always first in the section: help when something broke or goes back.
+  const help = (
+    <Link
+      href="/warranties/help"
+      onClick={onNavigate}
+      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${
+        pathname === "/warranties/help"
+          ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100"
+          : "text-emerald-700 hover:bg-stone-100 dark:text-emerald-400 dark:hover:bg-stone-800"
+      }`}
+    >
+      <span>🛠️</span>
+      <span className="flex-1">{t.claim.navHelp}</span>
+    </Link>
+  );
+
   if (groups.length === 0) {
     return (
-      <p className="px-3 py-2 text-sm text-stone-500">{t.warranty.navNone}</p>
+      <div className="flex flex-col gap-1">
+        {help}
+        <p className="px-3 py-2 text-sm text-stone-500">{t.warranty.navNone}</p>
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-1">
+      {help}
       {groups.map(({ category: c, items, active }) => {
         const href = `/warranties/${c.slug}`;
         return (

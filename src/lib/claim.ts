@@ -43,7 +43,8 @@ export type ClaimAnswers = {
 
 // What the app already knows about the item.
 export type ClaimItem = {
-  name: string;
+  name: string; // English product name
+  nameHu?: string; // Hungarian product name, for a Hungarian letter
   rawName: string;
   store: string;
   date: string; // purchase, YYYY-MM-DD

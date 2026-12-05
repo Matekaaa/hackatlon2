@@ -364,12 +364,34 @@ const en = {
   },
   claim: {
     button: "Something wrong with it? Get help",
+    navHelp: "Something broke? Get help",
+    bannerTitle: "Something broke, or want to return something?",
+    bannerText: "Find out what you're entitled to and get a ready-to-send letter in a minute.",
+    bannerCta: "Get help →",
+    helpTitle: "Get help with a purchase",
+    helpIntro:
+      "Pick the item and answer a few quick questions. You'll see what you're entitled to under Hungarian consumer rules, what to do next, and a ready-to-send letter.",
+    helpCases: [
+      "🔧 It's faulty or stopped working",
+      "💥 It got damaged in an accident",
+      "🕵️ It was stolen",
+      "↩️ You want to return it",
+    ],
+    pickTitle: "Which item is it about?",
+    showAll: "Show all items",
+    pickSearch: "Search your items…",
+    pickEmpty: "No items with a guarantee yet. Scan a receipt and they'll show up here.",
+    pickNoMatch: "No matching items.",
+    pickUntil: (d: string) => `guarantee until ${d}`,
+    pickExpired: (d: string) => `guarantee ended ${d}`,
+    pickAnother: "Choose another item",
+    letterLang: "Letter language:",
+    letterLangHint: "Shops in Hungary may respond faster to Hungarian.",
     title: "Claim assistant",
     intro:
       "Answer a few quick questions. You'll see what you're entitled to under Hungarian consumer rules, what to do next, and a ready-to-send letter.",
     loading: "Loading your receipts…",
     notFound: "This item could not be found. It may have been deleted.",
-    toLibrary: "Go to the library",
     daysSince: (n: number) =>
       n <= 0 ? "bought today" : `bought ${n} ${s(n, "day", "days")} ago`,
     qCause: "What best describes the problem?",
@@ -499,7 +521,7 @@ const en = {
       card_missing: "No warranty card? The receipt still proves the purchase. The letter mentions this.",
     },
     openReceipt: "Open the saved receipt",
-    letterTitle: "Your letter (in Hungarian)",
+    letterTitle: "Your letter",
     letterHint:
       "Fill in the [brackets], then email or print it, or show it at the counter. You can edit it here.",
     copy: "Copy",
@@ -509,7 +531,7 @@ const en = {
     byGemini: (m: string) =>
       `Wording polished by ${m}. The route, rights and deadlines come from the app's rules, not the AI.`,
     byTemplate:
-      "Template letter (no GEMINI_API_KEY, or Gemini was unavailable). The app's rules filled it in, and your description is copied as you typed it, so write it in Hungarian or translate it.",
+      "Template letter (no GEMINI_API_KEY, or Gemini was unavailable). The app's rules filled it in, and your description is copied as you typed it, so write it in the letter's language.",
     disclaimer:
       "General guidance on Hungarian consumer rules, not legal advice. Public holidays can push deadlines back a day or two.",
   },
@@ -870,12 +892,34 @@ const hu: Dict = {
   },
   claim: {
     button: "Valami gond van vele? Segítség",
+    navHelp: "Elromlott valami? Segítség",
+    bannerTitle: "Elromlott valami, vagy visszavinnél valamit?",
+    bannerText: "Egy perc alatt kiderül, mi jár neked, és kapsz egy elküldhető levelet.",
+    bannerCta: "Segítség →",
+    helpTitle: "Segítség egy vásárláshoz",
+    helpIntro:
+      "Válaszd ki a terméket, és válaszolj néhány gyors kérdésre. Megmutatjuk, mi jár neked a magyar fogyasztóvédelmi szabályok szerint, mi a következő lépés, és kapsz egy elküldhető levelet.",
+    helpCases: [
+      "🔧 Hibás vagy elromlott",
+      "💥 Balesetben megsérült",
+      "🕵️ Ellopták",
+      "↩️ Vissza szeretnéd vinni",
+    ],
+    pickTitle: "Melyik termékről van szó?",
+    showAll: "Minden termék mutatása",
+    pickSearch: "Keresés a termékeid között…",
+    pickEmpty: "Még nincs garanciális terméked. Olvass be egy blokkot, és itt megjelennek.",
+    pickNoMatch: "Nincs találat.",
+    pickUntil: (d) => `garancia eddig: ${d}`,
+    pickExpired: (d) => `garancia lejárt: ${d}`,
+    pickAnother: "Másik termék választása",
+    letterLang: "A levél nyelve:",
+    letterLangHint: "A magyar üzletek a magyar levélre gyorsabban reagálhatnak.",
     title: "Panaszsegéd",
     intro:
       "Válaszolj néhány gyors kérdésre. Megmutatjuk, mi jár neked a magyar fogyasztóvédelmi szabályok szerint, mi a következő lépés, és kapsz egy elküldhető levelet.",
     loading: "Blokkok betöltése…",
     notFound: "Ez a tétel nem található. Lehet, hogy törölted.",
-    toLibrary: "Ugrás a tárhoz",
     daysSince: (n) => (n <= 0 ? "ma vásárolva" : `${n} napja vásárolva`),
     qCause: "Mi írja le legjobban a problémát?",
     cause: {
@@ -1003,7 +1047,7 @@ const hu: Dict = {
       card_missing: "Nincs jótállási jegy? A blokk akkor is igazolja a vásárlást. A levél ezt meg is említi.",
     },
     openReceipt: "A mentett blokk megnyitása",
-    letterTitle: "A leveled (magyarul)",
+    letterTitle: "A leveled",
     letterHint:
       "Töltsd ki a [szögletes zárójeles] részeket, majd küldd el e-mailben, nyomtasd ki, vagy mutasd meg a pultnál. Itt szerkesztheted is.",
     copy: "Másolás",
@@ -1013,7 +1057,7 @@ const hu: Dict = {
     byGemini: (m) =>
       `A megfogalmazást a ${m} csiszolta. Az útvonal, a jogok és a határidők az alkalmazás szabályaiból jönnek, nem az AI-tól.`,
     byTemplate:
-      "Sablonlevél (nincs GEMINI_API_KEY, vagy a Gemini nem volt elérhető). Az alkalmazás szabályai töltötték ki, a leírásod pedig úgy került bele, ahogy beírtad.",
+      "Sablonlevél (nincs GEMINI_API_KEY, vagy a Gemini nem volt elérhető). Az alkalmazás szabályai töltötték ki, a leírásod pedig úgy került bele, ahogy beírtad, ezért a levél nyelvén írd.",
     disclaimer:
       "Általános tájékoztatás a magyar fogyasztóvédelmi szabályokról, nem jogi tanácsadás. Az ünnepnapok egy-két nappal kitolhatják a határidőket.",
   },

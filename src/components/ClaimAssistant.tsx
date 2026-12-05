@@ -1,7 +1,8 @@
 "use client";
 
-// The claim assistant: starts from one saved item (?r=receiptId&i=index),
-// asks a few questions, then shows the route, deadlines, next steps, what to
+// The claim assistant, at /warranties/help. Without an item it first asks
+// which one (optionally limited to a category, ?c=slug); with one
+// (?r=receiptId&i=index) it asks a few questions, then shows the route, deadlines, next steps, what to
 // bring and a Hungarian letter. The rules run here at once (src/lib/claim.ts);
 // /api/claim adds Gemini's check of the description and a polished letter.
 
@@ -27,7 +28,8 @@ import {
   type ClaimItem,
   type Wish,
 } from "@/lib/claim";
-import { claimLetter } from "@/lib/claimLetter";
+import { claimLetter, type LetterLang } from "@/lib/claimLetter";
+import ClaimItemPicker from "./ClaimItemPicker";
 
 const card =
   "rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900";
@@ -113,7 +115,8 @@ export default function ClaimAssistant() {
     const g = guaranteeFor(line, line.date, line.currency ?? "HUF");
     const baseEnds = g ? addYears(line.date, g.years - g.extraYears) : null;
     return {
-      name: line.productNameHu || line.productName || line.rawName,
+      name: line.productName || line.rawName,
+      nameHu: line.productNameHu || line.rawName,
       rawName: line.rawName,
       store: line.store ?? "",
       date: line.date,
@@ -137,6 +140,8 @@ export default function ClaimAssistant() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [letterText, setLetterText] = useState("");
+  // English by default; Hungarian is one tap away, as shops may prefer it.
+  const [letterLang, setLetterLang] = useState<LetterLang>(lang);
 
   // The clock is only read once there is an item to assess.
   const today = item ? todayIso() : "";
@@ -164,29 +169,39 @@ export default function ClaimAssistant() {
     : null;
   const assessment = submitted && item && answers ? assessClaim(item, answers, today) : null;
 
-  // Show the result with the template letter at once, then ask the server
-  // for Gemini's check of the description and a polished letter.
-  function submit() {
+  // Show the template letter at once, then ask the server for Gemini's
+  // check of the description and a polished letter.
+  function requestLetter(ll: LetterLang) {
     if (!item || !answers) return;
-    const local = claimLetter(item, answers, assessClaim(item, answers, today), today);
-    setSubmitted(true);
-    setHelp({ letter: local, check: null, source: "template" });
+    const local = claimLetter(item, answers, assessClaim(item, answers, today), today, ll);
+    setLetterLang(ll);
+    setHelp((h) => ({ letter: local, check: h?.check ?? null, source: "template" }));
     setLetterText(`${local.subject}\n\n${local.body}`);
     setLoading(true);
     fetch("/api/claim", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ item, answers, lang, today }),
+      body: JSON.stringify({ item, answers, lang, letterLang: ll, today }),
     })
       .then((r) => (r.ok ? r.json() : null))
       .then((res: Help | null) => {
         if (!res) return;
-        setHelp(res);
+        setHelp((h) => ({ ...res, check: res.check ?? h?.check ?? null }));
         setLetterText(`${res.letter.subject}\n\n${res.letter.body}`);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
   }
+
+  function submit() {
+    if (!item || !answers) return;
+    setSubmitted(true);
+    setHelp(null);
+    requestLetter(letterLang);
+  }
+
+  // No item chosen yet: ask which one.
+  if (!params.get("r")) return <ClaimItemPicker category={params.get("c")} />;
 
   if (!line || !item) {
     return (
@@ -194,8 +209,8 @@ export default function ClaimAssistant() {
         <p className="text-stone-600 dark:text-stone-400">
           {receipts.length === 0 ? t.claim.loading : t.claim.notFound}
         </p>
-        <Link href="/library" className="mt-3 inline-block text-emerald-700 underline dark:text-emerald-400">
-          {t.claim.toLibrary}
+        <Link href="/warranties/help" className="mt-3 inline-block text-emerald-700 underline dark:text-emerald-400">
+          {t.claim.pickAnother}
         </Link>
       </section>
     );
@@ -208,7 +223,15 @@ export default function ClaimAssistant() {
   return (
     <div className="flex flex-col gap-6">
       <section>
-        <p className="text-sm text-stone-500">🛠️ {t.claim.title}</p>
+        <p className="text-sm text-stone-500">
+          <Link href="/warranties/help" className="hover:underline">
+            🛠️ {t.claim.title}
+          </Link>{" "}
+          ·{" "}
+          <Link href="/warranties/help" className="text-emerald-700 hover:underline dark:text-emerald-400">
+            {t.claim.pickAnother}
+          </Link>
+        </p>
         <h1 className="mt-1 text-3xl font-bold">{name}</h1>
         <p className="mt-1 text-sm text-stone-500">
           {line.store}, {fmtDate(item.date, lang)} · {fmt(line.lineTotal, line.currency)} ·{" "}
@@ -408,12 +431,34 @@ export default function ClaimAssistant() {
                     </a>
                   </div>
                 </div>
-                <p className="mt-1 text-sm text-stone-500">{t.claim.letterHint}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <span className="text-stone-500">{t.claim.letterLang}</span>
+                  <div className="inline-flex rounded-full border border-stone-200 p-0.5 dark:border-stone-700">
+                    {(["en", "hu"] as LetterLang[]).map((l) => (
+                      <button
+                        key={l}
+                        onClick={() => l !== letterLang && requestLetter(l)}
+                        aria-pressed={letterLang === l}
+                        className={`rounded-full px-3 py-1 ${
+                          letterLang === l
+                            ? "bg-emerald-600 text-white"
+                            : "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
+                        }`}
+                      >
+                        {l === "en" ? "🇬🇧 English" : "🇭🇺 Magyar"}
+                      </button>
+                    ))}
+                  </div>
+                  {letterLang === "en" && (
+                    <span className="text-xs text-stone-500">{t.claim.letterLangHint}</span>
+                  )}
+                </div>
+                <p className="mt-2 text-sm text-stone-500">{t.claim.letterHint}</p>
                 <textarea
                   value={letterText}
                   onChange={(e) => setLetterText(e.target.value)}
                   rows={16}
-                  lang="hu"
+                  lang={letterLang}
                   aria-label={t.claim.letterTitle}
                   className="mt-3 w-full rounded-xl border border-stone-300 bg-stone-50 p-3 font-mono text-xs leading-relaxed dark:border-stone-700 dark:bg-stone-950"
                 />
