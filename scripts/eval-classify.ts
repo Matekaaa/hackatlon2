@@ -13,6 +13,7 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { SCAN_MODEL, SCAN_THINKING } from "../src/lib/geminiModels.ts";
 import { lineKind, type Kind, type KindLine } from "../src/lib/classify.ts";
 import { samples } from "../src/lib/samples.ts";
 
@@ -101,7 +102,7 @@ async function live(sets: Record<string, Fixture[]>) {
   const { GoogleGenAI } = await import("@google/genai");
   const { receiptJsonSchema, receiptPrompt } = await import("../src/lib/receipt.ts");
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+  const model = SCAN_MODEL;
   console.log(`\n== Mode: live Gemini (${model}) + code rule ==`);
   for (const [name, receipts] of Object.entries(sets)) {
     let n = 0;
@@ -117,7 +118,7 @@ async function live(sets: Record<string, Fixture[]>) {
           { inlineData: { mimeType: img.endsWith(".png") ? "image/png" : "image/jpeg", data: readFileSync(img).toString("base64") } },
           { text: receiptPrompt },
         ] }],
-        config: { responseMimeType: "application/json", responseJsonSchema: receiptJsonSchema },
+        config: { responseMimeType: "application/json", responseJsonSchema: receiptJsonSchema, temperature: 0, thinkingConfig: SCAN_THINKING },
       });
       const read = JSON.parse(res.text ?? "{}") as { lines?: Line[] };
       const pool = [...(read.lines ?? [])];

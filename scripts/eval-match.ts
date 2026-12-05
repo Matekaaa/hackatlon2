@@ -9,6 +9,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { GoogleGenAI } from "@google/genai";
+import { MATCH_MODEL } from "../src/lib/geminiModels.ts";
 import { chainName } from "../src/lib/chains.ts";
 import { matchable, matchLines } from "../src/lib/match/match.ts";
 import { dataInfo, findCandidates, isTrackedChain } from "../src/lib/match/products.ts";
@@ -45,7 +46,7 @@ function load(): Record<string, Fixture[]> {
 }
 
 const ai = process.env.GEMINI_API_KEY
-  ? { client: new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }), model: process.env.GEMINI_MODEL || "gemini-3.5-flash" }
+  ? { client: new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }), model: MATCH_MODEL }
   : null;
 
 // Matcher only: the printed name (and a readable name if the fixture has one).

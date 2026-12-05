@@ -7,7 +7,7 @@ import { categories } from "../categories.ts";
 import { lineKind, type Kind } from "../classify.ts";
 import { dataInfo, findCandidates, isTrackedChain } from "./products.ts";
 import { formatPack, parsePack } from "./normalize.ts";
-import { fuzzyPick, rerank, type RerankLine, type RerankResult } from "./rerank.ts";
+import { clearHit, fuzzyPick, rerank, type RerankLine, type RerankResult } from "./rerank.ts";
 import { categoryOf } from "../savings/equivalents.ts";
 import { MATCH_THRESHOLD, type LineMatch, type MatchInfo } from "./types.ts";
 
@@ -76,9 +76,14 @@ export async function matchLines(
   let picks: RerankResult[];
   let method: "ai" | "fuzzy" = "fuzzy";
   const withCands = todo.filter((l) => l.candidates.length > 0);
-  if (ai && withCands.length > 0) {
+  // Clear text hits are taken as they are; only the doubtful lines go to the AI.
+  const clear = ai ? withCands.filter(clearHit) : [];
+  const doubtful = ai ? withCands.filter((l) => !clearHit(l)) : [];
+  const aiLines = new Set<number>();
+  if (ai && doubtful.length > 0) {
     try {
-      picks = await rerank(ai.client, ai.model, withCands);
+      picks = [...clear.map(fuzzyPick), ...(await rerank(ai.client, ai.model, doubtful))];
+      for (const l of doubtful) aiLines.add(l.line);
       method = "ai";
     } catch (err) {
       console.error("Árfigyelő rerank failed, using text match only", err);
@@ -89,7 +94,7 @@ export async function matchLines(
   }
   const tAi = Date.now();
   console.log(
-    `[match] ${todo.length} lines: search ${tSearch - t0} ms, ${method} ${tAi - tSearch} ms`,
+    `[match] ${todo.length} lines (${aiLines.size} to AI): search ${tSearch - t0} ms, ${method} ${tAi - tSearch} ms`,
   );
 
   const matches: (LineMatch | null)[] = receipt.lines.map(() => null);
@@ -112,7 +117,7 @@ export async function matchLines(
       packSize: chosen?.packSize,
       confidence: chosen ? (p?.confidence ?? 0) : 0,
       reason: p?.reason,
-      method,
+      method: aiLines.has(l.line) ? "ai" : "fuzzy",
       storeTracked: tracked,
       candidates: top3,
     };
