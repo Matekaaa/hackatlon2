@@ -133,7 +133,7 @@ test("receipts ledger lists, badges and deletes a receipt", async ({ page }) => 
   await expect(row).toContainText("Tesco");
   await expect(row).toContainText("Mock");
   await expect(row).toContainText(/🛡 \d+ warranties/);
-  await expect(page.getByText(/December 2026 · 1 receipt ·/)).toBeVisible();
+  await expect(page.getByText(/December 2024 · 1 receipt ·/)).toBeVisible();
 
   await row.getByRole("button", { name: "Receipt actions" }).click();
   await row.getByRole("button", { name: /Delete receipt/ }).click();
@@ -174,11 +174,11 @@ test("guarantees running out soon get a ! and a red bar", async ({ page }) => {
     d.setUTCFullYear(d.getUTCFullYear() - 2);
     r[0].date = d.toISOString().slice(0, 10);
     localStorage.setItem("receipts", JSON.stringify(r));
-    return r[0].lines.find((l: { productName: string }) => l.productName.includes("Samsung"))
+    return r[0].lines.find((l: { productName: string }) => l.productName.includes("JBL"))
       .category as string;
   });
   const bang = page.getByRole("img", { name: "Guarantee runs out soon" });
-  const tv = page.getByRole("button", { name: /Samsung/ });
+  const tv = page.getByRole("button", { name: /JBL Tune/ });
 
   await page.goto("/library");
   await expect(tv.getByRole("img", { name: "Guarantee runs out soon" })).toBeVisible();
@@ -193,7 +193,7 @@ test("guarantees running out soon get a ! and a red bar", async ({ page }) => {
   await page.getByLabel("More filters").selectOption("expiring");
   await expect(page).toHaveURL(/f=expiring/);
   await expect(page.locator("#library-consumable")).toHaveCount(0);
-  await expect(page.locator("#library-valuable")).toContainText("Samsung");
+  await expect(page.locator("#library-valuable")).toContainText("JBL");
 
   // Off in Settings: gone from the library, still on the Warranties page.
   await page.goto("/settings");
