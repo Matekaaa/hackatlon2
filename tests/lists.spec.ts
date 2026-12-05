@@ -35,7 +35,7 @@ test("a receipt page never links to itself", async ({ page }) => {
   // An item page does not link to itself either.
   await rows.first().click();
   await expect(page).toHaveURL(/\/categories\/[^/]+\/.+/);
-  await expect(page.getByRole("button", { name: /Delete item/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
   expect(await linksHere()).not.toContain(new URL(page.url()).pathname);
 });
 
@@ -468,11 +468,10 @@ test("items whose guarantee runs out soon can be starred automatically", async (
   await page.goto("/library");
   await expect(jbl.getByRole("button", { name: "Unstar item" })).toBeVisible();
   await jbl.getByTestId("item-link").click();
+  // An "Auto-starred" tag in the banner, with the reason on hover.
   await expect(
-    page
-      .locator("[data-testid=item-page]:visible")
-      .getByText("Starred automatically: its guarantee runs out soon"),
-  ).toBeVisible();
+    page.getByTestId("item-banner").getByText("Auto-starred", { exact: true }),
+  ).toHaveAttribute("title", "Starred automatically: its guarantee runs out soon");
 });
 
 test("a new auto-star amount stars again what was unstarred by hand", async ({ page }) => {

@@ -167,6 +167,7 @@ test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ pag
 
   // And back from the item details.
   const li = await open(page, /Duracell/);
+  await li.getByRole("button", { name: "Edit", exact: true }).click();
   await li.getByRole("group", { name: /Kind of Duracell/ }).getByRole("button", { name: "Consumable", exact: true }).click();
   // Not stored until Save; the save moves it to its new address.
   await expect(page).toHaveURL(/\/categories\/tech\//);
@@ -207,11 +208,13 @@ test("a delivery date moves the guarantee end dates", async ({ page }) => {
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const card = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
   await expect(card.getByTestId("twin-both")).toHaveText(/end 28 Nov 2028/);
-  await card.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(card.getByLabel("Delivery date")).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
   await card.getByLabel("Delivery date").fill("2026-11-30");
   await expect(card.getByTestId("twin-both")).toHaveText(/end 30 Nov 2028/);
-  await expect(card).toContainText(/Delivered\s*30 Nov 2026/);
   await save(page);
+  // Back to read-only, with the date as a plain row.
+  await expect(card).toContainText(/Delivered\s*30 Nov 2026/);
   // The server copy has it too.
   await expect
     .poll(async () => (await (await page.request.get(`/api/receipts/${encodeURIComponent(id)}`)).json()).deliveredOn)
