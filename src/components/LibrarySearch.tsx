@@ -30,10 +30,11 @@ import {
   allItems,
   itemGroup,
   matchesQuery,
+  itemKey,
   todayIso,
   toHuf,
 } from "@/lib/spending";
-import { useReceipts, type SavedReceipt } from "@/lib/store";
+import { usePriceWatch, useReceipts, type SavedReceipt } from "@/lib/store";
 import { useStars } from "./useStars";
 
 // The chips, in order: "All" clears every filter; Consumables, Valuables and
@@ -59,6 +60,7 @@ export default function LibrarySearch() {
   const receipts = useReceipts();
   const { isStarred } = useStars();
   const receiptStars = useReceiptStars();
+  const priceWatch = usePriceWatch();
   const { t, lang } = useT();
   const { rates } = useMoney();
   const sort = useSort();
@@ -89,10 +91,15 @@ export default function LibrarySearch() {
 
   // Read the clock only when there are items to compare.
   const today = receipts.length > 0 ? todayIso() : "";
-  // Scope: sections to show (OR). Narrowing: Starred / expiring (AND).
+  // "Price watched": its price is followed, because it is starred or was set
+  // to "Watch price" by hand (the same lines the price drop check follows).
+  const priceWatched = (i: ReturnType<typeof allItems>[number]) =>
+    isStarred(i) || priceWatch.includes(itemKey(i.receiptId!, i.index!));
+  // Scope: sections to show (OR). Narrowing: Starred / expiring / watched (AND).
   const narrowOk = (i: ReturnType<typeof allItems>[number]) =>
     (!fl.starred || isStarred(i)) &&
-    (!fl.expiring || warrantyStage(i.date, i.guaranteeEnds, today) === "soon");
+    (!fl.expiring || warrantyStage(i.date, i.guaranteeEnds, today) === "soon") &&
+    (!fl.watched || priceWatched(i));
   // Only "Receipts" selected: the items stay hidden, just the receipts show.
   const showItems = scopeOn || !fl.receipts;
   const items = showItems
@@ -115,8 +122,8 @@ export default function LibrarySearch() {
   // Receipts show when selected, or when nothing but Starred narrows the view.
   // A receipt needs an item that matches the search (store or product). Starred
   // means the receipt itself is starred, not that it holds starred items;
-  // "expiring soon" keeps meaning an item on it runs out soon.
-  const showReceipts = fl.receipts || (!scopeOn && !fl.expiring);
+  // "expiring soon" and "price watched" keep meaning an item on it does so.
+  const showReceipts = fl.receipts || (!scopeOn && !fl.expiring && !fl.watched);
   const foundReceipts = showReceipts
     ? receipts
         .filter(
@@ -125,7 +132,8 @@ export default function LibrarySearch() {
             allItems([r]).some(
               (i) =>
                 matchesQuery(i, q) &&
-                (!fl.expiring || warrantyStage(i.date, i.guaranteeEnds, today) === "soon"),
+                (!fl.expiring || warrantyStage(i.date, i.guaranteeEnds, today) === "soon") &&
+                (!fl.watched || priceWatched(i)),
             ),
         )
         .sort(receiptOrder(sort, lang, rates))
@@ -143,7 +151,7 @@ export default function LibrarySearch() {
       ? t.library.summary(scopeNames.join(` ${t.library.or} `), narrowNames.join(` ${t.library.and} `))
       : "";
   // Selected menu entries show as removable chips beside the menu button.
-  const menuChips = tokens.filter((x) => x === "expiring" || x.startsWith(CAT));
+  const menuChips = tokens.filter((x) => x === "expiring" || x === "watched" || x.startsWith(CAT));
 
   const chip = (on: boolean) =>
     `rounded-full px-3 py-1 text-sm ${
@@ -226,7 +234,9 @@ export default function LibrarySearch() {
               ? t.library.noStarred
               : tokens.join() === "expiring" && q === ""
                 ? t.library.noExpiring
-                : t.library.noMatch}
+                : tokens.join() === "watched" && q === ""
+                  ? t.library.noWatched
+                  : t.library.noMatch}
         </section>
       ) : (
         <div id="library-results" className="flex flex-col gap-6">

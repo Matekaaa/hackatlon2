@@ -102,6 +102,7 @@ export default function FilterMenu({
           className="absolute top-full right-0 left-0 z-20 mt-2 max-h-[min(30rem,70vh)] overflow-y-auto rounded-xl border border-stone-200 bg-white py-1 shadow-lg sm:right-auto sm:w-72 dark:border-stone-700 dark:bg-stone-900"
         >
           {row("expiring", `⚠️ ${t.library.expiring}`)}
+          {row("watched", `👁 ${t.library.watched}`)}
           {groups.map((g) => [
             line(`line-${g.id}`),
             ...categoriesIn(g.id).map((c) =>
@@ -117,6 +118,7 @@ export default function FilterMenu({
 // The label a selected "More filters" entry shows on its removable chip.
 export function filterLabel(token: string, t: ReturnType<typeof useT>["t"], lang: "en" | "hu") {
   if (token === "expiring") return `⚠️ ${t.library.expiring}`;
+  if (token === "watched") return `👁 ${t.library.watched}`;
   if (token.startsWith(CAT)) {
     const c = getCategory(token.slice(CAT.length));
     return c ? `${c.emoji} ${categoryText(c, lang).name}` : token;
