@@ -57,6 +57,7 @@ type Row = {
   name: string;
   name_norm: string;
   category_id: string | null;
+  category_name: string | null;
   chain: string;
   unit: string | null;
   pack_size: number | null;
@@ -142,7 +143,7 @@ export function findCandidates(
   const query = terms.map((t) => `"${t.replace(/"/g, "")}"`).join(" OR ");
   const rows = d
     .prepare(
-      `SELECT p.ean, p.name, p.name_norm, p.category_id, p.chain, p.unit, p.pack_size,
+      `SELECT p.ean, p.name, p.name_norm, p.category_id, p.category_name, p.chain, p.unit, p.pack_size,
               p.pack_unit, p.min_price, p.min_unit_price
        FROM products_fts f JOIN products p ON p.rowid = f.rowid
        WHERE products_fts MATCH ? ORDER BY bm25(products_fts) LIMIT 600`,
@@ -162,7 +163,7 @@ export function findCandidates(
   const shortlist = [...best].sort((a, b) => b[1] - a[1]).slice(0, limit * 5);
 
   const byEan = d.prepare(
-    `SELECT ean, name, name_norm, category_id, chain, unit, pack_size, pack_unit,
+    `SELECT ean, name, name_norm, category_id, category_name, chain, unit, pack_size, pack_unit,
             min_price, min_unit_price FROM products WHERE ean = ?`,
   );
   const out: Scored[] = [];
@@ -193,6 +194,7 @@ export function findCandidates(
       minUnitPrice: r.min_unit_price,
       unit: r.unit,
       categoryId: r.category_id,
+      categoryName: r.category_name,
       chains: [...new Set(rs.map((x) => x.chain))],
       score: Math.max(0, score), // can pass 1 with the bonuses; ranks only
       pack: p,

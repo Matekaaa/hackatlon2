@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       { status: 503 },
     );
   }
-  const savings = buildReport(r, prices, { chains, dataDate: info.fileDate });
+  const savings = buildReport(r, prices, { chains, dataDate: info.fileDate, web: r.webPrices });
   console.log(`[savings] best ${savings.best?.chain ?? "none"}, ${Date.now() - t0} ms`);
   return Response.json({ savings, priceCheck: priceCheckOf(savings) });
 }

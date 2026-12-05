@@ -8,11 +8,14 @@
 
 import { chainName } from "../chains.ts";
 import { MATCH_THRESHOLD, type LineMatch } from "../match/types.ts";
+import { boughtQty, brandLock, CATEGORY_FLOOR, isBio, pricedByChain } from "./equivalents.ts";
 import type {
   BasketOption,
   PriceCheck,
   PriceRow,
+  PricedItem,
   SavingsReport,
+  WebPrice,
   Yearly,
 } from "./types.ts";
 
@@ -21,11 +24,15 @@ export const THIN_CHAINS = ["Aldi", "Lidl", "Penny"];
 export type Prices = {
   // Every chain's row for one EAN.
   rows(ean: string): PriceRow[];
+  // Every chain's rows of one category (for equivalents).
+  categoryRows(categoryId: string): PriceRow[];
   isTracked(chain: string): boolean;
 };
 
 type Line = {
   rawName: string;
+  productNameHu?: string;
+  productName?: string;
   quantity: number;
   lineTotal: number;
   match?: LineMatch | null;
@@ -68,7 +75,7 @@ export function netPaid(lines: Line[]): { paid: number[]; receiptDiscount: numbe
 export function buildReport(
   receipt: ReceiptIn,
   prices: Prices,
-  opts: { chains?: string[] | null; dataDate?: string | null } = {},
+  opts: { chains?: string[] | null; dataDate?: string | null; web?: WebPrice[]; equivalents?: boolean } = {},
 ): SavingsReport {
   const filter = opts.chains?.length ? new Set(opts.chains.map((c) => c.toLowerCase())) : null;
   const dataDate = opts.dataDate ?? receipt.match?.dataDate ?? null;
@@ -90,37 +97,72 @@ export function buildReport(
   if (receipt.currency !== "HUF") return { ...base, state: "foreignCurrency" };
 
   // Per competitor chain: what this receipt's priceable lines cost there.
-  const perChain = new Map<string, { paid: number; cost: number; lines: number }>();
+  type Tot = { paid: number; cost: number; lines: number; same: number; eq: number; web: number; items: PricedItem[] };
+  const perChain = new Map<string, Tot>();
+  const allow = (chain: string) =>
+    chain.toLowerCase() !== own.toLowerCase() && (!filter || filter.has(chain.toLowerCase()));
+  const webBy = new Map<number, WebPrice[]>();
+  for (const w of opts.web ?? []) webBy.set(w.index, [...(webBy.get(w.index) ?? []), w]);
+  const catCache = new Map<string, PriceRow[]>();
   let grocery = 0;
   let unsure = 0;
-  let priceable = 0;
+  let identified = 0; // lines with a known price somewhere, own chain included
   receipt.lines.forEach((l, index) => {
     const m = l.match;
     if (!m) return; // not a grocery or drugstore line
     grocery++;
     base.lines.push({ index, rawName: l.rawName });
-    if (!trusted(m)) {
-      if (m.ean) unsure++;
-      return;
-    }
+    const sure = trusted(m);
+    const catOk = !!m.categoryId && (m.categoryConfidence ?? 0) >= CATEGORY_FLOOR;
     const quantity = l.quantity > 0 ? l.quantity : 1;
     const byUnit = isWeighed(l);
-    const rows = prices.rows(m.ean!).filter((r) => priceOf(r, byUnit) != null);
-    if (rows.length === 0) return;
-    priceable++;
-    // Cheapest price per chain for this product.
-    const cheapest = new Map<string, number>();
-    for (const r of rows) {
-      const p = priceOf(r, byUnit)!;
-      if (p < (cheapest.get(r.chain) ?? Infinity)) cheapest.set(r.chain, p);
+    // What each chain would charge for this line, cheapest first pick.
+    const priced = new Map<string, { kind: PricedItem["kind"]; cost: number; name: string; url?: string; fetchedAt?: string }>();
+    if (sure || catOk) {
+      const sameRows = sure ? prices.rows(m.ean!) : [];
+      const catId = (catOk ? m.categoryId : null) ?? sameRows[0]?.categoryId ?? null;
+      let catRows: PriceRow[] = [];
+      if (catId && (catOk || sure) && opts.equivalents !== false) {
+        catRows = catCache.get(catId) ?? prices.categoryRows(catId);
+        catCache.set(catId, catRows);
+      }
+      const nameForBrand = sure ? (m.name ?? l.rawName) : (l.productNameHu || l.productName || l.rawName);
+      const lock = brandLock(nameForBrand, m.categoryName ?? sameRows[0]?.categoryName ?? catRows[0]?.categoryName);
+      if (sameRows.length > 0 || catRows.length > 0) identified++;
+      const qty = boughtQty([l.rawName, l.productNameHu, m.packSize], quantity, byUnit, sameRows[0]?.unit ?? catRows[0]?.unit);
+      for (const [chain, p] of pricedByChain({
+        sameRows, catRows, qty, quantity, weighed: byUnit,
+        locked: lock.locked, brand: lock.brand, bio: isBio(nameForBrand), allow, paid: paid[index],
+      })) priced.set(chain, { kind: p.kind, cost: p.cost, name: p.name });
+    } else if (m.ean) {
+      unsure++;
     }
-    for (const [chain, price] of cheapest) {
-      if (chain.toLowerCase() === own.toLowerCase()) continue;
-      if (filter && !filter.has(chain.toLowerCase())) continue;
-      const t = perChain.get(chain) ?? { paid: 0, cost: 0, lines: 0 };
+    // Web prices only stand in where Árfigyelő has nothing for the line.
+    if (!sure && !catOk) {
+      const qty = boughtQty([l.rawName, l.productNameHu], quantity, byUnit, null);
+      const best = new Map<string, number>();
+      for (const w of webBy.get(index) ?? []) {
+        if (!allow(w.chain)) continue;
+        let cost: number | null = null;
+        if (qty && w.unit === qty.unit && w.packQty) cost = (w.price / w.packQty) * qty.amount;
+        else if (qty && w.unit === qty.unit && w.unitPrice) cost = w.unitPrice * qty.amount;
+        else if (!qty && !byUnit) cost = w.price * quantity;
+        if (cost == null || !(cost > 0) || cost >= (best.get(w.chain) ?? Infinity)) continue;
+        best.set(w.chain, cost);
+        priced.set(w.chain, { kind: "web", cost, name: w.name, url: w.url, fetchedAt: w.fetchedAt });
+      }
+    }
+    if (!sure && !catOk && priced.size > 0) identified++;
+    if (priced.size === 0) return;
+    for (const [chain, p] of priced) {
+      const t = perChain.get(chain) ?? { paid: 0, cost: 0, lines: 0, same: 0, eq: 0, web: 0, items: [] };
       t.paid += paid[index];
-      t.cost += price * quantity;
+      t.cost += p.cost;
       t.lines++;
+      if (p.kind === "same") t.same++;
+      else if (p.kind === "equivalent") t.eq++;
+      else t.web++;
+      t.items.push({ index, rawName: l.rawName, paid: round(paid[index]), cost: round(p.cost), kind: p.kind, name: p.name, url: p.url, fetchedAt: p.fetchedAt });
       perChain.set(chain, t);
     }
   });
@@ -130,10 +172,15 @@ export function buildReport(
     const saving = round(t.paid - t.cost);
     // Biggest saving wins; more lines covered breaks a tie.
     if (!best || saving > best.saving || (saving === best.saving && t.lines > best.lines)) {
-      best = { chain, paid: round(t.paid), cost: round(t.cost), saving, percent: t.paid > 0 ? saving / t.paid : 0, lines: t.lines, of: priceable };
+      best = {
+        chain, paid: round(t.paid), cost: round(t.cost), saving,
+        percent: t.paid > 0 ? saving / t.paid : 0, lines: t.lines, of: identified,
+        sameLines: t.same, equivalentLines: t.eq, webLines: t.web, items: t.items,
+      };
     }
   }
   base.best = best;
+  base.webCount = opts.web?.length ?? 0;
   base.state =
     grocery === 0
       ? "noMatches"
@@ -141,16 +188,11 @@ export function buildReport(
         ? best.saving > 0
           ? "ok"
           : "allCheapest"
-        : unsure > 0 && priceable === 0
+        : unsure > 0 && identified === 0
           ? "unsureOnly"
           : "nothing";
   return base;
 }
-
-const priceOf = (r: PriceRow, byUnit: boolean) => {
-  const p = byUnit ? r.minUnitPrice : r.minPrice;
-  return p != null && p > 0 ? p : null;
-};
 
 // The PriceCheck stored on the receipt: only when a competitor could price
 // part of the basket, so a receipt with nothing checkable is never counted as

@@ -10,9 +10,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { GoogleGenAI } from "@google/genai";
-import { matchable, matchLines } from "../src/lib/match/match.ts";
+import { matchLines } from "../src/lib/match/match.ts";
 import { dataInfo } from "../src/lib/match/products.ts";
-import type { LineMatch } from "../src/lib/match/types.ts";
 import { tablePrices } from "../src/lib/savings/prices.ts";
 import { buildReport } from "../src/lib/savings/report.ts";
 import type { SavingsReport } from "../src/lib/savings/types.ts";
@@ -48,10 +47,6 @@ const ai = process.env.GEMINI_API_KEY
   ? { client: new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }), model: process.env.GEMINI_MODEL || "gemini-3.5-flash" }
   : null;
 
-const noMatch = (ean: string | null): LineMatch => ({
-  ean, confidence: ean ? 1 : 0, method: "fuzzy", storeTracked: true, candidates: [],
-});
-
 async function main() {
   const info = dataInfo();
   const prices = tablePrices();
@@ -60,37 +55,32 @@ async function main() {
     `Árfigyelő data ${info.fileDate}, ${info.rows} rows${usedFixtureTable ? " (small test slice, tests/fixtures/arfigyelo-e2e.xlsx)" : ""}. Live matcher rerank: ${ai ? "AI" : "fuzzy (no GEMINI_API_KEY)"}\n`,
   );
   const fmt = (x: SavingsReport) =>
-    x.best ? `${x.best.chain} saves ${x.best.saving} Ft (${x.best.lines} of ${x.best.of} priced lines listed there)` : x.state;
+    x.best ? `${x.best.chain} saves ${x.best.saving} Ft, ${x.best.lines} of ${x.best.of} identified lines priced there (${x.best.sameLines} same, ${x.best.equivalentLines} equivalent)` : x.state;
+  const cached = process.argv.includes("--substitutions");
   for (const [name, receipts] of Object.entries(sets)) {
-    let withBest = 0;
-    let withSaving = 0;
+    const tot = { grocery: 0, exact: 0, equiv: 0, withBestExact: 0, withBestEquiv: 0 };
+    const subs: string[] = [];
     for (const r of receipts) {
       const base = { store: r.store, date: r.date ?? "2026-12-01", currency: r.currency ?? "HUF" };
-      const perfect = buildReport(
-        {
-          ...base,
-          lines: r.lines.map((l) => {
-            const want = Array.isArray(l.expectedEan) ? l.expectedEan[0] : l.expectedEan;
-            const match = want && want !== "TODO" && want !== "NONE" ? noMatch(want) : want === "NONE" && matchable(l) ? noMatch(null) : null;
-            return { ...l, match };
-          }),
-        },
-        prices,
-        { dataDate: info.fileDate },
-      );
       const live = await matchLines(r, ai);
-      const liveReport = buildReport(
-        { ...base, lines: r.lines.map((l, i) => ({ ...l, match: live?.matches[i] ?? null })) },
-        prices,
-        { dataDate: info.fileDate },
-      );
-      if (liveReport.best) withBest++;
-      if ((liveReport.best?.saving ?? 0) > 0) withSaving++;
-      console.log(`  ${r.id}\n    perfect matching: ${fmt(perfect)}\n    live matcher:     ${fmt(liveReport)}`);
+      const lines = r.lines.map((l, i) => ({ ...l, match: live?.matches[i] ?? null }));
+      const exact = buildReport({ ...base, lines }, prices, { dataDate: info.fileDate, equivalents: false });
+      const equiv = buildReport({ ...base, lines }, prices, { dataDate: info.fileDate });
+      tot.grocery += equiv.lines.length;
+      tot.exact += exact.best?.lines ?? 0;
+      tot.equiv += equiv.best?.lines ?? 0;
+      if (exact.best) tot.withBestExact++;
+      if (equiv.best) tot.withBestEquiv++;
+      console.log(`  ${r.id}\n    exact EAN only: ${fmt(exact)}\n    equivalents:    ${fmt(equiv)}`);
+      for (const it of equiv.best?.items ?? []) {
+        if (it.kind === "equivalent") subs.push(`    ${r.id}: "${it.rawName}" -> ${it.name} (${equiv.best!.chain}), paid ${it.paid}, there ${it.cost}`);
+      }
     }
+    const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "n/a");
     console.log(
-      `${name}: ${receipts.length} receipts. Live matcher: a competitor could price part of the basket on ${withBest}, and was cheaper on ${withSaving}.\n`,
+      `${name}: ${receipts.length} receipts, ${tot.grocery} grocery lines. Lines priced at the picked retailer: exact EAN only ${tot.exact} (${pct(tot.exact, tot.grocery)}), with equivalents ${tot.equiv} (${pct(tot.equiv, tot.grocery)}). Receipts with a comparison: ${tot.withBestExact} -> ${tot.withBestEquiv}.\n`,
     );
+    if (cached && subs.length) console.log("  Substitutions made:\n" + subs.join("\n") + "\n");
   }
 }
 

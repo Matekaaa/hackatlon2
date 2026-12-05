@@ -56,6 +56,36 @@ export default function SavingsReport({
           <p data-testid="savings-basis" className="mt-1 text-xs text-stone-600 dark:text-stone-400">
             {t.savings.basis(Math.round(best.percent * 100), fmt(best.paid), fmt(best.cost), best.lines, best.of)}
           </p>
+          <details data-testid="savings-how" className="mt-2 text-xs">
+            <summary className="cursor-pointer font-medium">{t.savings.howTitle}</summary>
+            <ul className="mt-1 divide-y divide-emerald-100 dark:divide-emerald-900">
+              {best.items.map((it) => (
+                <li key={it.index} className="py-1.5">
+                  <span className="block font-mono text-stone-500">{it.rawName}</span>
+                  <span className="block">
+                    {it.kind === "same"
+                      ? t.savings.howSame(it.name)
+                      : it.kind === "equivalent"
+                        ? t.savings.howEquivalent(it.name)
+                        : t.savings.howWeb(it.name)}
+                    {it.kind === "web" && it.url && (
+                      <>
+                        {" · "}
+                        <a href={it.url} target="_blank" rel="noreferrer" className="underline">
+                          {new URL(it.url).hostname.replace(/^www\./, "")}
+                        </a>
+                        {it.fetchedAt && ` · ${t.savings.webDate(it.fetchedAt.slice(0, 10))}`}
+                      </>
+                    )}
+                  </span>
+                  <span className="block text-stone-600 dark:text-stone-400">
+                    {t.savings.howCost(fmt(it.paid), fmt(it.cost))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {best.webLines > 0 && <p className="mt-1 text-stone-600 dark:text-stone-400">{t.savings.webNote}</p>}
+          </details>
           {year && (
             <p data-testid="savings-yearly" className="mt-2 font-medium">
               {year.basis === "own"

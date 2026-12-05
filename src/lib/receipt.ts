@@ -9,7 +9,7 @@ import {
   type GuaranteeType,
 } from "./warranty";
 import type { LineMatch, MatchInfo } from "./match/types";
-import type { PriceCheck, SavingsReport } from "./savings/types";
+import type { PriceCheck, SavingsReport, WebPrice } from "./savings/types";
 
 // What Gemini returns.
 export type RawLine = {
@@ -53,6 +53,8 @@ export type ParsedReceipt = Omit<RawReceipt, "lines"> & {
   priceCheck?: PriceCheck | null;
   // The full savings report (per-line reasons); missing on older receipts.
   savings?: SavingsReport | null;
+  // Web prices for lines with no Árfigyelő match (F5b); undefined: not looked up yet.
+  webPrices?: WebPrice[];
   // Set once the lines were matched to Árfigyelő products (PRD F3).
   match?: MatchInfo | null;
 };

@@ -10,6 +10,9 @@ import { expect, test, type Page } from "@playwright/test";
 //   matched lines are listed at Tesco only, and TS TEJ is an unsure match.
 //   So the best alternative is Spar: 649 - 449 = 200 Ft, on 1 of 3 priced lines.
 //   Yearly, one receipt: 200 x 52 = 10,400 Ft.
+// Since F5b the sample's other lines are priced as equivalent products too (same
+// category, unit price times quantity): Spar, 4 of 4 lines, 2,536 Ft instead of
+// 3,804 Ft... see the "How this was priced" list; saving 1,268 Ft, yearly 65,900 Ft.
 
 function watch(page: Page) {
   const errors: string[] = [];
@@ -28,12 +31,15 @@ test("the sample receipt names one best retailer for the whole basket", async ({
   const errors = watch(page);
   await page.goto("/scan?sample=1");
   await expect(page.getByTestId("savings-big")).toContainText("Spar");
-  await expect(page.getByTestId("savings-big")).toContainText(/200/);
-  await expect(page.getByTestId("savings-basis")).toContainText("1 of your 3 priced products");
-  await expect(page.getByTestId("savings-yearly")).toContainText(/10[\s\u00a0\u202f]?400/);
+  await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
+  await expect(page.getByTestId("savings-basis")).toContainText("4 of your 4 priced products");
+  await expect(page.getByTestId("savings-yearly")).toContainText(/65[\s\u00a0\u202f]?900/);
   await expect(page.getByTestId("savings-yearly")).toContainText("once a week");
   await expect(page.getByTestId("savings")).toContainText("Árfigyelő, GVH, data from 2026-12-01");
   // One answer for the basket: no per-item reasons, no swap toggle, no coverage text.
+  await page.getByTestId("savings-how").locator("summary").click();
+  await expect(page.getByTestId("savings-how")).toContainText("Equivalent product: Riska UHT tej 2,8% 1 l");
+  await expect(page.getByTestId("savings-how")).not.toContainText("Web price");
   await expect(page.getByTestId("savings-line")).toHaveCount(0);
   await expect(page.getByTestId("savings-swaps")).toHaveCount(0);
   await expect(page.getByTestId("savings-coverage")).toHaveCount(0);
@@ -43,22 +49,22 @@ test("the sample receipt names one best retailer for the whole basket", async ({
 test("an added receipt fills the ledger and keeps its report after a reload", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/scan?sample=1");
-  await expect(page.getByTestId("savings-big")).toContainText(/200/);
+  await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByText("Receipt added")).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0]);
-  expect(saved.priceCheck.overpaid).toBe(200);
+  expect(saved.priceCheck.overpaid).toBe(1268);
   expect(saved.priceCheck.chain).toBe("Spar");
   expect(saved.savings.state).toBe("ok");
 
   await page.goto("/receipts");
   const overpaid = page.locator("p", { hasText: /^Overpaid$/ }).locator("xpath=..");
-  await expect(overpaid).toContainText(/200/);
+  await expect(overpaid).toContainText(/1[\s\u00a0\u202f]?268/);
   await expect(page.getByText("Per year")).toBeVisible();
 
   await page.goto(`/receipts/${encodeURIComponent(saved.id)}`);
   await page.reload();
-  await expect(page.getByTestId("savings-big")).toContainText(/200/);
+  await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
   expect(errors).toEqual([]);
 });
 
@@ -121,5 +127,37 @@ test("the panel is in Hungarian when the language is Hungarian", async ({ page }
   await page.goto("/scan?sample=1");
   await expect(page.getByTestId("savings")).toContainText("Megtakarítás-ellenőrzés");
   await expect(page.getByTestId("savings-big")).toContainText("ennyit spórolt volna");
-  await expect(page.getByTestId("savings-big")).toContainText(/200/);
+  await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
+});
+
+test("a line with no Árfigyelő match can be priced from a web price, labelled as such", async ({ page, request }) => {
+  expect(await (await request.post("/api/web-prices", { data: { lines: [] } })).json()).toEqual({ enabled: false, prices: [] });
+  const receipt = {
+    store: "CBA Kisbolt", date: "2026-12-04", currency: "HUF", total: 1000, linesSum: 1000,
+    sumMatches: true, source: "mock",
+    lines: [{ rawName: "XQZW VBNM", productName: "Kecsketej 1l", quantity: 1, unitPrice: 1000, lineTotal: 1000, category: "groceries", guaranteeEnds: null }],
+  };
+  const matched = await (await request.post("/api/match", { data: receipt })).json();
+  const withWeb = {
+    ...matched,
+    webPrices: [{
+      index: 0, rawName: "XQZW VBNM", chain: "Kifli.hu", name: "Kecsketej 1 l", price: 700, unit: "l", packQty: 1,
+      unitPrice: 700, url: "https://www.kifli.hu/termek/kecsketej", fetchedAt: new Date().toISOString(),
+    }],
+  };
+  const res = await (await request.post("/api/savings", { data: withWeb })).json();
+  expect(res.savings.state).toBe("ok");
+  const id = "CBA Kisbolt|2026-12-04|1000";
+  await page.goto("/");
+  await page.evaluate(
+    ([r, rid]) =>
+      localStorage.setItem("receipts", JSON.stringify([{ ...(r as object), id: rid, savedAt: "2026-12-04T10:00:00Z" }])),
+    [{ ...withWeb, ...res }, id],
+  );
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  await expect(page.getByTestId("savings-big")).toContainText("Kifli.hu");
+  await expect(page.getByTestId("savings-big")).toContainText("300");
+  await page.getByTestId("savings-how").locator("summary").click();
+  await expect(page.getByTestId("savings-how")).toContainText("Web price, not Árfigyelő");
+  await expect(page.getByTestId("savings-how")).toContainText("kifli.hu");
 });

@@ -7,7 +7,8 @@ import { categories } from "../categories.ts";
 import { dataInfo, findCandidates, isTrackedChain } from "./products.ts";
 import { formatPack, parsePack } from "./normalize.ts";
 import { fuzzyPick, rerank, type RerankLine, type RerankResult } from "./rerank.ts";
-import type { LineMatch, MatchInfo } from "./types.ts";
+import { categoryOf } from "../savings/equivalents.ts";
+import { MATCH_THRESHOLD, type LineMatch, type MatchInfo } from "./types.ts";
 
 type Line = {
   rawName: string;
@@ -86,7 +87,14 @@ export async function matchLines(
     const chosen = p?.ean ? l.candidates.find((c) => c.ean === p.ean) : undefined;
     const rest = l.candidates.filter((c) => c !== chosen);
     const top3 = (chosen ? [chosen, ...rest] : rest).slice(0, 3).map(strip);
+    // Category level (F5b): the trusted product's category, else the one the
+    // search candidates agree on.
+    const sure = chosen && (p?.confidence ?? 0) >= MATCH_THRESHOLD ? chosen : undefined;
+    const cat = categoryOf(sure, l.candidates);
     matches[l.line] = {
+      categoryId: cat?.id ?? null,
+      categoryName: cat?.name ?? null,
+      categoryConfidence: cat?.confidence ?? 0,
       ean: chosen?.ean ?? null,
       name: chosen?.name,
       chain: chosen?.chain,

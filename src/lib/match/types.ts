@@ -10,6 +10,7 @@ export type MatchCandidate = {
   minUnitPrice: number | null;
   unit: string | null; // what the unit price is per, as Árfigyelő gives it
   categoryId: string | null;
+  categoryName?: string | null;
   chains: string[]; // every chain that lists this EAN
 };
 
@@ -20,6 +21,11 @@ export type LineMatch = {
   packSize?: string;
   confidence: number; // 0..1
   reason?: string;
+  // Category-level match (F5b): what kind of product this is, even when no
+  // single EAN is trusted. Lets the savings report price an equivalent product.
+  categoryId?: string | null;
+  categoryName?: string | null;
+  categoryConfidence?: number; // 0..1; 0.7 or more is used for equivalents
   confirmed?: boolean; // the user confirmed this match (F4); counts as trusted
   method: "ai" | "fuzzy"; // "fuzzy": no AI available, best search hit only
   storeTracked: boolean; // the receipt's store is an Árfigyelő chain
