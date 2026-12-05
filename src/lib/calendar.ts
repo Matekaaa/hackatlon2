@@ -68,7 +68,7 @@ export function buildIcs(items: CalendarItem[], now: Date = new Date()) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Receipt Saver//Guarantees//EN",
+    "PRODID:-//AfterBuy//Guarantees//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
   ];

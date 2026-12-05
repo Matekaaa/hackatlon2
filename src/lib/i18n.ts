@@ -91,6 +91,15 @@ const en = {
     reject: "✕ Reject",
     accepted: "Receipt added.",
     rejected: "Receipt rejected. Nothing was saved.",
+    // Idea #14: the same receipt (store, date, total) was added before.
+    dupSaved: (when: string) => `You already uploaded this receipt on ${when}.`,
+    dupBatch: "This receipt is in this upload twice.",
+    dupText: "Replace the saved copy with this one (your category fixes are kept), or skip it.",
+    dupBatchText: "Add only one of them, or skip this one.",
+    dupReplace: "↻ Replace",
+    dupSkip: "Skip",
+    skipped: "Duplicate skipped. Nothing was saved.",
+    replaced: "Receipt replaced. The old copy is gone.",
     acceptedNoDb: "Receipt added in this browser. The server copy could not be saved.",
     scanAnother: "Scan another receipt",
     openReceipt: "Open receipt →",
@@ -135,6 +144,7 @@ const en = {
     no_key:
       "GEMINI_API_KEY is not set. Add it to .env.local, or try the sample receipt.",
     read_failed: "Could not read the receipt.",
+    quota: "The daily AI quota is used up, so this receipt cannot be read today. Try again tomorrow, or use the sample receipt.",
     generic: "Something went wrong.",
   },
   library: {
@@ -647,6 +657,14 @@ const hu: Dict = {
     reject: "✕ Elutasítás",
     accepted: "Blokk hozzáadva.",
     rejected: "Blokk elutasítva. Semmi sem lett elmentve.",
+    dupSaved: (when) => `Ezt a blokkot már feltöltötted ${when}.`,
+    dupBatch: "Ez a blokk kétszer szerepel ebben a feltöltésben.",
+    dupText: "Lecserélheted a mentett példányt erre (a kategóriajavításaid megmaradnak), vagy kihagyhatod.",
+    dupBatchText: "Csak az egyiket add hozzá, ezt pedig hagyd ki.",
+    dupReplace: "↻ Lecserélés",
+    dupSkip: "Kihagyás",
+    skipped: "Duplikált blokk kihagyva. Semmi sem lett elmentve.",
+    replaced: "Blokk lecserélve. A régi példány törölve.",
     acceptedNoDb: "A blokk ebben a böngészőben el lett mentve. A szerveren nem sikerült menteni.",
     scanAnother: "Újabb blokk beolvasása",
     openReceipt: "Blokk megnyitása →",
@@ -690,6 +708,7 @@ const hu: Dict = {
     no_key:
       "Nincs beállítva GEMINI_API_KEY. Add hozzá a .env.local fájlhoz, vagy próbáld ki a mintablokkot.",
     read_failed: "Nem sikerült beolvasni a blokkot.",
+    quota: "A napi AI-keret elfogyott, ezt a blokkot ma nem lehet beolvasni. Próbáld újra holnap, vagy használd a mintablokkot.",
     generic: "Valami hiba történt.",
   },
   library: {
@@ -1175,3 +1194,4 @@ export function fmtDate(iso: string, lang: Lang) {
     timeZone: "UTC",
   }).format(d);
 }
+
