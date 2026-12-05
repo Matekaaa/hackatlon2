@@ -11,12 +11,13 @@ import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { categoryText, fmtDate, groupText, itemName, type Dict } from "@/lib/i18n";
 import { fmtOn } from "@/lib/format";
-import { categoriesIn, getCategory, groups, type GroupId } from "@/lib/categories";
+import { categoriesIn, getCategory, groupOfKind, groups, type GroupId } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
 import { addReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory, setDraftKind, setDraftMatch } from "@/lib/draft";
 import { matchSig, repeatOfEarlier } from "@/lib/match/pick";
 import { KindControl, useKindWhy, useLineKind } from "./TwinCard";
+import CategorySelect from "./CategorySelect";
 import { guaranteeFor } from "@/lib/warranty";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
@@ -491,42 +492,6 @@ function AddedReceipt({ entry, slot }: { entry: Entry; slot: number }) {
   );
 }
 
-const selectClass =
-  "w-full min-w-0 rounded-md border border-stone-200 bg-transparent px-2 py-1.5 text-sm dark:border-stone-700 dark:bg-stone-900";
-
-function CategorySelect({
-  value,
-  onChange,
-  label,
-  disabled,
-}: {
-  value: string;
-  onChange: (slug: string) => void;
-  label: string;
-  disabled?: boolean;
-}) {
-  const { lang } = useT();
-  return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      aria-label={label}
-      disabled={disabled}
-      className={selectClass}
-    >
-      {groups.map((g) => (
-        <optgroup key={g.id} label={groupText(g, lang).name}>
-          {categoriesIn(g.id).map((o) => (
-            <option key={o.slug} value={o.slug}>
-              {o.emoji} {categoryText(o, lang).name}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
-  );
-}
-
 // The review step: every line can be recategorised or removed, then the
 // whole receipt is added or rejected.
 // A receipt already saved (savedAt: when) or also earlier in this upload (null).
@@ -646,9 +611,11 @@ function ReviewEditor({
                 </span>
                 <CategorySelect
                   value={l.category}
+                  group={groupOfKind(kindOf(l, receipt).kind)}
                   onChange={(slug) => onChange(setDraftCategory(receipt, i, slug))}
                   label={t.item.categoryOf(itemName(l, lang))}
                   disabled={l.extraWarranty?.source === "receipt"}
+                  className="w-full"
                 />
                 {(() => {
                   const k = kindOf(l, receipt);

@@ -111,9 +111,9 @@ export const receiptJsonSchema = {
           category: { type: "string", enum: categorySlugs },
           kind: {
             type: "string",
-            enum: ["consumable", "durable", "collectible"],
+            enum: ["consumable", "durable"],
             description:
-              "By product type, not price. consumable = used up (food, drinks, toiletries, cleaning, medicine, pet food, fuel); durable = kept and used over time (including glasses, thermometers, blood-pressure monitors, leashes, pet beds, art, coins); collectible = a drink that keeps or gains value",
+              "By product type, not price. consumable = used up (food, drinks including wine and spirits, toiletries, cleaning, medicine, pet food, fuel); durable = kept and used over time (including glasses, thermometers, blood-pressure monitors, leashes, pet beds, art, coins)",
           },
           drink: {
             type: "boolean",
@@ -164,10 +164,14 @@ and unabbreviated, keeping brand names as they are (e.g. "TS TEJ 2,8% 1L" ->
 Do not include subtotal, VAT, payment or change lines.
 Set category by product type, not price:
 ${categories.map((c) => `- ${c.slug}: ${c.hint}`).join("\n")}
-Set kind by product type, not price: consumable = used up (food, drinks,
-toiletries, cleaning, medicine, pet food, fuel); durable = kept and used over
-time (including glasses, thermometers, blood-pressure monitors, leashes, pet
-beds, art, coins); collectible = a drink that keeps or gains value.
+Set kind by product type, not price: consumable = used up (food, drinks
+including wine and spirits, toiletries, cleaning, medicine, pet food, fuel);
+durable = kept and used over time (including glasses, thermometers,
+blood-pressure monitors, leashes, pet beds, art, coins). Whether a bottle keeps
+its value is decided later from its vintage, age and price.
+The category must match the kind: consumable lines use ${categories.filter((c) => !c.durable).map((c) => c.slug).join(", ")};
+durable lines use ${categories.filter((c) => c.durable).map((c) => c.slug).join(", ")}.
+A vintage wine or aged spirit goes in collectibles.
 Set drink = true for wine, champagne, spirits and other alcoholic drinks; copy a
 vintage year ("2015") into vintage and an age statement ("18 éves", "12 YO") into
 ageYears ("XO" is not an age). Set used = true only if the receipt says so
@@ -288,7 +292,7 @@ export const sampleReceipt: RawReceipt = {
     { rawName: "TS TEJ 2,8% 1L", productName: "Tesco milk 2.8% 1 l", productNameHu: "Tesco tej 2,8% 1 l", quantity: 1, unitPrice: 389, lineTotal: 389, category: "groceries", kind: "consumable", imItem: 0 },
     { rawName: "BARNA KENYER 500G", productName: "Brown bread 500 g", productNameHu: "Barna kenyér 500 g", quantity: 1, unitPrice: 599, lineTotal: 599, category: "groceries", kind: "consumable", imItem: 0 },
     { rawName: "LENOVO IDEAPAD 5 15", productName: "Lenovo IdeaPad 5 15\" laptop", productNameHu: "Lenovo IdeaPad 5 15\" laptop", quantity: 1, unitPrice: 279990, lineTotal: 279990, category: "tech", kind: "durable", imItem: 16 },
-    { rawName: "TOKAJI ASZU 5P 2015 0,5L", productName: "Tokaji Aszú 5 puttonyos 2015, 0.5 l", productNameHu: "Tokaji Aszú 5 puttonyos 2015, 0,5 l", quantity: 1, unitPrice: 34990, lineTotal: 34990, category: "collectibles", kind: "collectible", drink: true, vintage: 2015, imItem: 0 },
+    { rawName: "TOKAJI ASZU 5P 2015 0,5L", productName: "Tokaji Aszú 5 puttonyos 2015, 0.5 l", productNameHu: "Tokaji Aszú 5 puttonyos 2015, 0,5 l", quantity: 1, unitPrice: 34990, lineTotal: 34990, category: "collectibles", kind: "consumable", drink: true, vintage: 2015, imItem: 0 },
     { rawName: "JBL TUNE FEJHALLGATO", productName: "JBL Tune headphones", productNameHu: "JBL Tune fejhallgató", quantity: 1, unitPrice: 24990, lineTotal: 24990, category: "tech", kind: "durable", imItem: 15 },
     { rawName: "SAMSUNG 65 QLED TV", productName: "Samsung 65\" QLED TV", productNameHu: "Samsung 65\" QLED tévé", quantity: 1, unitPrice: 329990, lineTotal: 329990, category: "tech", kind: "durable", imItem: 15 },
     { rawName: "GARANCIA +3 EV", productName: "Extended warranty +3 years", productNameHu: "Kiterjesztett garancia +3 év", quantity: 1, unitPrice: 39990, lineTotal: 39990, category: "other", warrantyYears: 3, kind: "consumable", imItem: 0 },

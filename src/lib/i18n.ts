@@ -228,7 +228,7 @@ const en = {
   twin: {
     title: "Digital twin",
     kindLabel: (name: string) => `Kind of ${name}`,
-    kind: { consumable: "Used up", durable: "Keep (twin)", collectible: "Collectible" },
+    kind: { consumable: "🛒 Consumable (used up)", durable: "💎 Valuable (digital twin)", collectible: "💎 Valuable (collectible)" },
     whyUser: "Set by you",
     whyVintage: (y: number) => `Collectible: vintage ${y}`,
     whyAge: (n: number) => `Collectible: aged ${n} years`,
@@ -915,7 +915,7 @@ const hu: Dict = {
   twin: {
     title: "Digitális iker",
     kindLabel: (name: string) => `${name}: típus`,
-    kind: { consumable: "Elhasználódik", durable: "Megtartom (iker)", collectible: "Gyűjtemény" },
+    kind: { consumable: "🛒 Fogyóeszköz (elhasználódik)", durable: "💎 Értéktárgy (digitális iker)", collectible: "💎 Értéktárgy (gyűjtemény)" },
     whyUser: "Te állítottad be",
     whyVintage: (y: number) => `Gyűjtemény: ${y}-es évjárat`,
     whyAge: (n: number) => `Gyűjtemény: ${n} éves érlelés`,
@@ -1390,14 +1390,15 @@ export const dict: Record<Lang, Dict> = { en, hu };
 const huCategories: Record<string, { name: string; tagline: string; examples: string[] }> = {
   groceries: { name: "Élelmiszer", tagline: "Ételek és mindennapi italok.", examples: ["Tej", "Kenyér", "Gyümölcs", "Sajt"] },
   drugstore: { name: "Drogéria és egészség", tagline: "Tisztálkodószerek, tisztítószerek, gyógyszerek és vitaminok.", examples: ["Sampon", "Mosószer", "Vitaminok", "Fájdalomcsillapító"] },
-  pets: { name: "Háziállat", tagline: "Állateledel és kiegészítők.", examples: ["Kutyatáp", "Macskaalom", "Póráz", "Kutyafekhely"] },
-  other: { name: "Egyéb", tagline: "Minden más.", examples: ["Ajándékkártya", "Betétdíj", "Üzemanyag"] },
+  pets: { name: "Háziállat", tagline: "Állateledel és alom.", examples: ["Kutyatáp", "Macskaalom", "Jutalomfalat", "Madáreleség"] },
+  other: { name: "Egyéb", tagline: "Minden más, ami elhasználódik.", examples: ["Ajándékkártya", "Betétdíj", "Üzemanyag"] },
   tech: { name: "Elektronika és háztartási gépek", tagline: "Telefonok, laptopok, tévék és háztartási gépek.", examples: ["Telefon", "Laptop", "Tévé", "Mosógép"] },
   home: { name: "Otthon, barkács és autó", tagline: "Bútorok, szerszámok, kert és autós alkatrészek.", examples: ["Kanapé", "Lámpa", "Fúrógép", "Gumiabroncs"] },
   sports: { name: "Sport és szabadidő", tagline: "Kerékpárok, edzőeszközök és kemping.", examples: ["E-bike", "Futóóra", "Sátor", "Súlyzók"] },
   fashion: { name: "Divat", tagline: "Cipők, ruhák, táskák és kiegészítők.", examples: ["Sportcipő", "Kabát", "Táska", "Óra"] },
   entertainment: { name: "Játék, könyv és média", tagline: "Játékok, babafelszerelés, konzolok, könyvek és zene.", examples: ["LEGO", "Konzol", "Könyvek", "Babakocsi"] },
   collectibles: { name: "Gyűjtemény", tagline: "Évjáratos bor, érlelt whisky és más értéktárgyak.", examples: ["Évjáratos bor", "18 éves whisky", "Konyak", "Műalkotás"] },
+  "valuables-other": { name: "Egyéb értéktárgyak", tagline: "Szemüveg, állatfelszerelés és minden más, amit megtartasz.", examples: ["Szemüveg", "Lázmérő", "Kutyaágy", "Póráz"] },
 };
 
 const huGroups: Record<GroupId, { name: string; tagline: string }> = {
