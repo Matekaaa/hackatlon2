@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Price drop watcher. Demo: the MediaMarkt and dm samples have built-in "now"
+// Price drop watcher. Demo: the Belvárosi Áruház sample has built-in "now"
 // prices (src/lib/priceDrops/drops.ts). Real path: the fixture Árfigyelő table
 // lists EAN 5998200462344 (Mizo tejföl) at Spar from 449 Ft.
 test.beforeEach(async ({ page, request }) => {
@@ -16,10 +16,8 @@ test("sample receipts show a price drop card with what to do", async ({ page }) 
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   const pick = page.getByRole("region", { name: "Choose sample receipts" });
-  await pick.getByRole("button", { name: /MediaMarkt/ }).click();
-  await pick.getByRole("button", { name: /dm Westend/ }).click();
-  await page.getByRole("button", { name: "Add 2 to check" }).click();
-  await page.getByRole("button", { name: /Add receipt/ }).first().click();
+  await pick.getByRole("button", { name: /Belvárosi/ }).click();
+  await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).first().click();
 
   await page.goto("/");
@@ -28,7 +26,7 @@ test("sample receipts show a price drop card with what to do", async ({ page }) 
   const coffee = page.getByTestId("price-drop").filter({ hasText: "Philips EP2231" });
   await expect(coffee).toContainText(/20[\s  ]?000/);
   await expect(coffee).toContainText("Even cheaper at eMAG");
-  await expect(coffee).toContainText("Ask MediaMarkt to refund the difference");
+  await expect(coffee).toContainText("Ask Belvárosi Áruház Budapest to refund the difference");
   await expect(coffee).toContainText("Demo price (sample receipt)");
   // Over the auto-star amount, so it is watched for notifications too.
   await expect(coffee).toContainText("watched");
@@ -75,10 +73,8 @@ test("used-up goods are only checked for price drops when the setting is on", as
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   const pick = page.getByRole("region", { name: "Choose sample receipts" });
-  await pick.getByRole("button", { name: /MediaMarkt/ }).click();
-  await pick.getByRole("button", { name: /dm Westend/ }).click();
-  await page.getByRole("button", { name: "Add 2 to check" }).click();
-  await page.getByRole("button", { name: /Add receipt/ }).first().click();
+  await pick.getByRole("button", { name: /Belvárosi/ }).click();
+  await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).first().click();
 
   // Off by default: the coffee machine only (Balea is a drugstore item).

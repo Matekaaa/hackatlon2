@@ -936,7 +936,6 @@ function SamplePicker({
       <div className="flex items-start justify-between gap-3 px-1">
         <div>
           <h2 className="text-title-2">{t.scan.pickTitle}</h2>
-          <p className="mt-1 text-subhead text-label-2">{t.scan.pickText}</p>
         </div>
         <button
           onClick={onClose}

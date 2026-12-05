@@ -77,6 +77,18 @@ test("on a phone, adding receipts scrolls up to the To check heading", async ({ 
   await expect.poll(async () => (await heading.boundingBox())!.y).toBeLessThan(200);
 });
 
+test("on a phone, opening a fold grows the page downwards, its header stays put", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 900 });
+  await page.goto("/scan?sample=1");
+  const summary = page.locator("[data-testid=review-lines] > summary");
+  await expect(summary).toBeVisible();
+  await summary.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 150));
+  const before = (await summary.boundingBox())!.y;
+  await summary.click();
+  await expect(page.getByText("Edit items")).toBeVisible();
+  expect(Math.abs((await summary.boundingBox())!.y - before)).toBeLessThan(2);
+});
+
 test("the empty home page only offers scanning, not the sample receipt", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());

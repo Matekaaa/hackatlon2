@@ -18,8 +18,8 @@ export const MIN_PERCENT = 0.02;
 // Built-in "now" prices for lines of the sample receipts, so the demo always
 // has a hit. Only used for receipts added as samples, labelled as demo prices.
 export const DEMO_PRICES: { chain: string; rawName: string; nowEach: number; elsewhere?: { chain: string; price: number } }[] = [
-  { chain: "MediaMarkt", rawName: "PHILIPS EP2231 KAVEGEP", nowEach: 109990, elsewhere: { chain: "eMAG", price: 107990 } },
-  { chain: "dm", rawName: "BALEA SAMPON 300ML", nowEach: 749 },
+  { chain: "Belvárosi Áruház Budapest", rawName: "PHILIPS EP2231 KAVEGEP", nowEach: 109990, elsewhere: { chain: "eMAG", price: 107990 } },
+  { chain: "Belvárosi Áruház Budapest", rawName: "BALEA SAMPON 300ML", nowEach: 749 },
 ];
 
 const round = (n: number) => Math.round(n);

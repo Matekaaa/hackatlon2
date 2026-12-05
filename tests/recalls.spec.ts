@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Product recall watcher: the Rossmann sample has a face cream that is on the
+// Product recall watcher: the Belvárosi Áruház sample has a face cream that is on the
 // EU Safety Gate list (built-in alert, the server runs offline in tests).
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
@@ -15,7 +15,7 @@ test("a recalled product shows a warning on the home page and the recalls page",
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Rossmann/ })
+    .getByRole("button", { name: /Belvárosi/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
@@ -66,7 +66,7 @@ test("a recalled product gets a red R on every list, can be filtered, and the ma
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Rossmann/ })
+    .getByRole("button", { name: /Belvárosi/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
@@ -100,7 +100,7 @@ test("the recall mark letter follows the language", async ({ page }) => {
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Rossmann/ })
+    .getByRole("button", { name: /Belvárosi/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
@@ -121,7 +121,7 @@ test("the item page has a recall warning that opens the Recalls page", async ({
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Rossmann/ })
+    .getByRole("button", { name: /Belvárosi/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();

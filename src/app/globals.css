@@ -148,6 +148,13 @@ html {
   text-rendering: optimizeLegibility;
   letter-spacing: -0.011em; /* inherits as about -0.18px: SF Text tracking at 15–17px */
 }
+/* No scroll anchoring: opening a fold (a <details> group) must grow the page
+   downwards under its header. With anchoring on, Chrome kept an element below
+   it in place and pushed the header and the new content up off the screen. */
+html,
+body {
+  overflow-anchor: none;
+}
 ::selection {
   background: var(--tint-soft);
   color: inherit;

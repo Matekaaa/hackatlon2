@@ -116,14 +116,14 @@ test("several receipts are checked one per page", async ({ page }) => {
 
   // The picker closes with × and adds nothing.
   await sample.click();
-  await page.getByRole("button", { name: /MediaMarkt/ }).click();
+  await page.getByRole("button", { name: /Belvárosi/ }).click();
   await page.getByRole("button", { name: "Close without adding" }).click();
   await expect(page.getByText("Choose sample receipts")).toHaveCount(0);
   await expect(page.locator("#scan-queue")).toHaveCount(0);
 
   // Any combination goes straight to checking, without the AI.
   await sample.click();
-  for (const store of [/Tesco/, /MediaMarkt/, /Decathlon/])
+  for (const store of [/Tesco/, /Belvárosi/, /eMAG/])
     await page.getByRole("button", { name: store }).click();
   await page.getByRole("button", { name: "Add 3 to check" }).click();
   const queue = page.locator("#scan-queue");
