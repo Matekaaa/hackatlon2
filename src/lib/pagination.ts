@@ -23,6 +23,10 @@ export const PAGE_SPECS = {
   expiredWarranties: { key: "x", options: [10, 20, 40], fallback: 10 },
   // The review editor: every row has a dropdown and a delete button.
   review: { key: "r", options: [10, 20, 40], fallback: 20 },
+  // A batch of scanned receipts: each one is a whole card (photo, summary,
+  // editor), so pages stay very small. One per page by default.
+  scanQueue: { key: "s", options: [1, 2, 3], fallback: 1 },
+  scanAdded: { key: "a", options: [1, 2, 3], fallback: 1 },
   // The receipts ledger: icon, badges and a menu on every row.
   receipts: { key: "", options: [10, 20, 40], fallback: 10 },
 } satisfies Record<string, PageSpec>;
@@ -33,6 +37,11 @@ export const GROUP_PAGE_SPECS = {
   consumable: { ...PAGE_SPECS.items, key: "c" },
   valuable: { ...PAGE_SPECS.items, key: "v" },
 } satisfies Record<GroupId, PageSpec>;
+
+// The same list shown more than once on a page (e.g. one per receipt card)
+// needs its own params per copy: slot 0 keeps the plain key, then "2c", "3c"…
+export const inSlot = (spec: PageSpec, slot: number): PageSpec =>
+  slot === 0 ? spec : { ...spec, key: `${slot + 1}${spec.key}` };
 
 export const paramNames = (spec: PageSpec) => ({
   page: `${spec.key}page`,

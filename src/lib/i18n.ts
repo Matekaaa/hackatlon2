@@ -27,7 +27,8 @@ const en = {
   },
   items: (n: number) => `${n} ${s(n, "item", "items")}`,
   pager: {
-    showing: (a: number, b: number, n: number) => `${a}–${b} of ${n}`,
+    showing: (a: number, b: number, n: number) =>
+      a === b ? `${a} of ${n}` : `${a}–${b} of ${n}`,
     perPage: "Per page",
     nav: "Pages",
     prev: "Previous page",
@@ -78,6 +79,14 @@ const en = {
     remove: "Remove",
     removeLabel: (name: string) => `Remove ${name}`,
     noLines: "No items left. Reject the receipt, or scan it again.",
+    chooseMany: "Choose photos or PDFs",
+    chooseHint: (n: number) => `Several at once is fine, up to ${n}`,
+    tooMany: (n: number, max: number) =>
+      `You picked ${n} files. Only the first ${max} are read; add the rest in another batch.`,
+    pendingTitle: (n: number) => `To check · ${n}`,
+    addedTitle: (n: number) => `Added · ${n}`,
+    dismiss: "Dismiss",
+    allChecked: "All receipts checked.",
   },
   errors: {
     no_file: "No file uploaded.",
@@ -273,7 +282,7 @@ const hu: Dict = {
   },
   items: (n) => `${n} tétel`,
   pager: {
-    showing: (a, b, n) => `${a}–${b} / ${n}`,
+    showing: (a, b, n) => (a === b ? `${a} / ${n}` : `${a}–${b} / ${n}`),
     perPage: "Oldalanként",
     nav: "Oldalak",
     prev: "Előző oldal",
@@ -322,6 +331,14 @@ const hu: Dict = {
     remove: "Törlés",
     removeLabel: (name) => `${name} törlése`,
     noLines: "Nem maradt tétel. Utasítsd el a blokkot, vagy olvasd be újra.",
+    chooseMany: "Fotók vagy PDF-ek kiválasztása",
+    chooseHint: (n) => `Egyszerre többet is választhatsz, legfeljebb ${n}-et`,
+    tooMany: (n, max) =>
+      `${n} fájlt választottál. Csak az első ${max} kerül beolvasásra, a többit add hozzá egy újabb körben.`,
+    pendingTitle: (n) => `Ellenőrzésre vár · ${n}`,
+    addedTitle: (n) => `Hozzáadva · ${n}`,
+    dismiss: "Elvetés",
+    allChecked: "Minden blokk ellenőrizve.",
   },
   errors: {
     no_file: "Nincs feltöltött fájl.",

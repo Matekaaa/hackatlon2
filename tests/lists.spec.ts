@@ -89,6 +89,40 @@ test("library groups page independently", async ({ page }) => {
   await expect(valuables.getByText("1–25 of 36")).toBeVisible();
 });
 
+test("several receipts are checked one per page", async ({ page }) => {
+  await page.goto("/scan");
+  const sample = page.getByRole("button", { name: /Use the sample receipt/ });
+  for (let i = 0; i < 3; i++) await sample.click();
+  const queue = page.locator("#scan-queue");
+  await expect(queue.getByText("To check · 3")).toBeVisible();
+  await expect(queue.getByText("1 of 3")).toBeVisible();
+  await expect(queue.getByRole("button", { name: /Add receipt/ })).toHaveCount(1);
+
+  // Rejecting drops it from the list; adding moves it to "Added".
+  await queue.getByRole("button", { name: /Reject/ }).click();
+  await expect(queue.getByText("To check · 2")).toBeVisible();
+  await queue.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(queue.getByText("To check · 1")).toBeVisible();
+  await queue.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.locator("#scan-queue")).toHaveCount(0);
+
+  const added = page.locator("#scan-added");
+  await expect(added.getByText("Added · 2")).toBeVisible();
+  await expect(added.getByText("1 of 2")).toBeVisible();
+  await expect(added.getByText("Receipt added.")).toHaveCount(1);
+
+  // Several files at once: each is read on its own (no key here, so each fails
+  // with its own message and can be dismissed).
+  await page.locator('input[type="file"]').setInputFiles([
+    { name: "a.png", mimeType: "image/png", buffer: Buffer.from("x") },
+    { name: "b.png", mimeType: "image/png", buffer: Buffer.from("y") },
+  ]);
+  await expect(queue.getByText("To check · 2")).toBeVisible();
+  await expect(queue.getByText(/a\.png: .*GEMINI_API_KEY/)).toBeVisible();
+  await queue.getByRole("button", { name: "Dismiss" }).click();
+  await expect(queue.getByText(/b\.png: .*GEMINI_API_KEY/)).toBeVisible();
+});
+
 test("receipts ledger lists, badges and deletes a receipt", async ({ page }) => {
   await page.goto("/receipts");
   await expect(page.getByText("No receipts yet")).toBeVisible();

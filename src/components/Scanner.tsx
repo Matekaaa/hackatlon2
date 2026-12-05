@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import ItemList from "./ItemList";
 import Pagination from "./Pagination";
 import { usePagination } from "./usePagination";
-import { GROUP_PAGE_SPECS, PAGE_SPECS } from "@/lib/pagination";
+import { GROUP_PAGE_SPECS, PAGE_SPECS, inSlot } from "@/lib/pagination";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { categoryText, fmtDate, groupText, itemName, type Dict } from "@/lib/i18n";
@@ -16,134 +16,134 @@ import { addReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory } from "@/lib/draft";
 import type { ParsedReceipt } from "@/lib/receipt";
 
+// Most files read in one batch, so a huge selection can't flood the AI quota
+// or the page.
+const MAX_BATCH = 10;
+
+// One receipt in the batch, from upload to added. Rejected ones are dropped.
+type Entry = {
+  key: string;
+  file: File | null;
+  sample: boolean;
+  preview: string | null;
+  status: "reading" | "error" | "review" | "accepted";
+  result?: ParsedReceipt;
+  error?: { code: string; detail?: string };
+  savedId?: string;
+  dbSaved?: boolean;
+};
+
+let nextKey = 0;
+
 export default function Scanner() {
   const autoSample = useSearchParams().get("sample") === "1";
-  const [loading, setLoading] = useState(false);
-  // A known error code from /api/receipt (shown translated), plus any detail.
-  const [error, setError] = useState<{ code: string; detail?: string } | null>(
-    null,
-  );
-  // The scanned receipt, edited by the user until they add or reject it.
-  // Nothing is saved before "Add receipt".
-  const [result, setResult] = useState<ParsedReceipt | null>(null);
-  const [source, setSource] = useState<{ file: File | null; sample: boolean }>({
-    file: null,
-    sample: false,
-  });
-  const [status, setStatus] = useState<"review" | "accepted" | "rejected">("review");
-  const [dbSaved, setDbSaved] = useState(true);
-  const [savedId, setSavedId] = useState<string | null>(null);
-  const receipts = useReceipts();
-  const [preview, setPreview] = useState<string | null>(null);
+  // Nothing is saved before "Add receipt" on that receipt.
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [tooMany, setTooMany] = useState<number | null>(null);
+  const [rejected, setRejected] = useState(false);
   const started = useRef(false);
-  const { fmt } = useMoney();
-  const { t, lang } = useT();
+  // Receipts are read one after another, to stay inside the AI rate limit.
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const { t } = useT();
 
-  async function send(
-    body: FormData,
-    previewUrl: string | null,
-    from: { file: File | null; sample: boolean },
-  ) {
-    setLoading(true);
-    setError(null);
-    setResult(null);
-    setSavedId(null);
-    setStatus("review");
-    setSource(from);
-    setPreview(previewUrl);
-    try {
-      const res = await fetch("/api/receipt", { method: "POST", body });
-      const json = await res.json();
-      if (!res.ok) {
-        setError({ code: json.code ?? "generic", detail: json.detail ?? json.error });
-        return;
+  const patch = (key: string, p: Partial<Entry>) =>
+    setEntries((es) => es.map((e) => (e.key === key ? { ...e, ...p } : e)));
+
+  function enqueue(from: { file: File | null; sample: boolean }) {
+    const key = String(nextKey++);
+    const preview = from.sample
+      ? "/sample-receipt.png"
+      : from.file?.type.startsWith("image/")
+        ? URL.createObjectURL(from.file)
+        : null;
+    setEntries((es) => [...es, { key, ...from, preview, status: "reading" }]);
+    setRejected(false);
+    const body = new FormData();
+    if (from.sample) body.set("sample", "1");
+    else if (from.file) body.set("file", from.file);
+    queue.current = queue.current.then(async () => {
+      try {
+        const res = await fetch("/api/receipt", { method: "POST", body });
+        const json = await res.json();
+        if (!res.ok) {
+          patch(key, {
+            status: "error",
+            error: { code: json.code ?? "generic", detail: json.detail ?? json.error },
+          });
+        } else {
+          patch(key, { status: "review", result: json });
+        }
+      } catch (e) {
+        patch(key, {
+          status: "error",
+          error: { code: "generic", detail: e instanceof Error ? e.message : String(e) },
+        });
       }
-      setResult(json);
-    } catch (e) {
-      setError({ code: "generic", detail: e instanceof Error ? e.message : String(e) });
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function sendSample() {
-    const fd = new FormData();
-    fd.set("sample", "1");
-    send(fd, "/sample-receipt.png", { file: null, sample: true });
-  }
-
-  function sendFile(file: File) {
-    const fd = new FormData();
-    fd.set("file", file);
-    send(fd, file.type.startsWith("image/") ? URL.createObjectURL(file) : null, {
-      file,
-      sample: false,
     });
   }
 
-  async function accept() {
-    if (!result) return;
-    const saved = addReceipt(result);
-    setSavedId(saved.id);
-    setStatus("accepted");
+  function sendFiles(files: File[]) {
+    setTooMany(files.length > MAX_BATCH ? files.length : null);
+    for (const file of files.slice(0, MAX_BATCH)) enqueue({ file, sample: false });
+  }
+
+  async function accept(e: Entry) {
+    if (!e.result) return;
+    const saved = addReceipt(e.result);
+    patch(e.key, { status: "accepted", savedId: saved.id, dbSaved: true });
     // The server copy keeps the original file for the receipt page.
     const fd = new FormData();
-    fd.set("receipt", JSON.stringify(result));
-    if (source.sample) fd.set("sample", "1");
-    else if (source.file) fd.set("file", source.file);
+    fd.set("receipt", JSON.stringify(e.result));
+    if (e.sample) fd.set("sample", "1");
+    else if (e.file) fd.set("file", e.file);
     try {
       const res = await fetch("/api/receipts", { method: "POST", body: fd });
-      setDbSaved(res.ok);
+      patch(e.key, { dbSaved: res.ok });
     } catch {
-      setDbSaved(false);
+      patch(e.key, { dbSaved: false });
     }
   }
 
-  function reject() {
-    setResult(null);
-    setPreview(null);
-    setStatus("rejected");
+  // Rejecting (or dismissing a failed read) drops the receipt from the list.
+  function drop(e: Entry) {
+    if (e.preview?.startsWith("blob:")) URL.revokeObjectURL(e.preview);
+    setEntries((es) => es.filter((x) => x.key !== e.key));
+    if (e.status === "review") setRejected(true);
   }
 
   useEffect(() => {
     if (autoSample && !started.current) {
       started.current = true;
-      sendSample();
+      enqueue({ file: null, sample: true });
     }
   });
 
-  // Lines come from the saved copy, so category corrections show at once.
-  const saved = receipts.find((r) => r.id === savedId);
-  const items = saved ? allItems([saved]) : [];
-  // Each group pages on its own; its header keeps the full total.
-  const sections = groups
-    .map((g) => ({
-      g,
-      lines: categoriesIn(g.id).flatMap((c) => items.filter((i) => i.category === c.slug)),
-    }))
-    .filter((x) => x.lines.length > 0);
+  const pending = entries.filter((e) => e.status !== "accepted");
+  const added = entries.filter((e) => e.status === "accepted");
+  const pq = usePagination(pending.length, PAGE_SPECS.scanQueue, "scan-queue");
+  const pa = usePagination(added.length, PAGE_SPECS.scanAdded, "scan-added");
+  const reading = entries.some((e) => e.status === "reading");
 
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900">
           <span className="text-4xl">📷</span>
-          <span className="font-medium">{t.scan.choose}</span>
+          <span className="font-medium">{t.scan.chooseMany}</span>
+          <span className="text-xs text-stone-500">{t.scan.chooseHint(MAX_BATCH)}</span>
           <input
             type="file"
+            multiple
             accept="image/*,application/pdf"
             className="sr-only"
-            disabled={loading}
             onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) sendFile(f);
+              sendFiles(Array.from(e.target.files ?? []));
               e.target.value = "";
             }}
           />
         </label>
         <button
-          onClick={sendSample}
-          disabled={loading}
+          onClick={() => enqueue({ file: null, sample: true })}
           className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
         >
           <span className="text-4xl">🧾</span>
@@ -154,116 +154,176 @@ export default function Scanner() {
         </button>
       </div>
 
-      {loading && (
-        <p className="animate-pulse text-stone-600 dark:text-stone-400">
-          {t.scan.reading}
+      {tooMany != null && (
+        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+          {t.scan.tooMany(tooMany, MAX_BATCH)}
         </p>
       )}
-      {error && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
-          {t.errors[error.code as keyof Dict["errors"]] ?? t.errors.generic}
-          {error.code === "read_failed" || error.code === "generic"
-            ? error.detail && ` (${error.detail})`
-            : null}
-        </p>
-      )}
-
-      {status === "rejected" && !loading && (
+      {rejected && (
         <p className="rounded-lg bg-stone-100 p-3 text-sm text-stone-700 dark:bg-stone-800 dark:text-stone-300">
           {t.scan.rejected}
+          {pending.length === 0 && added.length > 0 && ` ${t.scan.allChecked}`}
         </p>
       )}
 
-      {(result || (loading && preview)) && (
-        // Only a photo gets the narrow left column; a PDF (no preview) uses
-        // the full width. minmax(0, 1fr) lets long names shrink, not overflow.
-        <div
-          className={`grid gap-6 ${preview ? "md:grid-cols-[220px_minmax(0,1fr)]" : ""}`}
-        >
-          {preview && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={preview}
-              alt={t.scan.receiptAlt}
-              className="mx-auto w-full max-w-xs rounded-lg border border-stone-200 md:sticky md:top-6 md:max-w-none md:self-start dark:border-stone-800"
-            />
-          )}
-
-          {result && (
-            <div className="flex min-w-0 flex-col gap-4">
-              <div className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="text-xl font-semibold">{result.store}</h2>
-                  <span className="text-sm text-stone-500">{fmtDate(result.date, lang)}</span>
-                </div>
-                <div className="mt-2 text-3xl font-bold">
-                  {fmt(result.total, result.currency)}
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                  <span
-                    className={`rounded-full px-2 py-1 ${
-                      result.sumMatches
-                        ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100"
-                        : "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"
-                    }`}
-                  >
-                    {result.sumMatches
-                      ? t.scan.sumOk(result.lines.length)
-                      : t.scan.sumOff(fmt(result.linesSum, result.currency))}
+      {pending.length > 0 && (
+        <section id="scan-queue" className="flex scroll-mt-20 flex-col gap-4">
+          <h2 className="text-lg font-semibold">{t.scan.pendingTitle(pending.length)}</h2>
+          {pq.slice(pending).map((e, k) => (
+            <ReceiptCard key={e.key} entry={e}>
+              {e.status === "reading" ? (
+                <p className="animate-pulse text-stone-600 dark:text-stone-400">
+                  {t.scan.reading}
+                </p>
+              ) : e.status === "error" ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+                  <span>
+                    {e.file && <b className="font-medium">{e.file.name}: </b>}
+                    {t.errors[e.error!.code as keyof Dict["errors"]] ?? t.errors.generic}
+                    {e.error!.code === "read_failed" || e.error!.code === "generic"
+                      ? e.error!.detail && ` (${e.error!.detail})`
+                      : null}
                   </span>
-                  <span className="rounded-full bg-stone-100 px-2 py-1 text-stone-700 dark:bg-stone-800 dark:text-stone-300">
-                    {result.source === "gemini"
-                      ? t.scan.live(result.model ?? "Gemini")
-                      : t.scan.mock}
-                  </span>
+                  <button onClick={() => drop(e)} className="font-medium underline">
+                    {t.scan.dismiss}
+                  </button>
                 </div>
-              </div>
-
-              {status === "review" ? (
-                <ReviewEditor
-                  receipt={result}
-                  onChange={setResult}
-                  onAccept={accept}
-                  onReject={reject}
-                />
               ) : (
-                <>
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
-                    <span>{dbSaved ? t.scan.accepted : t.scan.acceptedNoDb}</span>
-                    {savedId && (
-                      <Link
-                        href={`/receipts/${encodeURIComponent(savedId)}`}
-                        className="font-medium underline"
-                      >
-                        {t.scan.openReceipt}
-                      </Link>
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-4">
-                    {sections.map(({ g, lines }) => (
-                      <ScanGroup
-                        key={g.id}
-                        group={g.id}
-                        items={lines}
-                        receiptId={savedId ?? undefined}
-                      />
-                    ))}
-                  </div>
-                </>
+                <ReviewEditor
+                  slot={k}
+                  receipt={e.result!}
+                  onChange={(r) => patch(e.key, { result: r })}
+                  onAccept={() => accept(e)}
+                  onReject={() => drop(e)}
+                />
               )}
-              {status === "accepted" && (
-                <Link
-                  href="/"
-                  className="self-start rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
-                >
-                  {t.scan.seeOverview}
-                </Link>
-              )}
-            </div>
+            </ReceiptCard>
+          ))}
+          <div className="rounded-2xl border border-stone-200 bg-white px-5 py-3 empty:hidden dark:border-stone-800 dark:bg-stone-900">
+            <Pagination p={pq} bare />
+          </div>
+        </section>
+      )}
+
+      {added.length > 0 && (
+        <section id="scan-added" className="flex scroll-mt-20 flex-col gap-4">
+          <h2 className="text-lg font-semibold">✓ {t.scan.addedTitle(added.length)}</h2>
+          {pa.slice(added).map((e, k) => (
+            <AddedReceipt key={e.key} entry={e} slot={k} />
+          ))}
+          <div className="rounded-2xl border border-stone-200 bg-white px-5 py-3 empty:hidden dark:border-stone-800 dark:bg-stone-900">
+            <Pagination p={pa} bare />
+          </div>
+          {pending.length === 0 && !reading && (
+            <Link
+              href="/"
+              className="self-start rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+            >
+              {t.scan.seeOverview}
+            </Link>
           )}
-        </div>
+        </section>
       )}
     </div>
+  );
+}
+
+// One receipt: its photo (if any) beside a summary card and whatever follows.
+function ReceiptCard({ entry, children }: { entry: Entry; children: React.ReactNode }) {
+  const { fmt } = useMoney();
+  const { t, lang } = useT();
+  const r = entry.result;
+  return (
+    // Only a photo gets the narrow left column; a PDF (no preview) uses
+    // the full width. minmax(0, 1fr) lets long names shrink, not overflow.
+    <div
+      className={`grid gap-6 ${entry.preview ? "md:grid-cols-[220px_minmax(0,1fr)]" : ""}`}
+    >
+      {entry.preview && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={entry.preview}
+          alt={t.scan.receiptAlt}
+          className="mx-auto w-full max-w-xs rounded-lg border border-stone-200 md:sticky md:top-6 md:max-w-none md:self-start dark:border-stone-800"
+        />
+      )}
+      <div className="flex min-w-0 flex-col gap-4">
+        {r ? (
+          <div className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-xl font-semibold">{r.store}</h3>
+              <span className="text-sm text-stone-500">{fmtDate(r.date, lang)}</span>
+            </div>
+            <div className="mt-2 text-3xl font-bold">{fmt(r.total, r.currency)}</div>
+            <div className="mt-3 flex flex-wrap gap-2 text-xs">
+              <span
+                className={`rounded-full px-2 py-1 ${
+                  r.sumMatches
+                    ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100"
+                    : "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"
+                }`}
+              >
+                {r.sumMatches
+                  ? t.scan.sumOk(r.lines.length)
+                  : t.scan.sumOff(fmt(r.linesSum, r.currency))}
+              </span>
+              <span className="rounded-full bg-stone-100 px-2 py-1 text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                {r.source === "gemini" ? t.scan.live(r.model ?? "Gemini") : t.scan.mock}
+              </span>
+            </div>
+          </div>
+        ) : (
+          entry.file && (
+            <p className="truncate text-sm text-stone-500" title={entry.file.name}>
+              {entry.file.name}
+            </p>
+          )
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// An added receipt: confirmation, link, and its items by group. Lines come
+// from the saved copy, so category corrections show at once.
+function AddedReceipt({ entry, slot }: { entry: Entry; slot: number }) {
+  const { t } = useT();
+  const receipts = useReceipts();
+  const saved = receipts.find((r) => r.id === entry.savedId);
+  const items = saved ? allItems([saved]) : [];
+  const sections = groups
+    .map((g) => ({
+      g,
+      lines: categoriesIn(g.id).flatMap((c) => items.filter((i) => i.category === c.slug)),
+    }))
+    .filter((x) => x.lines.length > 0);
+
+  return (
+    <ReceiptCard entry={entry}>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
+        <span>{entry.dbSaved ? t.scan.accepted : t.scan.acceptedNoDb}</span>
+        {entry.savedId && (
+          <Link
+            href={`/receipts/${encodeURIComponent(entry.savedId)}`}
+            className="font-medium underline"
+          >
+            {t.scan.openReceipt}
+          </Link>
+        )}
+      </div>
+      <div className="flex flex-col gap-4">
+        {sections.map(({ g, lines }) => (
+          <ScanGroup
+            key={g.id}
+            group={g.id}
+            slot={slot}
+            items={lines}
+            receiptId={entry.savedId}
+          />
+        ))}
+      </div>
+    </ReceiptCard>
   );
 }
 
@@ -306,11 +366,13 @@ function CategorySelect({
 // The review step: every line can be recategorised or removed, then the
 // whole receipt is added or rejected.
 function ReviewEditor({
+  slot,
   receipt,
   onChange,
   onAccept,
   onReject,
 }: {
+  slot: number;
   receipt: ParsedReceipt;
   onChange: (r: ParsedReceipt) => void;
   onAccept: () => void;
@@ -318,11 +380,12 @@ function ReviewEditor({
 }) {
   const { t, lang } = useT();
   const { fmt } = useMoney();
-  const pager = usePagination(receipt.lines.length, PAGE_SPECS.review, "review-lines");
+  const anchor = `review-lines-${slot}`;
+  const pager = usePagination(receipt.lines.length, inSlot(PAGE_SPECS.review, slot), anchor);
   return (
     <div className="flex flex-col gap-4 rounded-2xl border-2 border-emerald-500 bg-white p-5 dark:bg-stone-900">
       <div>
-        <h2 className="text-lg font-semibold">{t.scan.reviewTitle}</h2>
+        <h3 className="text-lg font-semibold">{t.scan.reviewTitle}</h3>
         <p className="text-sm text-stone-500">{t.scan.reviewText}</p>
       </div>
 
@@ -333,7 +396,7 @@ function ReviewEditor({
           <p className="mt-3 text-sm text-stone-500">{t.scan.noLines}</p>
         ) : (
           <>
-          <ul id="review-lines" className="mt-3 scroll-mt-20 divide-y divide-stone-100 dark:divide-stone-800">
+          <ul id={anchor} className="mt-3 scroll-mt-20 divide-y divide-stone-100 dark:divide-stone-800">
             {pager.slice(receipt.lines).map((l, k) => {
               const i = pager.start + k; // position on the whole receipt
               return (
@@ -403,18 +466,20 @@ function ReviewEditor({
 // lines under their category headings, and the group's own pager.
 function ScanGroup({
   group,
+  slot,
   items,
   receiptId,
 }: {
   group: GroupId;
+  slot: number;
   items: ReturnType<typeof allItems>;
   receiptId?: string;
 }) {
   const { fmt, rates } = useMoney();
   const { lang } = useT();
   const g = groups.find((x) => x.id === group)!;
-  const anchor = `scan-${group}`;
-  const pager = usePagination(items.length, GROUP_PAGE_SPECS[group], anchor);
+  const anchor = `scan-${group}-${slot}`;
+  const pager = usePagination(items.length, inSlot(GROUP_PAGE_SPECS[group], slot), anchor);
   const onPage = pager.slice(items);
   const cats = categoriesIn(group)
     .map((c) => ({ c, lines: onPage.filter((i) => i.category === c.slug) }))
