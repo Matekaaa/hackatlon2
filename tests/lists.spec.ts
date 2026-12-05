@@ -55,10 +55,10 @@ test("page size and page typed into the address bar are clamped", async ({ page 
   await expect(consumables.getByText("226–240 of 240")).toBeVisible();
   await expect(valuables.getByText("1–25 of 240")).toBeVisible();
 
-  await consumables.getByLabel("Per page").selectOption("50");
-  await expect(page).toHaveURL(/[?&]cper=50(&|$)/);
+  await consumables.getByLabel("Per page").selectOption("10");
+  await expect(page).toHaveURL(/[?&]cper=10(&|$)/);
   await expect(page).not.toHaveURL(/cpage=/);
-  await expect(consumables.getByText("1–50 of 240")).toBeVisible();
+  await expect(consumables.getByText("1–10 of 240")).toBeVisible();
   await expect(valuables.getByText("1–25 of 240")).toBeVisible();
 
   await page.goto("/library?cpage=abc&cper=-5&vpage=0");
@@ -68,9 +68,9 @@ test("page size and page typed into the address bar are clamped", async ({ page 
 
 test("library groups page independently", async ({ page }) => {
   await addSample(page);
-  await page.goto("/library"); // 6 + 6: under the smallest page size
+  await page.goto("/library"); // 6 + 6: just over the smallest page size (5)
   await expect(page.locator("#library-consumable")).toContainText("6");
-  await expect(page.getByLabel("Per page")).toHaveCount(0);
+  await expect(page.getByLabel("Per page")).toHaveCount(2);
 
   await repeatSample(page, 6); // 36 + 36
   await page.goto("/library");

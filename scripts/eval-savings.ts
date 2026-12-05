@@ -1,4 +1,4 @@
-// How much of a real basket can the savings report (F5) cover?
+// Which other retailer would the savings report (F5) pick for each test basket?
 // Run: npm run eval:savings
 // For every test receipt (tests/fixtures/receipts: synthetic, sample, real/)
 // the report runs twice: with the right EANs (expectedEan, perfect matching)
@@ -59,9 +59,11 @@ async function main() {
   console.log(
     `Árfigyelő data ${info.fileDate}, ${info.rows} rows${usedFixtureTable ? " (small test slice, tests/fixtures/arfigyelo-e2e.xlsx)" : ""}. Live matcher rerank: ${ai ? "AI" : "fuzzy (no GEMINI_API_KEY)"}\n`,
   );
-  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "n/a");
+  const fmt = (x: SavingsReport) =>
+    x.best ? `${x.best.chain} saves ${x.best.saving} Ft (${x.best.lines} of ${x.best.of} priced lines listed there)` : x.state;
   for (const [name, receipts] of Object.entries(sets)) {
-    const tot = { perfect: { g: 0, c: 0, o: 0 }, live: { g: 0, c: 0, o: 0 } };
+    let withBest = 0;
+    let withSaving = 0;
     for (const r of receipts) {
       const base = { store: r.store, date: r.date ?? "2026-12-01", currency: r.currency ?? "HUF" };
       const perfect = buildReport(
@@ -82,19 +84,12 @@ async function main() {
         prices,
         { dataDate: info.fileDate },
       );
-      const add = (k: "perfect" | "live", x: SavingsReport) => {
-        tot[k].g += x.grocery;
-        tot[k].c += x.compared;
-        tot[k].o += x.overpaid;
-      };
-      add("perfect", perfect);
-      add("live", liveReport);
-      console.log(
-        `  ${r.id}: grocery ${perfect.grocery}/${liveReport.grocery}, compared ${perfect.compared}/${liveReport.compared}, overpaid ${perfect.overpaid}/${liveReport.overpaid} Ft, swaps ${perfect.swapSaving}/${liveReport.swapSaving} Ft (perfect/live)`,
-      );
+      if (liveReport.best) withBest++;
+      if ((liveReport.best?.saving ?? 0) > 0) withSaving++;
+      console.log(`  ${r.id}\n    perfect matching: ${fmt(perfect)}\n    live matcher:     ${fmt(liveReport)}`);
     }
     console.log(
-      `${name}: ${receipts.length} receipts. Comparable grocery lines: perfect matching ${tot.perfect.c}/${tot.perfect.g} (${pct(tot.perfect.c, tot.perfect.g)}), live matcher ${tot.live.c}/${tot.live.g} (${pct(tot.live.c, tot.live.g)}). Overpaid total: ${tot.perfect.o} / ${tot.live.o} Ft.\n`,
+      `${name}: ${receipts.length} receipts. Live matcher: a competitor could price part of the basket on ${withBest}, and was cheaper on ${withSaving}.\n`,
     );
   }
 }
