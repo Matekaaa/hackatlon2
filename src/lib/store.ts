@@ -9,6 +9,7 @@ import { lineKey, receiptId, type ParsedReceipt } from "./receipt";
 import type { Kind } from "./classify";
 import { DEFAULT_COLLECTIBLE_MIN_FT } from "./classify";
 import type { PriceCheck, SavingsReport } from "./savings/types";
+import type { RecallResult } from "./recalls/types";
 import { guaranteeFor } from "./warranty";
 import { removeDraftLine } from "./draft";
 
@@ -390,3 +391,17 @@ export function toggleSection(id: string) {
     cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
   );
 }
+
+// ---- Product recalls ----
+// The last check against EU Safety Gate alerts (src/lib/recalls), redone once
+// a day or when the products change. `sig` says which products were checked.
+export type RecallCheck = RecallResult & { sig: string; checkedAt: string };
+const recallStore = makeStore<RecallCheck | null>("recallCheck", null);
+export const useRecallCheck = recallStore.use;
+export const getRecallCheck = recallStore.get;
+export const setRecallCheck = recallStore.set;
+
+// Hits the user marked "not mine": `${itemKey}|${alertId}`.
+const dismissedRecallStore = makeStore<string[]>("recallDismissed", []);
+export const useDismissedRecalls = dismissedRecallStore.use;
+export const setDismissedRecalls = dismissedRecallStore.set;
