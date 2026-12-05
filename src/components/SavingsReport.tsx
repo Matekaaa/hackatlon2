@@ -43,7 +43,8 @@ export default function SavingsReport({
   if (status === "running") return note(t.savings.checking, true);
   if (status === "no_data") return note(t.savings.empty.noData);
   if (status === "failed") return note(t.savings.empty.failed);
-  if (!r) return null;
+  // No grocery lines were looked up: nothing to compare, so no card at all.
+  if (!r || r.state === "noMatches") return null;
 
   const best = r.state === "ok" ? r.best : null;
   const others = local
