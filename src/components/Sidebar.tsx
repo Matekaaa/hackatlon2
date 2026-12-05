@@ -162,7 +162,7 @@ export default function Sidebar() {
           open ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
         }`}
       >
-        <div className="px-8 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
+        <div className="px-8 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))]">
           <ul className="flex flex-col gap-1">
             {links.map((l, i) => (
               <SheetItem key={l.href} open={open} index={i} href={l.href} active={l.active} dot={l.dot}>
