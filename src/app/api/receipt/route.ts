@@ -100,6 +100,14 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Gemini receipt read failed", err);
     const message = err instanceof Error ? err.message : String(err);
+    // The free Gemini quota is used up for the day: say so plainly instead of
+    // showing the raw API error.
+    if (/\b429\b|RESOURCE_EXHAUSTED|quota/i.test(message)) {
+      return Response.json(
+        { code: "quota", detail: "", error: "The daily Gemini quota is used up. Try again later." },
+        { status: 429 },
+      );
+    }
     return Response.json(
       { code: "read_failed", detail: message, error: `Could not read the receipt: ${message}` },
       { status: 502 },

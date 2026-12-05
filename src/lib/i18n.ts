@@ -127,6 +127,7 @@ const en = {
     no_key:
       "GEMINI_API_KEY is not set. Add it to .env.local, or try the sample receipt.",
     read_failed: "Could not read the receipt.",
+    quota: "The daily AI quota is used up, so this receipt cannot be read today. Try again tomorrow, or use the sample receipt.",
     generic: "Something went wrong.",
   },
   library: {
@@ -671,6 +672,7 @@ const hu: Dict = {
     no_key:
       "Nincs beállítva GEMINI_API_KEY. Add hozzá a .env.local fájlhoz, vagy próbáld ki a mintablokkot.",
     read_failed: "Nem sikerült beolvasni a blokkot.",
+    quota: "A napi AI-keret elfogyott, ezt a blokkot ma nem lehet beolvasni. Próbáld újra holnap, vagy használd a mintablokkot.",
     generic: "Valami hiba történt.",
   },
   library: {
