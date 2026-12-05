@@ -467,7 +467,9 @@ test("a new auto-star amount stars again what was unstarred by hand", async ({ p
 
   // Same amount typed again: nothing changes.
   await page.goto("/settings");
-  const amount = page.locator('input[type="number"]').first();
+  const amount = page
+    .locator("section", { has: page.getByLabel("Star items automatically from this amount") })
+    .locator('input[type="number"]');
   await amount.fill("50000");
   await amount.press("Enter");
   await page.goto("/library");
