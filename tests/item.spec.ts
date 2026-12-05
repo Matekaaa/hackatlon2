@@ -62,3 +62,14 @@ test("on a phone, receipts being scanned show above the scan buttons; no model o
   expect(q.y).toBeLessThan(tile.y);
   await expect(page.getByText(/lines? adds? up to the total|Read live by/)).toHaveCount(0);
 });
+
+test("the empty home page only offers scanning, not the sample receipt", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  const scan = page.getByRole("link", { name: /Scan a receipt/ }).first();
+  await expect(scan).toHaveAttribute("href", "/scan");
+  await expect(page.locator("main").getByText(/sample receipt/i)).toHaveCount(0);
+  await scan.click();
+  await expect(page).toHaveURL(/\/scan$/);
+});
