@@ -9,7 +9,7 @@ import { categoryText, fmtDate, itemName } from "@/lib/i18n";
 import { getCategory } from "@/lib/categories";
 import { chainName } from "@/lib/chains";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
-import { deleteLine, setLineExtraWarranty, useWarrantyAlertsEverywhere } from "@/lib/store";
+import { deleteLine, setLineExtraWarranty, setLineMatch, useWarrantyAlertsEverywhere } from "@/lib/store";
 import { useStars } from "./useStars";
 import { guaranteeDetail, guaranteeLabel, warrantyStage } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
@@ -206,7 +206,16 @@ export default function ItemList({
                   {l.quantity !== 1 && ` × ${l.quantity}`}
                 </div>
                 {rows}
-                {l.match && <MatchLine match={l.match} />}
+                {l.match && (
+                  <MatchLine
+                    match={l.match}
+                    onPick={
+                      l.receiptId != null && l.index != null
+                        ? (ean) => setLineMatch(l.receiptId!, l.index!, ean)
+                        : undefined
+                    }
+                  />
+                )}
                 {l.guaranteeEnds && l.date && (
                   <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={today} />
                 )}

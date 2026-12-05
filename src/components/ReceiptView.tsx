@@ -12,6 +12,7 @@ import { useT } from "./useT";
 import { fmtDate } from "@/lib/i18n";
 import { allItems } from "@/lib/spending";
 import { fetchSavings, savingsFresh, type SavingsResult } from "@/lib/savings/client";
+import { matchSig } from "@/lib/match/pick";
 import { setReceiptSavings, useReceipts } from "@/lib/store";
 import type { StoredReceipt } from "@/lib/db";
 
@@ -57,7 +58,7 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
   // or whose report is older than the loaded Árfigyelő table, and save them.
   useEffect(() => {
     if (!base || !base.lines.some((l) => l.match)) return;
-    const key = `${id}|${base.lines.length}|${base.savings?.dataDate ?? ""}`;
+    const key = `${id}|${base.lines.length}|${base.savings?.dataDate ?? ""}|${matchSig(base.lines)}`;
     if (checked.current === key) return;
     checked.current = key;
     fetchSavings(base).then((res) => {

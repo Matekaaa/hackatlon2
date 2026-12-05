@@ -119,6 +119,13 @@ const en = {
     similar: (cat: string) => `No exact product, so it's compared with similar products (${cat})`,
     unsure: "unsure",
     confidence: (pct: number) => `${pct}% sure`,
+    // F4: one-tap check of an unsure match.
+    ask: "Which product is this? Tap the right one:",
+    noneOfThese: "None of these",
+    from: (price: string) => `from ${price}`,
+    confirmed: "✓ Confirmed by you",
+    confirmedNone: "You said none of these match",
+    change: "Change",
   },
   errors: {
     no_file: "No file uploaded.",
@@ -668,6 +675,12 @@ const hu: Dict = {
     similar: (cat) => `Nincs pontos egyezés, ezért hasonló termékekkel hasonlítjuk össze (${cat})`,
     unsure: "bizonytalan",
     confidence: (pct: number) => `${pct}%-ban biztos`,
+    ask: "Melyik termék ez? Koppintson a megfelelőre:",
+    noneOfThese: "Egyik sem",
+    from: (price) => `${price}-tól`,
+    confirmed: "✓ Ön megerősítette",
+    confirmedNone: "Ön szerint egyik sem egyezik",
+    change: "Módosítás",
   },
   errors: {
     no_file: "Nincs feltöltött fájl.",
