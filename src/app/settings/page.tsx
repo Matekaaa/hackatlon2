@@ -107,13 +107,13 @@ export default function SettingsPage() {
 
       <SettingsGroup id="account" title={<T k="settings.dataAccountTitle" />}>
         <section>
-          <h2 className="font-semibold">
+          <h2 className="text-xl font-semibold">
             <T k="settings.dataTitle" />
           </h2>
           <DataSettings />
         </section>
         <section>
-          <h2 className="font-semibold">
+          <h2 className="text-xl font-semibold">
             <T k="account.title" />
           </h2>
           <AccountSettings />
