@@ -2,14 +2,19 @@
 
 import { useT } from "./useT";
 import { MATCH_THRESHOLD, type LineMatch } from "@/lib/match/types";
+import { CATEGORY_FLOOR } from "@/lib/savings/equivalents";
 
 // One line's Árfigyelő product, with how sure the match is.
 export default function MatchLine({ match }: { match: LineMatch }) {
   const { t } = useT();
   if (!match.ean) {
+    // No exact product, but the savings report can still compare it with
+    // similar products of the same Árfigyelő category (F5b).
+    const similar =
+      match.categoryName && (match.categoryConfidence ?? 0) >= CATEGORY_FLOOR ? match.categoryName : null;
     return (
       <span data-testid="match-line" className="mt-0.5 block text-xs text-stone-400">
-        {t.match.label}: {t.match.none}
+        {t.match.label}: {similar ? t.match.similar(similar) : t.match.none}
       </span>
     );
   }

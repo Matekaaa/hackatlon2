@@ -25,6 +25,7 @@ export default function ItemList({
   currentReceiptId,
   warrantyPage,
   select,
+  cheaper,
 }: {
   items: Item[];
   editWarranty?: boolean; // lets the user add extra warranty years
@@ -37,6 +38,9 @@ export default function ItemList({
   // Picking items (for the calendar): a click selects or unselects the row
   // instead of opening it.
   select?: { selected: string[]; toggle: (key: string) => void };
+  // On a receipt page: lines of that receipt that cost less at the savings
+  // report's retailer, by line index. Shown as "→ 315 Ft at Lidl".
+  cheaper?: Record<number, { cost: number; chain: string; similar: boolean }>;
 }) {
   const { fmt } = useMoney();
   const { isStarred, autoReason, toggle } = useStars();
@@ -61,6 +65,8 @@ export default function ItemList({
           showAlerts && warrantyStage(l.date, l.guaranteeEnds, today) === "soon";
         const reason = starred ? autoReason(l) : null;
         const ended = l.guaranteeEnds != null && l.guaranteeEnds < today;
+        const cmp =
+          l.index != null && l.receiptId === currentReceiptId ? cheaper?.[l.index] : undefined;
         // Each fact on its own row. Some are only for wider screens.
         const rows = [
           c ? (
@@ -171,7 +177,18 @@ export default function ItemList({
                       !
                     </span>
                   )}
-                  {fmt(l.lineTotal, l.currency)}
+                  <span className="flex flex-col items-end leading-tight">
+                    {fmt(l.lineTotal, l.currency)}
+                    {cmp && (
+                      <span
+                        data-testid="line-cheaper"
+                        title={cmp.similar ? t.savings.similarMark : undefined}
+                        className="text-[11px] font-medium whitespace-nowrap text-emerald-700 dark:text-emerald-400"
+                      >
+                        {t.savings.lineCheaper(`${cmp.similar ? "≈ " : ""}${fmt(cmp.cost)}`, cmp.chain)}
+                      </span>
+                    )}
+                  </span>
                   <span
                     aria-hidden
                     className={`text-xs text-stone-400 transition-transform ${expanded ? "" : "-rotate-90"}`}

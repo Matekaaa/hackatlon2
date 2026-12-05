@@ -85,6 +85,15 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
       </p>
     );
   }
+  // Lines that cost less at the savings report's retailer (shown on the line).
+  const best = receipt.savings?.state === "ok" ? receipt.savings.best : null;
+  const cheaper = best
+    ? Object.fromEntries(
+        best.items
+          .filter((it) => it.cost < it.paid)
+          .map((it) => [it.index, { cost: it.cost, chain: best.chain, similar: it.kind !== "same" }]),
+      )
+    : undefined;
   const fileUrl = `/api/receipts/${encodeURIComponent(id)}/file`;
   const fileType = server?.fileType;
 
@@ -138,7 +147,7 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
         <section id="receipt-items" className={`${card} min-w-0 scroll-mt-20`}>
           <h2 className="font-semibold">{t.receipt.items}</h2>
           <div className="mt-2">
-            <ItemList items={p.slice(items)} editWarranty currentReceiptId={id} />
+            <ItemList items={p.slice(items)} editWarranty currentReceiptId={id} cheaper={cheaper} />
           </div>
           <Pagination p={p} />
         </section>
