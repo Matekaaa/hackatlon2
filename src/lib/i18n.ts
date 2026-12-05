@@ -165,6 +165,7 @@ const en = {
     unstarItem: "Unstar item",
     categoryOf: (name: string) => `Category of ${name}`,
     autoStarred: "Starred automatically for its price",
+    autoStarredSoon: "Starred automatically: its guarantee runs out soon",
     details: "Show details",
     hideDetails: "Hide details",
     hide: "Hide",
@@ -235,8 +236,15 @@ const en = {
     google: "Google Calendar",
     googleTitle: "Open in Google Calendar (without reminders)",
     addAll: (n: number) => `📅 Add ${n} to calendar`,
+    pick: "📅 Add to calendar…",
+    pickTitle: "Choose which guarantees to add to your calendar",
+    cancel: "Cancel",
+    selectAll: "Select all",
+    selectStarred: "Select starred only",
+    selectNone: "Unselect all",
+    selected: (n: number) => `${n} selected`,
     addAllTitle:
-      "One calendar file with every running guarantee on this page, each with reminders a month and a week before",
+      "One calendar file with the selected guarantees, each with reminders a month and a week before",
     event: (name: string) => `Guarantee ends: ${name}`,
     reminder: (name: string) => `The guarantee on ${name} ends soon`,
     bought: (store: string, date: string) => `Bought at ${store} on ${date}.`,
@@ -299,6 +307,7 @@ const en = {
     autoText:
       "Expensive items get a star automatically, so they show up under Starred. Turn it off to star only by hand.",
     autoOn: "Star items automatically from this amount",
+    autoSoon: "Also star items whose guarantee runs out within a month",
     receiptAutoTitle: "⭐ Auto-starring receipts",
     receiptAutoText:
       "Receipts with a big total get a star automatically, so they show up under Starred. This is separate from the amount for single items. Turn it off to star receipts only by hand.",
@@ -696,6 +705,7 @@ const hu: Dict = {
     unstarItem: "Csillag levétele a tételről",
     categoryOf: (name) => `${name} kategóriája`,
     autoStarred: "Az ára miatt automatikusan csillagozva",
+    autoStarredSoon: "Automatikusan csillagozva: hamarosan lejár a garanciája",
     details: "Részletek",
     hideDetails: "Részletek elrejtése",
     hide: "Elrejtés",
@@ -764,8 +774,15 @@ const hu: Dict = {
     google: "Google Naptár",
     googleTitle: "Megnyitás a Google Naptárban (emlékeztető nélkül)",
     addAll: (n) => `📅 ${n} tétel a naptárba`,
+    pick: "📅 Naptárba…",
+    pickTitle: "Válaszd ki, mely garanciák kerüljenek a naptárba",
+    cancel: "Mégse",
+    selectAll: "Összes kijelölése",
+    selectStarred: "Csak a csillagozottak",
+    selectNone: "Kijelölés törlése",
+    selected: (n) => `${n} kijelölve`,
     addAllTitle:
-      "Egy naptárfájl az oldal összes érvényes garanciájával, mindegyik emlékeztetővel egy hónappal és egy héttel előtte",
+      "Egy naptárfájl a kijelölt garanciákkal, mindegyik emlékeztetővel egy hónappal és egy héttel előtte",
     event: (name) => `Lejár a garancia: ${name}`,
     reminder: (name) => `Hamarosan lejár a garancia: ${name}`,
     // The Hungarian date already ends with a dot ("2023. dec. 20.").
@@ -827,6 +844,7 @@ const hu: Dict = {
     autoText:
       "A drága tételek automatikusan csillagot kapnak, így a Csillagozott között jelennek meg. Kapcsold ki, ha csak kézzel csillagoznál.",
     autoOn: "Tételek automatikus csillagozása ettől az összegtől",
+    autoSoon: "Azok a tételek is kapjanak csillagot, amelyek garanciája egy hónapon belül lejár",
     receiptAutoTitle: "⭐ Blokkok automatikus csillagozása",
     receiptAutoText:
       "A nagy végösszegű blokkok automatikusan csillagot kapnak, így a Csillagozott között jelennek meg. Ez független az egyes tételekre megadott összegtől. Kapcsold ki, ha a blokkokat csak kézzel csillagoznád.",

@@ -12,7 +12,10 @@ import { allItems, warrantyItems } from "@/lib/spending";
 import { useReceipts } from "@/lib/store";
 import { guaranteeText, guaranteeTypes, type GuaranteeType } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
-import { AddAllToCalendar } from "./AddToCalendar";
+import { useCalendarFile } from "./AddToCalendar";
+import { useStars } from "./useStars";
+import { itemKey, type Item } from "@/lib/spending";
+import { useState } from "react";
 
 export default function WarrantyItems({ slug }: { slug: string }) {
   const { t, lang } = useT();
@@ -25,6 +28,24 @@ export default function WarrantyItems({ slug }: { slug: string }) {
   const expired = all.filter((i) => i.expired);
   const pa = usePagination(items.length, PAGE_SPECS.warranties, "warranty-active");
   const px = usePagination(expired.length, PAGE_SPECS.expiredWarranties, "warranty-expired");
+  const { isStarred } = useStars();
+  const addToCalendar = useCalendarFile();
+  // Picking guarantees for the calendar: off, or the keys picked so far.
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const keyOf = (i: Item) => itemKey(i.receiptId!, i.index!);
+  const allKeys = items.map(keyOf);
+  const starredKeys = items.filter(isStarred).map(keyOf);
+  const same = (a: string[], b: string[]) =>
+    a.length === b.length && a.every((k) => b.includes(k));
+  // The square cycles: all, then starred only, then none.
+  const next = (sel: string[]) =>
+    sel.length > 0 && same(sel, allKeys)
+      ? starredKeys.length > 0 && !same(starredKeys, allKeys)
+        ? starredKeys
+        : []
+      : sel.length > 0 && same(sel, starredKeys)
+        ? []
+        : allKeys;
 
   if (all.length === 0) {
     return (
@@ -44,21 +65,6 @@ export default function WarrantyItems({ slug }: { slug: string }) {
 
   return (
     <>
-      <Link
-        href={`/warranties/help?c=${slug}`}
-        className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 transition hover:border-emerald-500 dark:border-emerald-800 dark:bg-emerald-950/40"
-      >
-        <span className="flex items-center gap-3">
-          <span className="text-2xl">🛠️</span>
-          <span>
-            <span className="block font-semibold">{t.claim.bannerTitle}</span>
-            <span className="block text-sm text-stone-600 dark:text-stone-400">{t.claim.bannerText}</span>
-          </span>
-        </span>
-        <span className="rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white group-hover:bg-emerald-700">
-          {t.claim.bannerCta}
-        </span>
-      </Link>
       <section
         id="warranty-active"
         className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
@@ -70,12 +76,77 @@ export default function WarrantyItems({ slug }: { slug: string }) {
             </h2>
             <p className="text-sm text-stone-500">{t.warranty.soonest}</p>
           </div>
-          <AddAllToCalendar items={items} name={name} />
+          {items.length > 0 &&
+            (picked == null ? (
+              <button
+                onClick={() => setPicked([])}
+                title={t.calendar.pickTitle}
+                className="shrink-0 rounded-full border border-emerald-600 px-3 py-1 text-sm font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950"
+              >
+                {t.calendar.pick}
+              </button>
+            ) : (
+              <span className="flex shrink-0 items-center gap-2">
+                <button
+                  onClick={() => setPicked(null)}
+                  className="rounded-full border border-stone-300 px-3 py-1 text-sm hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800"
+                >
+                  {t.calendar.cancel}
+                </button>
+                <button
+                  disabled={picked.length === 0}
+                  onClick={() => {
+                    addToCalendar(
+                      items.filter((i) => picked.includes(keyOf(i))),
+                      name,
+                    );
+                    setPicked(null);
+                  }}
+                  title={t.calendar.addAllTitle}
+                  className="rounded-full bg-emerald-600 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
+                >
+                  {t.calendar.addAll(picked.length)}
+                </button>
+              </span>
+            ))}
         </div>
         <div className="mt-2">
           {items.length > 0 ? (
             <>
-              <ItemList items={pa.slice(items)} editWarranty warrantyPage />
+              {picked != null && (
+                <SelectAll
+                  state={
+                    picked.length === 0 ? false : same(picked, allKeys) ? true : "mixed"
+                  }
+                  label={
+                    picked.length > 0 && same(picked, allKeys)
+                      ? starredKeys.length > 0 && !same(starredKeys, allKeys)
+                        ? t.calendar.selectStarred
+                        : t.calendar.selectNone
+                      : picked.length > 0 && same(picked, starredKeys)
+                        ? t.calendar.selectNone
+                        : t.calendar.selectAll
+                  }
+                  count={t.calendar.selected(picked.length)}
+                  onClick={() => setPicked(next(picked))}
+                />
+              )}
+              <ItemList
+                items={pa.slice(items)}
+                editWarranty
+                warrantyPage
+                select={
+                  picked == null
+                    ? undefined
+                    : {
+                        selected: picked,
+                        toggle: (k) =>
+                          setPicked((p) =>
+                            p == null ? p : p.includes(k) ? p.filter((x) => x !== k) : [...p, k],
+                          ),
+                      }
+                }
+              />
               <Pagination p={pa} />
             </>
           ) : (
@@ -123,5 +194,39 @@ export default function WarrantyItems({ slug }: { slug: string }) {
         </p>
       </section>
     </>
+  );
+}
+
+// The square before a list being picked from: all, starred only, none.
+function SelectAll({
+  state,
+  label,
+  count,
+  onClick,
+}: {
+  state: boolean | "mixed";
+  label: string;
+  count: string;
+  onClick: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-3 border-b border-stone-100 py-2 text-sm dark:border-stone-800">
+      <button
+        role="checkbox"
+        aria-checked={state}
+        aria-label={label}
+        title={label}
+        onClick={onClick}
+        className={`grid h-5 w-5 place-items-center rounded border-2 text-xs leading-none font-bold ${
+          state === false
+            ? "border-stone-400 dark:border-stone-500"
+            : "border-emerald-600 bg-emerald-600 text-white"
+        }`}
+      >
+        {state === true ? "✓" : state === "mixed" ? "–" : ""}
+      </button>
+      <span className="text-stone-500">{count}</span>
+      <span className="text-xs text-stone-400">({label})</span>
+    </div>
   );
 }

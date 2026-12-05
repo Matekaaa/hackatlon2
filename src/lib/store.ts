@@ -248,6 +248,11 @@ export const setAutoStarThreshold = thresholdStore.set;
 const autoStarStore = makeStore<boolean>("autoStar", true);
 export const useAutoStar = autoStarStore.use;
 export const setAutoStar = autoStarStore.set;
+// Also star items whose guarantee runs out soon (under a month left). Off
+// until the user turns it on.
+const autoStarSoonStore = makeStore<boolean>("autoStarExpiring", false);
+export const useAutoStarExpiring = autoStarSoonStore.use;
+export const setAutoStarExpiring = autoStarSoonStore.set;
 
 // ---- Starred receipts ----
 // The same idea for whole receipts, kept by receipt id: `starredReceipts` are
