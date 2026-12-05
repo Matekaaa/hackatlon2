@@ -128,7 +128,7 @@ test("the panel is in Hungarian when the language is Hungarian", async ({ page }
   await page.getByRole("button", { name: /Magyar/ }).click();
   await page.goto("/scan?sample=1");
   await expect(page.getByTestId("savings")).toContainText("Megtakarítás-ellenőrzés");
-  await expect(page.getByTestId("savings-big")).toContainText("ennyit spórolt volna");
+  await expect(page.getByTestId("savings-big")).toContainText("ennyit spórolhattál volna");
   await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
 });
 

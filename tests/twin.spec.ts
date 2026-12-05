@@ -106,7 +106,7 @@ test("new sample: glasses are a twin on a Warranties page, the used item gets 1 
   await reviewSample(page, /Belvárosi/);
   const review = page.locator("#scan-queue");
   await expect(review.getByText("Collectible: aged 18 years")).toBeVisible();
-  await expect(review.getByText("Kept item: on the IM list as 33. látásjavító eszköz")).toBeVisible();
+  await expect(review.getByText("Valuable: on the IM list as 33. látásjavító eszköz")).toBeVisible();
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByText("Receipt added")).toBeVisible();
 
@@ -120,7 +120,7 @@ test("new sample: glasses are a twin on a Warranties page, the used item gets 1 
 
   const wine = await open(page, /Egri Bikavér/);
   await expect(wine.getByTestId("twin-card")).toHaveCount(0);
-  await expect(wine.getByTestId("kind-why")).toHaveText("Used up: no twin, compared with Árfigyelő prices");
+  await expect(wine.getByTestId("kind-why")).toHaveText("Consumable: no digital twin, compared with Árfigyelő prices");
 
   // Twins are Valuables: glasses and thermometer move out of Drugstore.
   await page.goto("/warranties/valuables-other");

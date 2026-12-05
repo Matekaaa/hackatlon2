@@ -48,6 +48,21 @@ async function repeatSample(page: Page, n: number) {
   }, n);
 }
 
+test("on a phone every list starts at its smallest page size", async ({ page }) => {
+  await addSample(page);
+  await repeatSample(page, 4); // 24 consumables, 24 valuables
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/library");
+  const consumables = page.locator("#library-consumable");
+  await expect(consumables.getByText("1–5 of 24")).toBeVisible();
+  await expect(consumables.getByLabel("Per page")).toHaveValue("5");
+  await expect(page).not.toHaveURL(/per=/);
+  // A size picked by hand still sticks.
+  await consumables.getByLabel("Per page").selectOption("10");
+  await expect(page).toHaveURL(/[?&]cper=10(&|$)/);
+  await expect(consumables.getByText("1–10 of 24")).toBeVisible();
+});
+
 test("page size and page typed into the address bar are clamped", async ({ page }) => {
   await addSample(page);
   await repeatSample(page, 40); // 240 consumables, 240 valuables
