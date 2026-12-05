@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import ItemList from "./ItemList";
 import Pagination from "./Pagination";
+import ReceiptStar from "./ReceiptStar";
 import { usePagination } from "./usePagination";
 import { PAGE_SPECS } from "@/lib/pagination";
 import { useMoney } from "./useMoney";
@@ -61,7 +62,10 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
     <div className="flex flex-col gap-6">
       <section>
         <p className="text-sm text-stone-500">🧾 {t.receipt.title}</p>
-        <h1 className="mt-1 text-3xl font-bold">{receipt.store}</h1>
+        <h1 className="mt-1 flex items-center gap-2 text-3xl font-bold">
+          <ReceiptStar receipt={{ ...receipt, id }} className="text-3xl leading-8" />
+          {receipt.store}
+        </h1>
         <p className="mt-1 text-stone-600 dark:text-stone-400">
           {fmtDate(receipt.date, lang)} · {t.receipt.total}{" "}
           <span className="font-semibold">{fmt(receipt.total, receipt.currency)}</span>

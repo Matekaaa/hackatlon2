@@ -17,18 +17,18 @@ export type PageSpec = {
 // Page sizes per kind of list. Rows with more on them get smaller pages.
 export const PAGE_SPECS = {
   // Plain item rows (details only open on click).
-  items: { key: "", options: [25, 50, 100], fallback: 25 },
+  items: { key: "", options: [10, 25, 50, 100], fallback: 25 },
   // Warranty rows carry badges and dates.
-  warranties: { key: "", options: [10, 20, 40], fallback: 10 },
-  expiredWarranties: { key: "x", options: [10, 20, 40], fallback: 10 },
+  warranties: { key: "", options: [5, 10, 20, 40], fallback: 10 },
+  expiredWarranties: { key: "x", options: [5, 10, 20, 40], fallback: 10 },
   // The review editor: every row has a dropdown and a delete button.
-  review: { key: "r", options: [10, 20, 40], fallback: 20 },
+  review: { key: "r", options: [5, 10, 20, 40], fallback: 20 },
   // A batch of scanned receipts: each one is a whole card (photo, summary,
   // editor), so pages stay very small. One per page by default.
   scanQueue: { key: "s", options: [1, 2, 3], fallback: 1 },
   scanAdded: { key: "a", options: [1, 2, 3], fallback: 1 },
   // The receipts ledger: icon, badges and a menu on every row.
-  receipts: { key: "", options: [10, 20, 40], fallback: 10 },
+  receipts: { key: "", options: [5, 10, 20, 40], fallback: 10 },
 } satisfies Record<string, PageSpec>;
 
 // Lists split into Consumables and Valuables (library, scan result) page
