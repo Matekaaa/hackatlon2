@@ -17,7 +17,7 @@ import { removeDraftLine, setDraftCategory } from "@/lib/draft";
 import type { ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
-import { fetchSavings, savingsFresh } from "@/lib/savings/client";
+import { fetchSavings, fetchWebPrices, savingsFresh } from "@/lib/savings/client";
 import { getSample, sampleResult, samples } from "@/lib/samples";
 
 // Most files read in one batch, so a huge selection can't flood the AI quota
@@ -176,9 +176,22 @@ export default function Scanner() {
   useEffect(() => {
     for (const e of entries) {
       if (e.status !== "review" || e.matching !== "done" || !e.result) continue;
-      if (e.savings || savingsFresh(e.result)) continue;
       const key = e.key;
-      const sig = `${key}|${e.result.lines.map((l) => l.rawName).join("|")}`;
+      // Savings are fresh: look up web prices once for lines Árfigyelő could not match.
+      if (!e.savings && e.result.webPrices === undefined && savingsFresh(e.result)) {
+        const wsig = `web|${key}|${e.result.lines.map((l) => l.rawName).join("|")}`;
+        if (!asked.current.has(wsig)) {
+          asked.current.add(wsig);
+          fetchWebPrices(e.result).then((res) =>
+            setEntries((es) =>
+              es.map((x) => (x.key === key && x.result ? { ...x, result: { ...x.result, webPrices: res?.prices ?? [] } } : x)),
+            ),
+          );
+        }
+        continue;
+      }
+      if (e.savings || savingsFresh(e.result)) continue;
+      const sig = `${key}|${e.result.lines.map((l) => l.rawName).join("|")}|${e.result.webPrices?.length ?? 0}`;
       if (asked.current.has(sig)) continue;
       asked.current.add(sig);
       fetchSavings(e.result).then((res) =>

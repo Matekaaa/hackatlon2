@@ -24,4 +24,22 @@ export async function fetchSavings(r: ParsedReceipt): Promise<SavingsResult | "n
 export const savingsFresh = (r: ParsedReceipt) =>
   !!r.savings &&
   r.savings.lineCount === r.lines.length &&
+  (r.webPrices?.length ?? 0) === (r.savings.webCount ?? 0) &&
   r.savings.lines.every((x) => r.lines[x.index]?.rawName === x.rawName);
+
+// F5b: ask the server for web prices of the lines Árfigyelő could not match.
+// null: failed. `enabled` false: no web backend is set up on the server.
+export async function fetchWebPrices(
+  r: ParsedReceipt,
+): Promise<{ enabled: boolean; prices: NonNullable<ParsedReceipt["webPrices"]> } | null> {
+  try {
+    const res = await fetch("/api/web-prices", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(r),
+    });
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}

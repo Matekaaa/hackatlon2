@@ -17,6 +17,7 @@ const row = (ean: string, chain: string, minPrice: number, o: Partial<PriceRow> 
 });
 const prices = (rows: PriceRow[], tracked = ["Tesco", "Spar", "Lidl", "Aldi"]): Prices => ({
   rows: (ean) => rows.filter((r) => r.ean === ean),
+  categoryRows: (id) => rows.filter((r) => r.categoryId === id),
   isTracked: (c) => tracked.includes(c),
 });
 const m = (ean: string | null, confidence = 0.9, o: Partial<LineMatch> = {}): LineMatch => ({
