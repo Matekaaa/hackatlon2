@@ -5,6 +5,7 @@ import type { Currency } from "./currency";
 import type { Lang } from "./i18n";
 import { currentSlug } from "./categories";
 import { receiptId, type ParsedReceipt } from "./receipt";
+import type { PriceCheck, SavingsReport } from "./savings/types";
 import { guaranteeFor } from "./warranty";
 import { removeDraftLine } from "./draft";
 
@@ -74,6 +75,24 @@ export function addReceipt(r: ParsedReceipt): SavedReceipt {
   const saved = { ...r, lines, id, savedAt: new Date().toISOString() };
   receiptStore.set([saved, ...all.filter((x) => x.id !== id)]);
   return saved;
+}
+
+// F5: store the savings report and price check on a saved receipt, in the
+// browser copy and the server copy.
+export function setReceiptSavings(
+  receiptId: string,
+  patch: { savings: SavingsReport | null; priceCheck: PriceCheck | null },
+) {
+  const all = receiptStore.get();
+  const r = all.find((x) => x.id === receiptId);
+  if (!r) return;
+  const next = { ...r, ...patch };
+  receiptStore.set(all.map((x) => (x.id === receiptId ? next : x)));
+  fetch(`/api/receipts/${encodeURIComponent(receiptId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(next),
+  }).catch(() => {});
 }
 
 // Recompute a line's guarantee after the user changed something on it.

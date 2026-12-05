@@ -16,6 +16,8 @@ import { addReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory } from "@/lib/draft";
 import type { ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
+import SavingsReport, { SavingsLine, lineReport, type SavingsStatus } from "./SavingsReport";
+import { fetchSavings, savingsFresh } from "@/lib/savings/client";
 import { getSample, sampleResult, samples } from "@/lib/samples";
 
 // Most files read in one batch, so a huge selection can't flood the AI quota
@@ -35,6 +37,7 @@ type Entry = {
   dbSaved?: boolean;
   // Árfigyelő lookup (PRD F3), started once the receipt is read.
   matching?: "running" | "done" | "no_data" | "failed";
+  savings?: SavingsStatus; // state of the F5 savings check
 };
 
 let nextKey = 0;
@@ -47,6 +50,7 @@ export default function Scanner() {
   const [rejected, setRejected] = useState(false);
   const [picking, setPicking] = useState(false);
   const started = useRef(false);
+  const asked = useRef(new Set<string>()); // savings requests already sent
   // Receipts are read one after another, to stay inside the AI rate limit.
   const queue = useRef<Promise<void>>(Promise.resolve());
   const { t } = useT();
@@ -167,6 +171,33 @@ export default function Scanner() {
     if (e.status === "review") setRejected(true);
   }
 
+  // F5: once a receipt has its matches, compare prices (and again after the
+  // user removes a line, which makes the stored report stale).
+  useEffect(() => {
+    for (const e of entries) {
+      if (e.status !== "review" || e.matching !== "done" || !e.result) continue;
+      if (e.savings || savingsFresh(e.result)) continue;
+      const key = e.key;
+      const sig = `${key}|${e.result.lines.map((l) => l.rawName).join("|")}`;
+      if (asked.current.has(sig)) continue;
+      asked.current.add(sig);
+      fetchSavings(e.result).then((res) =>
+        setEntries((es) =>
+          es.map((x) => {
+            if (x.key !== key) return x;
+            if (res === "no_data") return { ...x, savings: "no_data" };
+            if (!res) return { ...x, savings: "failed" };
+            return {
+              ...x,
+              savings: undefined,
+              result: x.result && { ...x.result, savings: res.savings, priceCheck: res.priceCheck },
+            };
+          }),
+        ),
+      );
+    }
+  });
+
   useEffect(() => {
     if (autoSample && !started.current) {
       started.current = true;
@@ -251,6 +282,10 @@ export default function Scanner() {
                 <ReviewEditor
                   slot={k}
                   matching={e.matching}
+                  savings={
+                    e.savings ??
+                    (e.matching === "done" && e.result && !savingsFresh(e.result) ? "running" : undefined)
+                  }
                   receipt={e.result!}
                   onChange={(r) => patch(e.key, { result: r })}
                   onAccept={() => accept(e)}
@@ -428,6 +463,7 @@ function CategorySelect({
 function ReviewEditor({
   slot,
   matching,
+  savings,
   receipt,
   onChange,
   onAccept,
@@ -435,6 +471,7 @@ function ReviewEditor({
 }: {
   slot: number;
   matching?: Entry["matching"];
+  savings?: Entry["savings"];
   receipt: ParsedReceipt;
   onChange: (r: ParsedReceipt) => void;
   onAccept: () => void;
@@ -452,6 +489,7 @@ function ReviewEditor({
       </div>
 
       <MatchStatus matching={matching} receipt={receipt} />
+      <SavingsReport receipt={receipt} id={null} status={savings} />
 
       <div>
         <h3 className="font-semibold">✏️ {t.scan.editTitle}</h3>
@@ -481,6 +519,7 @@ function ReviewEditor({
                     {l.rawName}
                   </span>
                   {l.match && <MatchLine match={l.match} />}
+                  {l.match && <SavingsLine line={lineReport(receipt.savings, i, l.rawName)} />}
                 </span>
                 <span className="text-right whitespace-nowrap tabular-nums">
                   {fmt(l.lineTotal, receipt.currency)}

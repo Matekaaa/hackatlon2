@@ -9,6 +9,7 @@ import {
   type GuaranteeType,
 } from "./warranty";
 import type { LineMatch, MatchInfo } from "./match/types";
+import type { PriceCheck, SavingsReport } from "./savings/types";
 
 // What Gemini returns.
 export type RawLine = {
@@ -47,9 +48,11 @@ export type ParsedReceipt = Omit<RawReceipt, "lines"> & {
   sumMatches: boolean;
   source: "gemini" | "mock";
   model?: string;
-  // Set once the receipt has been checked against Árfigyelő prices (PRD F5,
-  // not built yet). The receipts ledger sums `overpaid` over checked ones.
-  priceCheck?: { overpaid: number; checkedAt: string } | null;
+  // Set once at least one line was compared with Árfigyelő prices (PRD F5).
+  // The receipts ledger sums `overpaid` over checked ones.
+  priceCheck?: PriceCheck | null;
+  // The full savings report (per-line reasons); missing on older receipts.
+  savings?: SavingsReport | null;
   // Set once the lines were matched to Árfigyelő products (PRD F3).
   match?: MatchInfo | null;
 };
