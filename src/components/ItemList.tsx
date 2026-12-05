@@ -14,6 +14,7 @@ import { useStars } from "./useStars";
 import { guaranteeDetail, guaranteeLabel, warrantyStage } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
 import GuaranteeBar from "./GuaranteeBar";
+import { AddToCalendar } from "./AddToCalendar";
 
 // Each row shows only the star, name and price. Clicking it opens the rest:
 // receipt text, category, store and date, guarantee, and a link to the
@@ -189,6 +190,11 @@ export default function ItemList({
                   >
                     🛠️ {t.claim.button}
                   </Link>
+                )}
+                {l.guaranteeEnds && l.guaranteeEnds >= today && (
+                  <div className="mt-1">
+                    <AddToCalendar item={l} />
+                  </div>
                 )}
                 {l.receiptId != null && (
                   <div

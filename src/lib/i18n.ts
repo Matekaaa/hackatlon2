@@ -228,6 +228,22 @@ const en = {
       " Every item gets a 2-year legal guarantee (kellékszavatosság) date, with its receipt kept.",
     noItems: (name: string) => `No items in ${name} yet.`,
   },
+  calendar: {
+    add: "📅 Add to calendar",
+    addTitle:
+      "Download a calendar event for the day this guarantee ends, with reminders a month and a week before",
+    google: "Google Calendar",
+    googleTitle: "Open in Google Calendar (without reminders)",
+    addAll: (n: number) => `📅 Add ${n} to calendar`,
+    addAllTitle:
+      "One calendar file with every running guarantee on this page, each with reminders a month and a week before",
+    event: (name: string) => `Guarantee ends: ${name}`,
+    reminder: (name: string) => `The guarantee on ${name} ends soon`,
+    bought: (store: string, date: string) => `Bought at ${store} on ${date}.`,
+    type: (label: string) => `Guarantee: ${label}.`,
+    keep: "Keep the receipt: you need it to make a claim. Check the item before this day and report any fault to the store.",
+    file: "guarantee",
+  },
   warranty: {
     title: (name: string) => `${name}: warranties`,
     intro:
@@ -733,6 +749,23 @@ const hu: Dict = {
     legalNote:
       " Minden tétel 2 éves kellékszavatossági dátumot kap, a blokk megőrzésével.",
     noItems: (name) => `Még nincs tétel itt: ${name}.`,
+  },
+  calendar: {
+    add: "📅 Naptárba",
+    addTitle:
+      "Naptári esemény letöltése a garancia lejárati napjára, emlékeztetővel egy hónappal és egy héttel előtte",
+    google: "Google Naptár",
+    googleTitle: "Megnyitás a Google Naptárban (emlékeztető nélkül)",
+    addAll: (n) => `📅 ${n} tétel a naptárba`,
+    addAllTitle:
+      "Egy naptárfájl az oldal összes érvényes garanciájával, mindegyik emlékeztetővel egy hónappal és egy héttel előtte",
+    event: (name) => `Lejár a garancia: ${name}`,
+    reminder: (name) => `Hamarosan lejár a garancia: ${name}`,
+    // The Hungarian date already ends with a dot ("2023. dec. 20.").
+    bought: (store, date) => `Vásárlás: ${store}, ${date}`,
+    type: (label) => `Garancia: ${label}.`,
+    keep: "Őrizd meg a blokkot, a reklamációhoz kell. Ezen nap előtt nézd át a terméket, és a hibát jelezd a boltnak.",
+    file: "garancia",
   },
   warranty: {
     title: (name) => `${name}: garanciák`,
