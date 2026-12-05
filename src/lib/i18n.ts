@@ -362,6 +362,157 @@ const en = {
     yearlyNone: "Not enough checked receipts yet",
     yearlyHint: (n: number) => `From the last 12 months, ${n} checked ${s(n, "receipt", "receipts")}, or one receipt times 52.`,
   },
+  claim: {
+    button: "Something wrong with it? Get help",
+    title: "Claim assistant",
+    intro:
+      "Answer a few quick questions. You'll see what you're entitled to under Hungarian consumer rules, what to do next, and a ready-to-send letter.",
+    loading: "Loading your receipts…",
+    notFound: "This item could not be found. It may have been deleted.",
+    toLibrary: "Go to the library",
+    daysSince: (n: number) =>
+      n <= 0 ? "bought today" : `bought ${n} ${s(n, "day", "days")} ago`,
+    qCause: "What best describes the problem?",
+    cause: {
+      fault: "It's faulty / stopped working",
+      accident: "Accident (dropped, liquid…)",
+      theft: "It was stolen",
+      changed_mind: "Nothing's wrong, I want to return it",
+    },
+    qWhat: "What happened?",
+    qWhatHint: "A sentence or two is enough. It goes into the letter.",
+    qWhatPlaceholder: "e.g. The screen stays black when I turn it on.",
+    qChannel: "Where did you buy it?",
+    channel: { store: "In a shop", online: "Online" },
+    qWish: "What would you like?",
+    wish: { repair: "Repair", replace: "Replacement", refund: "Money back", unsure: "Not sure" },
+    qRepairs: "Has this fault been repaired before?",
+    repairs: (n: number) => (n === 0 ? "No" : n >= 3 ? "3 times or more" : `${n}×`),
+    qCard: "Do you have the warranty card (jótállási jegy)?",
+    qCardHint:
+      "From 50,000 Ft the shop should have given you one, on paper or electronically. No card is not a dealbreaker.",
+    card: { have: "Yes", missing: "No / lost it", unsure: "Not sure" },
+    qUnused: "Is it unused and in its packaging?",
+    yes: "Yes",
+    no: "No",
+    submit: "Get help",
+    route: {
+      withdrawal: {
+        title: "You can return it without a reason",
+        text: "You bought it online and you're within 14 days, so you can withdraw from the purchase. No reason needed.",
+      },
+      swap: {
+        title: "The shop must replace it",
+        text: "It's covered by the mandatory warranty and you're within 3 working days of buying it, so the shop has to give you a new one, not repair it.",
+      },
+      warranty: {
+        title: "Mandatory warranty claim (kötelező jótállás)",
+        text: "The shop must repair or replace it. If they refuse, they have to prove the fault was your doing.",
+      },
+      legal: {
+        title: "Legal guarantee claim (kellékszavatosság)",
+        text: "Every product comes with a 2-year legal guarantee. The shop must repair or replace a faulty item.",
+      },
+      extended: {
+        title: "Extended warranty claim",
+        text: "The statutory years are over, but you have extra warranty years. They follow their own terms.",
+      },
+      insurance: {
+        title: "This is a case for insurance",
+        text: "Warranties cover faults, not accidents or theft. Your home or device insurance may pay, and the saved receipt proves ownership and value.",
+      },
+      store_policy: {
+        title: "A return is up to the shop",
+        text: "In a shop there's no legal right to return something that works. Many shops still take items back, so it's worth asking.",
+      },
+      expired: {
+        title: "The guarantee has ended",
+        text: "There's no legal claim left, but a goodwill request or the manufacturer may still help.",
+      },
+    },
+    sellerProves: "The shop has to prove you caused the fault, not the other way round.",
+    stronger: "You can ask for a replacement or your money back straight away.",
+    checkTitle: "Does this match your answer?",
+    again: "Change answers",
+    deadlinesTitle: "Deadlines",
+    deadline: {
+      withdrawal: "Return without a reason (online, 14 days)",
+      swap: "Shop must replace, not repair (3 working days)",
+      presumption: "Shop must prove the fault wasn't there at purchase",
+      statutory: "Statutory warranty ends (the extra years follow)",
+      guarantee: "All cover ends",
+    },
+    inDays: (n: number) =>
+      n <= 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`,
+    stepsTitle: "Next steps",
+    steps: {
+      withdrawal_notify:
+        "Tell the webshop in writing that you are withdrawing (the letter below works), before the 14 days are up.",
+      withdrawal_send_back:
+        "Send the item back within 14 days of telling them. You may have to pay the return postage.",
+      withdrawal_refund:
+        "They must refund the price, including standard delivery, within 14 days of your notice. They may wait until the item arrives back.",
+      withdrawal_used:
+        "If you used it more than needed to try it, they can deduct for the loss in value.",
+      store_ask_policy:
+        "Ask the shop about its return policy. Many chains take items back within 14–30 days, but it's their choice, not your right.",
+      store_bring_unused: "Bring it unused, in its original packaging, with the receipt.",
+      swap_go_now: "Go back to the shop before the deadline and ask for a replacement.",
+      swap_refuse_repair:
+        "If they offer a repair instead, you can say no: within 3 working days they must replace it.",
+      claim_go:
+        "Take it back to the shop where you bought it (or the service centre named on the warranty card).",
+      claim_record: "Ask for a written record (jegyzőkönyv) of your claim and keep your copy.",
+      claim_repair_first:
+        "The shop will usually repair or replace it first. A refund or price cut comes only if that fails.",
+      claim_30_days: "If the repair isn't done within 30 days, you can ask for a replacement.",
+      claim_reasonable:
+        "The repair should be done within a reasonable time. If it isn't, you can ask for a price cut or your money back.",
+      claim_repairs_refund:
+        "It has already been repaired 3 times, so you can ask for a replacement or your money back.",
+      legal_show_fault:
+        "It's been over a year, so you'll need to show the fault was there at purchase, for example with a repair shop's written opinion.",
+      extended_terms:
+        "The statutory years are over, so you're in the extended warranty. Its own contract says where to claim and what's covered.",
+      theft_police: "Report the theft to the police and note the case number.",
+      insurance_check:
+        "Check whether your home or device insurance covers this (your policy says, or ask the insurer).",
+      insurance_claim:
+        "Report it to the insurer. The receipt proves you owned the item and what it cost.",
+      insurance_not_guarantee:
+        "Warranty and legal guarantee don't cover accidents or theft, so the shop isn't obliged here.",
+      expired_ask_goodwill:
+        "Ask the shop for a goodwill repair or discount. It's not your right, but it often works.",
+      expired_manufacturer:
+        "Check the manufacturer's website: some give longer warranties than the law.",
+      expired_repair_shop: "Get a quote from an independent repair shop.",
+    },
+    docsTitle: "Bring with you",
+    docs: {
+      receipt: "The receipt (saved here, so a faded paper copy is no problem)",
+      item: "The item itself",
+      photos: "Photos of the problem",
+      order: "The order confirmation and order number",
+      packaging: "The original packaging",
+      value: "Proof of value (the receipt does this)",
+      card: "The warranty card",
+      card_missing: "No warranty card? The receipt still proves the purchase. The letter mentions this.",
+    },
+    openReceipt: "Open the saved receipt",
+    letterTitle: "Your letter (in Hungarian)",
+    letterHint:
+      "Fill in the [brackets], then email or print it, or show it at the counter. You can edit it here.",
+    copy: "Copy",
+    copied: "Copied ✓",
+    download: "Download",
+    writing: "Gemini is polishing the letter…",
+    byGemini: (m: string) =>
+      `Wording polished by ${m}. The route, rights and deadlines come from the app's rules, not the AI.`,
+    byTemplate:
+      "Template letter (no GEMINI_API_KEY, or Gemini was unavailable). The app's rules filled it in, and your description is copied as you typed it, so write it in Hungarian or translate it.",
+    disclaimer:
+      "General guidance on Hungarian consumer rules, not legal advice. Public holidays can push deadlines back a day or two.",
+  },
   login: {
     title: "Log in",
     notBuilt: "Accounts are not built yet. The demo runs as a single user.",
@@ -716,6 +867,155 @@ const hu: Dict = {
     yearlyLabel: "Évente",
     yearlyNone: "Még kevés az ellenőrzött blokk",
     yearlyHint: (n) => `Az elmúlt 12 hónap ${n} ellenőrzött blokkjából, vagy egy blokk 52-szerese.`,
+  },
+  claim: {
+    button: "Valami gond van vele? Segítség",
+    title: "Panaszsegéd",
+    intro:
+      "Válaszolj néhány gyors kérdésre. Megmutatjuk, mi jár neked a magyar fogyasztóvédelmi szabályok szerint, mi a következő lépés, és kapsz egy elküldhető levelet.",
+    loading: "Blokkok betöltése…",
+    notFound: "Ez a tétel nem található. Lehet, hogy törölted.",
+    toLibrary: "Ugrás a tárhoz",
+    daysSince: (n) => (n <= 0 ? "ma vásárolva" : `${n} napja vásárolva`),
+    qCause: "Mi írja le legjobban a problémát?",
+    cause: {
+      fault: "Hibás / elromlott",
+      accident: "Baleset (leejtettem, folyadék…)",
+      theft: "Ellopták",
+      changed_mind: "Nincs baja, vissza szeretném vinni",
+    },
+    qWhat: "Mi történt?",
+    qWhatHint: "Egy-két mondat elég. Bekerül a levélbe.",
+    qWhatPlaceholder: "pl. Bekapcsoláskor fekete marad a képernyő.",
+    qChannel: "Hol vásároltad?",
+    channel: { store: "Üzletben", online: "Online" },
+    qWish: "Mit szeretnél?",
+    wish: { repair: "Javítás", replace: "Csere", refund: "Pénz vissza", unsure: "Nem tudom" },
+    qRepairs: "Javították már ezt a hibát korábban?",
+    repairs: (n) => (n === 0 ? "Nem" : n >= 3 ? "3-szor vagy többször" : `${n}×`),
+    qCard: "Megvan a jótállási jegy?",
+    qCardHint:
+      "50 000 Ft felett az üzletnek adnia kellett, papíron vagy elektronikusan. Ha nincs meg, az sem végzetes.",
+    card: { have: "Igen", missing: "Nincs / elveszett", unsure: "Nem tudom" },
+    qUnused: "Használatlan és a csomagolásában van?",
+    yes: "Igen",
+    no: "Nem",
+    submit: "Segítséget kérek",
+    route: {
+      withdrawal: {
+        title: "Indoklás nélkül visszaküldheted",
+        text: "Online vásároltad és még a 14 napon belül vagy, így elállhatsz a vásárlástól. Indoklás nem kell.",
+      },
+      swap: {
+        title: "Az üzletnek ki kell cserélnie",
+        text: "Kötelező jótállás vonatkozik rá, és a vásárlástól számított 3 munkanapon belül vagy, ezért az üzletnek újat kell adnia, nem javíthatja.",
+      },
+      warranty: {
+        title: "Kötelező jótállási igény",
+        text: "Az üzletnek meg kell javítania vagy ki kell cserélnie. Ha elutasítja, neki kell bizonyítania, hogy a hibát te okoztad.",
+      },
+      legal: {
+        title: "Kellékszavatossági igény",
+        text: "Minden termékre 2 év kellékszavatosság jár. Az üzletnek meg kell javítania vagy ki kell cserélnie a hibás terméket.",
+      },
+      extended: {
+        title: "Kiterjesztett jótállási igény",
+        text: "A törvényes idő lejárt, de vannak extra garanciális éveid. Ezekre a saját feltételeik vonatkoznak.",
+      },
+      insurance: {
+        title: "Ez biztosítási ügy",
+        text: "A jótállás a hibákra vonatkozik, a balesetre és a lopásra nem. A lakás- vagy készülékbiztosításod fizethet, a mentett blokk igazolja a tulajdont és az értéket.",
+      },
+      store_policy: {
+        title: "A visszavétel az üzleten múlik",
+        text: "Üzletben vásárolt, hibátlan termék visszavételére nincs törvényes jog. Sok üzlet mégis visszaveszi, érdemes megkérdezni.",
+      },
+      expired: {
+        title: "A garancia lejárt",
+        text: "Jogi igény már nem érvényesíthető, de egy méltányossági kérés vagy a gyártó még segíthet.",
+      },
+    },
+    sellerProves: "Az üzletnek kell bizonyítania, hogy a hibát te okoztad, nem fordítva.",
+    stronger: "Rögtön kérheted a cserét vagy a pénzed visszafizetését.",
+    checkTitle: "Biztosan ez a helyes válasz?",
+    again: "Válaszok módosítása",
+    deadlinesTitle: "Határidők",
+    deadline: {
+      withdrawal: "Visszaküldés indoklás nélkül (online, 14 nap)",
+      swap: "Az üzlet csak cserélhet, nem javíthat (3 munkanap)",
+      presumption: "Az üzletnek kell bizonyítania, hogy a hiba nem volt meg vásárláskor",
+      statutory: "A törvényes jótállás vége (utána az extra évek jönnek)",
+      guarantee: "Minden garancia vége",
+    },
+    inDays: (n) => (n <= 0 ? "ma" : n === 1 ? "holnap" : `${n} nap múlva`),
+    stepsTitle: "Következő lépések",
+    steps: {
+      withdrawal_notify:
+        "Írásban jelezd a webáruháznak, hogy elállsz (az alábbi levél jó erre), még a 14 nap letelte előtt.",
+      withdrawal_send_back:
+        "A jelzéstől számított 14 napon belül küldd vissza a terméket. A visszaküldés postaköltségét neked kellhet állnod.",
+      withdrawal_refund:
+        "A jelzésedtől számított 14 napon belül vissza kell fizetniük a vételárat az alap szállítási díjjal együtt. Megvárhatják, amíg a termék visszaér.",
+      withdrawal_used:
+        "Ha a kipróbáláshoz szükségesnél jobban használtad, az értékcsökkenést levonhatják.",
+      store_ask_policy:
+        "Kérdezd meg az üzlet visszavételi szabályait. Sok lánc 14–30 napon belül visszaveszi a termékeket, de ez az ő döntésük, nem a jogod.",
+      store_bring_unused: "Vidd vissza használatlanul, eredeti csomagolásában, a blokkal együtt.",
+      swap_go_now: "Még a határidő előtt menj vissza az üzletbe, és kérd a cserét.",
+      swap_refuse_repair:
+        "Ha javítást ajánlanak, mondhatsz nemet: 3 munkanapon belül ki kell cserélniük.",
+      claim_go:
+        "Vidd vissza az üzletbe, ahol vetted (vagy a jótállási jegyen szereplő szervizbe).",
+      claim_record: "Kérj jegyzőkönyvet a panaszodról, és őrizd meg a másolatot.",
+      claim_repair_first:
+        "Az üzlet általában először javít vagy cserél. Árleszállítás vagy visszafizetés csak akkor jár, ha ez nem sikerül.",
+      claim_30_days: "Ha a javítás 30 napon belül nem történik meg, kérheted a cserét.",
+      claim_reasonable:
+        "A javításnak észszerű időn belül meg kell történnie. Ha nem, árleszállítást vagy a pénzed visszafizetését kérheted.",
+      claim_repairs_refund:
+        "Már 3-szor javították, ezért kérheted a cserét vagy a pénzed visszafizetését.",
+      legal_show_fault:
+        "Már több mint egy év eltelt, ezért neked kell igazolnod, hogy a hiba vásárláskor is megvolt, például egy szerviz írásos véleményével.",
+      extended_terms:
+        "A törvényes idő lejárt, most a kiterjesztett jótállás érvényes. A saját szerződése mondja meg, hol kell jelezni és mire vonatkozik.",
+      theft_police: "Tegyél feljelentést a rendőrségen, és jegyezd fel az ügyszámot.",
+      insurance_check:
+        "Nézd meg, fedezi-e a lakás- vagy készülékbiztosításod (a kötvényben áll, vagy kérdezd a biztosítót).",
+      insurance_claim:
+        "Jelentsd be a biztosítónak. A blokk igazolja, hogy a tiéd volt és mennyibe került.",
+      insurance_not_guarantee:
+        "A jótállás és a kellékszavatosság nem vonatkozik balesetre vagy lopásra, így az üzletnek itt nincs kötelezettsége.",
+      expired_ask_goodwill:
+        "Kérj méltányosságból javítást vagy kedvezményt az üzlettől. Nem jár, de gyakran működik.",
+      expired_manufacturer:
+        "Nézd meg a gyártó honlapját: egyesek a törvényesnél hosszabb garanciát adnak.",
+      expired_repair_shop: "Kérj árajánlatot egy független szerviztől.",
+    },
+    docsTitle: "Vidd magaddal",
+    docs: {
+      receipt: "A blokkot (itt el van mentve, így a kifakult papír sem gond)",
+      item: "Magát a terméket",
+      photos: "Fényképeket a hibáról",
+      order: "A rendelés visszaigazolását és a rendelésszámot",
+      packaging: "Az eredeti csomagolást",
+      value: "Az érték igazolását (a blokk ezt igazolja)",
+      card: "A jótállási jegyet",
+      card_missing: "Nincs jótállási jegy? A blokk akkor is igazolja a vásárlást. A levél ezt meg is említi.",
+    },
+    openReceipt: "A mentett blokk megnyitása",
+    letterTitle: "A leveled (magyarul)",
+    letterHint:
+      "Töltsd ki a [szögletes zárójeles] részeket, majd küldd el e-mailben, nyomtasd ki, vagy mutasd meg a pultnál. Itt szerkesztheted is.",
+    copy: "Másolás",
+    copied: "Kimásolva ✓",
+    download: "Letöltés",
+    writing: "A Gemini csiszolja a levelet…",
+    byGemini: (m) =>
+      `A megfogalmazást a ${m} csiszolta. Az útvonal, a jogok és a határidők az alkalmazás szabályaiból jönnek, nem az AI-tól.`,
+    byTemplate:
+      "Sablonlevél (nincs GEMINI_API_KEY, vagy a Gemini nem volt elérhető). Az alkalmazás szabályai töltötték ki, a leírásod pedig úgy került bele, ahogy beírtad.",
+    disclaimer:
+      "Általános tájékoztatás a magyar fogyasztóvédelmi szabályokról, nem jogi tanácsadás. Az ünnepnapok egy-két nappal kitolhatják a határidőket.",
   },
   login: {
     title: "Bejelentkezés",
