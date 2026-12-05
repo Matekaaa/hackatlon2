@@ -17,6 +17,7 @@ import GuaranteeBar from "./GuaranteeBar";
 import { AddToCalendar } from "./AddToCalendar";
 import TwinCard, { KindControl, useKindWhy, useLineKind } from "./TwinCard";
 import CategorySelect from "./CategorySelect";
+import RecallNotice from "./RecallNotice";
 
 // What can be changed on an item. On the item page each of these changes a
 // draft, which is only stored when the user presses Save.
@@ -138,6 +139,8 @@ export default function ItemDetails({
           <AddToCalendar item={l} />
         </div>
       )}
+      <RecallNotice itemKey={key} />
+
       {/* Actions, one per line, all in the same link style. */}
       <div className="mt-1 flex flex-col items-start gap-2 border-t border-sep pt-3">
         <Link
