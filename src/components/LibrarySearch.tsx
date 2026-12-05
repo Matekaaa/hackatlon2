@@ -4,6 +4,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import ItemList from "./ItemList";
 import FilterMenu, { filterLabel } from "./FilterMenu";
+import ReceiptStar from "./ReceiptStar";
+import { useReceiptStars } from "./useReceiptStars";
 import SortControl, { useSort } from "./SortControl";
 import {
   CAT,
@@ -56,6 +58,7 @@ export default function LibrarySearch() {
 
   const receipts = useReceipts();
   const { isStarred } = useStars();
+  const receiptStars = useReceiptStars();
   const { t, lang } = useT();
   const { rates } = useMoney();
   const sort = useSort();
@@ -109,12 +112,22 @@ export default function LibrarySearch() {
   const sections = groups
     .map((g) => ({ ...g, items: items.filter((i) => itemGroup(i) === g.id) }))
     .filter((g) => g.items.length > 0);
-  // Receipts show when selected, or when nothing narrows the view. They need
-  // an item that matches the search (store or product) and the narrowing.
-  const showReceipts = fl.receipts || (!scopeOn && !fl.starred && !fl.expiring);
+  // Receipts show when selected, or when nothing but Starred narrows the view.
+  // A receipt needs an item that matches the search (store or product). Starred
+  // means the receipt itself is starred, not that it holds starred items;
+  // "expiring soon" keeps meaning an item on it runs out soon.
+  const showReceipts = fl.receipts || (!scopeOn && !fl.expiring);
   const foundReceipts = showReceipts
     ? receipts
-        .filter((r) => allItems([r]).some((i) => matchesQuery(i, q) && narrowOk(i)))
+        .filter(
+          (r) =>
+            (!fl.starred || receiptStars.isStarred(r)) &&
+            allItems([r]).some(
+              (i) =>
+                matchesQuery(i, q) &&
+                (!fl.expiring || warrantyStage(i.date, i.guaranteeEnds, today) === "soon"),
+            ),
+        )
         .sort(receiptOrder(sort, lang, rates))
     : [];
 
@@ -287,10 +300,11 @@ function LibraryReceipts({ receipts }: { receipts: SavedReceipt[] }) {
         {pager.slice(receipts).map((r) => {
           const shown = chainName(r.store);
           return (
-            <li key={r.id}>
+            <li key={r.id} className="flex items-center gap-2">
+              <ReceiptStar receipt={r} />
               <Link
                 href={`/receipts/${encodeURIComponent(r.id)}`}
-                className="flex items-center justify-between gap-4 rounded-lg px-1 py-2 text-sm hover:bg-stone-50 dark:hover:bg-stone-800/60"
+                className="flex min-w-0 flex-1 items-center justify-between gap-4 rounded-lg px-1 py-2 text-sm hover:bg-stone-50 dark:hover:bg-stone-800/60"
               >
                 <span className="min-w-0">
                   <span

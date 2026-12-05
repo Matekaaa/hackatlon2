@@ -137,7 +137,7 @@ const en = {
     searchLabel: "Search the library",
     filterLabel: "Filter",
     noReceipts: "No receipts yet. Scan one to fill your library.",
-    noStarred: "No starred items yet. Tap ☆ next to any item.",
+    noStarred: "Nothing starred yet. Tap ☆ next to an item or a receipt.",
     noMatch: "No matching items.",
     receipts: "Receipts",
     receiptsCount: (n: number) => `${n} ${s(n, "receipt", "receipts")}`,
@@ -218,6 +218,8 @@ const en = {
     items: "Items on this receipt",
     total: "Total",
     scanned: (d: string) => `Scanned ${d}`,
+    star: "Star receipt",
+    unstar: "Unstar receipt",
   },
   category: {
     mandatoryNote:
@@ -244,6 +246,8 @@ const en = {
     noMatch: "No matching products",
     countTitle: (n: number, expired: boolean) =>
       `${n} ${expired ? "expired" : "under guarantee"}`,
+    navCountTitle: (active: number, expired: number) =>
+      `${active} under guarantee, ${expired} expired`,
     expiredOn: (d: string) => `Expired ${d}`,
     kindShort: (type?: GuaranteeType | null, years?: number | null) =>
       type === "warranty"
@@ -279,6 +283,10 @@ const en = {
     autoText:
       "Expensive items get a star automatically, so they show up under Starred. Turn it off to star only by hand.",
     autoOn: "Star items automatically from this amount",
+    receiptAutoTitle: "⭐ Auto-starring receipts",
+    receiptAutoText:
+      "Receipts with a big total get a star automatically, so they show up under Starred. This is separate from the amount for single items. Turn it off to star receipts only by hand.",
+    receiptAutoOn: "Star receipts automatically from this total",
     currencyTitle: "💱 Currency",
     currencyText:
       "Amounts across the app are shown in this currency, converted with live exchange rates.",
@@ -488,7 +496,7 @@ const hu: Dict = {
     searchLabel: "Keresés a tárban",
     filterLabel: "Szűrő",
     noReceipts: "Még nincs blokk. Olvass be egyet, hogy megteljen a tár.",
-    noStarred: "Még nincs csillagozott tétel. Koppints a ☆ jelre bármelyik tétel mellett.",
+    noStarred: "Még nincs csillagozott elem. Koppints a ☆ jelre egy tétel vagy blokk mellett.",
     noMatch: "Nincs találat.",
     receipts: "Blokkok",
     receiptsCount: (n) => `${n} blokk`,
@@ -567,6 +575,8 @@ const hu: Dict = {
     items: "Tételek a blokkon",
     total: "Összesen",
     scanned: (d) => `Beolvasva: ${d}`,
+    star: "Blokk csillagozása",
+    unstar: "Blokk csillagának levétele",
   },
   category: {
     mandatoryNote:
@@ -592,6 +602,7 @@ const hu: Dict = {
     searchLabel: "Garanciális termékek keresése",
     noMatch: "Nincs ilyen termék",
     countTitle: (n, expired) => `${n} ${expired ? "lejárt" : "szavatossággal"}`,
+    navCountTitle: (active, expired) => `${active} szavatossággal, ${expired} lejárt`,
     expiredOn: (d) => `Lejárt: ${d}`,
     kindShort: (type, years) =>
       type === "warranty"
@@ -627,6 +638,10 @@ const hu: Dict = {
     autoText:
       "A drága tételek automatikusan csillagot kapnak, így a Csillagozott között jelennek meg. Kapcsold ki, ha csak kézzel csillagoznál.",
     autoOn: "Tételek automatikus csillagozása ettől az összegtől",
+    receiptAutoTitle: "⭐ Blokkok automatikus csillagozása",
+    receiptAutoText:
+      "A nagy végösszegű blokkok automatikusan csillagot kapnak, így a Csillagozott között jelennek meg. Ez független az egyes tételekre megadott összegtől. Kapcsold ki, ha a blokkokat csak kézzel csillagoznád.",
+    receiptAutoOn: "Blokkok automatikus csillagozása ettől a végösszegtől",
     currencyTitle: "💱 Pénznem",
     currencyText:
       "Az összegek ebben a pénznemben jelennek meg, élő árfolyamokkal átváltva.",
