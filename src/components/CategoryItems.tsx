@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import ItemList from "./ItemList";
+import SortControl, { useSort } from "./SortControl";
+import { sortItems } from "@/lib/sorting";
 import Pagination from "./Pagination";
 import { usePagination } from "./usePagination";
 import { PAGE_SPECS } from "@/lib/pagination";
@@ -17,7 +19,13 @@ export default function CategoryItems({ slug }: { slug: string }) {
   const name = categoryText(getCategory(slug)!, lang).name;
   const receipts = useReceipts();
   const { fmt, rates } = useMoney();
-  const items = allItems(receipts).filter((i) => i.category === slug);
+  const sort = useSort();
+  const items = sortItems(
+    allItems(receipts).filter((i) => i.category === slug),
+    sort,
+    lang,
+    rates,
+  );
   const totalHuf = items.reduce((s, i) => s + toHuf(i, rates), 0);
   const p = usePagination(items.length, PAGE_SPECS.items, "category-items");
 
@@ -47,6 +55,9 @@ export default function CategoryItems({ slug }: { slug: string }) {
           {t.items(items.length)}
         </h2>
         <span className="text-xl font-bold">{fmt(totalHuf)}</span>
+      </div>
+      <div className="mt-3 flex justify-end">
+        <SortControl />
       </div>
       <div className="mt-2">
         <ItemList items={p.slice(items)} editWarranty />
