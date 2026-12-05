@@ -117,7 +117,8 @@ export default function LibrarySearch() {
     (!fl.starred || isStarred(i)) &&
     (!fl.expiring || warrantyStage(i.date, i.guaranteeEnds, today) === "soon") &&
     (!fl.watched || priceWatched(i)) &&
-    (!fl.recalled || isRecalled(i));
+    (!fl.recalled || isRecalled(i)) &&
+    (!fl.used || !!i.used);
   // Only "Receipts" selected: the items stay hidden, just the receipts show.
   const showItems = scopeOn || !fl.receipts;
   const items = showItems
@@ -141,7 +142,7 @@ export default function LibrarySearch() {
   // A receipt needs an item that matches the search (store or product). Starred
   // means the receipt itself is starred, not that it holds starred items;
   // "expiring soon" and "price watched" keep meaning an item on it does so.
-  const showReceipts = fl.receipts || (!scopeOn && !fl.expiring && !fl.watched && !fl.recalled);
+  const showReceipts = fl.receipts || (!scopeOn && !fl.expiring && !fl.watched && !fl.recalled && !fl.used);
   const foundReceipts = showReceipts
     ? receipts
         .filter(
@@ -152,7 +153,8 @@ export default function LibrarySearch() {
                 matchesQuery(i, q) &&
                 (!fl.expiring || warrantyStage(i.date, i.guaranteeEnds, today) === "soon") &&
                 (!fl.watched || priceWatched(i)) &&
-                (!fl.recalled || isRecalled(i)),
+                (!fl.recalled || isRecalled(i)) &&
+                (!fl.used || !!i.used),
             ),
         )
         .sort(receiptOrder(sort, lang, rates))
@@ -170,7 +172,7 @@ export default function LibrarySearch() {
       ? t.library.summary(scopeNames.join(` ${t.library.or} `), narrowNames.join(` ${t.library.and} `))
       : "";
   // Selected menu entries show as removable chips beside the menu button.
-  const menuChips = tokens.filter((x) => x === "expiring" || x === "watched" || x === "recalled" || x.startsWith(CAT));
+  const menuChips = tokens.filter((x) => x === "expiring" || x === "watched" || x === "recalled" || x === "used" || x.startsWith(CAT));
 
   const chip = (on: boolean) =>
     `pressable inline-flex min-h-8 items-center rounded-full px-3.5 text-subhead transition-colors ${
@@ -180,6 +182,9 @@ export default function LibrarySearch() {
   if (receipts.length === 0 && !hydrated) {
     return <p className="text-label-2">{t.sync.loading}</p>;
   }
+
+  // No receipts: nothing to search, filter or sort, only the way to add one.
+  if (receipts.length === 0) return <EmptyActions />;
 
   return (
     <>
@@ -251,9 +256,7 @@ export default function LibrarySearch() {
         )}
       </div>
 
-      {receipts.length === 0 ? (
-        <EmptyActions />
-      ) : sections.length === 0 && foundReceipts.length === 0 ? (
+      {sections.length === 0 && foundReceipts.length === 0 ? (
         <section className="rounded-[18px] bg-cell p-10 text-center text-label-2 shadow-card">
           {tokens.join() === "starred" && q === ""
               ? t.library.noStarred
@@ -263,6 +266,8 @@ export default function LibrarySearch() {
                   ? t.library.noWatched
                   : tokens.join() === "recalled" && q === ""
                     ? t.library.noRecalled
+                    : tokens.join() === "used" && q === ""
+                      ? t.library.noUsed
                     : t.library.noMatch}
         </section>
       ) : (

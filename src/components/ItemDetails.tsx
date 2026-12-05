@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import MatchLine from "./MatchLine";
 import { useT } from "./useT";
@@ -139,12 +138,6 @@ export default function ItemDetails({
 
       {/* Actions, one per line, all in the same link style. */}
       <div className="mt-1 flex flex-col items-start gap-2 border-t border-sep pt-3">
-        <Link
-          href={`/receipts/${encodeURIComponent(l.receiptId!)}`}
-          className="font-medium text-tint hover:underline"
-        >
-          {t.item.viewReceipt}
-        </Link>
         {l.lineTotal > 0 && (l.currency ?? "HUF") === "HUF" &&
           (starred ? (
             <span className="text-label-2">{t.priceDrops.watchStarred}</span>

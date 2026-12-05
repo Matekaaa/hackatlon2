@@ -7,7 +7,7 @@
 //   Receipts and any category ("Consumables or Fashion"). None selected means
 //   everything.
 // - NARROWING filters cut down whatever is shown, joined with AND with the
-//   scope and with each other: Starred, Warranty expiring soon, Price watched, Recalled.
+//   scope and with each other: Starred, Warranty expiring soon, Price watched, Recalled, Used.
 //   "Fashion + Starred" is the starred fashion items.
 // Add new filters of either kind below; categories stay last in the menu.
 
@@ -17,7 +17,7 @@ export const CAT = "cat:"; // ?f=cat:groceries
 export const MAX_FILTERS = 20; // more than this in the URL is ignored
 
 export const SCOPE_TOKENS = ["consumable", "valuable", "receipts"] as const;
-export const NARROW_TOKENS = ["starred", "expiring", "watched", "recalled"] as const;
+export const NARROW_TOKENS = ["starred", "expiring", "watched", "recalled", "used"] as const;
 
 // Every valid token in display order, used to keep the URL canonical.
 const ORDER: string[] = [
@@ -58,5 +58,6 @@ export function splitFilters(tokens: string[]) {
     expiring: tokens.includes("expiring"),
     watched: tokens.includes("watched"),
     recalled: tokens.includes("recalled"),
+    used: tokens.includes("used"),
   };
 }

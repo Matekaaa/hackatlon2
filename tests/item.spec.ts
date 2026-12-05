@@ -33,6 +33,9 @@ test("an item opens on its own page; changes wait for Save, and a new category m
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Lenovo");
   await expect(page.getByText("You have unsaved changes.")).toBeVisible();
   expect(await savedLine(page, "LENOVO")).not.toMatchObject({ kindEdited: true });
+  // Solid, so the page underneath never shows through it.
+  const bg = await page.getByTestId("unsaved-bar").evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toMatch(/^rgb\(/);
 
   // Discard: back to how it was.
   await page.getByRole("button", { name: "Discard" }).click();

@@ -125,7 +125,7 @@ test("new sample: glasses are a twin on a Warranties page, the used item gets 1 
   const dryer = (await open(page, /hair dryer, used/)).getByTestId("twin-card");
   await expect(dryer.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 28 Nov 2027");
   await expect(dryer.getByTestId("twin-warranty")).toHaveCount(0);
-  await expect(dryer).toContainText("may shorten it to 1 year for used goods");
+  await expect(dryer.getByTestId("twin-used-tag")).toHaveText("Used");
 
   const wine = await open(page, /Egri Bikavér/);
   await expect(wine.getByTestId("twin-card")).toHaveCount(0);
@@ -207,7 +207,7 @@ test("a delivery date moves the guarantee end dates", async ({ page }) => {
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const card = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
   await expect(card.getByTestId("twin-both")).toHaveText(/end 28 Nov 2028/);
-  await card.getByRole("button", { name: "Bought online? Add the delivery date" }).click();
+  await card.getByRole("button", { name: "Add", exact: true }).click();
   await card.getByLabel("Delivery date").fill("2026-11-30");
   await expect(card.getByTestId("twin-both")).toHaveText(/end 30 Nov 2028/);
   await expect(card).toContainText(/Delivered\s*30 Nov 2026/);
@@ -223,7 +223,7 @@ test("a product photo is saved, kept, removed, and deleted with its receipt", as
   const id = await addSample(page, /Belvárosi/);
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   let card = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
-  await expect(card).toContainText("helps with insurance and warranty claims");
+  await expect(card).not.toContainText("helps with insurance and warranty claims");
   await card.locator("input[type=file]").setInputFiles(PHOTO);
   const img = card.getByRole("img", { name: /Photo of Prescription glasses/ });
   await expect(img).toBeVisible();

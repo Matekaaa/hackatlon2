@@ -31,8 +31,18 @@ test("sample receipts show a price drop card with what to do", async ({ page }) 
   // Over the auto-star amount, so it is watched for notifications too.
   await expect(coffee).toContainText("Watched");
 
+  // Under the tags, on every screen: the link left, Hide at the far right.
+  const row = (await coffee.boundingBox())!;
+  const tag = (await coffee.getByText("Watched").boundingBox())!;
+  const open = (await coffee.getByRole("link", { name: "Item", exact: true }).boundingBox())!;
+  const hide = (await coffee.getByRole("button", { name: "Hide" }).boundingBox())!;
+  expect(open.y).toBeGreaterThan(tag.y + tag.height - 2);
+  expect(Math.abs(hide.y - open.y)).toBeLessThan(6);
+  expect(row.x + row.width - (hide.x + hide.width)).toBeLessThan(20);
+  await expect(coffee).not.toContainText("→");
+
   // The link opens the item itself, not its receipt.
-  await coffee.getByRole("link", { name: "Item →" }).click();
+  await coffee.getByRole("link", { name: "Item", exact: true }).click();
   await expect(page).toHaveURL(/\/categories\/[^/]+\/.+/);
   await expect(page.getByTestId("item-page").filter({ visible: true })).toContainText("Philips EP2231");
   await page.goBack();

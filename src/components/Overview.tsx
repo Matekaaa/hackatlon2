@@ -8,8 +8,7 @@ import { groupOf, groups } from "@/lib/categories";
 import { allItems, spendingByCategory, toHuf } from "@/lib/spending";
 import { useHydrated, useReceipts } from "@/lib/store";
 import { useStars } from "./useStars";
-import RecallCard from "./RecallCard";
-import PriceDropCard from "./PriceDropCard";
+import HomeAlerts from "./HomeAlerts";
 import CountUp from "./CountUp";
 import Icon from "./Icon";
 
@@ -93,8 +92,7 @@ export default function Overview() {
         </p>
       </section>
 
-      <RecallCard />
-      <PriceDropCard />
+      <HomeAlerts />
 
       <section aria-label={t.overview.groups} className="grid gap-3 sm:grid-cols-2">
         {groups.map((g, i) => {

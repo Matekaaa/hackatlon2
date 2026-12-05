@@ -299,14 +299,15 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
   await expect(page.getByRole("button", { name: "Close filters" })).toBeVisible();
   const menu = page.getByRole("menu");
 
-  // "Expiring soon", "Price watched" and "Recalled" first, then 4 consumable and 7
+  // "Expiring soon", "Price watched", "Recalled" and "Used" first, then 4 consumable and 7
   // valuable categories, with a line above each group, running the full
   // width of the menu.
   const items = menu.getByRole("menuitemcheckbox");
-  await expect(items).toHaveCount(14);
+  await expect(items).toHaveCount(15);
   await expect(items.nth(0)).toContainText("Warranty expiring soon");
   await expect(items.nth(1)).toContainText("Price watched");
   await expect(items.nth(2)).toContainText("Recalled");
+  await expect(items.nth(3)).toContainText("Used");
   const lines = menu.getByRole("separator");
   await expect(lines).toHaveCount(2);
   const m = (await menu.boundingBox())!;
@@ -323,7 +324,7 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
   const order = await menu.locator("li").evaluateAll((ls) =>
     ls.map((l) => (l.getAttribute("role") === "separator" ? "|" : "x")).join(""),
   );
-  expect(order).toBe("xxx|xxxx|xxxxxxx");
+  expect(order).toBe("xxxx|xxxx|xxxxxxx");
 
   // Pick two categories (OR), the menu stays open and the choice shows as chips.
   await menu.getByRole("menuitemcheckbox", { name: /Fashion/ }).click();
@@ -513,10 +514,68 @@ test("with no receipts, Receipts, Items, Warranties and Recalls show the same ce
       await expect(card).toHaveClass(/bg-cell/);
       await expect(card.getByRole("link", { name: "Scan a receipt" })).toBeVisible();
       await expect(page.getByText("Try the sample receipt")).toHaveCount(0);
+      // Nothing to search, filter or sort, and no help banner on Warranties.
+      await expect(page.getByRole("searchbox")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "More filters" })).toHaveCount(0);
+      await expect(page.getByText("Sort", { exact: true })).toHaveCount(0);
+      await expect(page.getByText("Something broke, or want to return something?")).toHaveCount(0);
       // The button sits in the middle of the card.
       const c = (await card.boundingBox())!;
       const b = (await card.getByRole("link").boundingBox())!;
       expect(Math.abs(b.x + b.width / 2 - (c.x + c.width / 2))).toBeLessThan(2);
     }
   }
+});
+
+test("on a phone with no receipts the menu's Consumables and Valuables are plain headings", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /menu/i }).first().click();
+  await expect(page.getByTestId("sheet-heading")).toHaveCount(2);
+  await expect(page.locator("#nav-sheet").getByRole("link", { name: /^Consumables$|^Valuables$/ })).toHaveCount(0);
+  // The categories under them still open their pages.
+  await expect(page.locator("#nav-sheet").getByRole("link", { name: "Groceries" })).toBeVisible();
+
+  await addSample(page);
+  await page.getByRole("button", { name: /menu/i }).first().click();
+  await expect(page.getByTestId("sheet-heading")).toHaveCount(0);
+  await expect(page.locator("#nav-sheet").getByRole("link", { name: "Valuables", exact: true })).toBeVisible();
+});
+
+test("a Valuables category page has no Hungarian guarantee rules text", async ({ page }) => {
+  await page.goto("/categories/tech");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("mandatory warranty");
+  await expect(page.locator("main")).not.toContainText("legal guarantee");
+});
+
+test("Warranties with receipts but nothing under guarantee shows its own empty card", async ({ page }) => {
+  await page.evaluate(() => {
+    const line = {
+      rawName: "MIZO TEJFOL 20% 330G", productName: "Mizo sour cream 20% 330 g", productNameHu: "Mizo tejföl 20% 330 g",
+      quantity: 1, unitPrice: 549, lineTotal: 549, category: "groceries", guaranteeEnds: null,
+    };
+    const r = {
+      id: "SPAR Budapest|2026-12-01|549", savedAt: new Date().toISOString(), store: "SPAR Budapest", date: "2026-12-01",
+      currency: "HUF", total: 549, lines: [line], linesSum: 549, sumMatches: true, source: "gemini",
+    };
+    localStorage.setItem("receipts", JSON.stringify([r]));
+  });
+  await page.goto("/warranties");
+  const card = page.getByTestId("empty-receipts");
+  await expect(card).toContainText("No items under guarantee yet");
+  await expect(card).toHaveCSS("text-align", "center");
+});
+
+test("the Used filter shows only items marked as used", async ({ page }) => {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Belvárosi/ }).click();
+  await page.getByRole("button", { name: "Add 1 to check" }).click();
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
+  await page.goto("/library?f=used");
+  const links = page.getByTestId("item-link");
+  await expect(links).toHaveCount(1);
+  await expect(links.first()).toContainText(/hair dryer/i);
 });

@@ -26,25 +26,14 @@ export default function RecallsView() {
   const r = useRecalls();
   const { t, lang } = useT();
   const pg = usePagination(r.hits.length, PAGE_SPECS.recalls, "recall-list");
-  const when = r.info?.fetchedAt
-    ? new Date(r.info.fetchedAt).toLocaleString(
-        lang === "hu" ? "hu-HU" : "en-GB",
-      )
-    : "";
 
   return (
     <div className="flex flex-col gap-5">
       <header>
         <h1 className="text-large-title">{t.recalls.title}</h1>
-        <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">
-          {t.recalls.intro}
-        </p>
       </header>
 
       <div className="flex flex-wrap items-center gap-3 text-sm text-label-2">
-        {r.info && (
-          <span>{t.recalls.status(r.info.alerts, r.info.weeks, when)}</span>
-        )}
         <span>{t.recalls.source}</span>
         {r.itemCount > 0 && (
           <button

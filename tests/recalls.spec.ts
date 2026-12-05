@@ -28,6 +28,21 @@ test("a recalled product shows a warning on the home page and the recalls page",
   // Laid out like the price drop card: the risk level, no risk-type label.
   await expect(card.getByTestId("recall-row")).toContainText("Serious risk");
   await expect(card).not.toContainText("Chemical");
+  await expect(card).not.toContainText("→");
+  // Details left, Hide at the far right of the row, under the risk level on phones.
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const row = (await card.getByTestId("recall-row").boundingBox())!;
+    const hide = (await card.getByTestId("recall-hide").boundingBox())!;
+    const details = (await card.getByRole("link", { name: "See details" }).boundingBox())!;
+    expect(row.x + row.width - (hide.x + hide.width)).toBeLessThan(20);
+    expect(details.x - row.x).toBeLessThan(20);
+    expect(hide.y).toBeGreaterThan(row.y + row.height / 2);
+    if (width === 390) {
+      const level = (await card.getByTestId("recall-row").getByText("Serious risk").last().boundingBox())!;
+      expect(level.y + level.height).toBeLessThanOrEqual(details.y);
+    }
+  }
   // Hidden from the card like a price drop, and back again.
   await card.getByTestId("recall-hide").click();
   await expect(page.getByTestId("recall-card")).toHaveCount(0);
@@ -144,4 +159,33 @@ test("the item page has a recall warning that opens the Recalls page", async ({
   await warning.click();
   await expect(page).toHaveURL(/\/recalls$/);
   await expect(page.getByTestId("recall-hit")).toHaveCount(1);
+});
+
+test("hidden home warnings: a thin block per card, one block when all are hidden", async ({ page }) => {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Belvárosi/ }).click();
+  await page.getByRole("button", { name: "Add 1 to check" }).click();
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
+  await page.goto("/");
+
+  // Hide the recall: a hairline block as wide as the price drop card is left.
+  await page.getByTestId("recall-hide").click();
+  const block = page.getByTestId("show-hidden-recalls");
+  await expect(block).toHaveText("Show 1 hidden");
+  const b = (await block.boundingBox())!;
+  const card = (await page.getByTestId("price-drop-card").boundingBox())!;
+  expect(Math.abs(b.width - card.width)).toBeLessThan(2);
+  expect(Math.abs(b.x - card.x)).toBeLessThan(2);
+  await expect(block).toHaveCSS("border-top-style", "solid");
+
+  // Hide the price drop too: one block for everything.
+  await page.getByTestId("price-drop").getByRole("button", { name: "Hide" }).click();
+  await expect(page.getByTestId("show-hidden-recalls")).toHaveCount(0);
+  await expect(page.getByTestId("show-hidden-drops")).toHaveCount(0);
+  await page.getByTestId("show-all-hidden").click();
+  await expect(page.getByTestId("recall-card")).toBeVisible();
+  await expect(page.getByTestId("price-drop-card")).toBeVisible();
+  await expect(page.getByTestId("show-all-hidden")).toHaveCount(0);
 });

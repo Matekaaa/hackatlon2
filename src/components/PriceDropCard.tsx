@@ -27,8 +27,8 @@ export default function PriceDropCard() {
       {t.priceDrops.showHidden(hiddenCount)}
     </button>
   );
-  // Everything is hidden: no card, only the way back.
-  if (!hits.length) return <p className="text-label-2">{showHidden}</p>;
+  // Everything hidden: HomeAlerts shows the way back.
+  if (!hits.length) return null;
   const real = hits.some((h) => h.source === "arfigyelo");
   return (
     <section
@@ -47,7 +47,6 @@ export default function PriceDropCard() {
           </button>
         )}
       </div>
-      <p className="mt-1 text-subhead text-label-2">{t.priceDrops.cardText}</p>
       <ul className="mt-3 flex flex-col gap-3">
         {hits.slice(0, 5).map((h) => {
           const line = h.receipt.lines[h.index];
@@ -80,17 +79,22 @@ export default function PriceDropCard() {
               {h.returnDaysLeft != null && h.returnDaysLeft > 0 && (
                 <p className="mt-1">{t.priceDrops.returnOnline(h.returnDaysLeft)}</p>
               )}
-              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-                {h.followed && (
-                  <span className="rounded-full bg-fill px-2 py-0.5 font-medium">
-                    {t.priceDrops.followed}
-                  </span>
-                )}
-                {h.source === "demo" && (
-                  <span className="rounded-full bg-warn-soft px-2 py-0.5 font-medium text-warn">
-                    {t.priceDrops.demo}
-                  </span>
-                )}
+              {(h.followed || h.source === "demo") && (
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                  {h.followed && (
+                    <span className="rounded-full bg-fill px-2 py-0.5 font-medium">
+                      {t.priceDrops.followed}
+                    </span>
+                  )}
+                  {h.source === "demo" && (
+                    <span className="rounded-full bg-warn-soft px-2 py-0.5 font-medium text-warn">
+                      {t.priceDrops.demo}
+                    </span>
+                  )}
+                </div>
+              )}
+              {/* Under the tags on every screen: the link left, hide at the far right. */}
+              <div className="mt-2 flex items-center justify-between gap-3 text-xs">
                 <Link
                   href={href}
                   className="font-medium underline-offset-4 hover:underline"

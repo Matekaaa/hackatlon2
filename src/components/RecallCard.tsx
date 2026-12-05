@@ -7,8 +7,8 @@ import { useT } from "./useT";
 
 // Home page card for products of the user that were recalled, laid out like
 // the price drop card: one row per product with the alert's risk level where
-// that card shows the saving (on phones it is a tag in the bottom row, where
-// the price drop card has its tags), and a way to hide a row.
+// that card shows the saving (on phones it is a tag under the name, where the
+// price drop card has its tags), then the link left and Hide at the far right.
 export default function RecallCard() {
   const { hits, hidden, dismiss, showHidden } = useRecalls();
   const { t, lang } = useT();
@@ -23,12 +23,11 @@ export default function RecallCard() {
       {t.priceDrops.showHidden(hidden)}
     </button>
   );
-  // Everything is hidden: no card, only the way back.
-  if (!hits.length) return <p className="text-label-2">{restore}</p>;
+  // Everything hidden: HomeAlerts shows the way back.
+  if (!hits.length) return null;
   return (
     <section data-testid="recall-card" className="rounded-[18px] bg-cell p-6 shadow-card">
       <h2 className="text-headline text-danger">{t.recalls.cardTitle(hits.length)}</h2>
-      <p className="mt-1 text-subhead text-label-2">{t.recalls.cardText}</p>
       <ul className="mt-3 flex flex-col gap-3">
         {hits.slice(0, 5).map((h) => {
           const level = h.alert[lang].level;
@@ -38,10 +37,13 @@ export default function RecallCard() {
                 <span className="font-medium">{itemName(h.item, lang)}</span>
                 <span className="hidden font-semibold text-danger sm:inline">{level}</span>
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-                <span className="rounded-full bg-danger-soft px-2 py-0.5 font-medium text-danger sm:hidden">
+              {/* On phones the risk level is a tag under the name, like the price drop tags. */}
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs sm:hidden">
+                <span className="rounded-full bg-danger-soft px-2 py-0.5 font-medium text-danger">
                   {level}
                 </span>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-3 text-xs">
                 <Link href="/recalls" className="font-medium underline-offset-4 hover:underline">
                   {t.recalls.details}
                 </Link>

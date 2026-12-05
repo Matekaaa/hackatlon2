@@ -6,7 +6,7 @@ import { categoryText, groupText } from "@/lib/i18n";
 import { useT } from "./useT";
 
 export default function CategoryHeader({ slug }: { slug: string }) {
-  const { t, lang } = useT();
+  const { lang } = useT();
   const category = getCategory(slug)!;
   const group = getGroup(groupOf(category));
   const c = categoryText(category, lang);
@@ -20,13 +20,7 @@ export default function CategoryHeader({ slug }: { slug: string }) {
         › {c.name}
       </p>
       <h1 className="text-large-title">{c.name}</h1>
-      <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">
-        {c.tagline}
-        {category.durable &&
-          (category.mandatoryWarranty
-            ? t.category.mandatoryNote
-            : t.category.legalNote)}
-      </p>
+      <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">{c.tagline}</p>
     </section>
   );
 }
