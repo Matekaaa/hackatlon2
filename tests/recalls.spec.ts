@@ -8,10 +8,15 @@ test.beforeEach(async ({ page, request }) => {
   await page.evaluate(() => localStorage.clear());
 });
 
-test("a recalled product shows a warning on the home page and the recalls page", async ({ page }) => {
+test("a recalled product shows a warning on the home page and the recalls page", async ({
+  page,
+}) => {
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Rossmann/ }).click();
+  await page
+    .getByRole("region", { name: "Choose sample receipts" })
+    .getByRole("button", { name: /Rossmann/ })
+    .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByText("Receipt added")).toBeVisible();
@@ -25,8 +30,14 @@ test("a recalled product shows a warning on the home page and the recalls page",
   const hit = page.getByTestId("recall-hit");
   await expect(hit).toHaveCount(1);
   await expect(hit).toContainText("SR/03529/26");
+  await expect(hit.getByTestId("recall-item-link")).toHaveAttribute(
+    "href",
+    /^\/categories\/.+\/.+/,
+  );
   await expect(hit).toContainText("Same brand and product name");
-  await expect(hit.getByRole("link", { name: /Official notice/ })).toHaveAttribute(
+  await expect(
+    hit.getByRole("link", { name: /Official notice/ }),
+  ).toHaveAttribute(
     "href",
     "https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10120008",
   );
@@ -43,13 +54,20 @@ test("other samples raise no recall", async ({ page }) => {
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByText("Receipt added")).toBeVisible();
   await page.goto("/recalls");
-  await expect(page.getByText(/No recall found among your \d+ products/)).toBeVisible();
+  await expect(
+    page.getByText(/No recall found among your \d+ products/),
+  ).toBeVisible();
 });
 
-test("a recalled product gets a red R on every list, can be filtered, and the mark can be turned off", async ({ page }) => {
+test("a recalled product gets a red R on every list, can be filtered, and the mark can be turned off", async ({
+  page,
+}) => {
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Rossmann/ }).click();
+  await page
+    .getByRole("region", { name: "Choose sample receipts" })
+    .getByRole("button", { name: /Rossmann/ })
+    .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByText("Receipt added")).toBeVisible();
@@ -58,7 +76,10 @@ test("a recalled product gets a red R on every list, can be filtered, and the ma
   const marks = page.getByTestId("recall-mark");
   await expect(marks).toHaveCount(1);
   await expect(marks).toHaveText("R");
-  await expect(marks).toHaveAttribute("title", "This product has been recalled");
+  await expect(marks).toHaveAttribute(
+    "title",
+    "This product has been recalled",
+  );
 
   // The filter shows only the recalled item.
   await page.getByRole("button", { name: "More filters" }).click();
@@ -77,20 +98,31 @@ test("a recalled product gets a red R on every list, can be filtered, and the ma
 test("the recall mark letter follows the language", async ({ page }) => {
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Rossmann/ }).click();
+  await page
+    .getByRole("region", { name: "Choose sample receipts" })
+    .getByRole("button", { name: /Rossmann/ })
+    .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByText("Receipt added")).toBeVisible();
   await page.goto("/settings");
-  await page.getByRole("group", { name: "Language" }).getByRole("button", { name: /Magyar/ }).click();
+  await page
+    .getByRole("group", { name: "Language" })
+    .getByRole("button", { name: /Magyar/ })
+    .click();
   await page.goto("/library");
   await expect(page.getByTestId("recall-mark")).toHaveText("V");
 });
 
-test("the item page has a recall warning that opens the Recalls page", async ({ page }) => {
+test("the item page has a recall warning that opens the Recalls page", async ({
+  page,
+}) => {
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Rossmann/ }).click();
+  await page
+    .getByRole("region", { name: "Choose sample receipts" })
+    .getByRole("button", { name: /Rossmann/ })
+    .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByText("Receipt added")).toBeVisible();

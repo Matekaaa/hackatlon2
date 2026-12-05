@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { fmtDate, itemName } from "@/lib/i18n";
+import { itemHref } from "@/lib/spending";
 import EmptyActions from "./EmptyActions";
 import { useRecalls } from "./useRecalls";
 import { useT } from "./useT";
 
-const card =
-  "rounded-[18px] bg-cell shadow-card p-5";
+const card = "rounded-[18px] bg-cell shadow-card p-5";
 
 function Row({ label, value }: { label: string; value: string }) {
   if (!value) return null;
@@ -22,18 +23,24 @@ export default function RecallsView() {
   const r = useRecalls();
   const { t, lang } = useT();
   const when = r.info?.fetchedAt
-    ? new Date(r.info.fetchedAt).toLocaleString(lang === "hu" ? "hu-HU" : "en-GB")
+    ? new Date(r.info.fetchedAt).toLocaleString(
+        lang === "hu" ? "hu-HU" : "en-GB",
+      )
     : "";
 
   return (
     <div className="flex flex-col gap-5">
       <header>
         <h1 className="text-large-title">{t.recalls.title}</h1>
-        <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">{t.recalls.intro}</p>
+        <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">
+          {t.recalls.intro}
+        </p>
       </header>
 
       <div className="flex flex-wrap items-center gap-3 text-sm text-label-2">
-        {r.info && <span>{t.recalls.status(r.info.alerts, r.info.weeks, when)}</span>}
+        {r.info && (
+          <span>{t.recalls.status(r.info.alerts, r.info.weeks, when)}</span>
+        )}
         <span>{t.recalls.source}</span>
         {r.itemCount > 0 && (
           <button
@@ -54,9 +61,7 @@ export default function RecallsView() {
           <EmptyActions />
         </div>
       ) : r.hits.length === 0 && r.info ? (
-        <p className={`${card} text-tint`}>
-          {t.recalls.none(r.itemCount)}
-        </p>
+        <p className={`${card} text-tint`}>{t.recalls.none(r.itemCount)}</p>
       ) : null}
 
       {r.hits.map((h) => {
@@ -81,9 +86,24 @@ export default function RecallsView() {
                 />
               )}
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-semibold">{itemName(h.item, lang)}</h2>
+                <h2 className="text-xl font-semibold">
+                  <Link
+                    href={itemHref(
+                      h.item.category,
+                      h.item.receiptId!,
+                      h.item.index!,
+                    )}
+                    data-testid="recall-item-link"
+                    className="hover:underline"
+                  >
+                    {itemName(h.item, lang)}
+                  </Link>
+                </h2>
                 <p className="text-sm text-label-2">
-                  {t.recalls.bought(h.item.store ?? "", fmtDate(h.item.date ?? "", lang))}
+                  {t.recalls.bought(
+                    h.item.store ?? "",
+                    fmtDate(h.item.date ?? "", lang),
+                  )}
                 </p>
                 <p className="mt-2 inline-block rounded-full bg-danger-soft px-3 py-0.5 text-sm font-medium text-danger">
                   {text.level} · {t.recalls.reason[h.reason]}
