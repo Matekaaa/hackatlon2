@@ -15,7 +15,7 @@ import type { Kind } from "@/lib/classify";
 import GuaranteeBadge from "./GuaranteeBadge";
 import GuaranteeBar from "./GuaranteeBar";
 import { AddToCalendar } from "./AddToCalendar";
-import TwinCard, { KindControl, useKindWhy, useLineKind } from "./TwinCard";
+import TwinCard, { KindControl, useLineKind } from "./TwinCard";
 import CategorySelect from "./CategorySelect";
 import RecallNotice from "./RecallNotice";
 
@@ -45,7 +45,6 @@ export default function ItemDetails({
   const { isStarred, autoReason } = useStars();
   const watched = usePriceWatch();
   const kindOf = useLineKind();
-  const whyOf = useKindWhy();
   const [confirming, setConfirming] = useState(false);
   const c = getCategory(l.category);
   const key = itemKey(l.receiptId!, l.index!);
@@ -112,9 +111,6 @@ export default function ItemDetails({
         <KindControl
           value={kind.kind}
           name={itemName(l, lang)}
-          // The twin card below already names the IM list entry, so the
-          // plain "it's on the IM list" reason is not repeated here.
-          why={twin && kind.why === "type" ? "" : whyOf(kind, l.guarantee)}
           onChange={edits.kind}
         />
       )}

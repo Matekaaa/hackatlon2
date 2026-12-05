@@ -65,7 +65,6 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
   // Only two choices; the Tokaji is a Valuable, filed under Collectibles.
   await expect(tokajiKind.getByRole("button")).toHaveCount(2);
   await expect(tokajiKind.getByRole("button", { name: "Valuable", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(review.getByText("Collectible: vintage 2015")).toBeVisible();
   const tokajiCat = review.getByRole("combobox", { name: /Category of Tokaji/ });
   await expect(tokajiCat).toHaveValue("collectibles");
   // Valuables offer only their own categories, Collectibles among them.
@@ -88,8 +87,9 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
   const laptop = (await open(page, /Lenovo/)).getByTestId("twin-card");
   await expect(laptop.getByTestId("twin-warranty")).toHaveText("Mandatory warranty (jótállás) ends 20 Dec 2026");
   await expect(laptop.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 20 Dec 2025 · ended");
-  await expect(laptop).toContainText("On the IM list: 16. információtechnikai készülék");
-  await expect(laptop).toContainText("from purchase");
+  // No IM-list or "from purchase" flavour line.
+  await expect(laptop).not.toContainText("On the IM list");
+  await expect(laptop).not.toContainText("from purchase");
   expect(errors).toEqual([]);
 });
 
@@ -98,20 +98,22 @@ test("MediaMarkt sample: the HDMI cable is a twin with the legal guarantee only"
   const card = (await open(page, "HDMI cable 2 m")).getByTestId("twin-card");
   await expect(card.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 28 Nov 2028");
   await expect(card.getByTestId("twin-warranty")).toHaveCount(0);
-  await expect(card).toContainText("On the IM list: 38. a fentiek tartozéka, alkotórésze");
 });
 
 test("new sample: glasses are a twin on a Warranties page, the used item gets 1 year, the cheap wine is used up", async ({ page }) => {
   const errors = watchErrors(page);
   await reviewSample(page, /Belvárosi/);
   const review = page.locator("#scan-queue");
-  await expect(review.getByText("Collectible: aged 18 years")).toBeVisible();
-  await expect(review.getByText("Valuable: on the IM list as 33. látásjavító eszköz")).toBeVisible();
+  // No "why" line under the kind switch.
+  await expect(review.getByTestId("kind-why")).toHaveCount(0);
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByText("Receipt added")).toBeVisible();
 
   const glasses = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
-  await expect(glasses.getByTestId("twin-warranty")).toHaveText("Mandatory warranty (jótállás) ends 20 Nov 2028");
+  // Both end on the same day: one merged row.
+  await expect(glasses.getByTestId("twin-both")).toHaveText("Warranty and legal guarantee end 20 Nov 2028");
+  await expect(glasses.getByTestId("twin-warranty")).toHaveCount(0);
+  await expect(glasses.getByTestId("twin-legal")).toHaveCount(0);
 
   const dryer = (await open(page, /hair dryer, used/)).getByTestId("twin-card");
   await expect(dryer.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 20 Nov 2027");
@@ -120,7 +122,6 @@ test("new sample: glasses are a twin on a Warranties page, the used item gets 1 
 
   const wine = await open(page, /Egri Bikavér/);
   await expect(wine.getByTestId("twin-card")).toHaveCount(0);
-  await expect(wine.getByTestId("kind-why")).toHaveText("Consumable: no digital twin, compared with Árfigyelő prices");
 
   // Twins are Valuables: glasses and thermometer move out of Drugstore.
   await page.goto("/warranties/valuables-other");
@@ -185,7 +186,6 @@ test("the collectible amount in Settings re-sorts a saved bottle at once", async
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   wine = await open(page, /Egri Bikavér/);
   await expect(wine.getByTestId("twin-card")).toBeVisible();
-  await expect(wine.getByTestId("kind-why")).toHaveText(/Collectible: over 2\D?000\s*Ft a bottle/);
 
   await page.goto("/settings");
   await page.getByRole("button", { name: /Reset to/ }).last().click();
@@ -199,12 +199,10 @@ test("a delivery date moves the guarantee end dates", async ({ page }) => {
   const id = await addSample(page, /Belvárosi/);
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const card = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
-  await expect(card.getByTestId("twin-warranty")).toHaveText(/ends 20 Nov 2028/);
+  await expect(card.getByTestId("twin-both")).toHaveText(/end 20 Nov 2028/);
   await card.getByRole("button", { name: "Bought online? Add the delivery date" }).click();
   await card.getByLabel("Delivery date").fill("2026-11-30");
-  await expect(card.getByTestId("twin-warranty")).toHaveText(/ends 30 Nov 2028/);
-  await expect(card.getByTestId("twin-legal")).toHaveText(/ends 30 Nov 2028/);
-  await expect(card).toContainText("from delivery, 30 Nov 2026");
+  await expect(card.getByTestId("twin-both")).toHaveText(/end 30 Nov 2028/);
   await expect(card).toContainText(/Delivered\s*30 Nov 2026/);
   await save(page);
   // The server copy has it too.
@@ -281,8 +279,7 @@ test("a receipt saved before F6/F7 opens and shows an estimated guarantee", asyn
   });
   await page.goto(`/receipts/${encodeURIComponent("Old Shop|2025-06-01|189990")}`);
   const card = (await open(page, /Samsung 55/)).getByTestId("twin-card");
-  await expect(card).toContainText("estimated from the category");
-  await expect(card.getByTestId("twin-warranty")).toHaveText(/ends 1 Jun 2027/);
+  await expect(card.getByTestId("twin-both")).toHaveText(/end 1 Jun 2027/);
   await page.goto("/warranties/tech");
   await expect(page.locator("#warranty-active")).toContainText("Samsung 55");
   expect(errors).toEqual([]);
@@ -295,9 +292,8 @@ test("the twin card is in Hungarian, and fits a 375 px screen", async ({ page })
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const card = (await open(page, /Szemüveg/)).getByTestId("twin-card");
-  await expect(card.getByTestId("twin-warranty")).toContainText("Kötelező jótállás vége");
-  await expect(card.getByTestId("twin-legal")).toContainText("Kellékszavatosság vége");
-  await expect(card).toContainText("Az IM-listán: 33. látásjavító eszköz");
+  await expect(card.getByTestId("twin-both")).toContainText("Jótállás és kellékszavatosság vége");
+  await expect(card).not.toContainText("Az IM-listán");
   await expect(card.getByRole("link", { name: /Valami baj van vele/ })).toBeVisible();
   const whisky = (await open(page, /whisky/)).getByTestId("twin-card");
   await expect(whisky).toContainText("Tulajdon és érték igazolása");

@@ -32,7 +32,7 @@ test("the sample receipt names one best retailer for the whole basket", async ({
   await page.goto("/scan?sample=1");
   await expect(page.getByTestId("savings-big")).toContainText("Spar");
   await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
-  await expect(page.getByTestId("savings-basis")).toContainText("4 of your 4 priced products");
+  await expect(page.getByTestId("savings-basis")).toHaveCount(0);
   await expect(page.getByTestId("savings-yearly")).toContainText(/65[\s\u00a0\u202f]?900/);
   await expect(page.getByTestId("savings-yearly")).toContainText("once a week");
   await expect(page.getByTestId("savings")).toContainText("Árfigyelő, GVH, data from 2026-12-01");
