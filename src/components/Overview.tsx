@@ -9,6 +9,7 @@ import { allItems, spendingByCategory, toHuf } from "@/lib/spending";
 import { useReceipts } from "@/lib/store";
 import { useStars } from "./useStars";
 import RecallCard from "./RecallCard";
+import PriceDropCard from "./PriceDropCard";
 
 const card =
   "rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900";
@@ -55,6 +56,7 @@ export default function Overview() {
   return (
     <div className="flex flex-col gap-6">
       <RecallCard />
+      <PriceDropCard />
       <section className={card}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

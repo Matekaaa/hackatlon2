@@ -9,7 +9,7 @@ import { categoryText, fmtDate, itemName } from "@/lib/i18n";
 import { getCategory, groupOfKind } from "@/lib/categories";
 import { chainName } from "@/lib/chains";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
-import { deleteLine, setLineCategory, setLineExtraWarranty, setLineKind, setLineMatch, useWarrantyAlertsEverywhere } from "@/lib/store";
+import { deleteLine, setLineCategory, setLineExtraWarranty, setLineKind, setLineMatch, togglePriceWatch, usePriceWatch, useWarrantyAlertsEverywhere } from "@/lib/store";
 import { useStars } from "./useStars";
 import { guaranteeDetail, guaranteeLabel, warrantyStage } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
@@ -50,6 +50,7 @@ export default function ItemList({
   const [open, setOpen] = useState<string[]>([]);
   const [confirming, setConfirming] = useState<string | null>(null);
   const alertsEverywhere = useWarrantyAlertsEverywhere();
+  const watched = usePriceWatch();
   const kindOf = useLineKind();
   const whyOf = useKindWhy();
   const showAlerts = warrantyPage || alertsEverywhere;
@@ -269,6 +270,23 @@ export default function ItemList({
                     >
                       🧾 {t.item.viewReceipt}
                     </Link>
+                    )}
+                    {l.lineTotal > 0 && (l.currency ?? "HUF") === "HUF" && (
+                      starred ? (
+                        <span className="text-xs text-stone-500">{t.priceDrops.watchStarred}</span>
+                      ) : (
+                        <button
+                          onClick={() => togglePriceWatch(key)}
+                          aria-pressed={watched.includes(key)}
+                          className={`rounded-full border px-2 py-0.5 text-xs ${
+                            watched.includes(key)
+                              ? "border-amber-400 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
+                              : "border-stone-300 hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800"
+                          }`}
+                        >
+                          {watched.includes(key) ? t.priceDrops.watching : t.priceDrops.watch}
+                        </button>
+                      )
                     )}
                     {confirming === key ? (
                       <span className="flex items-center gap-2">

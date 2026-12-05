@@ -3,6 +3,7 @@ import CurrencySettings from "@/components/CurrencySettings";
 import DataSettings from "@/components/DataSettings";
 import LanguagePicker from "@/components/LanguagePicker";
 import T from "@/components/T";
+import PriceDropNotify from "@/components/PriceDropNotify";
 import ThemePicker from "@/components/ThemePicker";
 import ThresholdSetting from "@/components/ThresholdSetting";
 import WarrantyAlertSetting from "@/components/WarrantyAlertSetting";
@@ -45,6 +46,16 @@ export default function SettingsPage() {
           <T k="settings.alertText" />
         </p>
         <WarrantyAlertSetting />
+      </section>
+
+      <section className={card}>
+        <h2 className="font-semibold">
+          <T k="priceDrops.settingsTitle" />
+        </h2>
+        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+          <T k="priceDrops.settingsText" />
+        </p>
+        <PriceDropNotify />
       </section>
 
       <section className={card}>

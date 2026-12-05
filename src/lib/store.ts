@@ -10,6 +10,7 @@ import type { Kind } from "./classify";
 import { DEFAULT_COLLECTIBLE_MIN_FT } from "./classify";
 import type { PriceCheck, SavingsReport } from "./savings/types";
 import type { RecallResult } from "./recalls/types";
+import type { DropResult } from "./priceDrops/types";
 import { guaranteeFor } from "./warranty";
 import { removeDraftLine } from "./draft";
 
@@ -419,3 +420,35 @@ export const setRecallCheck = recallStore.set;
 const dismissedRecallStore = makeStore<string[]>("recallDismissed", []);
 export const useDismissedRecalls = dismissedRecallStore.use;
 export const setDismissedRecalls = dismissedRecallStore.set;
+
+// ---- Price drops ----
+// The last price drop check (src/lib/priceDrops), redone once a day or when
+// the watched lines change. `sig` says which lines were checked.
+export type DropCheck = DropResult & { sig: string; checkedAt: string };
+const dropStore = makeStore<DropCheck | null>("priceDropCheck", null);
+export const useDropCheck = dropStore.use;
+export const getDropCheck = dropStore.get;
+export const setDropCheck = dropStore.set;
+
+// Drops the user hid: `${itemKey}|${nowEach}` (a further drop shows again).
+const dismissedDropStore = makeStore<string[]>("priceDropDismissed", []);
+export const useDismissedDrops = dismissedDropStore.use;
+export const setDismissedDrops = dismissedDropStore.set;
+
+// Lines the user asked to watch by hand ("Watch price"); starred lines are
+// watched anyway. Watched lines are checked whatever their age.
+const priceWatchStore = makeStore<string[]>("priceWatch", []);
+export const usePriceWatch = priceWatchStore.use;
+export function togglePriceWatch(key: string) {
+  const cur = priceWatchStore.get();
+  priceWatchStore.set(cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key]);
+}
+
+// Browser notifications for price drops of watched lines, and which drops
+// were already notified (`${itemKey}|${nowEach}`).
+const dropNotifyStore = makeStore<boolean>("priceDropNotify", false);
+export const useDropNotify = dropNotifyStore.use;
+export const setDropNotify = dropNotifyStore.set;
+const dropNotifiedStore = makeStore<string[]>("priceDropNotified", []);
+export const getDropNotified = dropNotifiedStore.get;
+export const setDropNotified = dropNotifiedStore.set;
