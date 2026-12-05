@@ -2,6 +2,7 @@ import { geminiClient } from "@/lib/geminiKey";
 import { matchLines } from "@/lib/match/match";
 import { ensureProducts } from "@/lib/match/products";
 import type { ParsedReceipt } from "@/lib/receipt";
+import { requireUser } from "@/lib/server/auth";
 
 // gemini-3.5-flash is on the Gemini API free tier. Override with GEMINI_MODEL.
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
@@ -11,6 +12,8 @@ const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 // Without GEMINI_API_KEY the best text match is used, marked "fuzzy".
 // 503 with code "no_data" when the table is not loaded (npm run data:arfigyelo).
 export async function POST(request: Request) {
+  const user = await requireUser();
+  if (user instanceof Response) return user;
   let r: ParsedReceipt;
   try {
     r = (await request.json()) as ParsedReceipt;

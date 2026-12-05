@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Pagination from "./Pagination";
 import ReceiptStar from "./ReceiptStar";
 import { useMoney } from "./useMoney";
@@ -16,8 +16,7 @@ import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import { samples } from "@/lib/samples";
 import { allItems, todayIso } from "@/lib/spending";
 import { yearly } from "@/lib/savings/report";
-import { deleteReceipt, useReceipts } from "@/lib/store";
-import type { StoredReceipt } from "@/lib/db";
+import { deleteReceipt, useHydrated, useReceipts } from "@/lib/store";
 
 type Row = ParsedReceipt & {
   id: string;
@@ -29,37 +28,19 @@ const SAMPLE_IDS = new Set(samples.map((x) => receiptId(x.raw)));
 const card =
   "rounded-[18px] bg-cell shadow-card";
 
-// Every uploaded receipt: this browser's copies (which carry stars and
-// edits) merged with the server database (which knows the original file).
+// Every receipt of the signed-in user (the hydrated cache, src/lib/store.ts).
 export default function ReceiptLedger() {
   const local = useReceipts();
-  const [server, setServer] = useState<StoredReceipt[] | null>(null);
+  const hydrated = useHydrated();
   const [menu, setMenu] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const { fmt, rates } = useMoney();
   const { t, lang } = useT();
 
-  useEffect(() => {
-    let live = true;
-    fetch("/api/receipts")
-      .then((res) => (res.ok ? res.json() : []))
-      .catch(() => [])
-      .then((list: StoredReceipt[]) => live && setServer(list));
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  const byId = new Map<string, Row>();
-  for (const r of server ?? []) byId.set(r.id, r);
-  for (const r of local) {
-    byId.set(r.id, { ...r, fileType: byId.get(r.id)?.fileType ?? null });
-  }
-  const rows = [...byId.values()].sort(
-    (a, b) =>
-      b.date.localeCompare(a.date) || b.savedAt.localeCompare(a.savedAt),
-  );
+  const rows: Row[] = local
+    .map((x) => ({ ...x, fileType: x.fileType ?? null }))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.savedAt.localeCompare(a.savedAt));
 
   const r = rates ?? FALLBACK_RATES;
   const huf = (x: Row) => convert(x.total, x.currency, "HUF", r);
@@ -97,12 +78,11 @@ export default function ReceiptLedger() {
   async function remove(id: string) {
     setConfirming(null);
     setMenu(null);
-    setServer((list) => list?.filter((x) => x.id !== id) ?? list);
     setFailed(!(await deleteReceipt(id)));
   }
 
   if (rows.length === 0) {
-    return server === null && local.length === 0 ? (
+    return !hydrated ? (
       <p className="text-label-2">{t.ledger.loading}</p>
     ) : (
       <section className={`${card} p-8 text-center`}>

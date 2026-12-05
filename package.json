@@ -16,14 +16,20 @@
     "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --test tests/unit/*.test.ts",
     "test:receipts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning scripts/make-test-receipts.ts --images",
     "predev": "npm run -s data:arfigyelo -- --if-stale --soft",
-    "prestart": "npm run -s data:arfigyelo -- --if-stale --soft"
+    "prestart": "npm run -s data:arfigyelo -- --if-stale --soft",
+    "demo:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/seed-demo.ts",
+    "data:move-to-account": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/move-to-account.ts",
+    "test:supabase": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/check-supabase.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "read-excel-file": "^9.3.20"
+    "read-excel-file": "^9.3.20",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

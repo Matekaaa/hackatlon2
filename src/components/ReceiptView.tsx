@@ -96,7 +96,7 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
       )
     : undefined;
   const fileUrl = `/api/receipts/${encodeURIComponent(id)}/file`;
-  const fileType = server?.fileType;
+  const fileType = local?.fileType ?? server?.fileType;
 
   return (
     <div className="flex flex-col gap-6">
@@ -109,7 +109,7 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
         <p className="mt-1 text-label-2 dark:text-label-3">
           {fmtDate(receipt.date, lang)} · {t.receipt.total}{" "}
           <span className="font-semibold">{fmt(receipt.total, receipt.currency)}</span>
-          {server && ` · ${t.receipt.scanned(fmtDate(server.savedAt.slice(0, 10), lang))}`}
+          {(local ?? server) && ` · ${t.receipt.scanned(fmtDate((local ?? server)!.savedAt.slice(0, 10), lang))}`}
         </p>
       </section>
 

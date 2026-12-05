@@ -8,13 +8,20 @@ import { categoryText, groupText } from "@/lib/i18n";
 import Icon from "./Icon";
 import { useT } from "./useT";
 import { useRecalls } from "./useRecalls";
+import { useSession } from "@/lib/session";
+import { signOut } from "@/lib/signOut";
 
 // The global navigation, after apple.com: one thin translucent bar with the
 // few places there are. On phones the menu opens as a sheet below the bar,
 // with large links and the categories underneath.
 export default function Sidebar() {
   const [open, setOpen] = useState(false);
+  const session = useSession();
+  // Signed in to an account (not the single local user of a server without accounts).
+  const account =
+    session.status === "ready" && session.user && session.user.id !== "local" ? session.user : null;
   const { t, lang } = useT();
+  const who = account ? (account.isDemo ? t.account.demoUser : (account.email ?? "")) : "";
   const pathname = usePathname();
   const recalls = useRecalls().hits.length;
 
@@ -27,7 +34,7 @@ export default function Sidebar() {
   ];
   const bottomLinks = [
     { href: "/settings", label: t.nav.settings, active: pathname === "/settings" },
-    { href: "/login", label: t.nav.login, active: pathname === "/login" },
+    ...(account ? [] : [{ href: "/login", label: t.nav.login, active: pathname === "/login" }]),
   ];
 
   // Close on navigation and on Escape; keep the page still behind the sheet.
@@ -97,12 +104,26 @@ export default function Sidebar() {
             >
               <Icon name="gear" size={18} />
             </Link>
-            <Link
-              href="/login"
-              className="hidden px-2 text-[0.8125rem] text-label-2 transition-colors hover:text-label md:block"
-            >
-              {t.nav.login}
-            </Link>
+            {account ? (
+              <span className="hidden items-center gap-1 md:flex">
+                <span title={who} className="max-w-40 truncate px-1 text-[0.8125rem] text-label-2">
+                  {who}
+                </span>
+                <button
+                  onClick={() => signOut()}
+                  className="rounded-full px-2 py-1 text-[0.8125rem] text-label-2 transition-colors hover:text-label"
+                >
+                  {t.account.signOut}
+                </button>
+              </span>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden px-2 text-[0.8125rem] text-label-2 transition-colors hover:text-label md:block"
+              >
+                {t.nav.login}
+              </Link>
+            )}
             <Link
               href="/scan"
               aria-label={t.nav.scan}
@@ -169,6 +190,17 @@ export default function Sidebar() {
               </SheetItem>
             ))}
           </ul>
+          {account && (
+            <div className="mt-2">
+              <p className="truncate text-footnote text-label-2">{t.account.signedInAs(who)}</p>
+              <button
+                onClick={() => signOut()}
+                className="mt-1 py-1.5 text-[1.75rem] leading-tight font-semibold tracking-[-0.015em] text-label/80 hover:text-label"
+              >
+                {t.account.signOut}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>

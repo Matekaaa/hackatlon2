@@ -320,18 +320,23 @@ export async function disconnectGmail(token: string): Promise<void> {
 }
 
 // Emails already imported in this browser, so the list can mark them.
-const IMPORTED_KEY = "gmail-imported";
+// Per user on a shared browser: the caller passes userKey("gmail-imported")
+// (src/lib/store.ts), so a second person is not told their emails were
+// already imported. Null (no user yet) reads and writes nothing.
+export const IMPORTED_KEY = "gmail-imported";
 
-export function importedIds(): Set<string> {
+export function importedIds(key: string | null = IMPORTED_KEY): Set<string> {
+  if (!key) return new Set();
   try {
-    return new Set(JSON.parse(localStorage.getItem(IMPORTED_KEY) ?? "[]") as string[]);
+    return new Set(JSON.parse(localStorage.getItem(key) ?? "[]") as string[]);
   } catch {
     return new Set();
   }
 }
 
-export function markImported(ids: string[]) {
-  const all = importedIds();
+export function markImported(ids: string[], key: string | null = IMPORTED_KEY) {
+  if (!key) return;
+  const all = importedIds(key);
   for (const id of ids) all.add(id);
-  localStorage.setItem(IMPORTED_KEY, JSON.stringify([...all].slice(-500)));
+  localStorage.setItem(key, JSON.stringify([...all].slice(-500)));
 }

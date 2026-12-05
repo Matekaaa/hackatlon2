@@ -6,11 +6,13 @@ import Pagination from "./Pagination";
 import { usePagination } from "./usePagination";
 import { PAGE_SPECS } from "@/lib/pagination";
 import { fmtDate } from "@/lib/i18n";
+import { userKey } from "@/lib/store";
 import {
   GmailError,
   connectGmail,
   disconnectGmail,
   emailFiles,
+  IMPORTED_KEY,
   importedIds,
   markImported,
   searchReceiptEmails,
@@ -34,7 +36,7 @@ const MAX_PICK = 10;
 // The matching emails. None is ticked at first: the user picks.
 async function found(tok: string) {
   const emails = await searchReceiptEmails(tok);
-  const seen = importedIds();
+  const seen = importedIds(userKey(IMPORTED_KEY));
   return { emails, seen, chosen: [] as string[] };
 }
 
@@ -53,7 +55,7 @@ export default function GmailImport({
   const [step, setStep] = useState<Step>(() => (token ? { s: "searching" } : { s: "idle" }));
   const [chosen, setChosen] = useState<string[]>([]);
   const pg = usePagination(step.s === "list" ? step.emails.length : 0, PAGE_SPECS.gmail, "gmail-list");
-  const [done, setDone] = useState<Set<string>>(() => importedIds());
+  const [done, setDone] = useState<Set<string>>(() => importedIds(userKey(IMPORTED_KEY)));
 
   useEffect(() => {
     if (token) {
@@ -115,7 +117,7 @@ export default function GmailImport({
     setStep({ s: "importing" });
     try {
       const files = (await Promise.all(picked.map((e) => emailFiles(token!, e)))).flat();
-      markImported(picked.map((e) => e.id));
+      markImported(picked.map((e) => e.id), userKey(IMPORTED_KEY));
       onFiles(files);
       onClose();
     } catch (e) {

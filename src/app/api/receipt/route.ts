@@ -9,6 +9,7 @@ import {
   type ParsedReceipt,
   type RawReceipt,
 } from "@/lib/receipt";
+import { requireUser } from "@/lib/server/auth";
 
 // Scanning only reads the receipt. Nothing is saved until the user presses
 // "Add receipt" on the review screen (POST /api/receipts).
@@ -40,6 +41,8 @@ export const maxDuration = 60;
 // or "sample=1" to read public/sample-receipt.png.
 // Errors carry a `code` the page translates (see errors in src/lib/i18n.ts).
 export async function POST(request: Request) {
+  const user = await requireUser();
+  if (user instanceof Response) return user;
   const form = await request.formData();
   const useSample = form.get("sample") === "1";
   const ai = geminiClient();

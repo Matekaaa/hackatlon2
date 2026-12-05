@@ -2,6 +2,7 @@ import { dataInfo, ensureProducts } from "@/lib/match/products";
 import type { ParsedReceipt } from "@/lib/receipt";
 import { buildReport, priceCheckOf } from "@/lib/savings/report";
 import { tablePrices } from "@/lib/savings/prices";
+import { requireUser } from "@/lib/server/auth";
 
 // POST a matched receipt (as /api/match returns it), either bare or as
 // { receipt, chains? }. `chains` limits the comparison to those chains
@@ -9,6 +10,8 @@ import { tablePrices } from "@/lib/savings/prices";
 // No AI: prices and savings come from the Árfigyelő table and the receipt.
 // 503 with code "no_data" when the table is not loaded.
 export async function POST(request: Request) {
+  const user = await requireUser();
+  if (user instanceof Response) return user;
   let r: ParsedReceipt;
   let chains: string[] | undefined;
   try {
