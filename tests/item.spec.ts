@@ -73,3 +73,9 @@ test("the empty home page only offers scanning, not the sample receipt", async (
   await scan.click();
   await expect(page).toHaveURL(/\/scan$/);
 });
+
+test("the warranty help page has no list of problem blocks", async ({ page }) => {
+  await page.goto("/warranties/help");
+  await expect(page.getByRole("heading", { name: /Help with a purchase/i })).toBeVisible();
+  await expect(page.locator("main li").filter({ hasText: /faulty or stopped|damaged in an accident|was stolen|want to return it/ })).toHaveCount(0);
+});

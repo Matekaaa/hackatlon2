@@ -30,16 +30,6 @@ export default function ClaimItemPicker({ category }: { category: string | null 
       <section>
         <h1 className="text-large-title">{t.claim.helpTitle}</h1>
         <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">{t.claim.helpIntro}</p>
-        <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-          {t.claim.helpCases.map((c) => (
-            <li
-              key={c}
-              className="rounded-[14px] bg-cell shadow-card px-3 py-2"
-            >
-              {c}
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className="rounded-[18px] bg-cell shadow-card p-5">
