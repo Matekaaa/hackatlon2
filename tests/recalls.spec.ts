@@ -25,7 +25,10 @@ test("a recalled product shows a warning on the home page and the recalls page",
   const card = page.getByTestId("recall-card");
   await expect(card).toContainText("1 of your products was recalled");
   await expect(card).toContainText("Nivea Anti Wrinkle day cream");
-  await card.click();
+  // Laid out like the price drop card: the risk level, no risk-type label.
+  await expect(card.getByTestId("recall-row")).toContainText("Serious risk");
+  await expect(card).not.toContainText("Chemical");
+  await card.getByRole("link", { name: /See details/ }).click();
 
   const hit = page.getByTestId("recall-hit");
   await expect(hit).toHaveCount(1);
@@ -34,7 +37,7 @@ test("a recalled product shows a warning on the home page and the recalls page",
     "href",
     /^\/categories\/.+\/.+/,
   );
-  await expect(hit).toContainText("Same brand and product name");
+  await expect(hit).not.toContainText("Same brand and product name");
   await expect(
     hit.getByRole("link", { name: /Official notice/ }),
   ).toHaveAttribute(

@@ -26,10 +26,10 @@ test("sample receipts show a price drop card with what to do", async ({ page }) 
   const coffee = page.getByTestId("price-drop").filter({ hasText: "Philips EP2231" });
   await expect(coffee).toContainText(/20[\s  ]?000/);
   await expect(coffee).toContainText("Even cheaper at eMAG");
-  await expect(coffee).toContainText("Ask Belvárosi Áruház Budapest to refund the difference");
+  await expect(coffee).not.toContainText("to refund the difference");
   await expect(coffee).toContainText("Demo price (sample receipt)");
   // Over the auto-star amount, so it is watched for notifications too.
-  await expect(coffee).toContainText("watched");
+  await expect(coffee).toContainText("Watched");
 
   // The link opens the item itself, not its receipt.
   await coffee.getByRole("link", { name: "Item →" }).click();

@@ -735,7 +735,7 @@ const en = {
   recalls: {
     title: "Product recalls",
     intro:
-      "Your products are compared with the EU Safety Gate alerts on dangerous products, by brand, model number and barcode. No AI is used, and the list is downloaded once a day.",
+      "Your products are compared with the EU Safety Gate alerts on dangerous products, by brand, model number and barcode.",
     cardTitle: (n: number) =>
       n === 1 ? "1 of your products was recalled" : `${n} of your products were recalled`,
     cardText: "Stop using it and check the official notice.",
@@ -801,7 +801,7 @@ const en = {
     dismiss: "Hide",
     showHidden: (n: number) => `Show ${n} hidden`,
     openItem: "Item →",
-    followed: "watched",
+    followed: "Watched",
     notifyTitle: (name: string, saving: string) => `Cheaper now: ${name} ${saving}`,
     notifyAsk: "Notify me",
     watch: "Watch price",
@@ -1626,7 +1626,7 @@ const hu: Dict = {
   recalls: {
     title: "Termékvisszahívások",
     intro:
-      "A termékeidet összevetjük az EU Safety Gate veszélyes termékekről szóló riasztásaival márka, típusszám és vonalkód alapján. Nincs benne AI, a listát naponta egyszer töltjük le.",
+      "A termékeidet összevetjük az EU Safety Gate veszélyes termékekről szóló riasztásaival márka, típusszám és vonalkód alapján.",
     cardTitle: (n: number) => `${n} termékedet visszahívták`,
     cardText: "Ne használd tovább, és nézd meg a hivatalos bejelentést.",
     details: "Részletek →",
@@ -1689,7 +1689,7 @@ const hu: Dict = {
     dismiss: "Elrejtés",
     showHidden: (n: number) => `${n} elrejtett megjelenítése`,
     openItem: "Termék →",
-    followed: "figyelt",
+    followed: "Figyelt",
     notifyTitle: (name: string, saving: string) => `Olcsóbb lett: ${name} ${saving}`,
     notifyAsk: "Értesítést kérek",
     watch: "Ár figyelése",
