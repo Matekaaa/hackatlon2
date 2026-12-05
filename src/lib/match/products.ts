@@ -5,6 +5,7 @@
 import path from "node:path";
 import { existsSync } from "node:fs";
 import {
+  abbreviations,
   formatPack,
   normalize,
   packFrom,
@@ -81,7 +82,15 @@ function wordHits(words: string[], nameWords: string[]): number {
   if (words.length === 0) return 0;
   let hit = 0;
   for (const w of words) {
-    if (nameWords.some((n) => n.startsWith(w) || (n.length >= 3 && w.startsWith(n)))) hit += 1;
+    if (
+      nameWords.some(
+        (n) =>
+          n.startsWith(w) ||
+          abbreviations[n] === w || // "ts" in the name = "tesco" in the query
+          (n.length >= Math.max(3, w.length * 0.6) && w.startsWith(n)),
+      )
+    )
+      hit += 1;
     else if (w.length >= 4 && nameWords.some((n) => n.includes(w))) hit += 0.7;
   }
   return hit / words.length;
@@ -95,7 +104,14 @@ function similarity(qWords: string[], qTri: Set<string>, nameNorm: string) {
   // How much of the query is covered (receipt names are short, product
   // names are long), not plain Jaccard.
   const cover = qTri.size ? inter / qTri.size : 0;
-  return 0.6 * wordHits(qWords, nameWords) + 0.4 * cover;
+  // A little credit for names without much else in them, so the exact
+  // "TS VÉRNARANCS 1KG" beats "TESCO FINEST VÉRNARANCS 1 kg".
+  const precision = nTri.size ? inter / nTri.size : 0;
+  const base = 0.55 * wordHits(qWords, nameWords) + 0.35 * cover + 0.1 * precision;
+  // Receipt lines start with the brand or the product noun. A name that
+  // does not contain that first word is a weak candidate ("Coors doboz" is
+  // not "alufólia dobozos").
+  return wordHits(qWords.slice(0, 1), nameWords) > 0 ? base : base * 0.6;
 }
 
 const sameChain = (a: string, b: string) => normalize(a) === normalize(b);
@@ -109,7 +125,8 @@ export function findCandidates(
 ): Scored[] {
   const d = openProducts();
   if (!d) return [];
-  const words = [...new Set(texts.flatMap(searchWords))];
+  const words = [...new Set(texts.flatMap((t) => searchWords(t)))];
+  const asPrinted = [...new Set(texts.flatMap((t) => searchWords(t, false)))];
   if (words.length === 0) return [];
   const pack = texts.map(parsePack).find(Boolean) ?? null;
 
@@ -127,11 +144,16 @@ export function findCandidates(
     .all(query) as Row[];
 
   const qTri = trigrams(words.join(" "));
+  const pTri = trigrams(asPrinted.join(" "));
   const best = new Map<string, number>(); // EAN -> text similarity
   for (const r of rows) {
-    if (!best.has(r.ean)) best.set(r.ean, similarity(words, qTri, r.name_norm));
+    const sim = Math.max(
+      similarity(words, qTri, r.name_norm),
+      similarity(asPrinted, pTri, r.name_norm),
+    );
+    best.set(r.ean, Math.max(best.get(r.ean) ?? 0, sim));
   }
-  const shortlist = [...best].sort((a, b) => b[1] - a[1]).slice(0, limit * 3);
+  const shortlist = [...best].sort((a, b) => b[1] - a[1]).slice(0, limit * 5);
 
   const byEan = d.prepare(
     `SELECT ean, name, name_norm, category_id, chain, unit, pack_size, pack_unit,
@@ -143,11 +165,19 @@ export function findCandidates(
     if (rs.length === 0) continue;
     const here = chain ? rs.find((r) => sameChain(r.chain, chain)) : undefined;
     const r = here ?? rs.reduce((a, b) => ((a.min_price ?? 1e12) <= (b.min_price ?? 1e12) ? a : b));
-    const p = packFrom(r.pack_size, r.pack_unit) ?? parsePack(r.name);
-    const ps = packSimilarity(pack, p);
+    // The pack column can be the drained weight (340 g can -> 0.285 kg), so
+    // the size printed in the name counts too; the closer one wins.
+    const pCol = packFrom(r.pack_size, r.pack_unit);
+    const pName = parsePack(r.name);
+    const p = pCol ?? pName;
+    const sims = [packSimilarity(pack, pCol), packSimilarity(pack, pName)].filter((x) => x != null);
+    const ps = sims.length ? Math.max(...sims) : null;
     let score = base;
     if (ps != null) score += ps >= 0.98 ? 0.15 : ps >= 0.8 ? 0.05 : -0.1;
+    // Same chain as the receipt first; Árfigyelő does not list everything a
+    // chain sells, so other chains only lose a little.
     if (here) score += 0.05;
+    else if (chain) score -= 0.05;
     out.push({
       ean,
       name: r.name,

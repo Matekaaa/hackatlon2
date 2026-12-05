@@ -18,7 +18,7 @@ test("without a key every grocery line of the sample gets a fuzzy match", async 
   await expect(status).toContainText("Text match only");
   // 4 groceries and the dog food; the tech, fashion and warranty lines are not matched.
   await expect(page.getByTestId("match-line")).toHaveCount(5);
-  await expect(page.getByText(/Árfigyelő: Mizo tejföl 20% 330 g/)).toBeVisible();
+  await expect(page.getByText(/Árfigyelő: MIZO TEJFÖL 20% 330 g/)).toBeVisible();
   // The match is kept when the receipt is added.
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByText("Receipt added")).toBeVisible();

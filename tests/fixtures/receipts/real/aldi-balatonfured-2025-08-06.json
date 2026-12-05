@@ -13,7 +13,7 @@
       "unitPrice": 699,
       "lineTotal": 699,
       "category": "groceries",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -31,7 +31,7 @@
       "unitPrice": 4299,
       "lineTotal": 4299,
       "category": "groceries",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -49,7 +49,7 @@
       "unitPrice": 4299,
       "lineTotal": 4299,
       "category": "groceries",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -67,7 +67,7 @@
       "unitPrice": 299,
       "lineTotal": 299,
       "category": "groceries",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -85,7 +85,7 @@
       "unitPrice": 1599,
       "lineTotal": 1599,
       "category": "groceries",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -97,5 +97,5 @@
       "expectedEan": null
     }
   ],
-  "note": "Transcribed by hand from the photo. expectedEan \"TODO\" = to look up in the Árfigyelő table; null = not a product in Árfigyelő."
+  "note": "Transcribed by hand from the photo and checked against the Árfigyelő file of 2026-12-05. expectedEan: one EAN, or a list when the receipt cannot tell variants apart; \"NONE\" = a product Árfigyelő does not list (the right answer is no match); null = not a product (deposit, bag, discount)."
 }

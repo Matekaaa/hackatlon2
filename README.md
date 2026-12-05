@@ -15,7 +15,7 @@ npm run dev
 
 Open http://localhost:3000.
 
-Browser checks (Playwright): run `npx playwright install chromium` once, then `npm run test:e2e`. They build the app, start it on port 3210 with no Gemini key, a separate `data/e2e-receipts.db` and a small test price table (`tests/fixtures/arfigyelo-e2e.xlsx`, test data only).
+Browser checks (Playwright): run `npx playwright install chromium` once, then `npm run test:e2e`. They build the app, start it on port 3210 with no Gemini key, a separate `data/e2e-receipts.db` and a 1,260-row slice of the real Árfigyelő file of 2026-12-05 (`tests/fixtures/arfigyelo-e2e.xlsx`).
 
 Matching checks: `npm run test:unit` (parsers, rules), `npm run test:receipts` (builds synthetic test receipts from the loaded Árfigyelő table, with images), `npm run eval:match` (accuracy per test set; see `tests/fixtures/receipts/real/README.md` to add real receipts).
 

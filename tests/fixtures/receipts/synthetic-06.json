@@ -1,0 +1,184 @@
+{
+  "id": "synthetic-06",
+  "heldOut": false,
+  "store": "dm Budapest",
+  "date": "2026-12-04",
+  "currency": "HUF",
+  "total": 16461,
+  "lines": [
+    {
+      "rawName": "OLD SPICE CAPTAIN DEO 0,25L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1905,
+      "lineTotal": 1905,
+      "category": "drugstore",
+      "expectedEan": "8700216875714",
+      "expectedName": "Old Spice Captain Deo Spray Férfiaknak, 250 ml"
+    },
+    {
+      "rawName": "ORAL B PRO JUNIOR FOGK 0,075L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 775,
+      "lineTotal": 775,
+      "category": "drugstore",
+      "expectedEan": "8700216089654",
+      "expectedName": "Oral-B Pro Junior Fogkrém, 6–12 Éveseknek, 75 ml"
+    },
+    {
+      "rawName": "GILLETTE BLUEII PLUS 5DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1249,
+      "lineTotal": 1249,
+      "category": "drugstore",
+      "expectedEan": "3014260283254",
+      "expectedName": "Gillette BlueII Plus Eldobható Férfi Borotva, 5 db"
+    },
+    {
+      "rawName": "GILLETTE VENUS 3 COLOR 4DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 849,
+      "lineTotal": 849,
+      "category": "drugstore",
+      "expectedEan": "8700216506991",
+      "expectedName": "Gillette Venus 3 Colors Eldobható Borotva, 3+1 Db/Csomag"
+    },
+    {
+      "rawName": "MOSOPARFUM KREMES PISZ 0,2L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 919,
+      "lineTotal": 919,
+      "category": "drugstore",
+      "expectedEan": "5999863203923",
+      "expectedName": "Mosóparfüm Krémes pisztácia illattal, 200 ml"
+    },
+    {
+      "rawName": "PUR BALSAM ALOE VERA 1,2L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 2,
+      "unitPrice": 1225,
+      "lineTotal": 2450,
+      "category": "drugstore",
+      "expectedEan": "9000101386080",
+      "expectedName": "Pur Balsam Aloe Vera mosogatószer 1200 ml"
+    },
+    {
+      "rawName": "COCCOLINO MOSOPARFUM 0,46L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1745,
+      "lineTotal": 1745,
+      "category": "drugstore",
+      "expectedEan": "8720181680410",
+      "expectedName": "COCCOLINO MOSÓPARFÜM FIRST BLOOMS 460 ml"
+    },
+    {
+      "rawName": "KENES SAMPON, KORPA 0,2L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1185,
+      "lineTotal": 1185,
+      "category": "drugstore",
+      "expectedEan": "5999561012582",
+      "expectedName": "Kénes sampon, korpás, érzékeny fejbőrre, 200 ml"
+    },
+    {
+      "rawName": "DOVE INTE CARE TESTAPO 0,4L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1749,
+      "lineTotal": 1749,
+      "category": "drugstore",
+      "expectedEan": "8711600453975",
+      "expectedName": "Dove Intense Care testápoló 400 ml"
+    },
+    {
+      "rawName": "KEDVEZMENY",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": -200,
+      "lineTotal": -200,
+      "category": "drugstore",
+      "expectedEan": null
+    },
+    {
+      "rawName": "FOGFEHERITO KREM WHITE 0,05L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1449,
+      "lineTotal": 1449,
+      "category": "drugstore",
+      "expectedEan": "4068881000348",
+      "expectedName": "Fogfehérítő krém White&Brillant, 50 ml"
+    },
+    {
+      "rawName": "FOGINYVEDO ES EROSITO 2DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 449,
+      "lineTotal": 449,
+      "category": "drugstore",
+      "expectedEan": "4070765019193",
+      "expectedName": "Fogínyvédő és erősítő fogkefe, puha, többféle, 2 db"
+    },
+    {
+      "rawName": "BIO BEBIDESSZERT ALMA 0,19KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 459,
+      "lineTotal": 459,
+      "category": "drugstore",
+      "expectedEan": "4070765026788",
+      "expectedName": "Bio bébidesszert alma-banán-meggy müzlivel, 8. hónapos kortól, 190 g"
+    },
+    {
+      "rawName": "DEO SPRAY SWEET SUNSHI 0,2L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 379,
+      "lineTotal": 379,
+      "category": "drugstore",
+      "expectedEan": "4066447979800",
+      "expectedName": "Deo spray Sweet Sunshine, trópusi gyümölcs illattal, 200 ml"
+    },
+    {
+      "rawName": "OLD SPICE ROCKSTAR DEO 0,15L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1299,
+      "lineTotal": 1299,
+      "category": "drugstore",
+      "expectedEan": "8700216169820",
+      "expectedName": "Old Spice Rockstar Deo Spray Férfiaknak, 150 ml"
+    },
+    {
+      "rawName": "KEDVEZMENY",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": -200,
+      "lineTotal": -200,
+      "category": "drugstore",
+      "expectedEan": null
+    }
+  ]
+}

@@ -16,7 +16,10 @@ import { dataInfo, findCandidates, isTrackedChain } from "../src/lib/match/produ
 type Line = {
   rawName: string; productName: string; productNameHu?: string; quantity: number;
   unitPrice: number; lineTotal: number; category: string; warrantyYears?: number;
-  expectedEan?: string | null; expectedName?: string;
+  // One EAN, a list (variants the receipt cannot tell apart), "NONE" (a
+  // product Árfigyelő does not list: right answer is no match), "TODO", or
+  // null (not a product: deposit, bag, discount; skipped).
+  expectedEan?: string | string[] | null; expectedName?: string;
 };
 type Fixture = { id: string; heldOut?: boolean; store: string; lines: Line[]; image?: string };
 
@@ -86,23 +89,33 @@ async function main() {
   const summary: string[] = [];
   for (const [name, receipts] of Object.entries(sets)) {
     let n = 0, top1 = 0, inTop10 = 0, sure = 0, sureRight = 0, todo = 0;
+    let none = 0, noneRight = 0;
     const misses: string[] = [];
     for (const r of receipts) {
       const res = full ? await matchFull(r, full) : await matchOnly(r);
       r.lines.forEach((l, i) => {
         if (l.expectedEan === "TODO") todo++;
         if (!l.expectedEan || l.expectedEan === "TODO") return;
-        n++;
         const { got, top10 } = res[i];
-        const ok = got?.ean === l.expectedEan;
+        if (l.expectedEan === "NONE") {
+          if (!matchable(l)) return;
+          none++;
+          if (!got?.ean) noneRight++;
+          else misses.push(`  ${r.id} "${l.rawName}" -> ${got.ean} (${(got as { name?: string }).name ?? "?"}, ${Math.round(got.confidence * 100)}%); want none (not in Árfigyelő)`);
+          return;
+        }
+        const want = Array.isArray(l.expectedEan) ? l.expectedEan : [l.expectedEan];
+        n++;
+        const ok = !!got?.ean && want.includes(got.ean);
         if (ok) top1++;
-        if (top10.includes(l.expectedEan)) inTop10++;
+        const in10 = want.some((e) => top10.includes(e));
+        if (in10) inTop10++;
         if (got && got.confidence >= 0.7) { sure++; if (ok) sureRight++; }
-        if (!ok) misses.push(`  ${r.id} "${l.rawName}" -> ${got?.ean ? `${got.ean} (${(got as { name?: string }).name ?? "?"})` : "none"}; want ${l.expectedEan} ${l.expectedName ?? ""}${top10.includes(l.expectedEan) ? " [in top 10]" : " [NOT in top 10]"}`);
+        if (!ok) misses.push(`  ${r.id} "${l.rawName}" -> ${got?.ean ? `${got.ean} (${(got as { name?: string }).name ?? "?"})` : "none"}; want ${want.join("/")} ${l.expectedName ?? ""}${in10 ? " [in top 10]" : " [NOT in top 10]"}`);
       });
     }
     const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "n/a");
-    const line = `${name}: ${receipts.length} receipts, ${n} lines. Top-1 ${top1}/${n} (${pct(top1, n)}), right EAN in top 10 ${pct(inTop10, n)}, sure (>=0.7) ${sure} of which right ${pct(sureRight, sure)}${todo ? `; ${todo} lines still need their EAN looked up` : ""}`;
+    const line = `${name}: ${receipts.length} receipts, ${n} lines. Top-1 ${top1}/${n} (${pct(top1, n)}), right EAN in top 10 ${pct(inTop10, n)}, sure (>=0.7) ${sure} of which right ${pct(sureRight, sure)}${none ? `; not in Árfigyelő: ${noneRight}/${none} correctly unmatched` : ""}${todo ? `; ${todo} lines still need their EAN looked up` : ""}`;
     console.log(line);
     if (misses.length && !name.includes("held out")) console.log(misses.join("\n"));
     if (misses.length && name.includes("held out")) console.log(`  (${misses.length} misses hidden: held-out set)`);

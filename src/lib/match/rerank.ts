@@ -93,7 +93,7 @@ export function validate(lines: RerankLine[], raw: unknown): RerankResult[] {
 // lead over the runner-up.
 export function fuzzyPick(l: RerankLine): RerankResult {
   const [a, b] = l.candidates;
-  if (!a || a.score < 0.35) return { line: l.line, ean: null, confidence: 0, reason: "no close product" };
+  if (!a || a.score < 0.5) return { line: l.line, ean: null, confidence: 0, reason: "no close product" };
   const lead = b ? a.score - b.score : a.score;
   // Several near-equal hits (e.g. four "tejföl" packs) mean we cannot tell.
   const doubt = lead < 0.03 ? 0.6 : lead < 0.08 ? 0.8 : 1;

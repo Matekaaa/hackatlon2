@@ -38,7 +38,7 @@ type Col =
 // Header text (normalised) -> column. Checked in this order, first hit wins,
 // so the unit-price rules come before the price rules.
 const rules: [Col, RegExp][] = [
-  ["ean", /\bean\b|vonalkod|gtin/],
+  ["ean", /\bean\b|vonalkod|gtin|termek ?azonosito/],
   ["category_id", /kategoria.*(azonosito|\bid\b|kod)|kategoria ?id/],
   ["category_name", /kategoria/],
   ["min_unit_price", /(min|legalacsonyabb|also).*egysegar|egysegar.*(min|legalacsonyabb)/],
@@ -46,8 +46,8 @@ const rules: [Col, RegExp][] = [
   ["min_price", /(min|legalacsonyabb|also).*\bar\b|\bar\b.*(min|legalacsonyabb)/],
   ["max_price", /(max|legmagasabb|felso).*\bar\b|\bar\b.*(max|legmagasabb)/],
   ["chain_store_total", /(osszes|teljes).*(bolt|uzlet)|(bolt|uzlet).*(osszes|teljes)|lanc.*(bolt|uzlet).*szam/],
-  ["store_count", /(bolt|uzlet).*(szam|db)|(szam|db).*(bolt|uzlet)/],
-  ["chain_count", /lanc.*(szam|db)|(szam|db).*lanc/],
+  ["chain_count", /hany.*lanc|lanc.*(szam|db)|(szam|db).*lanc/],
+  ["store_count", /hany.*bolt|(bolt|uzlet).*(szam|db)|(szam|db).*(bolt|uzlet)/],
   ["chain", /lanc|kereskedo|halozat|aruhaz/],
   ["pack_size", /kiszereles|mennyiseg|meret/],
   ["unit", /mertekegyseg|egyseg/],
@@ -111,9 +111,14 @@ async function main() {
   }
   const { file, date } = await getFile();
   const rows = (await readSheet(file)) as unknown[][];
-  // The header is the first row that names an EAN column.
-  const headerAt = rows.findIndex((r) => r.some((c) => /\bean\b/i.test(String(c ?? ""))));
-  if (headerAt < 0) throw new Error("No header row with an EAN column found.");
+  // The header is the first row in which every required column is found.
+  const headerAt = rows
+    .slice(0, 20)
+    .findIndex((r) => required.every((c) => mapHeader(r.map((x) => String(x ?? "")))[c] != null));
+  if (headerAt < 0) {
+    console.error("First rows:", rows.slice(0, 3));
+    throw new Error(`No header row with columns ${required.join(", ")} found.`);
+  }
   const header = rows[headerAt].map((c) => String(c ?? ""));
   const map = mapHeader(header);
   console.log("Columns:");

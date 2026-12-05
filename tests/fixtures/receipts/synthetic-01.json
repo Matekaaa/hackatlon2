@@ -1,0 +1,175 @@
+{
+  "id": "synthetic-01",
+  "heldOut": false,
+  "store": "Auchan Budapest",
+  "date": "2026-12-04",
+  "currency": "HUF",
+  "total": 26555,
+  "lines": [
+    {
+      "rawName": "THE BRIDGE UHT BIO ZAB 1L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 919,
+      "lineTotal": 919,
+      "category": "groceries",
+      "expectedEan": "8019428000105",
+      "expectedName": "The Bridge UHT BIO zabital 1 l"
+    },
+    {
+      "rawName": "AU KEDVE BEURRE MOULE 0,25KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 2,
+      "unitPrice": 938,
+      "lineTotal": 1876,
+      "category": "groceries",
+      "expectedEan": "3596710564743",
+      "expectedName": "Auchan Kedvenc Beurre Moulé Doux vaj 82 % 250 g"
+    },
+    {
+      "rawName": "AU KEDVENC BABY BUGYIP 15DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 3319,
+      "lineTotal": 3319,
+      "category": "groceries",
+      "expectedEan": "3596710519422",
+      "expectedName": "Auchan Kedvenc Baby bugyipelenka 7-es méret 18+ kg 15 db"
+    },
+    {
+      "rawName": "HIPP BIO SUTOT ALMAVAL 0,19KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 684,
+      "lineTotal": 684,
+      "category": "groceries",
+      "expectedEan": "5995943618328",
+      "expectedName": "HiPP bio sütőtök almával és pulykahússal bébiétel 5 hónapos kortól 190 g"
+    },
+    {
+      "rawName": "ZEWA PREMIUM JUMBO HAZ 1DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1689,
+      "lineTotal": 1689,
+      "category": "groceries",
+      "expectedEan": "7322541192017",
+      "expectedName": "Zewa Premium Jumbo háztartási papírtörlő 3 rétegű 1 tekercs"
+    },
+    {
+      "rawName": "PALMOLIVE NATUR MILK 0,5L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 916,
+      "lineTotal": 916,
+      "category": "groceries",
+      "expectedEan": "8003520029157",
+      "expectedName": "Palmolive Naturals Milk & Honey folyékony szappan utántöltő 500 ml"
+    },
+    {
+      "rawName": "KEDVEZMENY",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": -200,
+      "lineTotal": -200,
+      "category": "groceries",
+      "expectedEan": null
+    },
+    {
+      "rawName": "ARIEL FOLYEKONY MOSOSZ 1,8L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 7499,
+      "lineTotal": 7499,
+      "category": "groceries",
+      "expectedEan": "8700216692090",
+      "expectedName": "Ariel Folyékony Mosószer, 40 Mosáshoz, + Touch Of Lenor Fresh Air"
+    },
+    {
+      "rawName": "KEDVEZMENY",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": -200,
+      "lineTotal": -200,
+      "category": "groceries",
+      "expectedEan": null
+    },
+    {
+      "rawName": "FOKHAGYMA 5 DARABOS 5DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1327,
+      "lineTotal": 1327,
+      "category": "groceries",
+      "expectedEan": "5999086402219",
+      "expectedName": "Fokhagyma 5 darabos"
+    },
+    {
+      "rawName": "REXONA WHOLE BODY FRES 0,05L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 2199,
+      "lineTotal": 2199,
+      "category": "groceries",
+      "expectedEan": "59007722",
+      "expectedName": "Rexona Whole Body Fresh Citrus dezodor stift 50 ml"
+    },
+    {
+      "rawName": "PICK EREDETI TELI 0,4KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 3699,
+      "lineTotal": 3699,
+      "category": "groceries",
+      "expectedEan": [
+        "5998003108418",
+        "5998003118745"
+      ],
+      "expectedName": "Pick eredeti téliszalámi 400 g"
+    },
+    {
+      "rawName": "PALMOLIVE NATURALS IND 0,09KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 579,
+      "lineTotal": 579,
+      "category": "groceries",
+      "expectedEan": "8693495034180",
+      "expectedName": "Palmolive Naturals Indulging Delight Milk & Honey pipereszappan 90 g"
+    },
+    {
+      "rawName": "AXE FINE FRAGR COLLECT 0,15L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 2199,
+      "lineTotal": 2199,
+      "category": "groceries",
+      "expectedEan": "8720181808692",
+      "expectedName": "AXE Fine Fragrance Collection Black Vanilla + Orange & Sandalwood Scent dezodor 150 ml"
+    },
+    {
+      "rawName": "BETETDIJ 0,5L PALACK",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 50,
+      "lineTotal": 50,
+      "category": "other",
+      "expectedEan": null
+    }
+  ]
+}

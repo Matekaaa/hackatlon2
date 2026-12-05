@@ -79,6 +79,11 @@ function main() {
       chosen.set(r.ean, r);
     }
     const drug = /dm|rossmann|m[uü]ller/i.test(chain);
+    const sameNameQ = db.prepare("SELECT DISTINCT ean FROM products WHERE name_norm = (SELECT name_norm FROM products WHERE ean = ? LIMIT 1) ORDER BY ean");
+    const sameName = (r: Row) => {
+      const all = (sameNameQ.all(r.ean) as { ean: string }[]).map((x) => x.ean);
+      return all.length > 1 ? all : r.ean;
+    };
     const lines: Record<string, unknown>[] = [];
     for (const r of chosen.values()) {
       const qty = rnd() < 0.12 ? 2 : 1;
@@ -92,7 +97,9 @@ function main() {
         unitPrice: price,
         lineTotal: price * qty,
         category: cat,
-        expectedEan: r.ean,
+        // Products listed under exactly the same name (Aldi often has
+        // several EANs for one name) cannot be told apart: all count.
+        expectedEan: sameName(r),
         expectedName: r.name,
       });
       if (rnd() < 0.12) {

@@ -13,7 +13,7 @@
       "unitPrice": 480,
       "lineTotal": 480,
       "category": "groceries",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     },
     {
       "rawName": "DRS GÖNGYÖLEG",
@@ -31,7 +31,7 @@
       "unitPrice": 659,
       "lineTotal": 659,
       "category": "groceries",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     },
     {
       "rawName": "DRS GÖNGYÖLEG",
@@ -49,7 +49,7 @@
       "unitPrice": 480,
       "lineTotal": 480,
       "category": "groceries",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     },
     {
       "rawName": "DRS GÖNGYÖLEG",
@@ -67,8 +67,8 @@
       "unitPrice": 2599,
       "lineTotal": 2599,
       "category": "groceries",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     }
   ],
-  "note": "Transcribed by hand from the photo. expectedEan \"TODO\" = to look up in the Árfigyelő table; null = not a product in Árfigyelő."
+  "note": "Transcribed by hand from the photo and checked against the Árfigyelő file of 2026-12-05. expectedEan: one EAN, or a list when the receipt cannot tell variants apart; \"NONE\" = a product Árfigyelő does not list (the right answer is no match); null = not a product (deposit, bag, discount)."
 }

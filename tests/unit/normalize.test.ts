@@ -47,3 +47,8 @@ test("searchWords expands shorthand and drops pack sizes, keeps fat %", () => {
   assert.deepEqual(searchWords("BARNA KENY 500G"), ["barna", "kenyer"]);
   assert.deepEqual(searchWords("SOR 6X0,5L"), ["sor"]);
 });
+
+test("searchWords handles shorthand that spans punctuation and can keep printed words", () => {
+  assert.deepEqual(searchWords("H&S SAMPON 800ML"), ["head", "shoulders", "sampon"]);
+  assert.deepEqual(searchWords("TS VERNARANCS 1KG", false), ["ts", "vernarancs"]);
+});

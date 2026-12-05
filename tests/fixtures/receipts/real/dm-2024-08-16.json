@@ -13,7 +13,7 @@
       "unitPrice": 3799,
       "lineTotal": 3799,
       "category": "drugstore",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     },
     {
       "rawName": "H&S SAMPON 800ML",
@@ -22,7 +22,13 @@
       "unitPrice": 4899,
       "lineTotal": 4899,
       "category": "drugstore",
-      "expectedEan": "TODO"
+      "expectedEan": [
+        "8700216156134",
+        "8700216156172",
+        "8700216156196",
+        "8700216306782",
+        "8700216658317"
+      ]
     },
     {
       "rawName": "SCHOLL SZEMÖLCS FAGY",
@@ -31,7 +37,7 @@
       "unitPrice": 6199,
       "lineTotal": 6199,
       "category": "drugstore",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     },
     {
       "rawName": "MR.MUSCLE LEFOLYÓT.G",
@@ -40,7 +46,7 @@
       "unitPrice": 1299,
       "lineTotal": 1299,
       "category": "drugstore",
-      "expectedEan": "TODO"
+      "expectedEan": "NONE"
     },
     {
       "rawName": "PAPIRTASKA NAGY",
@@ -52,5 +58,5 @@
       "expectedEan": null
     }
   ],
-  "note": "Transcribed by hand from the photo. expectedEan \"TODO\" = to look up in the Árfigyelő table; null = not a product in Árfigyelő."
+  "note": "Transcribed by hand from the photo and checked against the Árfigyelő file of 2026-12-05. expectedEan: one EAN, or a list when the receipt cannot tell variants apart; \"NONE\" = a product Árfigyelő does not list (the right answer is no match); null = not a product (deposit, bag, discount)."
 }

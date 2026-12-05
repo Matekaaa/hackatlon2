@@ -20,7 +20,7 @@ export default defineConfig({
     env: {
       GEMINI_API_KEY: "",
       RECEIPTS_DB_PATH: "data/e2e-receipts.db",
-      // A tiny Árfigyelő-shaped table (tests/fixtures/arfigyelo-e2e.xlsx),
+      // A slice of the real Árfigyelő file of 2026-12-05 (tests/fixtures/arfigyelo-e2e.xlsx),
       // loaded before the server starts, so matching runs without the real file.
       ARFIGYELO_DB_PATH: "data/e2e-arfigyelo.db",
     },

@@ -123,10 +123,20 @@ export function packSimilarity(a: Pack | null, b: Pack | null): number | null {
 
 // Words for searching: normalised, abbreviations expanded, pack-size and
 // percentage tokens dropped (pack size is compared separately).
-export function searchWords(text: string): string[] {
-  return normalize(text)
+// Shorthand that spans punctuation, replaced before normalising.
+const phrases: [RegExp, string][] = [
+  [/\bh\s*&\s*s\b/gi, "head shoulders"],
+  [/\bmr\.?\s*muscle\b/gi, "mr muscle"],
+  [/\bl\s*'?\s*oreal\b/gi, "loreal"],
+];
+
+// `expand: false` keeps the words as printed (shop data often uses the same
+// shorthand, e.g. Tesco lists "TS VÉRNARANCS 1KG").
+export function searchWords(text: string, expand = true): string[] {
+  const t = phrases.reduce((acc, [re, to]) => acc.replace(re, to), text);
+  return normalize(t)
     .split(" ")
-    .map((w) => abbreviations[w] ?? w)
+    .map((w) => (expand ? (abbreviations[w] ?? w) : w))
     .filter((w) => w.length >= 2)
     .filter((w) => !/^\d+(\.\d+)?(kg|dkg|gr|g|ml|cl|dl|l|db|x)?$/.test(w))
     .filter((w) => !/^\d+x\d/.test(w));
