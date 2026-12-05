@@ -24,6 +24,7 @@ export default function ItemList({
   editWarranty,
   currentReceiptId,
   warrantyPage,
+  select,
 }: {
   items: Item[];
   editWarranty?: boolean; // lets the user add extra warranty years
@@ -33,9 +34,12 @@ export default function ItemList({
   // Shown on a Warranties page: the "!" for guarantees running out always
   // shows here; elsewhere only if the setting allows it.
   warrantyPage?: boolean;
+  // Picking items (for the calendar): a click selects or unselects the row
+  // instead of opening it.
+  select?: { selected: string[]; toggle: (key: string) => void };
 }) {
   const { fmt } = useMoney();
-  const { isStarred, isAuto, toggle } = useStars();
+  const { isStarred, autoReason, toggle } = useStars();
   const { t, lang } = useT();
   const [open, setOpen] = useState<string[]>([]);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -55,9 +59,12 @@ export default function ItemList({
         const expanded = open.includes(key);
         const soon =
           showAlerts && warrantyStage(l.date, l.guaranteeEnds, today) === "soon";
-        const meta = [
+        const reason = starred ? autoReason(l) : null;
+        const ended = l.guaranteeEnds != null && l.guaranteeEnds < today;
+        // Each fact on its own row. Some are only for wider screens.
+        const rows = [
           c ? (
-            <Link key="c" href={`/categories/${c.slug}`} className="hover:underline">
+            <Link key="c" href={`/categories/${c.slug}`} className="self-start hover:underline">
               {c.emoji} {categoryText(c, lang).name}
             </Link>
           ) : null,
@@ -66,11 +73,13 @@ export default function ItemList({
               {chainName(l.store)}, {l.date ? fmtDate(l.date, lang) : ""}
             </span>
           ) : null,
-          starred && isAuto(l) ? t.item.autoStarred : null,
-        ].filter(Boolean);
-        const guarantee = [
+          reason ? (
+            <span key="a" className="hidden sm:block">
+              {reason === "soon" ? t.item.autoStarredSoon : t.item.autoStarred}
+            </span>
+          ) : null,
           l.guaranteeEnds ? (
-            l.guaranteeEnds < todayIso() ? (
+            ended ? (
               <span key="g" className="text-red-600 dark:text-red-400">
                 {t.item.expired(guaranteeLabel(l, lang), fmtDate(l.guaranteeEnds, lang))}
               </span>
@@ -80,8 +89,12 @@ export default function ItemList({
                   type={l.guaranteeType}
                   years={l.guaranteeYears}
                   detail={guaranteeDetail(l, lang)}
-                />{" "}
-                {t.item.until(fmtDate(l.guaranteeEnds, lang))}
+                />
+                {/* The bar shows the end date on wider screens. */}
+                <span className={l.date ? "sm:hidden" : ""}>
+                  {" "}
+                  {t.item.until(fmtDate(l.guaranteeEnds, lang))}
+                </span>
               </span>
             )
           ) : null,
@@ -95,13 +108,15 @@ export default function ItemList({
               {t.item.inclPaid(l.extraWarranty.years)}
             </span>
           ) : editWarranty && l.receiptId != null && l.coversLine == null && (l.guaranteeEnds || c?.durable) ? (
-            <FreeExtra
-              key="e"
-              years={l.extraWarranty?.years ?? 0}
-              onChange={(y) => setLineExtraWarranty(l.receiptId!, l.index!, y)}
-            />
+            <span key="e">
+              <FreeExtra
+                years={l.extraWarranty?.years ?? 0}
+                onChange={(y) => setLineExtraWarranty(l.receiptId!, l.index!, y)}
+              />
+            </span>
           ) : null,
         ].filter(Boolean);
+        const picked = select?.selected.includes(key) ?? false;
         return (
           <li key={key} className="py-1 text-sm">
             <div className="flex items-center gap-2">
@@ -120,6 +135,20 @@ export default function ItemList({
                   {starred ? "★" : "☆"}
                 </button>
               )}
+              {select ? (
+                <button
+                  onClick={() => select.toggle(key)}
+                  aria-pressed={picked}
+                  className={`flex flex-1 items-center justify-between gap-4 rounded-lg px-2 py-1 text-left transition ${
+                    picked
+                      ? "bg-emerald-100 text-emerald-900 ring-1 ring-emerald-400 dark:bg-emerald-900/40 dark:text-emerald-100 dark:ring-emerald-700"
+                      : "hover:bg-stone-50 dark:hover:bg-stone-800/60"
+                  }`}
+                >
+                  <span className="font-medium">{itemName(l, lang)}</span>
+                  <span className="shrink-0">{fmt(l.lineTotal, l.currency)}</span>
+                </button>
+              ) : (
               <button
                 onClick={() =>
                   setOpen((o) =>
@@ -151,48 +180,21 @@ export default function ItemList({
                   </span>
                 </span>
               </button>
+              )}
             </div>
-            {expanded && (
-              <div className="mt-1 mb-2 ml-7 flex flex-col gap-1 rounded-lg bg-stone-50 p-3 text-xs text-stone-600 dark:bg-stone-800/50 dark:text-stone-300">
+            {expanded && !select && (
+              <div className="mt-1 mb-2 ml-7 flex flex-col gap-2 rounded-lg bg-stone-50 p-4 text-xs text-stone-600 dark:bg-stone-800/50 dark:text-stone-300">
                 <div className="font-mono text-stone-500">
                   {l.rawName}
                   {l.quantity !== 1 && ` × ${l.quantity}`}
                 </div>
-                {meta.length > 0 && (
-                  <div>
-                    {meta.map((m, j) => (
-                      <span key={j}>
-                        {j > 0 && " · "}
-                        {m}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {guarantee.length > 0 && (
-                  <div>
-                    {guarantee.map((m, j) => (
-                      <span key={j}>
-                        {j > 0 && " · "}
-                        {m}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                {rows}
                 {l.match && <MatchLine match={l.match} />}
                 {l.guaranteeEnds && l.date && (
                   <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={today} />
                 )}
-                {l.receiptId != null && l.index != null && l.lineTotal > 0 &&
-                  (l.guaranteeEnds || c?.durable) && (
-                  <Link
-                    href={`/warranties/help?r=${encodeURIComponent(l.receiptId)}&i=${l.index}`}
-                    className="mt-1 self-start rounded-full border border-emerald-600 px-3 py-1 font-medium text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950"
-                  >
-                    🛠️ {t.claim.button}
-                  </Link>
-                )}
-                {l.guaranteeEnds && l.guaranteeEnds >= today && (
-                  <div className="mt-1">
+                {l.guaranteeEnds && !ended && (
+                  <div className="mt-1 hidden sm:block">
                     <AddToCalendar item={l} />
                   </div>
                 )}

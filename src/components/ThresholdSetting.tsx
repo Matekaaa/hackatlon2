@@ -8,10 +8,12 @@ import {
   DEFAULT_AUTO_STAR_FT,
   DEFAULT_RECEIPT_AUTO_STAR_FT,
   setAutoStar,
+  setAutoStarExpiring,
   setAutoStarThreshold,
   setReceiptAutoStar,
   setReceiptAutoStarThreshold,
   useAutoStar,
+  useAutoStarExpiring,
   useAutoStarThreshold,
   useReceiptAutoStar,
   useReceiptAutoStarThreshold,
@@ -22,6 +24,7 @@ import {
 export default function ThresholdSetting({ kind = "items" }: { kind?: "items" | "receipts" }) {
   const receipts = kind === "receipts";
   const itemOn = useAutoStar();
+  const soonOn = useAutoStarExpiring();
   const itemThreshold = useAutoStarThreshold();
   const receiptOn = useReceiptAutoStar();
   const receiptThreshold = useReceiptAutoStarThreshold();
@@ -81,6 +84,17 @@ export default function ThresholdSetting({ kind = "items" }: { kind?: "items" | 
           {t.settings.reset(fmt(defaultFt))}
         </button>
       </div>
+      {!receipts && (
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={soonOn}
+            onChange={(e) => setAutoStarExpiring(e.target.checked)}
+            className="h-4 w-4 accent-emerald-600"
+          />
+          {t.settings.autoSoon}
+        </label>
+      )}
     </div>
   );
 }

@@ -57,23 +57,15 @@ export function AddToCalendar({ item }: { item: Item }) {
   );
 }
 
-// One file with every running guarantee in a list.
-export function AddAllToCalendar({ items, name }: { items: Item[]; name: string }) {
+// One file with several guarantees (the ones picked on a Warranties page).
+export function useCalendarFile() {
   const { t, lang } = useT();
-  const running = items.filter((l) => l.guaranteeEnds);
-  if (running.length === 0) return null;
-  return (
-    <button
-      onClick={() =>
-        downloadIcs(
-          icsFileName(t.calendar.file, name),
-          buildIcs(running.map((l) => toEvent(l, t, lang))),
-        )
-      }
-      title={t.calendar.addAllTitle}
-      className="shrink-0 rounded-full border border-emerald-600 px-3 py-1 text-sm font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950"
-    >
-      {t.calendar.addAll(running.length)}
-    </button>
-  );
+  return (items: Item[], name: string) => {
+    const running = items.filter((l) => l.guaranteeEnds);
+    if (running.length === 0) return;
+    downloadIcs(
+      icsFileName(t.calendar.file, name),
+      buildIcs(running.map((l) => toEvent(l, t, lang))),
+    );
+  };
 }

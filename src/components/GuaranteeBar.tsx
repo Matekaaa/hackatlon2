@@ -54,7 +54,7 @@ export default function GuaranteeBar({
         <div className={`h-full ${color}`} style={{ width: `${share * 100}%` }} />
       </div>
       <span className="tabular-nums">{fmtDate(to, lang)}</span>
-      <span>· {left}</span>
+      <span>{left}</span>
     </div>
   );
 }

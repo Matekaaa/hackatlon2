@@ -414,3 +414,26 @@ test("active and expired warranties page on their own; sidebar lists categories 
   await expect(nav.getByText("Active", { exact: true })).toHaveCount(0);
   await expect(nav.getByText("Expired", { exact: true })).toHaveCount(0);
 });
+
+test("items whose guarantee runs out soon can be starred automatically", async ({ page }) => {
+  await addSample(page);
+  await page.evaluate(() => {
+    const r = JSON.parse(localStorage.getItem("receipts")!);
+    const d = new Date(Date.now() + 10 * 86_400_000);
+    d.setUTCFullYear(d.getUTCFullYear() - 2); // 2-year guarantees end in 10 days
+    r[0].date = d.toISOString().slice(0, 10);
+    localStorage.setItem("receipts", JSON.stringify(r));
+  });
+  await page.goto("/settings");
+  await page.getByLabel("Star items automatically from this amount").uncheck();
+  await page.goto("/library");
+  const jbl = page.locator("li", { has: page.getByRole("button", { name: /JBL Tune/ }) });
+  await expect(jbl.getByRole("button", { name: "Star item" })).toBeVisible();
+
+  await page.goto("/settings");
+  await page.getByLabel(/guarantee runs out within a month/).check();
+  await page.goto("/library");
+  await expect(jbl.getByRole("button", { name: "Unstar item" })).toBeVisible();
+  await jbl.getByRole("button", { name: /JBL Tune/ }).click();
+  await expect(jbl.getByText("Starred automatically: its guarantee runs out soon")).toBeVisible();
+});
