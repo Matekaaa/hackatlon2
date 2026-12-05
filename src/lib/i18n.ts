@@ -766,8 +766,9 @@ const en = {
     dismiss: "Not mine, hide",
     hidden: (n: number) => `${n} hidden`,
     showHidden: "Show again",
+    markLetter: "R",
     markTitle: "This product has been recalled",
-    markText: "Products that match an EU Safety Gate recall get a red R next to the price.",
+    markText: "Products that match an EU Safety Gate recall get a red R next to the price (V in Hungarian).",
     markSetting: "Show the red R on every list",
   },
   returnWindow: {
@@ -1652,9 +1653,10 @@ const hu: Dict = {
     dismiss: "Nem az enyém, elrejtés",
     hidden: (n: number) => `${n} elrejtve`,
     showHidden: "Mutasd újra",
+    markLetter: "V",
     markTitle: "Ezt a terméket visszahívták",
-    markText: "Az EU Safety Gate visszahívásaival egyező termékek mellett piros R jelenik meg az ár mellett.",
-    markSetting: "A piros R minden listán jelenjen meg",
+    markText: "Az EU Safety Gate visszahívásaival egyező termékek mellett piros V (visszahívás) jelenik meg az ár mellett.",
+    markSetting: "A piros V minden listán jelenjen meg",
   },
   returnWindow: {
     left: (days: number) => (days === 0 ? "Ma van az utolsó nap visszaküldeni" : `Még ${days} nap visszaküldeni`),

@@ -83,7 +83,7 @@ export default function ItemList({
                   data-testid="recall-mark"
                   className="grid h-5 w-5 place-items-center rounded-full bg-danger-soft text-xs leading-none font-semibold text-danger"
                 >
-                  R
+                  {t.recalls.markLetter}
                 </span>
               )}
               {soon && (

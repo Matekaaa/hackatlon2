@@ -73,3 +73,16 @@ test("a recalled product gets a red R on every list, can be filtered, and the ma
   await expect(page.getByTestId("item-link").first()).toBeVisible();
   await expect(page.getByTestId("recall-mark")).toHaveCount(0);
 });
+
+test("the recall mark letter follows the language", async ({ page }) => {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Rossmann/ }).click();
+  await page.getByRole("button", { name: "Add 1 to check" }).click();
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.getByText("Receipt added")).toBeVisible();
+  await page.goto("/settings");
+  await page.getByRole("group", { name: "Language" }).getByRole("button", { name: /Magyar/ }).click();
+  await page.goto("/library");
+  await expect(page.getByTestId("recall-mark")).toHaveText("V");
+});
