@@ -358,7 +358,12 @@ const thresholdStore = makeStore<number>(
   DEFAULT_AUTO_STAR_FT,
 );
 export const useAutoStarThreshold = thresholdStore.use;
-export const setAutoStarThreshold = thresholdStore.set;
+// A new amount starts afresh: items the user took the star off by hand are
+// starred again when they meet it.
+export function setAutoStarThreshold(v: number) {
+  if (v !== thresholdStore.get()) unstarredStore.set([]);
+  thresholdStore.set(v);
+}
 const autoStarStore = makeStore<boolean>("autoStar", true);
 export const useAutoStar = autoStarStore.use;
 export const setAutoStar = autoStarStore.set;
@@ -392,7 +397,10 @@ const receiptThresholdStore = makeStore<number>(
   DEFAULT_RECEIPT_AUTO_STAR_FT,
 );
 export const useReceiptAutoStarThreshold = receiptThresholdStore.use;
-export const setReceiptAutoStarThreshold = receiptThresholdStore.set;
+export function setReceiptAutoStarThreshold(v: number) {
+  if (v !== receiptThresholdStore.get()) unstarredReceiptStore.set([]);
+  receiptThresholdStore.set(v);
+}
 const receiptAutoStarStore = makeStore<boolean>("receiptAutoStar", true);
 export const useReceiptAutoStar = receiptAutoStarStore.use;
 export const setReceiptAutoStar = receiptAutoStarStore.set;

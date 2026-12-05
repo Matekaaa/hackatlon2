@@ -455,3 +455,28 @@ test("items whose guarantee runs out soon can be starred automatically", async (
       .getByText("Starred automatically: its guarantee runs out soon"),
   ).toBeVisible();
 });
+
+test("a new auto-star amount stars again what was unstarred by hand", async ({ page }) => {
+  await addSample(page);
+  await page.goto("/library");
+  const row = (name: RegExp) =>
+    page.locator("li", { has: page.getByTestId("item-link").filter({ hasText: name }) });
+  const tv = row(/Samsung/);
+  await tv.getByRole("button", { name: "Unstar item" }).click();
+  await expect(tv.getByRole("button", { name: "Star item" })).toBeVisible();
+
+  // Same amount typed again: nothing changes.
+  await page.goto("/settings");
+  const amount = page.locator('input[type="number"]').first();
+  await amount.fill("50000");
+  await amount.press("Enter");
+  await page.goto("/library");
+  await expect(tv.getByRole("button", { name: "Star item" })).toBeVisible();
+
+  // A different amount that the TV still meets starts afresh.
+  await page.goto("/settings");
+  await amount.fill("100000");
+  await amount.press("Enter");
+  await page.goto("/library");
+  await expect(tv.getByRole("button", { name: "Unstar item" })).toBeVisible();
+});

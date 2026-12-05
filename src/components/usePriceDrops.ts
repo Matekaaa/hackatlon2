@@ -151,8 +151,13 @@ export function usePriceDrops() {
   const byId = new Map(receipts.map((r) => [r.id, r]));
   const id = (d: PriceDrop) => `${d.key}|${d.nowEach}`;
   const hits: DropHit[] = [];
+  const hidden: PriceDrop[] = [];
   for (const d of stored?.drops ?? []) {
-    if (!watched.has(d.key) || dismissed.includes(id(d))) continue;
+    if (!watched.has(d.key)) continue;
+    if (dismissed.includes(id(d))) {
+      if (byId.has(d.key.slice(0, d.key.lastIndexOf("#")))) hidden.push(d);
+      continue;
+    }
     const cut = d.key.lastIndexOf("#");
     const rid = d.key.slice(0, cut);
     const idx = d.key.slice(cut + 1);
@@ -193,5 +198,11 @@ export function usePriceDrops() {
     checking: busy,
     dataDate: stored?.dataDate ?? null,
     dismiss: (d: PriceDrop) => setDismissedDrops([...dismissed, id(d)]),
+    // Hidden drops can be brought back.
+    hiddenCount: hidden.length,
+    restoreHidden: () => {
+      const back = new Set(hidden.map(id));
+      setDismissedDrops(dismissed.filter((x) => !back.has(x)));
+    },
   };
 }
