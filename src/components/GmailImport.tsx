@@ -191,13 +191,13 @@ export default function GmailImport({
                   const on = chosen.includes(e.id);
                   return (
                     <li key={e.id}>
-                      <label className="flex cursor-pointer items-start gap-3 py-2.5">
+                      <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2.5">
                         <input
                           type="checkbox"
                           checked={on}
                           onChange={() => toggle(e.id)}
                           disabled={!on && chosen.length >= max}
-                          className="mt-1 h-4 w-4 accent-emerald-600"
+                          className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-600"
                         />
                         <span className="min-w-0 flex-1">
                           <span className="flex flex-wrap items-baseline justify-between gap-x-3">

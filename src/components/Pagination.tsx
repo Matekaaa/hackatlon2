@@ -37,7 +37,7 @@ export default function Pagination({
           <select
             value={p.per}
             onChange={(e) => p.setPer(Number(e.target.value))}
-            className="rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-2 py-1 text-label"
+            className="rounded-[10px] bg-fill outline-none focus-visible:ring-2 focus-visible:ring-tint px-2 py-1 text-label"
           >
             {p.options.map((o) => (
               <option key={o} value={o}>

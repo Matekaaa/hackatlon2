@@ -528,7 +528,7 @@ function ReceiptCard({ entry, children }: { entry: Entry; children: React.ReactN
                 className="pressable -mt-1 -mr-1 shrink-0 overflow-hidden rounded-md ring-1 ring-sep md:hidden"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={entry.preview} alt="" className="h-14 w-11 object-cover object-top" />
+                <img src={entry.preview} alt="" width={44} height={56} className="h-14 w-11 object-cover object-top" />
               </button>
             )}
           </div>
@@ -663,11 +663,6 @@ function ReviewEditor({
   const repeats = repeatOfEarlier(receipt.lines); // F4 asks once per repeated line
   return (
     <div className="flex flex-col gap-6">
-      <div className="px-1">
-        <h3 className="text-title-2 text-balance">{t.scan.reviewTitle}</h3>
-        <p className="mt-1 text-subhead text-label-2">{t.scan.reviewText}</p>
-      </div>
-
       {duplicate && (
         <div
           role="alert"
@@ -705,7 +700,14 @@ function ReviewEditor({
         </div>
       )}
 
+      {/* The payoff first: on a phone it sits right under the receipt total,
+          above the fold, instead of under the edit list and the action bar. */}
       <SavingsReport receipt={receipt} id={null} status={savings} />
+
+      <div className="px-1">
+        <h3 className="text-title-2 text-balance">{t.scan.reviewTitle}</h3>
+        <p className="mt-1 text-subhead text-label-2">{t.scan.reviewText}</p>
+      </div>
 
       <div className="flex flex-col gap-2">
         <div className="px-1">
@@ -938,6 +940,9 @@ function SamplePicker({
                 <img
                   src={x.image}
                   alt=""
+                  width={44}
+                  height={56}
+                  loading="lazy"
                   className="h-14 w-11 shrink-0 rounded-md object-cover object-top ring-1 ring-sep"
                 />
                 <span className="flex min-w-0 flex-1 items-center gap-3 border-b border-sep py-3 pr-4 group-last/s:border-b-0">

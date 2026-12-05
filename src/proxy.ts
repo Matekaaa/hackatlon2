@@ -7,8 +7,18 @@ import { authMode, TEST_COOKIE, testUser } from "@/lib/server/authMode";
 // app pages to /login?next=<path>. APIs answer 401 themselves. Without
 // Supabase keys (local mode) it does nothing.
 
+// Files that browsers, crawlers and chat apps fetch without a session: the
+// app manifest and icons, the share image, robots.txt and the sitemap.
+const PUBLIC_FILES = new Set(["/manifest.webmanifest", "/robots.txt", "/sitemap.xml"]);
+const PUBLIC_PREFIXES = ["/icons/", "/apple-icon", "/opengraph-image", "/twitter-image"];
+
 const isOpen = (path: string) =>
-  path === "/login" || path.startsWith("/auth/") || path === "/privacy" || path.startsWith("/api/");
+  path === "/login" ||
+  path.startsWith("/auth/") ||
+  path === "/privacy" ||
+  path.startsWith("/api/") ||
+  PUBLIC_FILES.has(path) ||
+  PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 
 function toLogin(request: NextRequest) {
   const url = request.nextUrl.clone();

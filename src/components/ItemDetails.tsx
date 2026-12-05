@@ -218,7 +218,7 @@ function FreeExtra({
         <select
           value={years}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="rounded-md bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-1"
+          className="rounded-md bg-fill outline-none focus-visible:ring-2 focus-visible:ring-tint px-1"
         >
           {[0, 1, 2, 3, 4, 5].map((y) => (
             <option key={y} value={y}>

@@ -18,7 +18,7 @@ export default function PriceDropNotify() {
   const enabled = on && permission === "granted";
   return (
     <div className="mt-4 flex flex-col gap-2 text-sm">
-      <label className="flex items-center gap-2">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3">
         <input
           type="checkbox"
           data-testid="drop-notify"
@@ -30,7 +30,7 @@ export default function PriceDropNotify() {
             setPerm(notifyPermission());
             setDropNotify(ok);
           }}
-          className="h-4 w-4 accent-emerald-600"
+          className="h-5 w-5 shrink-0 accent-emerald-600"
         />
         {t.priceDrops.notifyLabel}
       </label>
@@ -46,13 +46,13 @@ export default function PriceDropNotify() {
         </button>
       )}
       <p className="text-xs text-label-2">{t.priceDrops.notifyLimit}</p>
-      <label className="flex items-center gap-2">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3">
         <input
           type="checkbox"
           data-testid="drop-consumables"
           checked={consumables}
           onChange={(e) => setDropConsumables(e.target.checked)}
-          className="h-4 w-4 accent-emerald-600"
+          className="h-5 w-5 shrink-0 accent-emerald-600"
         />
         {t.priceDrops.consumablesLabel}
       </label>

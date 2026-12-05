@@ -99,7 +99,7 @@ export function InsuranceBar({
   }
 
   return (
-    <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[18px] material-bar px-4 py-3 shadow-pass">
+    <div className="sticky bottom-[calc(0.75rem+var(--tabbar))] z-20 flex flex-wrap items-center justify-between gap-3 rounded-[18px] material-bar px-4 py-3 shadow-pass">
       <div className="text-sm">
         <span className="font-semibold" data-testid="insurance-count">
           {t.insurance.selected(items.length)}

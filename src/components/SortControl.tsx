@@ -40,7 +40,7 @@ export default function SortControl() {
             const key = e.target.value as SortKey;
             write({ key, dir: naturalDir[key] });
           }}
-          className="rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-2 py-1 text-label"
+          className="rounded-[10px] bg-fill outline-none focus-visible:ring-2 focus-visible:ring-tint px-2 py-1 text-label"
         >
           {SORT_KEYS.map((k) => (
             <option key={k} value={k}>

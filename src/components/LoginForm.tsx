@@ -1,16 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useActionState, useId, useState } from "react";
 import { signIn, signInDemo, signUp, type LoginError, type LoginState } from "@/app/login/actions";
 import type { AuthMode } from "@/lib/server/authMode";
-import { safeNext } from "@/lib/safeNext";
 import LanguagePicker from "./LanguagePicker";
 import { useT } from "./useT";
 
 const input =
-  "w-full rounded-[12px] bg-fill px-4 py-3 text-body outline-none placeholder:text-label-3 focus:ring-2 focus:ring-tint/40";
+  "w-full rounded-[12px] bg-fill px-4 py-3 text-body outline-none placeholder:text-label-3 focus-visible:ring-2 focus-visible:ring-tint";
 const primary =
   "pressable flex min-h-12 w-full items-center justify-center rounded-full bg-tint px-6 text-body font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-black";
 const secondary =
@@ -18,16 +16,19 @@ const secondary =
 
 // Sign in or create an account with email and password, in one card with a
 // two-way switch on top. The shared demo account sits below as a quick way in.
-export default function LoginForm({ mode, demo }: { mode: AuthMode; demo: boolean }) {
+// The page reads the query string on the server and passes it in, so the
+// form is in the first HTML (useSearchParams would leave it client-only).
+export type LoginParams = { next: string; signup: boolean; deleted: boolean };
+
+export default function LoginForm({ mode, demo, params }: { mode: AuthMode; demo: boolean; params: LoginParams }) {
   const { t } = useT();
-  const params = useSearchParams();
-  const next = safeNext(params.get("next"));
-  const [creating, setCreating] = useState(params.get("signup") === "1");
+  const { next } = params;
+  const [creating, setCreating] = useState(params.signup);
   const [inState, inAction, inPending] = useActionState<LoginState, FormData>(signIn, null);
   const [upState, upAction, upPending] = useActionState<LoginState, FormData>(signUp, null);
   const [demoState, demoAction, demoPending] = useActionState<LoginState>(signInDemo, null);
   const error: LoginError | null = (creating ? upState?.error : inState?.error) ?? demoState?.error ?? null;
-  const deleted = params.get("deleted") === "1";
+  const deleted = params.deleted;
   const id = useId();
   const pending = creating ? upPending : inPending;
   const label = creating ? t.login.createAccount : t.login.signIn;
@@ -135,7 +136,8 @@ export default function LoginForm({ mode, demo }: { mode: AuthMode; demo: boolea
       )}
 
       <p className="text-center text-footnote text-label-2">
-        {t.login.privacyLine}{" "}
+        {/* Without accounts there is no "own account" to promise. */}
+        {mode !== "local" && <>{t.login.privacyLine} </>}
         <Link href="/privacy" className="text-tint underline-offset-4 hover:underline">
           {t.login.privacy}
         </Link>

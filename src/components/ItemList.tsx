@@ -57,7 +57,7 @@ export default function ItemList({
                 {/* A tick box, so it is clear the row is being picked. */}
                 <span
                   aria-hidden
-                  className={`grid h-4 w-4 shrink-0 place-items-center rounded border-2 text-[10px] leading-none font-semibold ${
+                  className={`grid h-5 w-5 shrink-0 place-items-center rounded border-2 text-xs leading-none font-semibold ${
                     picked
                       ? "border-tint bg-tint text-white dark:text-black"
                       : "border-label-3 bg-transparent"
@@ -77,7 +77,7 @@ export default function ItemList({
                   role="img"
                   aria-label={t.guarantee.soonTitle}
                   title={t.guarantee.soonTitle}
-                  className="grid h-4 w-4 place-items-center rounded-full bg-danger-soft text-[10px] leading-none font-semibold text-danger"
+                  className="grid h-5 w-5 place-items-center rounded-full bg-danger-soft text-xs leading-none font-semibold text-danger"
                 >
                   !
                 </span>
@@ -88,7 +88,7 @@ export default function ItemList({
                   <span
                     data-testid="line-cheaper"
                     title={cmp.similar ? t.savings.similarMark : undefined}
-                    className="text-[11px] font-medium whitespace-nowrap text-tint"
+                    className="text-xs font-medium whitespace-nowrap text-tint"
                   >
                     {t.savings.lineCheaper(`${cmp.similar ? "≈ " : ""}${fmt(cmp.cost)}`, cmp.chain)}
                   </span>

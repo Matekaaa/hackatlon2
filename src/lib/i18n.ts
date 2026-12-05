@@ -31,6 +31,8 @@ const en = {
     categories: "Categories",
     warrantiesIntro: "Everything you bought that is still covered, by category. Something wrong with one? Get help with a claim.",
     main: "Main",
+    tabs: "Sections",
+    skip: "Skip to content",
   },
   items: (n: number) => `${n} ${s(n, "item", "items")}`,
   sort: {
@@ -73,7 +75,7 @@ const en = {
     pillars: [
       {
         title: "What it should have cost.",
-        text: "Each grocery line is matched to Árfigyelő, the government's daily price table, to show which chain would have been cheaper.",
+        text: "Each grocery line is matched to Árfigyelő, the government’s daily price table, to show which chain would have been cheaper.",
         cta: "Scan a receipt",
         href: "/scan",
       },
@@ -85,7 +87,7 @@ const en = {
       },
       {
         title: "Help when it breaks.",
-        text: "Answer a few questions to see what you're entitled to, what to do next, and a letter ready to send.",
+        text: "Answer a few questions to see what you’re entitled to, what to do next, and a letter ready to send.",
         cta: "Get help",
         href: "/warranties/help",
       },
@@ -110,7 +112,7 @@ const en = {
     mock: "Sample: stored answer, not read by AI",
     editTitle: "Edit items",
     editText:
-      "Fix a category, or remove a line that isn't yours. An item moves to Consumables or Valuables with its category, and its guarantee date follows.",
+      "Fix a category, or remove a line that isn’t yours. An item moves to Consumables or Valuables with its category, and its guarantee date follows.",
     seeOverview: "See your spending overview →",
     reviewTitle: "Check this receipt before adding it",
     reviewText: "Nothing is saved yet. Add it to your spending, or reject it.",
@@ -182,7 +184,7 @@ const en = {
     storeNotTracked: "This store is not in Árfigyelő; matched across all chains.",
     label: "Árfigyelő",
     none: "No matching product found",
-    similar: (cat: string) => `No exact product, so it's compared with similar products (${cat})`,
+    similar: (cat: string) => `No exact product, so it’s compared with similar products (${cat})`,
     unsure: "unsure",
     confidence: (pct: number) => `${pct}% sure`,
     // F4: one-tap check of an unsure match.
@@ -335,7 +337,7 @@ const en = {
     mock: "Mock",
     mockTitle: "Stored sample answer, not read live",
     sampleTitle: "The sample receipt (not a real purchase)",
-    sumOff: "Lines don't add up",
+    sumOff: "Lines don’t add up",
     warranties: (n: number) => `${n} ${s(n, "warranty", "warranties")}`,
     file: { photo: "Photo", pdf: "PDF", sample: "Sample", none: "No file" },
     actions: "Receipt actions",
@@ -475,16 +477,18 @@ const en = {
     autoText:
       "Expensive items get a star automatically, so they show up under Starred. Turn it off to star only by hand.",
     autoOn: "Star items automatically from this amount",
+    autoAmount: (cur: string) => `Auto-star amount for items, in ${cur}`,
     autoSoon: "Also star items whose guarantee runs out within a month",
     receiptAutoTitle: "Auto-starring receipts",
     receiptAutoText:
       "Receipts with a big total get a star automatically, so they show up under Starred. This is separate from the amount for single items. Turn it off to star receipts only by hand.",
     receiptAutoOn: "Star receipts automatically from this total",
+    receiptAutoAmount: (cur: string) => `Auto-star total for receipts, in ${cur}`,
     currencyTitle: "Currency",
     currencyText:
       "Amounts across the app are shown in this currency, converted with live exchange rates.",
     appearanceTitle: "Appearance & language",
-    appearanceText: "Choose light, dark, or follow your device, and the app's language.",
+    appearanceText: "Choose light, dark, or follow your device, and the app’s language.",
     dataTitle: "Your data",
     light: "Light",
     dark: "Dark",
@@ -493,6 +497,9 @@ const en = {
     from: "From",
     reset: (amount: string) => `Reset to ${amount}`,
     converter: "Converter",
+    converterAmount: "Amount to convert",
+    converterFrom: "Convert from",
+    converterTo: "Convert to",
     swap: "Swap currencies",
     loadingRates: "Loading rates…",
     liveRates: (date: string, eur: string, usd: string) =>
@@ -502,6 +509,11 @@ const en = {
     saved: (n: number) =>
       `${n} ${s(n, "receipt", "receipts")} saved. Deleting also removes the uploaded files and product photos.`,
     deleteAll: "Delete all receipts",
+    deleteAllAsk: (n: number) =>
+      `Delete all ${n} ${s(n, "receipt", "receipts")}, their items and photos from your account? This cannot be undone.`,
+    deleteAllYes: (n: number) => `Delete ${n} ${s(n, "receipt", "receipts")}`,
+    deleteAllNo: "Cancel",
+    deleteAllDemo: "This is the shared demo account: use “Reset demo data” under Account instead, so other visitors keep the sample receipts.",
     collectTitle: "Collectibles",
     collectText:
       "A wine or spirit becomes a collectible (a digital twin with proof of value) with an age statement of 10+ years, a vintage at least 5 years old, or from this price per bottle. Changing it re-sorts saved items at once.",
@@ -553,15 +565,15 @@ const en = {
     button: "Something wrong with it? Get help",
     navHelp: "Something broke? Get help",
     bannerTitle: "Something broke, or want to return something?",
-    bannerText: "Find out what you're entitled to and get a ready-to-send letter in a minute.",
+    bannerText: "Find out what you’re entitled to and get a ready-to-send letter in a minute.",
     bannerCta: "Get help →",
     helpTitle: "Get help with a purchase",
     helpIntro:
-      "Pick the item and answer a few quick questions. You'll see what you're entitled to under Hungarian consumer rules, what to do next, and a ready-to-send letter.",
+      "Pick the item and answer a few quick questions. You’ll see what you’re entitled to under Hungarian consumer rules, what to do next, and a ready-to-send letter.",
     pickTitle: "Which item is it about?",
     showAll: "Show all items",
     pickSearch: "Search your items…",
-    pickEmpty: "No items with a guarantee yet. Scan a receipt and they'll show up here.",
+    pickEmpty: "No items with a guarantee yet. Scan a receipt and they’ll show up here.",
     pickNoMatch: "No matching items.",
     pickUntil: (d: string) => `guarantee until ${d}`,
     pickExpired: (d: string) => `guarantee ended ${d}`,
@@ -570,17 +582,17 @@ const en = {
     letterLangHint: "Shops in Hungary may respond faster to Hungarian.",
     title: "Claim assistant",
     intro:
-      "Answer a few quick questions. You'll see what you're entitled to under Hungarian consumer rules, what to do next, and a ready-to-send letter.",
+      "Answer a few quick questions. You’ll see what you’re entitled to under Hungarian consumer rules, what to do next, and a ready-to-send letter.",
     loading: "Loading your receipts…",
     notFound: "This item could not be found. It may have been deleted.",
     daysSince: (n: number) =>
       n <= 0 ? "bought today" : `bought ${n} ${s(n, "day", "days")} ago`,
     qCause: "What best describes the problem?",
     cause: {
-      fault: "It's faulty / stopped working",
+      fault: "It’s faulty / stopped working",
       accident: "Accident (dropped, liquid…)",
       theft: "It was stolen",
-      changed_mind: "Nothing's wrong, I want to return it",
+      changed_mind: "Nothing’s wrong, I want to return it",
     },
     qWhat: "What happened?",
     qWhatHint: "A sentence or two is enough. It goes into the letter.",
@@ -602,11 +614,11 @@ const en = {
     route: {
       withdrawal: {
         title: "You can return it without a reason",
-        text: "You bought it online and you're within 14 days, so you can withdraw from the purchase. No reason needed.",
+        text: "You bought it online and you’re within 14 days, so you can withdraw from the purchase. No reason needed.",
       },
       swap: {
         title: "The shop must replace it",
-        text: "It's covered by the mandatory warranty and you're within 3 working days of buying it, so the shop has to give you a new one, not repair it.",
+        text: "It’s covered by the mandatory warranty and you’re within 3 working days of buying it, so the shop has to give you a new one, not repair it.",
       },
       warranty: {
         title: "Mandatory warranty claim (kötelező jótállás)",
@@ -626,11 +638,11 @@ const en = {
       },
       store_policy: {
         title: "A return is up to the shop",
-        text: "In a shop there's no legal right to return something that works. Many shops still take items back, so it's worth asking.",
+        text: "In a shop there’s no legal right to return something that works. Many shops still take items back, so it’s worth asking.",
       },
       expired: {
         title: "The guarantee has ended",
-        text: "There's no legal claim left, but a goodwill request or the manufacturer may still help.",
+        text: "There’s no legal claim left, but a goodwill request or the manufacturer may still help.",
       },
     },
     sellerProves: "The shop has to prove you caused the fault, not the other way round.",
@@ -641,7 +653,7 @@ const en = {
     deadline: {
       withdrawal: "Return without a reason (online, 14 days)",
       swap: "Shop must replace, not repair (3 working days)",
-      presumption: "Shop must prove the fault wasn't there at purchase",
+      presumption: "Shop must prove the fault wasn’t there at purchase",
       statutory: "Statutory warranty ends (the extra years follow)",
       guarantee: "All cover ends",
     },
@@ -658,7 +670,7 @@ const en = {
       withdrawal_used:
         "If you used it more than needed to try it, they can deduct for the loss in value.",
       store_ask_policy:
-        "Ask the shop about its return policy. Many chains take items back within 14–30 days, but it's their choice, not your right.",
+        "Ask the shop about its return policy. Many chains take items back within 14–30 days, but it’s their choice, not your right.",
       store_bring_unused: "Bring it unused, in its original packaging, with the receipt.",
       swap_go_now: "Go back to the shop before the deadline and ask for a replacement.",
       swap_refuse_repair:
@@ -668,26 +680,26 @@ const en = {
       claim_record: "Ask for a written record (jegyzőkönyv) of your claim and keep your copy.",
       claim_repair_first:
         "The shop will usually repair or replace it first. A refund or price cut comes only if that fails.",
-      claim_30_days: "If the repair isn't done within 30 days, you can ask for a replacement.",
+      claim_30_days: "If the repair isn’t done within 30 days, you can ask for a replacement.",
       claim_reasonable:
-        "The repair should be done within a reasonable time. If it isn't, you can ask for a price cut or your money back.",
+        "The repair should be done within a reasonable time. If it isn’t, you can ask for a price cut or your money back.",
       claim_repairs_refund:
         "It has already been repaired 3 times, so you can ask for a replacement or your money back.",
       legal_show_fault:
-        "It's been over a year, so you'll need to show the fault was there at purchase, for example with a repair shop's written opinion.",
+        "It’s been over a year, so you’ll need to show the fault was there at purchase, for example with a repair shop’s written opinion.",
       extended_terms:
-        "The statutory years are over, so you're in the extended warranty. Its own contract says where to claim and what's covered.",
+        "The statutory years are over, so you’re in the extended warranty. Its own contract says where to claim and what’s covered.",
       theft_police: "Report the theft to the police and note the case number.",
       insurance_check:
         "Check whether your home or device insurance covers this (your policy says, or ask the insurer).",
       insurance_claim:
         "Report it to the insurer. The receipt proves you owned the item and what it cost.",
       insurance_not_guarantee:
-        "Warranty and legal guarantee don't cover accidents or theft, so the shop isn't obliged here.",
+        "Warranty and legal guarantee don’t cover accidents or theft, so the shop isn’t obliged here.",
       expired_ask_goodwill:
-        "Ask the shop for a goodwill repair or discount. It's not your right, but it often works.",
+        "Ask the shop for a goodwill repair or discount. It’s not your right, but it often works.",
       expired_manufacturer:
-        "Check the manufacturer's website: some give longer warranties than the law.",
+        "Check the manufacturer’s website: some give longer warranties than the law.",
       expired_repair_shop: "Get a quote from an independent repair shop.",
     },
     docsTitle: "Bring with you",
@@ -710,9 +722,9 @@ const en = {
     download: "Download",
     writing: "Gemini is polishing the letter…",
     byGemini: (m: string) =>
-      `Wording polished by ${m}. The route, rights and deadlines come from the app's rules, not the AI.`,
+      `Wording polished by ${m}. The route, rights and deadlines come from the app’s rules, not the AI.`,
     byTemplate:
-      "Template letter (no GEMINI_API_KEY, or Gemini was unavailable). The app's rules filled it in, and your description is copied as you typed it, so write it in the letter's language.",
+      "Template letter (no GEMINI_API_KEY, or Gemini was unavailable). The app’s rules filled it in, and your description is copied as you typed it, so write it in the letter’s language.",
     disclaimer:
       "General guidance on Hungarian consumer rules, not legal advice. Public holidays can push deadlines back a day or two.",
   },
@@ -788,16 +800,16 @@ const en = {
     watchStarred: "Starred: price watched",
     settingsTitle: "Price drop alerts",
     settingsText:
-      "Starred items and the ones you set to “Watch price” are checked against today's prices (Árfigyelő), even after 30 days. When one gets cheaper than you paid, you get a notification.",
+      "Starred items and the ones you set to “Watch price” are checked against today’s prices (Árfigyelő), even after 30 days. When one gets cheaper than you paid, you get a notification.",
     notifyLabel: "Send a notification when a watched item gets cheaper",
     consumablesLabel: "Also check consumables (groceries, drugstore, …) for price drops",
-    notifyBlocked: "Notifications are blocked for this site. Allow them in the browser's site settings.",
+    notifyBlocked: "Notifications are blocked for this site. Allow them in the browser’s site settings.",
     notifyUnsupported: "This browser cannot show notifications.",
     notifyLimit:
       "Notifications come while AfterBuy is open in a tab or installed as an app. Alerts with the app fully closed would need a server, which the demo does not have yet.",
     notifyTest: "Send a test notification",
     testTitle: "AfterBuy price alerts are on",
-    testBody: "You'll get a message like this when a watched item gets cheaper.",
+    testBody: "You’ll get a message like this when a watched item gets cheaper.",
   },
   login: {
     title: "Sign in",
@@ -913,6 +925,8 @@ const hu: Dict = {
     categories: "Kategóriák",
     warrantiesIntro: "Minden, amire még garancia van, kategóriánként. Gond van valamelyikkel? Segítünk a reklamációban.",
     main: "Fő menü",
+    tabs: "Részek",
+    skip: "Ugrás a tartalomra",
   },
   items: (n) => `${n} tétel`,
   sort: {
@@ -1348,11 +1362,13 @@ const hu: Dict = {
     autoText:
       "A drága tételek automatikusan csillagot kapnak, így a Csillagozott között jelennek meg. Kapcsold ki, ha csak kézzel csillagoznál.",
     autoOn: "Tételek automatikus csillagozása ettől az összegtől",
+    autoAmount: (cur) => `Tételek csillagozási összeghatára (${cur})`,
     autoSoon: "Azok a tételek is kapjanak csillagot, amelyek garanciája egy hónapon belül lejár",
     receiptAutoTitle: "Blokkok automatikus csillagozása",
     receiptAutoText:
       "A nagy végösszegű blokkok automatikusan csillagot kapnak, így a Csillagozott között jelennek meg. Ez független az egyes tételekre megadott összegtől. Kapcsold ki, ha a blokkokat csak kézzel csillagoznád.",
     receiptAutoOn: "Blokkok automatikus csillagozása ettől a végösszegtől",
+    receiptAutoAmount: (cur) => `Blokkok csillagozási végösszeghatára (${cur})`,
     currencyTitle: "Pénznem",
     currencyText:
       "Az összegek ebben a pénznemben jelennek meg, élő árfolyamokkal átváltva.",
@@ -1366,6 +1382,9 @@ const hu: Dict = {
     from: "Ettől",
     reset: (amount) => `Visszaállítás: ${amount}`,
     converter: "Átváltó",
+    converterAmount: "Átváltandó összeg",
+    converterFrom: "Erről a pénznemről",
+    converterTo: "Erre a pénznemre",
     swap: "Pénznemek felcserélése",
     loadingRates: "Árfolyamok betöltése…",
     liveRates: (date, eur, usd) =>
@@ -1375,6 +1394,11 @@ const hu: Dict = {
     saved: (n) =>
       `${n} blokk mentve. A törlés a feltöltött fájlokat és a termékfotókat is eltávolítja.`,
     deleteAll: "Minden blokk törlése",
+    deleteAllAsk: (n) =>
+      `Törlöd mind a ${n} blokkot, a tételeiket és a fotókat a fiókodból? Ez nem vonható vissza.`,
+    deleteAllYes: (n) => `${n} blokk törlése`,
+    deleteAllNo: "Mégse",
+    deleteAllDemo: "Ez a közös demófiók: inkább a Fiók alatti „Demóadatok visszaállítása” gombot használd, hogy a többi látogatónak is megmaradjanak a mintablokkok.",
     collectTitle: "Gyűjtemény",
     collectText:
       "Egy bor vagy szeszes ital gyűjteményi tárgy lesz (digitális iker értékigazolással), ha legalább 10 éves érlelésű, legalább 5 éves évjáratú, vagy palackonként ettől az ártól. A módosítás azonnal átsorolja a mentett tételeket.",

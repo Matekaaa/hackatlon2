@@ -4,6 +4,7 @@ import Link from "next/link";
 import { allItems, warrantyByCategory } from "@/lib/spending";
 import { useReceipts } from "@/lib/store";
 import { categoryText } from "@/lib/i18n";
+import EmptyActions from "./EmptyActions";
 import Icon from "./Icon";
 import { useT } from "./useT";
 
@@ -27,7 +28,10 @@ export default function WarrantyNav() {
       </Link>
 
       {groups.length === 0 ? (
-        <p className="text-body text-label-2">{t.warranty.navNone}</p>
+        <div>
+          <p className="text-body text-label-2">{t.warranty.navNone}</p>
+          <EmptyActions />
+        </div>
       ) : (
         <ul className="overflow-hidden rounded-[18px] bg-cell shadow-card">
           {groups.map(({ category: c, items, active }) => (

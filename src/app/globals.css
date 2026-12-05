@@ -156,6 +156,26 @@ html {
   outline: 3px solid color-mix(in srgb, var(--tint-fill) 60%, transparent);
   outline-offset: 2px;
 }
+/* Height of the phone tab bar (Sidebar.tsx), 0 where it is not shown, so
+   the page and anything pinned to the bottom stay clear of it. */
+:root {
+  --tabbar: 0px;
+}
+@media (width < 48rem) {
+  body:has(#tab-bar) {
+    --tabbar: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+  }
+}
+/* No double-tap zoom delay on controls; pinch zoom stays available. */
+a,
+button,
+label,
+input,
+select,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}
 input,
 textarea {
   caret-color: var(--tint);

@@ -33,11 +33,12 @@ export default function CollectibleSetting() {
           type="number"
           min={1}
           inputMode="numeric"
+          aria-label={t.settings.collectFrom}
           value={draft ?? shown}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={(e) => save(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && save(e.currentTarget.value)}
-          className="w-36 rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-3 py-2"
+          className="w-36 rounded-[10px] bg-fill outline-none focus-visible:ring-2 focus-visible:ring-tint px-3 py-2"
         />
         <span className="text-sm">{currency}</span>
       </label>

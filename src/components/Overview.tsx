@@ -28,8 +28,17 @@ export default function Overview() {
   const starred = items.filter(isStarred);
   const starredHuf = starred.reduce((s, i) => s + toHuf(i, rates), 0);
 
+  // Before the receipts load (and in the server HTML) the page still has its
+  // heading, so it is never an empty page to a screen reader or crawler.
   if (receipts.length === 0 && !hydrated) {
-    return <p className="pt-6 text-label-2">{t.sync.loading}</p>;
+    return (
+      <div className="flex flex-col gap-2 pt-6">
+        <h1 className="sr-only">{t.nav.overview}</h1>
+        <p role="status" className="text-label-2">
+          {t.sync.loading}
+        </p>
+      </div>
+    );
   }
   if (receipts.length === 0) {
     return (
@@ -71,6 +80,7 @@ export default function Overview() {
 
   return (
     <div className="flex flex-col gap-12">
+      <h1 className="sr-only">{t.nav.overview}</h1>
       <section className="flex flex-col gap-1">
         <p className="text-subhead text-label-2">{t.overview.totalSpent}</p>
         <CountUp

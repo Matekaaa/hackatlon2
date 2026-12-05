@@ -279,7 +279,7 @@ export default function ClaimAssistant() {
               rows={3}
               maxLength={1000}
               placeholder={t.claim.qWhatPlaceholder}
-              className="mt-2 w-full rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-3 py-2"
+              className="mt-2 w-full rounded-[10px] bg-fill outline-none focus-visible:ring-2 focus-visible:ring-tint px-3 py-2"
             />
           </Question>
 

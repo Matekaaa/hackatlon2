@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { categoriesIn, groups } from "@/lib/categories";
 import { categoryText, groupText } from "@/lib/i18n";
-import Icon from "./Icon";
+import Icon, { type IconName } from "./Icon";
 import { useT } from "./useT";
 import { useRecalls } from "./useRecalls";
 import { useSession } from "@/lib/session";
@@ -24,6 +24,10 @@ export default function Sidebar() {
   const who = account ? (account.isDemo ? t.account.demoUser : (account.email ?? "")) : "";
   const pathname = usePathname();
   const recalls = useRecalls().hits.length;
+  // Nobody signed in (e.g. reading /privacy before signing in): every app
+  // link would only bounce to /login, so the bar shows just the name.
+  const signedOut =
+    (session.status === "ready" && !session.user) || (pathname === "/privacy" && session.status === "loading");
 
   const links = [
     { href: "/", label: t.nav.overview, active: pathname === "/" },
@@ -63,6 +67,9 @@ export default function Sidebar() {
     <header className="sticky top-0 z-40">
       <div className="material-bar relative z-10 border-b border-sep/60 pt-[env(safe-area-inset-top)]">
         <nav aria-label={t.nav.main} className="relative mx-auto flex h-12 max-w-5xl items-center gap-2 px-2 md:px-6">
+          {signedOut ? (
+            <span aria-hidden className="h-11 w-11 md:hidden" />
+          ) : (
           <button
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
@@ -72,14 +79,18 @@ export default function Sidebar() {
           >
             <MenuGlyph open={open} />
           </button>
+          )}
 
           <Link
-            href="/"
+            href={signedOut ? "/login" : "/"}
+            translate="no"
             className="text-[1.1875rem] font-semibold tracking-[-0.02em] max-md:absolute max-md:left-1/2 max-md:-translate-x-1/2"
           >
             AfterBuy
           </Link>
 
+          {!signedOut && (
+          <>
           <ul className="mx-auto hidden items-center gap-1 md:flex">
             {links.map((l) => (
               <li key={l.href}>
@@ -127,19 +138,23 @@ export default function Sidebar() {
                 {t.nav.login}
               </Link>
             )}
+            {/* On phones Scan lives in the tab bar at the bottom (in thumb reach). */}
             <Link
               href="/scan"
               aria-label={t.nav.scan}
-              className="pressable flex h-9 items-center gap-1.5 rounded-full bg-tint px-3.5 text-[0.8125rem] font-medium text-white max-md:w-9 max-md:justify-center max-md:px-0 dark:text-black"
+              className="pressable hidden h-9 items-center gap-1.5 rounded-full bg-tint px-3.5 text-[0.8125rem] font-medium text-white md:flex dark:text-black"
             >
               <Icon name="camera" size={17} strokeWidth={2} />
-              <span className="max-md:sr-only">{t.nav.scanShort}</span>
+              <span>{t.nav.scanShort}</span>
             </Link>
           </div>
+          </>
+          )}
         </nav>
       </div>
 
       {/* Phone menu: a sheet that drops from the bar, links settling in one after another. */}
+      {!signedOut && (
       <div
         id="nav-sheet"
         inert={!open}
@@ -206,7 +221,54 @@ export default function Sidebar() {
           )}
         </div>
       </div>
+      )}
+
+      {!signedOut && !pathname.startsWith("/scan") && <TabBar pathname={pathname} />}
     </header>
+  );
+}
+
+// Phones only: the main places with Scan in the middle, at the bottom where a
+// thumb reaches; Recalls, the categories and Settings stay in the menu.
+// Hidden on /scan, whose own Add/Reject bar sits there.
+function TabBar({ pathname }: { pathname: string }) {
+  const { t } = useT();
+  const tabs: { href: string; label: string; icon: IconName; active: boolean; primary?: boolean }[] = [
+    { href: "/", label: t.nav.overview, icon: "home", active: pathname === "/" },
+    { href: "/library", label: t.nav.libraryShort, icon: "search", active: pathname.startsWith("/library") || pathname.startsWith("/categories") },
+    { href: "/scan", label: t.nav.scanShort, icon: "camera", active: false, primary: true },
+    { href: "/warranties", label: t.nav.warranties, icon: "shield", active: pathname.startsWith("/warranties") },
+    { href: "/receipts", label: t.nav.receipts, icon: "receipt", active: pathname.startsWith("/receipts") },
+  ];
+  return (
+    <nav
+      id="tab-bar"
+      aria-label={t.nav.tabs}
+      className="material-bar fixed inset-x-0 bottom-0 z-30 border-t border-sep/60 pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
+      <ul className="mx-auto grid max-w-md grid-cols-5">
+        {tabs.map((tab) => (
+          <li key={tab.href}>
+            <Link
+              href={tab.href}
+              aria-current={tab.active ? "page" : undefined}
+              className={`pressable flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.75rem] leading-tight font-medium ${
+                tab.primary ? "text-tint" : tab.active ? "text-label" : "text-label-2"
+              }`}
+            >
+              {tab.primary ? (
+                <span aria-hidden className="grid h-9 w-12 place-items-center rounded-full bg-tint text-white dark:text-black">
+                  <Icon name={tab.icon} size={20} strokeWidth={2} />
+                </span>
+              ) : (
+                <Icon name={tab.icon} size={22} strokeWidth={tab.active ? 2.1 : 1.75} />
+              )}
+              <span>{tab.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
