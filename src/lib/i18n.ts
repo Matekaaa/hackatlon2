@@ -270,7 +270,7 @@ const en = {
   twin: {
     title: "Digital twin",
     kindLabel: (name: string) => `Kind of ${name}`,
-    kind: { consumable: "Consumable (used up)", durable: "Valuable (digital twin)", collectible: "Valuable (collectible)" },
+    kind: { consumable: "Consumable", durable: "Valuable", collectible: "Valuable (collectible)" },
     whyUser: "Set by you",
     whyVintage: (y: number) => `Collectible: vintage ${y}`,
     whyAge: (n: number) => `Collectible: aged ${n} years`,
@@ -1167,7 +1167,7 @@ const hu: Dict = {
   twin: {
     title: "Digitális iker",
     kindLabel: (name: string) => `${name}: típus`,
-    kind: { consumable: "Fogyasztási cikk (elhasználódik)", durable: "Értéktárgy (digitális iker)", collectible: "Értéktárgy (gyűjtemény)" },
+    kind: { consumable: "Fogyasztási cikk", durable: "Értéktárgy", collectible: "Értéktárgy (gyűjtemény)" },
     whyUser: "Te állítottad be",
     whyVintage: (y: number) => `Gyűjtemény: ${y}-es évjárat`,
     whyAge: (n: number) => `Gyűjtemény: ${n} éves érlelés`,

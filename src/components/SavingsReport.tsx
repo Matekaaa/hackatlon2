@@ -8,6 +8,7 @@ import { useReceipts } from "@/lib/store";
 import { todayIso } from "@/lib/spending";
 import { itemName } from "@/lib/i18n";
 import Icon, { Tile } from "./Icon";
+import { useAutoOpen } from "./Collapsible";
 
 export type SavingsStatus = "running" | "no_data" | "failed";
 
@@ -26,6 +27,7 @@ export default function SavingsReport({
   const { t, lang } = useT();
   const { fmt } = useMoney();
   const local = useReceipts();
+  const itemsFold = useAutoOpen();
   const r = receipt.savings;
   const note = (text: string, busy?: boolean) => (
     <p
@@ -53,6 +55,15 @@ export default function SavingsReport({
   const year = best
     ? yearly({ date: receipt.date, overpaid: best.saving }, others, todayIso())
     : null;
+
+  // The price date and source: folded into "How we priced it" when there is
+  // a saving, under the card otherwise.
+  const dates = (
+    <>
+      {r.staleDays > 0 && <p>{t.savings.stale(r.dataDate ?? "", r.receiptDate)}</p>}
+      <p>{t.savings.source(r.dataDate)}</p>
+    </>
+  );
 
   return (
     <section data-testid="savings" aria-label={t.savings.title} className="flex flex-col gap-2">
@@ -90,9 +101,17 @@ export default function SavingsReport({
             const rest = best.items.length - cheaper.length;
             return (
               cheaper.length > 0 && (
-                <div data-testid="savings-items" className="border-t border-sep">
-                  <p className="px-4 pt-3 text-footnote font-semibold text-label-2">{t.savings.saveTitle(best.chain)}</p>
-                  <ul>
+                <details
+                  data-testid="savings-items"
+                  open={itemsFold.open}
+                  onToggle={itemsFold.onToggle}
+                  className="group/items border-t border-sep"
+                >
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-subhead text-tint hover:bg-fill [&::-webkit-details-marker]:hidden">
+                    {t.savings.saveTitle(best.chain)}
+                    <Icon name="chevronRight" size={16} strokeWidth={2.25} className="transition-transform group-open/items:rotate-90" />
+                  </summary>
+                  <ul className="border-t border-sep">
                     {cheaper.map((it) => {
                       const line = receipt.lines[it.index];
                       const similar = it.kind !== "same";
@@ -126,7 +145,7 @@ export default function SavingsReport({
                     })}
                   </ul>
                   {rest > 0 && <p className="px-4 pb-3 text-footnote text-label-2">{t.savings.saveDearer(rest)}</p>}
-                </div>
+                </details>
               )
             );
           })()}
@@ -161,13 +180,15 @@ export default function SavingsReport({
               ))}
             </ul>
             {best.webLines > 0 && <p className="px-4 pb-3 text-label-2">{t.savings.webNote}</p>}
+            <div data-testid="savings-source" className="flex flex-col gap-1 px-4 pb-3 text-label-2">
+              {dates}
+            </div>
           </details>
         )}
       </div>
       <div className="flex flex-col gap-1 px-4 text-footnote text-label-2">
         {r.thinChain && r.state !== "foreignCurrency" && <p>{t.savings.thin(r.thinChain)}</p>}
-        {r.staleDays > 0 && <p>{t.savings.stale(r.dataDate ?? "", r.receiptDate)}</p>}
-        <p>{t.savings.source(r.dataDate)}</p>
+        {!best && dates}
       </div>
     </section>
   );

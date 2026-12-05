@@ -16,6 +16,7 @@ import { allItems, toHuf } from "@/lib/spending";
 import { addReceipt, postReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory, setDraftKind, setDraftMatch } from "@/lib/draft";
 import { matchSig, repeatOfEarlier } from "@/lib/match/pick";
+import { useAutoOpen } from "./Collapsible";
 import { KindControl, useKindWhy, useLineKind } from "./TwinCard";
 import CategorySelect from "./CategorySelect";
 import { guaranteeFor } from "@/lib/warranty";
@@ -660,6 +661,7 @@ function ReviewEditor({
   const kindOf = useLineKind();
   const whyOf = useKindWhy();
   const pager = usePagination(receipt.lines.length, inSlot(PAGE_SPECS.review, slot), anchor);
+  const linesFold = useAutoOpen();
   const repeats = repeatOfEarlier(receipt.lines); // F4 asks once per repeated line
   return (
     <div className="flex flex-col gap-6">
@@ -704,12 +706,22 @@ function ReviewEditor({
           above the fold, instead of under the edit list and the action bar. */}
       <SavingsReport receipt={receipt} id={null} status={savings} />
 
-      <div className="px-1">
-        <h3 className="text-title-2 text-balance">{t.scan.reviewTitle}</h3>
-        <p className="mt-1 text-subhead text-label-2">{t.scan.reviewText}</p>
-      </div>
-
-      <div className="flex flex-col gap-2">
+      {/* Review and edit the lines: one group that folds away on phones,
+          so the savings and the two answers fit on screen. */}
+      <details
+        data-testid="review-lines"
+        open={linesFold.open}
+        onToggle={linesFold.onToggle}
+        className="group/review flex flex-col"
+      >
+        <summary className="flex cursor-pointer list-none items-start justify-between gap-3 rounded-[12px] px-1 py-1 hover:bg-fill [&::-webkit-details-marker]:hidden">
+          <div>
+            <h3 className="text-title-2 text-balance">{t.scan.reviewTitle}</h3>
+            <p className="mt-1 text-subhead text-label-2">{t.scan.reviewText}</p>
+          </div>
+          <Icon name="chevronRight" size={20} strokeWidth={2.25} className="mt-1.5 shrink-0 text-tint transition-transform group-open/review:rotate-90" />
+        </summary>
+      <div className="mt-4 flex flex-col gap-2">
         <div className="px-1">
           <h3 className="text-headline">{t.scan.editTitle}</h3>
           <p className="mt-0.5 text-footnote text-label-2">{t.scan.editText}</p>
@@ -744,32 +756,31 @@ function ReviewEditor({
                       onPick={(ean) => onChange(setDraftMatch(receipt, i, ean))}
                     />
                   )}
-                  {/* Phone: category and delete, then the kind below.
-                      Wider: category, kind, delete on one row. */}
-                  <div className="flex flex-wrap items-start gap-2">
-                    <CategorySelect
-                      value={l.category}
-                      group={groupOfKind(kind.kind)}
-                      onChange={(slug) => onChange(setDraftCategory(receipt, i, slug))}
-                      label={t.item.categoryOf(itemName(l, lang))}
-                      disabled={l.extraWarranty?.source === "receipt"}
-                      className="order-1 min-w-0 flex-1 sm:max-w-52"
-                    />
-                    {kind.why !== "not_product" && (
-                      <div className="order-3 basis-full sm:order-2 sm:basis-0 sm:flex-[2]">
+                  {/* The kind switch, then the category below it; delete on the right. */}
+                  <div className="flex items-start gap-2">
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                      {kind.why !== "not_product" && (
                         <KindControl
                           value={kind.kind}
                           name={itemName(l, lang)}
                           why={whyOf(kind, guaranteeFor(l, receipt.date, receipt.currency, undefined, receipt.deliveredOn))}
                           onChange={(next) => onChange(setDraftKind(receipt, i, next))}
                         />
-                      </div>
-                    )}
+                      )}
+                      <CategorySelect
+                        value={l.category}
+                        group={groupOfKind(kind.kind)}
+                        onChange={(slug) => onChange(setDraftCategory(receipt, i, slug))}
+                        label={t.item.categoryOf(itemName(l, lang))}
+                        disabled={l.extraWarranty?.source === "receipt"}
+                        className="w-full min-w-0 sm:max-w-sm"
+                      />
+                    </div>
                     <button
                       onClick={() => onChange(removeDraftLine(receipt, i))}
                       aria-label={t.scan.removeLabel(itemName(l, lang))}
                       title={t.scan.remove}
-                      className="pressable order-2 ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full text-danger hover:bg-danger-soft sm:order-3"
+                      className="pressable grid h-9 w-9 shrink-0 place-items-center rounded-full text-danger hover:bg-danger-soft"
                     >
                       <Icon name="trash" size={18} />
                     </button>
@@ -784,6 +795,7 @@ function ReviewEditor({
         )}
         <MatchStatus matching={matching} receipt={receipt} />
       </div>
+      </details>
 
       {/* The two answers stay in reach while the lines scroll. */}
       <div className="material-bar sticky bottom-0 z-10 -mx-4 flex gap-3 border-t border-sep px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:rounded-[18px] sm:border sm:p-3">
