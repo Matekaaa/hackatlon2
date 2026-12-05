@@ -32,7 +32,8 @@ function open() {
   if (db) return db;
   const file =
     process.env.RECEIPTS_DB_PATH ||
-    path.join(process.cwd(), "data", "receipts.db");
+    // The project folder is read-only on Vercel; /tmp is per instance.
+    path.join(process.env.VERCEL ? "/tmp" : path.join(process.cwd(), "data"), "receipts.db");
   const sqlite = process.getBuiltinModule("node:sqlite") as
     | SqliteModule
     | undefined;
