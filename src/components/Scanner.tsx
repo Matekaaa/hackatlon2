@@ -19,6 +19,7 @@ import MatchLine from "./MatchLine";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
 import { fetchSavings, fetchWebPrices, savingsFresh } from "@/lib/savings/client";
 import { getSample, sampleResult, samples } from "@/lib/samples";
+import { MAX_UPLOAD_BYTES, readJson, shrinkImage } from "@/lib/upload";
 
 // Most files read in one batch, so a huge selection can't flood the AI quota
 // or the page.
@@ -85,20 +86,29 @@ export default function Scanner() {
       { key, file, sample: null, preview, status: "reading" },
     ]);
     setRejected(false);
-    const body = new FormData();
-    body.set("file", file);
     queue.current = queue.current.then(async () => {
       try {
+        // Phone photos can exceed Vercel's 4.5 MB request limit: shrink first.
+        // The smaller copy is also what gets saved with the receipt.
+        const upload = await shrinkImage(file);
+        if (upload !== file) patch(key, { file: upload });
+        if (upload.size > MAX_UPLOAD_BYTES) {
+          patch(key, { status: "error", error: { code: "too_large" } });
+          return;
+        }
+        const body = new FormData();
+        body.set("file", upload);
         const res = await fetch("/api/receipt", { method: "POST", body });
-        const json = await res.json();
+        const json = await readJson(res);
         if (!res.ok) {
           patch(key, {
             status: "error",
             error: { code: json.code ?? "generic", detail: json.detail ?? json.error },
           });
         } else {
-          patch(key, { status: "review", result: json, matching: "running" });
-          void lookUp(key, json);
+          const read = json as unknown as ParsedReceipt;
+          patch(key, { status: "review", result: read, matching: "running" });
+          void lookUp(key, read);
         }
       } catch (e) {
         patch(key, {

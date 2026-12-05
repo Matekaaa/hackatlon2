@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { GoogleGenAI } from "@google/genai";
+import { geminiKey } from "@/lib/geminiKey";
 import {
   finishReceipt,
   receiptJsonSchema,
@@ -18,7 +19,13 @@ const samplePath = () => path.join(process.cwd(), "public", "sample-receipt.png"
 
 // gemini-3.5-flash is on the Gemini API free tier. Override with GEMINI_MODEL.
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
-const MAX_BYTES = 10 * 1024 * 1024;
+// Vercel refuses request bodies over ~4.5 MB before this route runs; the
+// page shrinks photos first (src/lib/upload.ts), so this is a backstop.
+const MAX_BYTES = 4 * 1024 * 1024;
+
+// Gemini can take 10-30 s on a long receipt. Without Fluid compute Vercel's
+// default limit is 10 s, which cuts the read off with a plain-text 504.
+export const maxDuration = 60;
 
 // POST multipart/form-data with either a "file" (image or PDF)
 // or "sample=1" to read public/sample-receipt.png.
@@ -26,7 +33,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 export async function POST(request: Request) {
   const form = await request.formData();
   const useSample = form.get("sample") === "1";
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = geminiKey();
 
   let data: Buffer;
   let mimeType: string;
@@ -45,7 +52,7 @@ export async function POST(request: Request) {
     }
     if (file.size > MAX_BYTES) {
       return Response.json(
-        { code: "too_large", error: "File is larger than 10 MB." },
+        { code: "too_large", error: "File is larger than 4 MB." },
         { status: 413 },
       );
     }

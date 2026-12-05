@@ -121,7 +121,8 @@ const en = {
   },
   errors: {
     no_file: "No file uploaded.",
-    too_large: "File is larger than 10 MB.",
+    too_large: "File is larger than 4 MB. Try a smaller photo or PDF.",
+    timeout: "Reading the receipt took too long. Try again.",
     bad_type: "Upload an image or a PDF.",
     no_key:
       "GEMINI_API_KEY is not set. Add it to .env.local, or try the sample receipt.",
@@ -664,7 +665,8 @@ const hu: Dict = {
   },
   errors: {
     no_file: "Nincs feltöltött fájl.",
-    too_large: "A fájl nagyobb 10 MB-nál.",
+    too_large: "A fájl nagyobb 4 MB-nál. Próbálj kisebb fotót vagy PDF-et.",
+    timeout: "A blokk beolvasása túl sokáig tartott. Próbáld újra.",
     bad_type: "Képet vagy PDF-et tölts fel.",
     no_key:
       "Nincs beállítva GEMINI_API_KEY. Add hozzá a .env.local fájlhoz, vagy próbáld ki a mintablokkot.",
