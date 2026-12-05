@@ -126,6 +126,7 @@ test("the sign-in page in both languages", async ({ page, context }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Privacy" })).toBeVisible();
+  await expect(page.getByText(/Google/)).toHaveCount(0);
   // Creating an account asks for at least 8 characters.
   await page.getByRole("button", { name: "Create account" }).click();
   const form = page.getByRole("form", { name: "Create account" });

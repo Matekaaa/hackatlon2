@@ -23,7 +23,7 @@ export default function AccountSettings() {
     return <p className="mt-1 text-subhead text-label-2">{t.account.localText}</p>;
   }
   const word = t.account.deleteWord;
-  const method = user.provider === "google" ? "Google" : user.provider === "email" ? "email" : null;
+  const method = user.provider === "email" ? "email" : null;
 
   async function remove() {
     setBusy(true);

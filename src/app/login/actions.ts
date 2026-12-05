@@ -1,12 +1,12 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/safeNext";
 import { authMode, TEST_COOKIE } from "@/lib/server/authMode";
 import { supabaseServer } from "@/lib/server/supabaseServer";
 
-export type LoginError = "wrong" | "exists" | "short" | "email" | "google" | "demo" | "confirm" | "off" | "generic";
+export type LoginError = "wrong" | "exists" | "short" | "email" | "demo" | "confirm" | "off" | "generic";
 export type LoginState = { error: LoginError } | null;
 
 const field = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -59,19 +59,6 @@ export async function signUp(_prev: LoginState, fd: FormData): Promise<LoginStat
   // "Confirm email" is on in the dashboard: no session until the email is confirmed.
   if (!data.session) return { error: "confirm" };
   redirect(next);
-}
-
-export async function signInWithGoogle(fd: FormData) {
-  const next = safeNext(field(fd, "next"));
-  if (authMode() !== "supabase") redirect(`/login?error=google&next=${encodeURIComponent(next)}`);
-  const h = await headers();
-  const origin = h.get("origin") ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
-  const { data, error } = await (await supabaseServer()).auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
-  });
-  if (error || !data.url) redirect(`/login?error=google&next=${encodeURIComponent(next)}`);
-  redirect(data.url);
 }
 
 // "Try the demo": the shared demo account, with the password from the server
