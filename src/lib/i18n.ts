@@ -131,6 +131,12 @@ const en = {
     more: "More filters",
     expiring: "Warranty expiring soon",
     noExpiring: "No guarantee runs out soon.",
+    closeFilters: "Close filters",
+    removeFilter: (name: string) => `Remove filter: ${name}`,
+    or: "or",
+    and: "and",
+    summary: (scope: string, narrow: string) =>
+      [scope && `Showing ${scope}`, narrow && `only ${narrow}`].filter(Boolean).join(", "),
   },
   item: {
     expired: (label: string, d: string) => `${label} expired ${d}`,
@@ -411,6 +417,12 @@ const hu: Dict = {
     more: "További szűrők",
     expiring: "Hamarosan lejáró garancia",
     noExpiring: "Egyik garancia sem jár le hamarosan.",
+    closeFilters: "Szűrők bezárása",
+    removeFilter: (name) => `Szűrő eltávolítása: ${name}`,
+    or: "vagy",
+    and: "és",
+    summary: (scope, narrow) =>
+      [scope && `Megjelenítve: ${scope}`, narrow && `csak: ${narrow}`].filter(Boolean).join(", "),
   },
   item: {
     expired: (label, d) => `${label} lejárt: ${d}`,
