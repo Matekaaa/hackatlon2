@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Product recall watcher: the Rossmann sample has a face cream that is on the
+// Product recall watcher: the Belvárosi Áruház sample has a face cream that is on the
 // EU Safety Gate list (built-in alert, the server runs offline in tests).
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
@@ -15,17 +15,20 @@ test("a recalled product shows a warning on the home page and the recalls page",
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Rossmann/ })
+    .getByRole("button", { name: /Belvárosi/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   await page.goto("/");
   const card = page.getByTestId("recall-card");
   await expect(card).toContainText("1 of your products was recalled");
   await expect(card).toContainText("Nivea Anti Wrinkle day cream");
-  await card.click();
+  // Laid out like the price drop card: the risk level, no risk-type label.
+  await expect(card.getByTestId("recall-row")).toContainText("Serious risk");
+  await expect(card).not.toContainText("Chemical");
+  await card.getByRole("link", { name: /See details/ }).click();
 
   const hit = page.getByTestId("recall-hit");
   await expect(hit).toHaveCount(1);
@@ -34,7 +37,7 @@ test("a recalled product shows a warning on the home page and the recalls page",
     "href",
     /^\/categories\/.+\/.+/,
   );
-  await expect(hit).toContainText("Same brand and product name");
+  await expect(hit).not.toContainText("Same brand and product name");
   await expect(
     hit.getByRole("link", { name: /Official notice/ }),
   ).toHaveAttribute(
@@ -52,7 +55,7 @@ test("a recalled product shows a warning on the home page and the recalls page",
 test("other samples raise no recall", async ({ page }) => {
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   await page.goto("/recalls");
   await expect(
     page.getByText(/No recall found among your \d+ products/),
@@ -66,11 +69,11 @@ test("a recalled product gets a red R on every list, can be filtered, and the ma
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Rossmann/ })
+    .getByRole("button", { name: /Belvárosi/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   await page.goto("/library");
   const marks = page.getByTestId("recall-mark");
@@ -100,11 +103,11 @@ test("the recall mark letter follows the language", async ({ page }) => {
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Rossmann/ })
+    .getByRole("button", { name: /Belvárosi/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   await page.goto("/settings");
   await page
     .getByRole("group", { name: "Language" })
@@ -121,11 +124,11 @@ test("the item page has a recall warning that opens the Recalls page", async ({
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Rossmann/ })
+    .getByRole("button", { name: /Belvárosi/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   await page.goto("/library");
   await page.getByTestId("recall-mark").waitFor();

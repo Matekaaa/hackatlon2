@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // F11: the 14-day return countdown on online orders, with an Árukereső link.
 // The eMAG sample moves with the calendar: parcels delivered 11, 8 and 4
-// days ago, so 3, 6 and 10 days are left.
+// days ago, so 3, 6 and 10 days are left (the e-bike, tent and shoes came
+// in the first parcel).
 
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
@@ -16,12 +17,12 @@ test("online sample: countdown per parcel in three colours, Árukereső link on 
   await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /eMAG/ }).click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).first().click();
-  await expect(page.getByText(/Receipt added/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   const id = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
 
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const chips = page.locator("[data-testid=return-countdown]:visible");
-  await expect(chips).toHaveCount(3); // not on the delivery fee
+  await expect(chips).toHaveCount(6); // every item, not the delivery fee
   const row = (name: RegExp) => page.getByTestId("item-link").filter({ hasText: name });
   await expect(row(/Sony/).getByTestId("return-countdown")).toHaveAttribute("data-level", "urgent");
   await expect(row(/Sony/)).toContainText("3 more days to send it back");

@@ -30,6 +30,10 @@ test.beforeEach(async ({ page, request }) => {
 test("the sample receipt names one best retailer for the whole basket", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/scan?sample=1");
+  // The savings check is shown once the receipt is added, not while reviewing.
+  await expect(page.getByTestId("match-status")).toContainText("data from 2026-12-01");
+  await expect(page.getByTestId("savings")).toHaveCount(0);
+  await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByTestId("savings-big")).toContainText("Spar");
   await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
   await expect(page.getByTestId("savings-basis")).toHaveCount(0);
@@ -51,9 +55,11 @@ test("the sample receipt names one best retailer for the whole basket", async ({
 test("an added receipt fills the ledger and keeps its report after a reload", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/scan?sample=1");
-  await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
+  // Added straight away, before the lookup and savings check finish.
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
+  await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].priceCheck?.overpaid)).toBe(1268);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0]);
   expect(saved.priceCheck.overpaid).toBe(1268);
   expect(saved.priceCheck.chain).toBe("Spar");
@@ -103,9 +109,9 @@ test("a receipt with nothing in Árfigyelő is a calm empty state and not counte
 test("receipts saved before F3 and F5 still open", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/scan?sample=1");
-  await expect(page.getByTestId("savings-big")).toBeVisible();
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
+  await expect(page.getByTestId("savings-big")).toBeVisible();
   const id = await page.evaluate(() => {
     const r = JSON.parse(localStorage.getItem("receipts")!);
     delete r[0].match;
@@ -127,6 +133,7 @@ test("the panel is in Hungarian when the language is Hungarian", async ({ page }
   await page.goto("/settings");
   await page.getByRole("button", { name: /Magyar/ }).click();
   await page.goto("/scan?sample=1");
+  await page.getByRole("button", { name: /Blokk hozzáadása/ }).click();
   await expect(page.getByTestId("savings")).toContainText("Megtakarítás-ellenőrzés");
   await expect(page.getByTestId("savings-big")).toContainText("ennyit spórolhattál volna");
   await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);

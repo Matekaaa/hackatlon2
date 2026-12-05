@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 async function addSample(page: Page) {
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   return page.evaluate(
     () => JSON.parse(localStorage.getItem("receipts")!)[0].id as string,
   );
@@ -116,14 +116,14 @@ test("several receipts are checked one per page", async ({ page }) => {
 
   // The picker closes with × and adds nothing.
   await sample.click();
-  await page.getByRole("button", { name: /MediaMarkt/ }).click();
+  await page.getByRole("button", { name: /Belvárosi/ }).click();
   await page.getByRole("button", { name: "Close without adding" }).click();
   await expect(page.getByText("Choose sample receipts")).toHaveCount(0);
   await expect(page.locator("#scan-queue")).toHaveCount(0);
 
   // Any combination goes straight to checking, without the AI.
   await sample.click();
-  for (const store of [/Tesco/, /MediaMarkt/, /Decathlon/])
+  for (const store of [/Tesco/, /Belvárosi/, /eMAG/])
     await page.getByRole("button", { name: store }).click();
   await page.getByRole("button", { name: "Add 3 to check" }).click();
   const queue = page.locator("#scan-queue");
@@ -143,7 +143,9 @@ test("several receipts are checked one per page", async ({ page }) => {
   const added = page.locator("#scan-added");
   await expect(added.getByText("Added · 2")).toBeVisible();
   await expect(added.getByText("1 of 2")).toBeVisible();
-  await expect(added.getByText("Receipt added.")).toHaveCount(1);
+  // No confirmation text: the heading says it, the receipt opens from a button.
+  await expect(added.getByText("Receipt added.")).toHaveCount(0);
+  await expect(added.getByRole("link", { name: "Open receipt" })).toHaveCount(1);
 
   // Several files at once: each is read on its own (no key here, so each fails
   // with its own message and can be dismissed).

@@ -31,7 +31,7 @@ async function reviewSample(page: Page, store: RegExp) {
 async function addSample(page: Page, store: RegExp) {
   await reviewSample(page, store);
   await page.getByRole("button", { name: /Add receipt|↻ Replace/ }).first().click();
-  await expect(page.getByText(/Receipt added/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   return page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
 }
 
@@ -40,7 +40,14 @@ const ITEM_PAGE = /\/categories\/[^/]+\/[^/?]+$/;
 // Open an item's own page from the list on screen (or from the list the
 // last item page was opened from).
 async function open(page: Page, name: string | RegExp) {
-  if (ITEM_PAGE.test(new URL(page.url()).pathname)) await page.goBack();
+  if (ITEM_PAGE.test(new URL(page.url()).pathname)) {
+    await page.goBack();
+    // Leaving the scan page clears its added receipts: go to the receipt instead.
+    if (new URL(page.url()).pathname === "/scan") {
+      const id = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
+      await page.goto(`/receipts/${encodeURIComponent(id)}`);
+    }
+  }
   await page.getByTestId("item-link").filter({ hasText: name }).first().click();
   await expect(page).toHaveURL(ITEM_PAGE);
   return page.locator("[data-testid=item-page]:visible");
@@ -75,7 +82,7 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
   const milkCat = review.getByRole("combobox", { name: /Category of .*[Mm]ilk/ }).first();
   await expect(milkCat.locator("option")).toHaveText(["Groceries", "Drugstore & health", "Pets", "Other"]);
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   const tokaji = await open(page, /Tokaji/);
   const card = tokaji.getByTestId("twin-card");
@@ -93,8 +100,8 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
   expect(errors).toEqual([]);
 });
 
-test("MediaMarkt sample: the HDMI cable is a twin with the legal guarantee only", async ({ page }) => {
-  await addSample(page, /MediaMarkt/);
+test("Department store sample: the HDMI cable is a twin with the legal guarantee only", async ({ page }) => {
+  await addSample(page, /Belvárosi/);
   const card = (await open(page, "HDMI cable 2 m")).getByTestId("twin-card");
   await expect(card.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 28 Nov 2028");
   await expect(card.getByTestId("twin-warranty")).toHaveCount(0);
@@ -107,16 +114,16 @@ test("new sample: glasses are a twin on a Warranties page, the used item gets 1 
   // No "why" line under the kind switch.
   await expect(review.getByTestId("kind-why")).toHaveCount(0);
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   const glasses = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
   // Both end on the same day: one merged row.
-  await expect(glasses.getByTestId("twin-both")).toHaveText("Warranty and legal guarantee end 20 Nov 2028");
+  await expect(glasses.getByTestId("twin-both")).toHaveText("Warranty and legal guarantee end 28 Nov 2028");
   await expect(glasses.getByTestId("twin-warranty")).toHaveCount(0);
   await expect(glasses.getByTestId("twin-legal")).toHaveCount(0);
 
   const dryer = (await open(page, /hair dryer, used/)).getByTestId("twin-card");
-  await expect(dryer.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 20 Nov 2027");
+  await expect(dryer.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 28 Nov 2027");
   await expect(dryer.getByTestId("twin-warranty")).toHaveCount(0);
   await expect(dryer).toContainText("may shorten it to 1 year for used goods");
 
@@ -133,7 +140,7 @@ test("new sample: glasses are a twin on a Warranties page, the used item gets 1 
 });
 
 test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ page }) => {
-  await reviewSample(page, /MediaMarkt/);
+  await reviewSample(page, /Belvárosi/);
   const kind = page.locator("#scan-queue").getByRole("group", { name: /Kind of Duracell/ });
   await expect(kind.getByRole("button", { name: "Consumable", exact: true })).toHaveAttribute("aria-pressed", "true");
   const cat = page.locator("#scan-queue").getByRole("combobox", { name: /Category of Duracell/ });
@@ -144,13 +151,13 @@ test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ pag
   await expect(cat).toHaveValue("valuables-other");
   await cat.selectOption("tech");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   await page.goto("/warranties/tech");
   await expect(page.locator("#warranty-active")).toContainText("Duracell");
 
   // The same receipt again: the fix survives.
-  await addSample(page, /MediaMarkt/);
+  await addSample(page, /Belvárosi/);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!));
   expect(saved).toHaveLength(1);
   const duracell = saved[0].lines.find((l: { rawName: string }) => l.rawName.startsWith("DURACELL"));
@@ -199,7 +206,7 @@ test("a delivery date moves the guarantee end dates", async ({ page }) => {
   const id = await addSample(page, /Belvárosi/);
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const card = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
-  await expect(card.getByTestId("twin-both")).toHaveText(/end 20 Nov 2028/);
+  await expect(card.getByTestId("twin-both")).toHaveText(/end 28 Nov 2028/);
   await card.getByRole("button", { name: "Bought online? Add the delivery date" }).click();
   await card.getByLabel("Delivery date").fill("2026-11-30");
   await expect(card.getByTestId("twin-both")).toHaveText(/end 30 Nov 2028/);
@@ -244,7 +251,7 @@ test("a product photo is saved, kept, removed, and deleted with its receipt", as
 });
 
 test("“Something wrong with it?” opens the claim assistant with the item filled in", async ({ page }) => {
-  await addSample(page, /MediaMarkt/);
+  await addSample(page, /Belvárosi/);
   const card = (await open(page, /coffee machine/)).getByTestId("twin-card");
   await card.getByRole("link", { name: /Something wrong with it\?/ }).click();
   await expect(page).toHaveURL(/\/warranties\/help\?r=.+&i=1/);

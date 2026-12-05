@@ -77,11 +77,9 @@ export default function PriceDropCard() {
                   {t.priceDrops.elsewhere(h.elsewhere.chain, fmt(h.elsewhere.price))}
                 </p>
               )}
-              <p className="mt-1">
-                {h.returnDaysLeft != null && h.returnDaysLeft > 0
-                  ? t.priceDrops.returnOnline(h.returnDaysLeft)
-                  : t.priceDrops.askStore(h.chain)}
-              </p>
+              {h.returnDaysLeft != null && h.returnDaysLeft > 0 && (
+                <p className="mt-1">{t.priceDrops.returnOnline(h.returnDaysLeft)}</p>
+              )}
               <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
                 {h.followed && (
                   <span className="rounded-full bg-fill px-2 py-0.5 font-medium">

@@ -24,7 +24,7 @@ test("without a key every grocery line of the sample gets a fuzzy match", async 
   await expect(page.getByText(/Árfigyelő: MIZO TEJFÖL 20% 330 g/)).toBeVisible();
   // The match is kept when the receipt is added.
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0]);
   expect(saved.match.method).toBe("fuzzy");
   expect(saved.lines.filter((l: { match?: unknown }) => l.match).length).toBe(5);
@@ -71,7 +71,7 @@ test("receipts saved before matching existed still open", async ({ page }) => {
   await page.goto("/scan?sample=1");
   await expect(page.getByTestId("match-line").first()).toBeVisible();
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   const id = await page.evaluate(() => {
     const r = JSON.parse(localStorage.getItem("receipts")!);
     delete r[0].match;
@@ -99,7 +99,7 @@ test("F4: one tap confirms an unsure match and keeps it when added", async ({ pa
   await expect(page.getByTestId("match-picker")).toHaveCount(0);
   await expect(page.getByText("✓ Confirmed by you")).toBeVisible();
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   const milk = await page.evaluate(
     () => JSON.parse(localStorage.getItem("receipts")!)[0].lines.find((l: { rawName: string }) => l.rawName === "TS TEJ 2,8% 1L").match,
   );

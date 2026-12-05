@@ -111,7 +111,7 @@ export default function RecallsView() {
                     )}
                   </p>
                   <p className="mt-2 inline-block rounded-full bg-danger-soft px-3 py-1 text-center text-sm font-medium text-danger">
-                    {text.level} · {t.recalls.reason[h.reason]}
+                    {text.level}
                   </p>
                 </div>
               </div>

@@ -31,7 +31,7 @@ test("tiny drops and price rises are ignored", () => {
 });
 
 test("no table: only sample lines with a demo price give a hit", () => {
-  const demo = item({ ean: null, chain: "MediaMarkt", rawName: "PHILIPS EP2231 KAVEGEP", paidEach: 129990, quantity: 1, sample: true });
+  const demo = item({ ean: null, chain: "Belvárosi Áruház Budapest", rawName: "PHILIPS EP2231 KAVEGEP", paidEach: 129990, quantity: 1, sample: true });
   const [d] = findDrops([demo, item()], null);
   assert.equal(d.source, "demo");
   assert.equal(d.saving, 20000);

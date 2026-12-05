@@ -16,7 +16,7 @@ const savedLine = (page: import("@playwright/test").Page, raw: string) =>
 test("an item opens on its own page; changes wait for Save, and a new category moves the address", async ({ page }) => {
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   await page.goto("/library");
   await page.getByTestId("item-link").filter({ hasText: /Lenovo/ }).click();
@@ -75,6 +75,34 @@ test("on a phone, adding receipts scrolls up to the To check heading", async ({ 
   const heading = page.getByRole("heading", { name: /To check · 1/ });
   await expect(heading).toBeInViewport();
   await expect.poll(async () => (await heading.boundingBox())!.y).toBeLessThan(200);
+});
+
+test("on a phone, opening a fold grows the page downwards, its header stays put", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 900 });
+  await page.goto("/scan?sample=1");
+  const summary = page.locator("[data-testid=review-lines] > summary");
+  await expect(summary).toBeVisible();
+  await summary.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 150));
+  const before = (await summary.boundingBox())!.y;
+  await summary.click();
+  await expect(page.getByText("Edit items")).toBeVisible();
+  expect(Math.abs((await summary.boundingBox())!.y - before)).toBeLessThan(2);
+});
+
+test("leaving the scan page clears its added receipts; phones get no overview button", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/scan?sample=1");
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
+  await expect(page.getByRole("link", { name: /See your spending overview/ })).toBeHidden();
+  // One plain "Open receipt" button, no arrows.
+  await expect(page.getByRole("link", { name: "Open receipt", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Open receipt", exact: true }).click();
+  await expect(page).toHaveURL(/\/receipts\//);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/scan/);
+  await expect(page.getByRole("button", { name: /Use a sample receipt/ })).toBeVisible();
+  await expect(page.locator("#scan-added")).toHaveCount(0);
 });
 
 test("the empty home page only offers scanning, not the sample receipt", async ({ page }) => {

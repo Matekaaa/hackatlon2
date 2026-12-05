@@ -96,12 +96,11 @@ const en = {
   scan: {
     title: "Scan a receipt",
     intro:
-      "Take a photo of a paper receipt or upload a PDF invoice. Gemini reads every line, and each item is sorted into a category.",
+      "Take a photo of a paper receipt or upload a PDF invoice.",
     choose: "Choose a photo or PDF",
     sample: "Use a sample receipt",
-    sampleHint: "Pick from 5 ready-made receipts: no photo or API key needed",
+    sampleHint: "Pick from 3 ready-made receipts: no photo or API key needed",
     pickTitle: "Choose sample receipts",
-    pickText: "Pick one or more. They skip the AI and go straight to checking, marked as samples.",
     pickClose: "Close without adding",
     pickAdd: (n: number) => (n === 0 ? "Add to check" : `Add ${n} to check`),
     pickAll: "Select all",
@@ -113,7 +112,7 @@ const en = {
     editTitle: "Edit items",
     editText:
       "Fix a category, or remove a line that isn’t yours. An item moves to Consumables or Valuables with its category, and its guarantee date follows.",
-    seeOverview: "See your spending overview →",
+    seeOverview: "See your spending overview",
     reviewTitle: "Check this receipt before adding it",
     reviewText: "Nothing is saved yet. Add it to your spending, or reject it.",
     accept: "Add receipt",
@@ -131,7 +130,7 @@ const en = {
     replaced: "Receipt replaced. The old copy is gone.",
     acceptedNoDb: "Receipt added in this browser. The server copy could not be saved.",
     scanAnother: "Scan another receipt",
-    openReceipt: "Open receipt →",
+    openReceipt: "Open receipt",
     remove: "Remove",
     removeLabel: (name: string) => `Remove ${name}`,
     noLines: "No items left. Reject the receipt, or scan it again.",
@@ -736,7 +735,7 @@ const en = {
   recalls: {
     title: "Product recalls",
     intro:
-      "Your products are compared with the EU Safety Gate alerts on dangerous products, by brand, model number and barcode. No AI is used, and the list is downloaded once a day.",
+      "Your products are compared with the EU Safety Gate alerts on dangerous products, by brand, model number and barcode.",
     cardTitle: (n: number) =>
       n === 1 ? "1 of your products was recalled" : `${n} of your products were recalled`,
     cardText: "Stop using it and check the official notice.",
@@ -802,7 +801,7 @@ const en = {
     dismiss: "Hide",
     showHidden: (n: number) => `Show ${n} hidden`,
     openItem: "Item →",
-    followed: "watched",
+    followed: "Watched",
     notifyTitle: (name: string, saving: string) => `Cheaper now: ${name} ${saving}`,
     notifyAsk: "Notify me",
     watch: "Watch price",
@@ -997,12 +996,11 @@ const hu: Dict = {
   scan: {
     title: "Blokk beolvasása",
     intro:
-      "Fotózz le egy papírblokkot vagy tölts fel egy PDF számlát. A Gemini minden sort elolvas, és minden tételt kategóriába sorol.",
+      "Fotózz le egy papírblokkot vagy tölts fel egy PDF számlát.",
     choose: "Fotó vagy PDF kiválasztása",
     sample: "Mintablokk használata",
-    sampleHint: "Válassz 5 kész blokk közül: nem kell fotó vagy API-kulcs",
+    sampleHint: "Válassz 3 kész blokk közül: nem kell fotó vagy API-kulcs",
     pickTitle: "Mintablokkok kiválasztása",
-    pickText: "Válassz egyet vagy többet. Nem az AI olvassa be őket, egyből ellenőrzésre kerülnek, mintaként jelölve.",
     pickClose: "Bezárás hozzáadás nélkül",
     pickAdd: (n) => (n === 0 ? "Ellenőrzésre" : `${n} ellenőrzésre`),
     pickAll: "Mind kijelölése",
@@ -1014,7 +1012,7 @@ const hu: Dict = {
     editTitle: "Tételek szerkesztése",
     editText:
       "Javíts kategóriát, vagy törölj egy nem hozzád tartozó sort. A tétel a kategóriájával együtt átkerül a Fogyasztási cikkek vagy az Értéktárgyak közé, és a garanciadátuma is követi.",
-    seeOverview: "Költések áttekintése →",
+    seeOverview: "Költések áttekintése",
     reviewTitle: "Ellenőrizd a blokkot, mielőtt hozzáadod",
     reviewText: "Még semmi sincs elmentve. Add hozzá a költéseidhez, vagy utasítsd el.",
     accept: "Blokk hozzáadása",
@@ -1031,7 +1029,7 @@ const hu: Dict = {
     replaced: "Blokk lecserélve. A régi példány törölve.",
     acceptedNoDb: "A blokk ebben a böngészőben el lett mentve. A szerveren nem sikerült menteni.",
     scanAnother: "Újabb blokk beolvasása",
-    openReceipt: "Blokk megnyitása →",
+    openReceipt: "Blokk megnyitása",
     remove: "Törlés",
     removeLabel: (name) => `${name} törlése`,
     noLines: "Nem maradt tétel. Utasítsd el a blokkot, vagy olvasd be újra.",
@@ -1628,7 +1626,7 @@ const hu: Dict = {
   recalls: {
     title: "Termékvisszahívások",
     intro:
-      "A termékeidet összevetjük az EU Safety Gate veszélyes termékekről szóló riasztásaival márka, típusszám és vonalkód alapján. Nincs benne AI, a listát naponta egyszer töltjük le.",
+      "A termékeidet összevetjük az EU Safety Gate veszélyes termékekről szóló riasztásaival márka, típusszám és vonalkód alapján.",
     cardTitle: (n: number) => `${n} termékedet visszahívták`,
     cardText: "Ne használd tovább, és nézd meg a hivatalos bejelentést.",
     details: "Részletek →",
@@ -1691,7 +1689,7 @@ const hu: Dict = {
     dismiss: "Elrejtés",
     showHidden: (n: number) => `${n} elrejtett megjelenítése`,
     openItem: "Termék →",
-    followed: "figyelt",
+    followed: "Figyelt",
     notifyTitle: (name: string, saving: string) => `Olcsóbb lett: ${name} ${saving}`,
     notifyAsk: "Értesítést kérek",
     watch: "Ár figyelése",

@@ -20,7 +20,7 @@ async function addSample(page: Page) {
   await page.goto("/scan?sample=1");
   const saved = page.waitForResponse((r) => r.url().endsWith("/api/receipts") && r.request().method() === "POST");
   await page.getByRole("button", { name: /Add receipt/ }).click();
-  await expect(page.getByText("Receipt added")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   expect((await saved).ok()).toBe(true);
 }
 

@@ -27,16 +27,6 @@ export default function CategoryHeader({ slug }: { slug: string }) {
             ? t.category.mandatoryNote
             : t.category.legalNote)}
       </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {c.examples.map((e) => (
-          <span
-            key={e}
-            className="rounded-full bg-fill px-3 py-1 text-sm"
-          >
-            {e}
-          </span>
-        ))}
-      </div>
     </section>
   );
 }

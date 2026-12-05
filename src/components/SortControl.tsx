@@ -10,7 +10,8 @@ export function useSort(): Sort {
   return readSort((n) => params.get(n));
 }
 
-// "Sort by [Name ▾] [↑ A–Z]": a field and a direction toggle. Changing either
+// "Sort by Name ▾ · ↑ A–Z": a field and a direction toggle, as tinted text
+// rather than pills so they don't look like the filter buttons. Changing either
 // goes back to the first page of every list on the page.
 export default function SortControl() {
   const params = useSearchParams();
@@ -40,7 +41,7 @@ export default function SortControl() {
             const key = e.target.value as SortKey;
             write({ key, dir: naturalDir[key] });
           }}
-          className="rounded-[10px] bg-fill outline-none focus-visible:ring-2 focus-visible:ring-tint px-2 py-1 text-label"
+          className="cursor-pointer rounded-md bg-transparent py-1 font-medium text-tint outline-none hover:underline focus-visible:ring-2 focus-visible:ring-tint"
         >
           {SORT_KEYS.map((k) => (
             <option key={k} value={k}>
@@ -49,11 +50,12 @@ export default function SortControl() {
           ))}
         </select>
       </label>
+      <span aria-hidden className="text-label-3">·</span>
       <button
         onClick={() => write({ ...sort, dir: sort.dir === "asc" ? "desc" : "asc" })}
         aria-label={`${t.sort.dirLabel}: ${dirLabel}`}
         title={t.sort.flip}
-        className="flex items-center gap-1 pressable rounded-full bg-fill px-2 py-1 whitespace-nowrap text-label hover:bg-fill-2"
+        className="flex items-center gap-1 rounded-md py-1 font-medium whitespace-nowrap text-tint underline-offset-4 hover:underline"
       >
         <span aria-hidden>{sort.dir === "asc" ? "↑" : "↓"}</span>
         {dirLabel}

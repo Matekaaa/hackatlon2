@@ -18,7 +18,7 @@ export default function SettingsGroup({
       className="group rounded-[18px] bg-cell p-5 shadow-card"
       data-testid="settings-group"
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between text-xl font-semibold [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between text-2xl leading-tight font-bold [&::-webkit-details-marker]:hidden">
         {title}
         <span
           aria-hidden

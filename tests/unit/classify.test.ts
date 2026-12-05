@@ -118,7 +118,7 @@ test("the samples split as the PRD acceptance asks", () => {
     return lineKind(r.lines.find((l) => l.rawName === raw)!, r);
   };
   assert.deepEqual(kindOf("tesco", "TOKAJI ASZU 5P 2015 0,5L"), { kind: "collectible", why: "vintage", vintage: 2015 });
-  assert.equal(kindOf("mediamarkt", "HDMI KABEL 2M").kind, "durable");
+  assert.equal(kindOf("aruhaz", "HDMI KABEL 2M").kind, "durable");
   assert.equal(kindOf("aruhaz", "OPTIKA SZEMUVEG KERET+LENCSE").kind, "durable");
   assert.equal(kindOf("aruhaz", "MICROLIFE DIGIT. LAZMERO").kind, "durable");
   assert.equal(kindOf("aruhaz", "EGRI BIKAVER 0,75L").kind, "consumable");
