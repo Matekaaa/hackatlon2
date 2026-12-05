@@ -217,3 +217,66 @@ test("guarantees running out soon get a ! and a red bar", async ({ page }) => {
   await page.goto(`/warranties/${slug}`);
   await expect(tv.getByRole("img", { name: "Guarantee runs out soon" })).toBeVisible();
 });
+
+test("item lists sort by date, name, price and store, both ways", async ({ page }) => {
+  await addSample(page);
+  // Two Decathlon branches and a company-form name, besides the Tesco sample.
+  await page.evaluate(() => {
+    const list = JSON.parse(localStorage.getItem("receipts")!);
+    const mk = (store: string, date: string, name: string, price: number) => ({
+      ...list[0],
+      id: `${store}|${date}|${price}`,
+      store,
+      date,
+      total: price,
+      linesSum: price,
+      lines: [{ ...list[0].lines[0], rawName: name.toUpperCase(), productName: name, productNameHu: name, unitPrice: price, lineTotal: price }],
+    });
+    list.push(
+      mk("Decathlon Corvin negyed", "2026-11-02", "Water bottle", 1990),
+      mk("DECATHLON BUDAÖRS", "2026-10-01", "Energy gel", 990),
+      mk("Kisbolt Bt.", "2026-09-01", "Apples", 499),
+    );
+    localStorage.setItem("receipts", JSON.stringify(list));
+  });
+
+  // Category page: price, highest first, then flipped.
+  await page.goto("/categories/tech?sort=price");
+  const names = () =>
+    page.locator("#category-items button[aria-expanded] > span:first-child").allTextContents();
+  await expect.poll(async () => (await names())[0]).toContain("Samsung");
+  await page.getByRole("button", { name: /Order: Highest first/ }).click();
+  await expect(page).toHaveURL(/dir=asc/);
+  await expect.poll(async () => (await names())[0]).toContain("JBL");
+  await page.getByLabel("Sort by").selectOption("name");
+  await expect(page).toHaveURL(/sort=name/);
+  await expect(page).not.toHaveURL(/dir=/);
+  await expect.poll(names).toEqual([
+    "JBL Tune headphones",
+    'Lenovo IdeaPad 5 15" laptop',
+    'Samsung 65" QLED TV',
+  ]);
+
+  // Stores sort by brand: both Decathlons are "Decathlon", the Bt. is dropped.
+  await page.goto("/library?f=receipts&sort=store");
+  const stores = page.locator("#library-receipts li a > span:first-child > span:first-child");
+  await expect(stores).toHaveText(["Decathlon", "Decathlon", "Kisbolt", "Tesco"]);
+});
+
+test("More filters lists every category, below a line", async ({ page }) => {
+  await addSample(page);
+  await page.goto("/library");
+  const more = page.getByLabel("More filters");
+  // Two separator lines: above consumables, and between the groups.
+  await expect(more.locator("option[disabled]")).toHaveCount(2);
+  const values = await more.locator("option").evaluateAll((os) =>
+    os.map((o) => (o as HTMLOptionElement).value),
+  );
+  expect(values.slice(0, 3)).toEqual(["", "expiring", "line-consumable"]);
+  expect(values.indexOf("line-valuable")).toBeGreaterThan(values.indexOf("cat:groceries"));
+
+  await more.selectOption("cat:groceries");
+  await expect(page).toHaveURL(/f=cat%3Agroceries|f=cat:groceries/);
+  await expect(page.locator("#library-consumable")).toContainText("4 items");
+  await expect(page.locator("#library-valuable")).toHaveCount(0);
+});

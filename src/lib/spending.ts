@@ -2,6 +2,7 @@ import { categories, getCategory, groupOf, type GroupId } from "./categories";
 import { convert, FALLBACK_RATES, type Rates } from "./currency";
 import type { SavedReceipt } from "./store";
 import { guaranteeFor } from "./warranty";
+import { chainName } from "./chains";
 
 export type Item = SavedReceipt["lines"][number] & {
   store?: string;
@@ -55,7 +56,9 @@ export const matchesQuery = (i: Item, query: string) => {
   const q = query.trim().toLowerCase();
   return (
     !q ||
-    `${i.productName} ${i.productNameHu ?? ""} ${i.rawName} ${i.store ?? ""}`.toLowerCase().includes(q)
+    `${i.productName} ${i.productNameHu ?? ""} ${i.rawName} ${i.store ?? ""} ${chainName(i.store ?? "")}`
+      .toLowerCase()
+      .includes(q)
   );
 };
 

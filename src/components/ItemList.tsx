@@ -6,6 +6,7 @@ import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { categoryText, fmtDate, itemName } from "@/lib/i18n";
 import { getCategory } from "@/lib/categories";
+import { chainName } from "@/lib/chains";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
 import { deleteLine, setLineExtraWarranty, useWarrantyAlertsEverywhere } from "@/lib/store";
 import { useStars } from "./useStars";
@@ -58,7 +59,11 @@ export default function ItemList({
               {c.emoji} {categoryText(c, lang).name}
             </Link>
           ) : null,
-          l.store ? `${l.store}, ${l.date ? fmtDate(l.date, lang) : ""}` : null,
+          l.store ? (
+            <span key="s" title={chainName(l.store) !== l.store ? l.store : undefined}>
+              {chainName(l.store)}, {l.date ? fmtDate(l.date, lang) : ""}
+            </span>
+          ) : null,
           starred && isAuto(l) ? t.item.autoStarred : null,
         ].filter(Boolean);
         const guarantee = [

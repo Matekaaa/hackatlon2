@@ -26,6 +26,18 @@ const en = {
     closeMenu: "Close menu",
   },
   items: (n: number) => `${n} ${s(n, "item", "items")}`,
+  sort: {
+    label: "Sort by",
+    keys: { date: "Date", name: "Name", price: "Price", store: "Store" },
+    dirLabel: "Order",
+    flip: "Reverse the order",
+    dir: {
+      date: { desc: "Newest first", asc: "Oldest first" },
+      name: { asc: "A–Z", desc: "Z–A" },
+      price: { desc: "Highest first", asc: "Lowest first" },
+      store: { asc: "A–Z", desc: "Z–A" },
+    },
+  },
   pager: {
     showing: (a: number, b: number, n: number) =>
       a === b ? `${a} of ${n}` : `${a}–${b} of ${n}`,
@@ -297,6 +309,18 @@ const hu: Dict = {
     closeMenu: "Menü bezárása",
   },
   items: (n) => `${n} tétel`,
+  sort: {
+    label: "Rendezés",
+    keys: { date: "Dátum", name: "Név", price: "Ár", store: "Bolt" },
+    dirLabel: "Sorrend",
+    flip: "Sorrend megfordítása",
+    dir: {
+      date: { desc: "Legújabb elöl", asc: "Legrégebbi elöl" },
+      name: { asc: "A–Z", desc: "Z–A" },
+      price: { desc: "Legdrágább elöl", asc: "Legolcsóbb elöl" },
+      store: { asc: "A–Z", desc: "Z–A" },
+    },
+  },
   pager: {
     showing: (a, b, n) => (a === b ? `${a} / ${n}` : `${a}–${b} / ${n}`),
     perPage: "Oldalanként",
