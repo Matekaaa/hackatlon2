@@ -8,7 +8,11 @@ import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  // These checks read the item page's details: open it in the detailed view.
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("itemView", JSON.stringify("detailed"));
+  });
 });
 
 test("online sample: countdown per parcel in three colours, Árukereső link on the twin", async ({ page }) => {

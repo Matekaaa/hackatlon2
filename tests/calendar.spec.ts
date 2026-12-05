@@ -4,7 +4,11 @@ import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  // These checks read the item page's details: open it in the detailed view.
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("itemView", JSON.stringify("detailed"));
+  });
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();

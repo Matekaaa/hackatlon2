@@ -39,6 +39,8 @@ const paths = {
   puzzle: "M5 8.5h3.5a2 2 0 1 1 4 0H16V12a2 2 0 1 1 0 4v3.5H5V16a2 2 0 1 0 0-4z",
   bottle: "M10 3.5h4v3l1.5 3V20a.5.5 0 0 1-.5.5H9a.5.5 0 0 1-.5-.5V9.5L10 6.5zM8.5 12.5h7",
   gem: "M7 4.5h10l3.5 5L12 20 3.5 9.5zM3.5 9.5h17M9.5 4.5 8 9.5l4 10.5 4-10.5-1.5-5",
+  compact: "M6 9.5h12M6 14.5h12",
+  detailed: "M6 6h12M6 10h12M6 14h12M6 18h12",
 } as const;
 
 export type IconName = keyof typeof paths;

@@ -10,6 +10,7 @@ import ThemePicker from "@/components/ThemePicker";
 import ThresholdSetting from "@/components/ThresholdSetting";
 import RecallMarkSetting from "@/components/RecallMarkSetting";
 import WarrantyAlertSetting from "@/components/WarrantyAlertSetting";
+import ItemViewSetting from "@/components/ItemViewSetting";
 
 const card = "rounded-[18px] bg-cell shadow-card p-5";
 
@@ -92,6 +93,13 @@ export default function SettingsPage() {
             <T k="priceDrops.settingsText" />
           </p>
           <PriceDropNotify />
+        </section>
+
+        <section>
+          <h2 className="font-semibold">
+            <T k="item.viewTitle" />
+          </h2>
+          <ItemViewSetting />
         </section>
 
         <section>

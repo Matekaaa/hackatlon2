@@ -12,7 +12,6 @@ import { categoryText, fmtDate, itemName } from "@/lib/i18n";
 import { getCategory, groupOfKind } from "@/lib/categories";
 import { chainName } from "@/lib/chains";
 import { arukeresoUrl, returnWindow } from "@/lib/claim";
-import { needsPick } from "@/lib/match/pick";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
 import { setLinePhoto, togglePriceWatch, usePriceWatch } from "@/lib/store";
 import { MAX_UPLOAD_BYTES, shrinkImage } from "@/lib/upload";
@@ -23,7 +22,6 @@ import { AddToCalendar } from "./AddToCalendar";
 import { KindControl, useLineKind } from "./TwinCard";
 import { ReturnChip } from "./ReturnCountdown";
 import CategorySelect from "./CategorySelect";
-import RecallNotice from "./RecallNotice";
 
 // What can be changed on an item. On the item page each of these changes a
 // draft, which is only stored when the user presses Save.
@@ -44,17 +42,18 @@ const tag = "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medi
 // One item, read-only unless `editing`. Laid out as: a banner with every tag
 // and alert (both columns wide), then Details and Guarantee on the left, the
 // pictures and actions on the right. Phones stack them in that order.
+// `compact` keeps only the banner, the price, store and date, and the end dates.
 export default function ItemDetails({
   item: l,
   edits,
   editing,
-  onEdit,
+  compact,
   onDelete,
 }: {
   item: Item;
   edits: ItemEdits;
   editing: boolean;
-  onEdit: () => void;
+  compact: boolean;
   onDelete: () => void;
 }) {
   const kindOf = useLineKind();
@@ -66,34 +65,32 @@ export default function ItemDetails({
       data-testid={twin ? "twin-card" : undefined}
       className="flex min-w-0 flex-col gap-5"
     >
-      <Banner item={l} kind={kind} editing={editing} onEdit={onEdit} />
-      <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="flex min-w-0 flex-col gap-5">
-          <Details item={l} kind={kind} edits={edits} editing={editing} />
-          <Guarantee item={l} kind={kind} edits={edits} editing={editing} />
+      <Banner item={l} kind={kind} />
+      {compact ? (
+        <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2">
+          <Details item={l} kind={kind} edits={edits} editing={false} compact />
+          <Guarantee item={l} kind={kind} edits={edits} editing={false} compact />
         </div>
-        <div className="flex min-w-0 flex-col gap-5">
-          <Pictures item={l} twin={twin} />
-          <Actions item={l} kind={kind} editing={editing} onDelete={onDelete} />
+      ) : (
+        <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="flex min-w-0 flex-col gap-5">
+            <Details item={l} kind={kind} edits={edits} editing={editing} />
+            <Guarantee item={l} kind={kind} edits={edits} editing={editing} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-5">
+            <Pictures item={l} twin={twin} />
+            <Actions item={l} kind={kind} editing={editing} onDelete={onDelete} />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
-// Every tag and alert of the item in one place. Nothing shows when there is
-// nothing to say.
-function Banner({
-  item: l,
-  kind,
-  editing,
-  onEdit,
-}: {
-  item: Item;
-  kind: KindResult;
-  editing: boolean;
-  onEdit: () => void;
-}) {
+// Every tag and alert of the item in one place: the red V (recall) and !
+// (guarantee runs out soon) as bare marks, like on the lists; Details and
+// Guarantee say what they mean. Nothing shows when there is nothing to say.
+function Banner({ item: l, kind }: { item: Item; kind: KindResult }) {
   const { t } = useT();
   const { fmt } = useMoney();
   const { isStarred, autoReason } = useStars();
@@ -110,7 +107,8 @@ function Banner({
   const stage = kind.kind === "collectible" ? null : warrantyStage(l.date, ends, today);
   const delivered = l.deliveredOn || l.receiptDeliveredOn || null;
   const drop = drops.find((d) => d.key === key);
-  const pick = !editing && l.match && l.match.candidates.length > 0 && needsPick(l.match, l);
+  const soon = kind.kind !== "collectible" && warrantyStage(l.date, l.guaranteeEnds, today) === "soon";
+  const mark = "grid h-6 w-6 place-items-center rounded-full bg-danger-soft text-xs leading-none font-semibold text-danger";
 
   const daysLeft = ends ? Math.ceil((Date.parse(ends) - Date.parse(today)) / 86_400_000) : 0;
   const left =
@@ -121,6 +119,16 @@ function Banner({
         : t.guarantee.monthsLeft(Math.round(daysLeft / 30.44));
 
   const tags = [
+    recalls.length > 0 && (
+      <span key="v" role="img" aria-label={t.recalls.markTitle} title={t.recalls.markTitle} data-testid="recall-mark" className={mark}>
+        {t.recalls.markLetter}
+      </span>
+    ),
+    soon && (
+      <span key="!" role="img" aria-label={t.guarantee.soonTitle} title={t.guarantee.soonTitle} data-testid="soon-mark" className={mark}>
+        !
+      </span>
+    ),
     stage && (
       <span
         key="g"
@@ -151,7 +159,6 @@ function Banner({
   ].filter(Boolean);
 
   const alerts = [
-    recalls.length > 0 && <RecallNotice key="rc" itemKey={key} />,
     drop && (
       <p key="d" data-testid="item-price-drop" className="flex flex-wrap items-baseline gap-x-2">
         <span className="font-semibold text-tint">
@@ -160,17 +167,12 @@ function Banner({
         <span className="text-label-2">{t.priceDrops.paidNow(fmt(drop.paidEach), fmt(drop.nowEach), drop.chain)}</span>
       </p>
     ),
-    pick && (
-      <button key="m" type="button" onClick={onEdit} className="self-start text-left font-medium text-warn hover:underline">
-        {t.match.ask.replace(/\s*[:：].*$/, "")}
-      </button>
-    ),
   ].filter(Boolean);
 
   if (tags.length === 0 && alerts.length === 0) return null;
   return (
     <section data-testid="item-banner" className={card}>
-      {tags.length > 0 && <div className="flex flex-wrap gap-1.5">{tags}</div>}
+      {tags.length > 0 && <div className="flex flex-wrap items-center gap-1.5">{tags}</div>}
       {alerts.length > 0 && (
         <div className={`flex flex-col gap-2 ${tags.length ? "border-t border-sep/70 pt-3" : ""}`}>{alerts}</div>
       )}
@@ -202,11 +204,13 @@ function Details({
   kind,
   edits,
   editing,
+  compact,
 }: {
   item: Item;
   kind: KindResult;
   edits: ItemEdits;
   editing: boolean;
+  compact?: boolean;
 }) {
   const { t, lang } = useT();
   const { fmt } = useMoney();
@@ -218,6 +222,15 @@ function Details({
   const rw = kind.kind !== "collectible" ? returnWindow(delivered, today) : null;
   const each = l.lineTotal / (l.quantity || 1);
   const name = itemName(l, lang);
+  const { hits: recalls } = useItemRecalls(itemKey(l.receiptId!, l.index!));
+  // What the red V in the banner means; in every view.
+  const recallRow = recalls.length > 0 && (
+    <Row label={t.item.recallRow}>
+      <Link href="/recalls" data-testid="item-recall" className="font-medium text-danger hover:underline">
+        {t.recalls.markTitle}
+      </Link>
+    </Row>
+  );
 
   return (
     <section aria-label={t.item.detailsTitle} className={card}>
@@ -233,7 +246,8 @@ function Details({
           </Row>
         )}
         {l.date && <Row label={t.twin.bought}>{fmtDate(l.date, lang)}</Row>}
-        {twin && saved && (editing || delivered) && (
+        {recallRow}
+        {!compact && twin && saved && (editing || delivered) && (
           <Row label={t.twin.delivered}>
             {editing ? (
               <span className="inline-flex flex-wrap items-center justify-end gap-2">
@@ -258,7 +272,7 @@ function Details({
             )}
           </Row>
         )}
-        {rw && (
+        {!compact && rw && (
           <Row label={t.item.returnBy} id="return-window">
             <span className={rw.level === "expired" ? "text-label-2" : ""}>
               {fmtDate(rw.ends, lang)}
@@ -266,7 +280,7 @@ function Details({
             </span>
           </Row>
         )}
-        {kind.why !== "not_product" && (
+        {!compact && kind.why !== "not_product" && (
           <Row label={t.item.kindRow} stack={editing}>
             {editing ? (
               <span className="block">
@@ -277,25 +291,29 @@ function Details({
             )}
           </Row>
         )}
-        <Row label={t.item.categoryRow} stack={editing}>
-          {editing ? (
-            <CategorySelect
-              value={l.category}
-              group={groupOfKind(kind.kind)}
-              onChange={edits.category}
-              label={t.item.categoryOf(name)}
-              disabled={l.extraWarranty?.source === "receipt"}
-              className="w-full max-w-sm"
-            />
-          ) : (
-            c && categoryText(c, lang).name
-          )}
-        </Row>
-        <Row label={t.item.onReceipt}>
-          <span className="font-mono text-xs text-label-2">{l.rawName}</span>
-        </Row>
+        {!compact && (
+          <Row label={t.item.categoryRow} stack={editing}>
+            {editing ? (
+              <CategorySelect
+                value={l.category}
+                group={groupOfKind(kind.kind)}
+                onChange={edits.category}
+                label={t.item.categoryOf(name)}
+                disabled={l.extraWarranty?.source === "receipt"}
+                className="w-full max-w-sm"
+              />
+            ) : (
+              c && categoryText(c, lang).name
+            )}
+          </Row>
+        )}
+        {!compact && (
+          <Row label={t.item.onReceipt}>
+            <span className="font-mono text-xs text-label-2">{l.rawName}</span>
+          </Row>
+        )}
       </dl>
-      {l.match && (
+      {!compact && l.match && (
         <div className="border-t border-sep/70 pt-3">
           <MatchLine match={l.match} line={l} onPick={editing ? edits.match : undefined} />
         </div>
@@ -310,11 +328,13 @@ function Guarantee({
   kind,
   edits,
   editing,
+  compact,
 }: {
   item: Item;
   kind: KindResult;
   edits: ItemEdits;
   editing: boolean;
+  compact?: boolean;
 }) {
   const { t, lang } = useT();
   const c = getCategory(l.category);
@@ -323,7 +343,7 @@ function Guarantee({
   const twin = kind.kind !== "consumable";
 
   if (kind.kind === "collectible") {
-    if (!kind.vintage && !kind.ageYears) return null;
+    if (compact || (!kind.vintage && !kind.ageYears)) return null;
     return (
       <section data-testid="twin-proof" aria-label={t.twin.proofTitle} className={card}>
         <h2 className={cardTitle}>{t.twin.proofTitle}</h2>
@@ -340,7 +360,7 @@ function Guarantee({
   const free = l.coversLine == null && l.extraWarranty?.source !== "receipt" && (l.guaranteeEnds || c?.durable);
   const freeYears = l.extraWarranty?.source === "manual" ? l.extraWarranty.years : 0;
   const used = kind.kind === "durable" && l.receiptId != null && editing;
-  if (!ends && !l.coversName && !(free && editing) && !used) return null;
+  if (!ends && (compact || (!l.coversName && !(free && editing) && !used))) return null;
 
   return (
     <section data-testid={twin && g ? "twin-guarantees" : "item-guarantee"} aria-label={t.twin.guaranteeTitle} className={card}>
@@ -349,27 +369,27 @@ function Guarantee({
         {twin && g ? (
           <>
             {g.warrantyEnds === g.legalEnds ? (
-              <EndRow id="twin-both" label={t.twin.bothEnd} date={g.legalEnds} today={today} />
+              <EndRow id="twin-both" label={t.twin.bothEnd} date={g.legalEnds} from={start} today={today} />
             ) : (
               <>
-                {g.warrantyEnds && <EndRow id="twin-warranty" label={t.twin.warrantyEnds} date={g.warrantyEnds} today={today} />}
-                <EndRow id="twin-legal" label={t.twin.legalEnds} date={g.legalEnds} today={today} />
+                {g.warrantyEnds && <EndRow id="twin-warranty" label={t.twin.warrantyEnds} date={g.warrantyEnds} from={start} today={today} />}
+                <EndRow id="twin-legal" label={t.twin.legalEnds} date={g.legalEnds} from={start} today={today} />
               </>
             )}
-            {g.extraYears > 0 && <EndRow id="twin-extended" label={t.twin.extendedEnds} date={g.ends} today={today} />}
+            {g.extraYears > 0 && <EndRow id="twin-extended" label={t.twin.extendedEnds} date={g.ends} from={start} today={today} />}
           </>
         ) : (
           l.guaranteeEnds && (
-            <EndRow id="item-guarantee-end" label={t.item.ends(guaranteeLabel(l, lang))} date={l.guaranteeEnds} today={today} />
+            <EndRow id="item-guarantee-end" label={t.item.ends(guaranteeLabel(l, lang))} date={l.guaranteeEnds} from={start} today={today} />
           )
         )}
-        {l.coversName && (
+        {!compact && l.coversName && (
           <Row label={t.item.paidShort}>{(lang === "hu" ? l.coversNameHu : null) || l.coversName}</Row>
         )}
-        {l.extraWarranty?.source === "receipt" && (
+        {!compact && l.extraWarranty?.source === "receipt" && (
           <Row label={t.item.paidShort}>+{t.guarantee.years(l.extraWarranty.years)}</Row>
         )}
-        {free && (editing || freeYears > 0) && (
+        {!compact && free && (editing || freeYears > 0) && (
           <Row label={t.item.freeShort}>
             {editing ? (
               <select
@@ -405,8 +425,8 @@ function Guarantee({
           </Row>
         )}
       </dl>
-      {ends && start && <GuaranteeBar from={start} to={ends} today={today} />}
-      {ends && ends >= today && (
+      {!compact && ends && start && <GuaranteeBar from={start} to={ends} today={today} />}
+      {!compact && ends && ends >= today && (
         <div className="hidden sm:block">
           <AddToCalendar item={l} />
         </div>
@@ -415,16 +435,19 @@ function Guarantee({
   );
 }
 
-// One "… ends <date>" row. Only an end date that has passed is coloured.
-function EndRow({ id, label, date, today }: { id: string; label: string; date: string; today: string }) {
+// One "… ends <date>" row. An end date that has passed, or comes soon (what
+// the ! in the banner means), is red and says so.
+function EndRow({ id, label, date, from, today }: { id: string; label: string; date: string; from?: string | null; today: string }) {
   const { t, lang } = useT();
   const ended = date < today;
+  const soon = !ended && warrantyStage(from, date, today) === "soon";
   return (
     <div data-testid={id} className="flex min-w-0 items-baseline justify-between gap-3">
       <dt className="text-label-2">{label}</dt>{" "}
-      <dd className={`shrink-0 text-right ${ended ? "text-danger" : ""}`}>
+      <dd className={`shrink-0 text-right ${ended || soon ? "text-danger" : ""}`}>
         {fmtDate(date, lang)}
         {ended && ` · ${t.twin.ended}`}
+        {soon && ` · ${t.item.soonEnding}`}
       </dd>
     </div>
   );
