@@ -24,6 +24,25 @@ export type Item = SavedReceipt["lines"][number] & {
 export const itemKey = (receiptId: string, index: number) =>
   `${receiptId}#${index}`;
 
+// The item page: /categories/<category>/<receiptId#index, encoded>.
+export const itemHref = (category: string, receiptId: string, index: number) =>
+  `/categories/${category}/${encodeURIComponent(itemKey(receiptId, index))}`;
+
+// The receipt id and line index back from the last part of that address
+// (the router may hand it over still encoded).
+export function parseItemParam(param: string): { receiptId: string; index: number } | null {
+  let raw = param;
+  try {
+    if (/%[0-9A-Fa-f]{2}/.test(raw)) raw = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  const at = raw.lastIndexOf("#");
+  const index = Number(raw.slice(at + 1));
+  if (at < 1 || !Number.isInteger(index) || index < 0) return null;
+  return { receiptId: raw.slice(0, at), index };
+}
+
 // The guarantee is worked out again here, so receipts saved under older rules
 // (a flat 2 years for everything) get the current type and end date.
 export const allItems = (receipts: SavedReceipt[]): Item[] =>

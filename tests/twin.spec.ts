@@ -35,14 +35,21 @@ async function addSample(page: Page, store: RegExp) {
   return page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
 }
 
-const row = (page: Page, name: string | RegExp) =>
-  page.locator("button[aria-expanded]", { hasText: name }).first();
+const ITEM_PAGE = /\/categories\/[^/]+\/[^/?]+$/;
 
+// Open an item's own page from the list on screen (or from the list the
+// last item page was opened from).
 async function open(page: Page, name: string | RegExp) {
-  const r = row(page, name);
-  if ((await r.getAttribute("aria-expanded")) !== "true") await r.click();
-  return page.locator("li", { has: r }).first();
+  if (ITEM_PAGE.test(new URL(page.url()).pathname)) await page.goBack();
+  await page.getByTestId("item-link").filter({ hasText: name }).first().click();
+  await expect(page).toHaveURL(ITEM_PAGE);
+  return page.locator("[data-testid=item-page]:visible");
 }
+
+const save = async (page: Page) => {
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
+};
 
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
@@ -152,6 +159,11 @@ test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ pag
   // And back from the item details.
   const li = await open(page, /Duracell/);
   await li.getByRole("group", { name: /Kind of Duracell/ }).getByRole("button", { name: "🛒 Consumable (used up)" }).click();
+  // Not stored until Save; the save moves it to its new address.
+  await expect(page).toHaveURL(/\/categories\/tech\//);
+  await save(page);
+  await expect(page).toHaveURL(/\/categories\/other\//);
+  await page.goto("/warranties/tech");
   await expect(page.locator("#warranty-active")).not.toContainText("Duracell");
   // Back in Consumables, under its nearest consumable category.
   const back = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].lines.find((l: { rawName: string }) => l.rawName.startsWith("DURACELL")));
@@ -193,9 +205,11 @@ test("a delivery date moves the guarantee end dates", async ({ page }) => {
   await expect(card.getByTestId("twin-legal")).toHaveText(/ends 30 Nov 2028/);
   await expect(card).toContainText("from delivery, 30 Nov 2026");
   await expect(card).toContainText(/Delivered\s*30 Nov 2026/);
+  await save(page);
   // The server copy has it too.
-  const server = await page.request.get(`/api/receipts/${encodeURIComponent(id)}`);
-  expect((await server.json()).deliveredOn).toBe("2026-11-30");
+  await expect
+    .poll(async () => (await (await page.request.get(`/api/receipts/${encodeURIComponent(id)}`)).json()).deliveredOn)
+    .toBe("2026-11-30");
 });
 
 test("a product photo is saved, kept, removed, and deleted with its receipt", async ({ page }) => {
@@ -210,7 +224,7 @@ test("a product photo is saved, kept, removed, and deleted with its receipt", as
   await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
 
   await page.reload();
-  card = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
+  card = page.getByTestId("twin-card");
   await expect(img).toBeVisible();
   const src = (await img.getAttribute("src"))!.replace(/\?.*$/, "");
   expect((await page.request.get(src)).status()).toBe(200);

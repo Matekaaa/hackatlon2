@@ -260,6 +260,9 @@ export default function Scanner() {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* On phones, receipts being scanned come first, above the buttons,
+          so they show without scrolling. */}
+      <div className={`flex flex-col gap-6 ${entries.length > 0 ? "max-sm:order-last" : ""}`}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900">
           <span className="text-4xl">📷</span>
@@ -308,6 +311,7 @@ export default function Scanner() {
       {gmail && (
         <GmailImport onFiles={sendFiles} onClose={() => setGmail(false)} />
       )}
+      </div>
 
       {tooMany != null && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
@@ -417,22 +421,22 @@ function ReceiptCard({ entry, children }: { entry: Entry; children: React.ReactN
               <span className="text-sm text-stone-500">{fmtDate(r.date, lang)}</span>
             </div>
             <div className="mt-2 text-3xl font-bold">{fmt(r.total, r.currency)}</div>
-            <div className="mt-3 flex flex-wrap gap-2 text-xs">
-              <span
-                className={`rounded-full px-2 py-1 ${
-                  r.sumMatches
-                    ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100"
-                    : "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"
-                }`}
-              >
-                {r.sumMatches
-                  ? t.scan.sumOk(r.lines.length)
-                  : t.scan.sumOff(fmt(r.linesSum, r.currency))}
-              </span>
-              <span className="rounded-full bg-stone-100 px-2 py-1 text-stone-700 dark:bg-stone-800 dark:text-stone-300">
-                {r.source === "gemini" ? t.scan.live(r.model ?? "Gemini") : t.scan.mock}
-              </span>
-            </div>
+            {/* Only what needs attention: a total that does not match, and
+                the note that a sample is a stored answer (not read by AI). */}
+            {(!r.sumMatches || r.source !== "gemini") && (
+              <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                {!r.sumMatches && (
+                  <span className="rounded-full bg-amber-100 px-2 py-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
+                    {t.scan.sumOff(fmt(r.linesSum, r.currency))}
+                  </span>
+                )}
+                {r.source !== "gemini" && (
+                  <span className="rounded-full bg-stone-100 px-2 py-1 text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                    {t.scan.mock}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         ) : (
           entry.file && (

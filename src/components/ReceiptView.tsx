@@ -148,7 +148,7 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
         <section id="receipt-items" className={`${card} min-w-0 scroll-mt-20`}>
           <h2 className="font-semibold">{t.receipt.items}</h2>
           <div className="mt-2">
-            <ItemList items={p.slice(items)} editWarranty currentReceiptId={id} cheaper={cheaper} />
+            <ItemList items={p.slice(items)} currentReceiptId={id} cheaper={cheaper} />
           </div>
           <Pagination p={p} />
         </section>

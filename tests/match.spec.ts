@@ -80,9 +80,10 @@ test("receipts saved before matching existed still open", async ({ page }) => {
     return r[0].id as string;
   });
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
-  const rows = page.locator("#receipt-items button[aria-expanded]");
+  const rows = page.locator("#receipt-items [data-testid=item-link]");
   await expect(rows.first()).toBeVisible();
   await rows.first().click();
+  await expect(page).toHaveURL(/\/categories\/[^/]+\/.+/);
   await page.goto("/library");
   await expect(page.locator("body")).toBeVisible();
   expect(errors).toEqual([]);

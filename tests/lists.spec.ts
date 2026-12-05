@@ -20,16 +20,23 @@ test("a receipt page never links to itself", async ({ page }) => {
   const id = await addSample(page);
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const list = page.locator("#receipt-items");
-  const rows = list.locator("button[aria-expanded]");
+  const rows = list.getByTestId("item-link");
   await expect(rows.first()).toBeVisible();
-  for (let i = 0; i < (await rows.count()); i++) await rows.nth(i).click();
-  await expect(list.getByRole("button", { name: /Delete item/ }).first()).toBeVisible();
+  const linksHere = () =>
+    page
+      .locator("main a[href]")
+      .evaluateAll((as) =>
+        as
+          .filter((a) => a.checkVisibility())
+          .map((a) => new URL((a as HTMLAnchorElement).href).pathname),
+      );
+  expect(await linksHere()).not.toContain(new URL(page.url()).pathname);
 
-  const here = new URL(page.url()).pathname;
-  const hrefs = await page
-    .locator("main a[href]")
-    .evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
-  expect(hrefs).not.toContain(here);
+  // An item page does not link to itself either.
+  await rows.first().click();
+  await expect(page).toHaveURL(/\/categories\/[^/]+\/.+/);
+  await expect(page.getByRole("button", { name: /Delete item/ })).toBeVisible();
+  expect(await linksHere()).not.toContain(new URL(page.url()).pathname);
 });
 
 // The sample has 6 consumable and 6 valuable lines; repeat them n times.
@@ -190,16 +197,19 @@ test("guarantees running out soon get a ! and a red bar", async ({ page }) => {
       .category as string;
   });
   const bang = page.getByRole("img", { name: "Guarantee runs out soon" });
-  const tv = page.getByRole("button", { name: /JBL Tune/ });
+  const tv = page.getByTestId("item-link").filter({ hasText: /JBL Tune/ });
 
   await page.goto("/library");
   await expect(tv.getByRole("img", { name: "Guarantee runs out soon" })).toBeVisible();
   // Groceries have no guarantee, so no mark.
   await expect(
-    page.getByRole("button", { name: /Brown bread/ }).getByRole("img"),
+    page.getByTestId("item-link").filter({ hasText: /Brown bread/ }).getByRole("img"),
   ).toHaveCount(0);
   await tv.click();
-  await expect(page.locator('[role="progressbar"] > div')).toHaveClass(/bg-red-500/);
+  await expect(
+    page.locator('[data-testid=item-page]:visible [role="progressbar"] > div'),
+  ).toHaveClass(/bg-red-500/);
+  await page.goBack();
 
   // More filters → only items running out soon (none of the groceries).
   await page.getByRole("button", { name: "More filters" }).click();
@@ -243,7 +253,7 @@ test("item lists sort by date, name, price and store, both ways", async ({ page 
   // Category page: price, highest first, then flipped.
   await page.goto("/categories/tech?sort=price");
   const names = () =>
-    page.locator("#category-items button[aria-expanded] > span:first-child").allTextContents();
+    page.locator("#category-items [data-testid=item-link] > span:first-child").allTextContents();
   await expect.poll(async () => (await names())[0]).toContain("Samsung");
   await page.getByRole("button", { name: /Order: Highest first/ }).click();
   await expect(page).toHaveURL(/dir=asc/);
@@ -427,13 +437,19 @@ test("items whose guarantee runs out soon can be starred automatically", async (
   await page.goto("/settings");
   await page.getByLabel("Star items automatically from this amount").uncheck();
   await page.goto("/library");
-  const jbl = page.locator("li", { has: page.getByRole("button", { name: /JBL Tune/ }) });
+  const jbl = page.locator("li", {
+    has: page.getByTestId("item-link").filter({ hasText: /JBL Tune/ }),
+  });
   await expect(jbl.getByRole("button", { name: "Star item" })).toBeVisible();
 
   await page.goto("/settings");
   await page.getByLabel(/guarantee runs out within a month/).check();
   await page.goto("/library");
   await expect(jbl.getByRole("button", { name: "Unstar item" })).toBeVisible();
-  await jbl.getByRole("button", { name: /JBL Tune/ }).click();
-  await expect(jbl.getByText("Starred automatically: its guarantee runs out soon")).toBeVisible();
+  await jbl.getByTestId("item-link").click();
+  await expect(
+    page
+      .locator("[data-testid=item-page]:visible")
+      .getByText("Starred automatically: its guarantee runs out soon"),
+  ).toBeVisible();
 });

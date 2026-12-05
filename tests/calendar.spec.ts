@@ -13,27 +13,32 @@ test.beforeEach(async ({ page, request }) => {
 test("one item and the whole warranty list download as .ics", async ({ page }) => {
   await page.goto("/warranties/tech");
   const active = page.locator("#warranty-active");
-  await active.locator("button[aria-expanded]").first().click();
+  // A row opens the item's own page.
+  await active.getByTestId("item-link").first().click();
+  await expect(page).toHaveURL(/\/categories\/tech\/.+/);
+  const main = page.locator("main");
 
   const one = page.waitForEvent("download");
-  await active.getByRole("button", { name: "📅 Add to calendar", exact: true }).first().click();
+  await main.getByRole("button", { name: "📅 Add to calendar", exact: true }).first().click();
   const file = await one;
   expect(file.suggestedFilename()).toMatch(/^guarantee-.+\.ics$/);
   const ics = await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b).toString());
   expect(ics).toContain("BEGIN:VEVENT");
   expect(ics).toMatch(/DTSTART;VALUE=DATE:\d{8}/);
   expect(ics).toContain("TRIGGER:-P7D");
-  await expect(active.getByRole("link", { name: "Google Calendar" }).first()).toHaveAttribute(
+  await expect(main.getByRole("link", { name: "Google Calendar" }).first()).toHaveAttribute(
     "href",
     /calendar\.google\.com/,
   );
+  await page.goBack();
 
   // Several at once: pick them, then add. The square picks all, then the
   // starred ones, then none.
   await expect(active.getByRole("button", { name: /Add \d+ to calendar/ })).toHaveCount(0);
   await active.getByRole("button", { name: "Unstar item" }).first().click(); // one unstarred
   await active.getByRole("button", { name: "📅 Add to calendar…" }).click();
-  await expect(active.locator("button[aria-expanded]")).toHaveCount(0); // rows select, not open
+  // Rows select, they do not open the item page.
+  await expect(active.getByTestId("item-link")).toHaveCount(0);
   const add = active.getByRole("button", { name: /📅 Add \d+ to calendar/ });
   await expect(add).toHaveText("📅 Add 0 to calendar");
   await expect(add).toBeDisabled();
@@ -77,8 +82,8 @@ test("the warranty page and item details have no help button; details are one fa
   await page.goto("/warranties/tech");
   await expect(page.locator("main").getByText(/Something broke|Get help|Something wrong/)).toHaveCount(0);
   const active = page.locator("#warranty-active");
-  await active.locator("button[aria-expanded]").first().click();
-  const details = active.locator("li .bg-stone-50").first();
+  await active.getByTestId("item-link").first().click();
+  const details = page.locator("main section").first();
   await expect(details).not.toContainText("·");
   // Wide screen: the bar shows the end date, so "until" is not repeated.
   await expect(details.getByText(/^ ?until /)).toBeHidden();

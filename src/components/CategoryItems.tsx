@@ -60,7 +60,7 @@ export default function CategoryItems({ slug }: { slug: string }) {
         <SortControl />
       </div>
       <div className="mt-2">
-        <ItemList items={p.slice(items)} editWarranty />
+        <ItemList items={p.slice(items)} />
       </div>
       <Pagination p={p} />
     </section>

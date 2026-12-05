@@ -116,7 +116,7 @@ test("receipts saved before F3 and F5 still open", async ({ page }) => {
     return r[0].id as string;
   });
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
-  await expect(page.locator("#receipt-items button[aria-expanded]").first()).toBeVisible();
+  await expect(page.locator("#receipt-items [data-testid=item-link]").first()).toBeVisible();
   await expect(page.getByTestId("savings")).toHaveCount(0);
   await page.goto("/receipts");
   await expect(page.getByText("Not checked yet")).toBeVisible();

@@ -239,6 +239,33 @@ export function setLineExtraWarranty(
     ),
   );
 }
+// The item page saves all its edits to one line at once: the line itself,
+// the receipt's delivery date, and (if a match was picked) the same pick on
+// every line with the same printed text, which also drops the savings report.
+export type LineEdits = {
+  line: SavedReceipt["lines"][number];
+  deliveredOn: string | null;
+  matchEan?: string | null; // undefined: the match was not touched
+};
+export function saveLineEdits(receiptId: string, index: number, e: LineEdits) {
+  updateReceipt(receiptId, (r) => {
+    const picked = e.matchEan !== undefined;
+    const base = { ...r, deliveredOn: e.deliveredOn || null };
+    const lines = r.lines.map((l, i) =>
+      i === index
+        ? e.line
+        : picked && l.rawName === e.line.rawName && l.match
+          ? { ...l, match: pickMatch(l.match, e.matchEan!) }
+          : l,
+    );
+    return {
+      ...base,
+      lines: lines.map((l) => withGuarantee(l, base)),
+      ...(picked ? { savings: null, priceCheck: null } : {}),
+    };
+  });
+}
+
 // The user deletes one item from a saved receipt. Later lines move up one
 // place, so their star keys (receiptId#index) move with them. Deleting the
 // last item deletes the receipt. The server copy is updated to match.
