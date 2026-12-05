@@ -28,12 +28,11 @@ type Step =
 let token: string | null = null;
 const MAX_PICK = 10;
 
-// The matching emails; the ones not imported before are ticked.
+// The matching emails. None is ticked at first: the user picks.
 async function found(tok: string) {
   const emails = await searchReceiptEmails(tok);
   const seen = importedIds();
-  const chosen = emails.filter((e) => !seen.has(e.id)).slice(0, MAX_PICK).map((e) => e.id);
-  return { emails, seen, chosen };
+  return { emails, seen, chosen: [] as string[] };
 }
 
 export default function GmailImport({
