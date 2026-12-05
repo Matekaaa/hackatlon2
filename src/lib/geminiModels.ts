@@ -14,7 +14,9 @@ const level = (v: string | undefined, fallback: Level): ThinkingConfig => {
 };
 
 // Reading the receipt photo (/api/receipt). GEMINI_MODEL still overrides it.
-export const SCAN_MODEL = process.env.GEMINI_MODEL || "gemini-3.6-flash";
+// Not "gemini-3.6-flash": on the live site (5 Dec 2026) it took 25-60 s and
+// often hit Vercel's 60 s limit, where 3.5 Flash took 12-17 s.
+export const SCAN_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 export const SCAN_THINKING = level(process.env.GEMINI_SCAN_THINKING, "LOW");
 
 // Picking the Árfigyelő product from the search candidates (/api/match):
