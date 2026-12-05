@@ -9,12 +9,12 @@ import ThresholdSetting from "@/components/ThresholdSetting";
 import WarrantyAlertSetting from "@/components/WarrantyAlertSetting";
 
 const card =
-  "rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900";
+  "rounded-[18px] bg-cell shadow-card p-5";
 
 export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">
+      <h1 className="text-large-title">
         <T k="settings.title" />
       </h1>
 
@@ -22,7 +22,7 @@ export default function SettingsPage() {
         <h2 className="font-semibold">
           <T k="settings.autoTitle" />
         </h2>
-        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
           <T k="settings.autoText" />
         </p>
         <ThresholdSetting />
@@ -32,7 +32,7 @@ export default function SettingsPage() {
         <h2 className="font-semibold">
           <T k="settings.receiptAutoTitle" />
         </h2>
-        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
           <T k="settings.receiptAutoText" />
         </p>
         <ThresholdSetting kind="receipts" />
@@ -42,7 +42,7 @@ export default function SettingsPage() {
         <h2 className="font-semibold">
           <T k="settings.alertTitle" />
         </h2>
-        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
           <T k="settings.alertText" />
         </p>
         <WarrantyAlertSetting />
@@ -52,7 +52,7 @@ export default function SettingsPage() {
         <h2 className="font-semibold">
           <T k="priceDrops.settingsTitle" />
         </h2>
-        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
           <T k="priceDrops.settingsText" />
         </p>
         <PriceDropNotify />
@@ -62,7 +62,7 @@ export default function SettingsPage() {
         <h2 className="font-semibold">
           <T k="settings.collectTitle" />
         </h2>
-        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
           <T k="settings.collectText" />
         </p>
         <CollectibleSetting />
@@ -72,7 +72,7 @@ export default function SettingsPage() {
         <h2 className="font-semibold">
           <T k="settings.currencyTitle" />
         </h2>
-        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
           <T k="settings.currencyText" />
         </p>
         <CurrencySettings />
@@ -82,7 +82,7 @@ export default function SettingsPage() {
         <h2 className="font-semibold">
           <T k="settings.appearanceTitle" />
         </h2>
-        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
           <T k="settings.appearanceText" />
         </p>
         <div className="flex flex-col items-start">

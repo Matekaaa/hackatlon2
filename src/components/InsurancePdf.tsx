@@ -15,14 +15,14 @@ import { useReceipts } from "@/lib/store";
 
 export const keyOf = (i: Item) => itemKey(i.receiptId!, i.index!);
 
-// "📄 Insurance PDF…", beside the sort control.
+// "Insurance PDF…", beside the sort control.
 export function InsuranceStart({ onClick }: { onClick: () => void }) {
   const { t } = useT();
   return (
     <button
       onClick={onClick}
       title={t.insurance.pickTitle}
-      className="rounded-full border border-emerald-600 px-3 py-1 text-sm font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950"
+      className="rounded-full pressable px-3 py-1 text-sm font-medium text-tint ring-1 ring-tint/50 hover:bg-tint-soft"
     >
       {t.insurance.pick}
     </button>
@@ -42,19 +42,19 @@ export function InsuranceIntro({
   const { t } = useT();
   const allShown = shown.length > 0 && shown.every((k) => picked.includes(k));
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-tint-soft px-4 py-3 text-sm text-label">
       <p className="min-w-0 flex-1 basis-64">{t.insurance.intro}</p>
       <button
         onClick={() =>
           onChange(allShown ? picked.filter((k) => !shown.includes(k)) : [...new Set([...picked, ...shown])])
         }
         disabled={shown.length === 0}
-        className="rounded-full border border-emerald-600 bg-white px-3 py-1 text-emerald-800 hover:bg-emerald-100 disabled:opacity-40 dark:bg-transparent dark:text-emerald-200 dark:hover:bg-emerald-900"
+        className="rounded-full pressable px-3 py-1 text-tint ring-1 ring-tint/50 hover:bg-tint-soft disabled:opacity-40"
       >
         {allShown ? t.insurance.selectNone : t.insurance.selectShown(shown.length)}
       </button>
       {picked.length > 0 && !allShown && (
-        <button onClick={() => onChange([])} className="text-emerald-800 underline dark:text-emerald-200">
+        <button onClick={() => onChange([])} className="text-tint underline">
           {t.insurance.selectNone}
         </button>
       )}
@@ -99,23 +99,23 @@ export function InsuranceBar({
   }
 
   return (
-    <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur dark:border-stone-700 dark:bg-stone-900/95">
+    <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[18px] material-bar px-4 py-3 shadow-pass">
       <div className="text-sm">
         <span className="font-semibold" data-testid="insurance-count">
           {t.insurance.selected(items.length)}
         </span>
         {items.length > 0 && (
-          <span className="text-stone-500">
+          <span className="text-label-2">
             {" · "}
             {t.insurance.total}: <span data-testid="insurance-total">{total}</span>
           </span>
         )}
-        {failed && <span className="ml-2 text-red-600 dark:text-red-400">{t.insurance.failed}</span>}
+        {failed && <span className="ml-2 text-danger">{t.insurance.failed}</span>}
       </div>
       <div className="ml-auto flex items-center gap-2">
         <button
           onClick={onCancel}
-          className="rounded-full border border-stone-300 px-3 py-1 text-sm hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800"
+          className="pressable rounded-full bg-fill px-3 py-1 text-sm hover:bg-fill-2"
         >
           {t.insurance.cancel}
         </button>
@@ -123,7 +123,7 @@ export function InsuranceBar({
           onClick={download}
           disabled={items.length === 0 || busy}
           title={t.insurance.downloadTitle}
-          className="rounded-full bg-emerald-600 px-4 py-1 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
+          className="rounded-full pressable bg-tint px-4 py-1 text-sm font-medium text-white hover:brightness-110 dark:text-black disabled:opacity-40"
         >
           {busy ? t.insurance.making : t.insurance.download}
         </button>

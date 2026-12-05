@@ -32,17 +32,17 @@ import { claimLetter, type LetterLang } from "@/lib/claimLetter";
 import ClaimItemPicker from "./ClaimItemPicker";
 
 const card =
-  "rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900";
+  "rounded-[18px] bg-cell shadow-card p-5";
 
 const routeColor: Record<string, string> = {
-  swap: "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40",
-  withdrawal: "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40",
+  swap: "border-tint bg-tint-soft",
+  withdrawal: "border-tint bg-tint-soft",
   warranty: "border-sky-500 bg-sky-50 dark:bg-sky-950/40",
   legal: "border-sky-500 bg-sky-50 dark:bg-sky-950/40",
   extended: "border-violet-500 bg-violet-50 dark:bg-violet-950/40",
-  insurance: "border-amber-500 bg-amber-50 dark:bg-amber-950/40",
-  store_policy: "border-amber-500 bg-amber-50 dark:bg-amber-950/40",
-  expired: "border-stone-400 bg-stone-50 dark:bg-stone-800/40",
+  insurance: "border-amber-500 bg-warn-soft",
+  store_policy: "border-amber-500 bg-warn-soft",
+  expired: "border-label-3 bg-fill",
 };
 
 type Letter = { subject: string; body: string };
@@ -74,8 +74,8 @@ function Choice<T extends string | number>({
           aria-pressed={value === o.value}
           className={`rounded-full border px-4 py-1.5 text-sm transition ${
             value === o.value
-              ? "border-emerald-600 bg-emerald-600 text-white"
-              : "border-stone-300 hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
+              ? "border-tint bg-tint text-white dark:text-black"
+              : "border-sep hover:bg-fill-2"
           }`}
         >
           {o.label}
@@ -87,9 +87,9 @@ function Choice<T extends string | number>({
 
 function Question({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="border-t border-stone-100 pt-4 first:border-0 first:pt-0 dark:border-stone-800">
+    <div className="border-t border-sep pt-4 first:border-0 first:pt-0">
       <h3 className="font-semibold">{title}</h3>
-      {hint && <p className="text-sm text-stone-500">{hint}</p>}
+      {hint && <p className="text-sm text-label-2">{hint}</p>}
       {children}
     </div>
   );
@@ -214,10 +214,10 @@ export default function ClaimAssistant() {
   if (!line || !item) {
     return (
       <section className={`${card} text-center`}>
-        <p className="text-stone-600 dark:text-stone-400">
+        <p className="text-label-2 dark:text-label-3">
           {receipts.length === 0 ? t.claim.loading : t.claim.notFound}
         </p>
-        <Link href="/warranties/help" className="mt-3 inline-block text-emerald-700 underline dark:text-emerald-400">
+        <Link href="/warranties/help" className="mt-3 inline-block text-tint underline">
           {t.claim.pickAnother}
         </Link>
       </section>
@@ -231,21 +231,21 @@ export default function ClaimAssistant() {
   return (
     <div className="flex flex-col gap-6">
       <section>
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-label-2">
           <Link href="/warranties/help" className="hover:underline">
-            🛠️ {t.claim.title}
+            {t.claim.title}
           </Link>{" "}
           ·{" "}
-          <Link href="/warranties/help" className="text-emerald-700 hover:underline dark:text-emerald-400">
+          <Link href="/warranties/help" className="text-tint hover:underline">
             {t.claim.pickAnother}
           </Link>
         </p>
-        <h1 className="mt-1 text-3xl font-bold">{name}</h1>
-        <p className="mt-1 text-sm text-stone-500">
+        <h1 className="mt-1 text-large-title">{name}</h1>
+        <p className="mt-1 text-sm text-label-2">
           {line.store}, {fmtDate(item.date, lang)} · {fmt(line.lineTotal, line.currency)} ·{" "}
           {t.claim.daysSince(days)}
         </p>
-        <p className="mt-2 max-w-2xl text-stone-600 dark:text-stone-400">{t.claim.intro}</p>
+        <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">{t.claim.intro}</p>
       </section>
 
       {!submitted ? (
@@ -275,7 +275,7 @@ export default function ClaimAssistant() {
               rows={3}
               maxLength={1000}
               placeholder={t.claim.qWhatPlaceholder}
-              className="mt-2 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-950"
+              className="mt-2 w-full rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-3 py-2"
             />
           </Question>
 
@@ -341,7 +341,7 @@ export default function ClaimAssistant() {
           <button
             type="submit"
             disabled={!ready}
-            className="self-start rounded-full bg-emerald-600 px-6 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-stone-300 dark:disabled:bg-stone-700"
+            className="self-start rounded-full pressable bg-tint px-6 py-2.5 text-white hover:brightness-110 dark:text-black disabled:cursor-not-allowed disabled:opacity-40"
           >
             {t.claim.submit}
           </button>
@@ -349,8 +349,8 @@ export default function ClaimAssistant() {
       ) : (
         assessment && (
           <>
-            <section className={`rounded-2xl border-l-4 p-5 ${routeColor[assessment.route]}`}>
-              <h2 className="text-xl font-bold">{t.claim.route[assessment.route].title}</h2>
+            <section className={`rounded-[18px] border-l-4 p-5 ${routeColor[assessment.route]}`}>
+              <h2 className="text-xl font-semibold">{t.claim.route[assessment.route].title}</h2>
               <p className="mt-1">{t.claim.route[assessment.route].text}</p>
               {assessment.sellerMustProve && (
                 <p className="mt-2 text-sm font-medium">✓ {t.claim.sellerProves}</p>
@@ -361,8 +361,8 @@ export default function ClaimAssistant() {
             </section>
 
             {help?.check && !help.check.fits && help.check.note && (
-              <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
-                <p className="font-semibold">🤔 {t.claim.checkTitle}</p>
+              <section className="rounded-[18px] bg-warn-soft p-4 text-sm text-label">
+                <p className="font-semibold">{t.claim.checkTitle}</p>
                 <p className="mt-1">{help.check.note}</p>
                 <button
                   onClick={() => setSubmitted(false)}
@@ -376,13 +376,13 @@ export default function ClaimAssistant() {
             {assessment.deadlines.length > 0 && (
               <section className={card}>
                 <h2 className="font-semibold">⏰ {t.claim.deadlinesTitle}</h2>
-                <ul className="mt-2 divide-y divide-stone-100 dark:divide-stone-800">
+                <ul className="mt-2 divide-y divide-sep/70">
                   {assessment.deadlines.map((d) => (
                     <li key={d.kind} className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm">
                       <span>{t.claim.deadline[d.kind]}</span>
                       <span className="font-medium whitespace-nowrap">
                         {fmtDate(d.date, lang)}{" "}
-                        <span className="font-normal text-stone-500">({inDays(d.date)})</span>
+                        <span className="font-normal text-label-2">({inDays(d.date)})</span>
                       </span>
                     </li>
                   ))}
@@ -391,7 +391,7 @@ export default function ClaimAssistant() {
             )}
 
             <section className={card}>
-              <h2 className="font-semibold">👣 {t.claim.stepsTitle}</h2>
+              <h2 className="font-semibold">{t.claim.stepsTitle}</h2>
               <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm">
                 {assessment.steps.map((s) => (
                   <li key={s}>{t.claim.steps[s as keyof typeof t.claim.steps] ?? s}</li>
@@ -400,7 +400,7 @@ export default function ClaimAssistant() {
             </section>
 
             <section className={card}>
-              <h2 className="font-semibold">🎒 {t.claim.docsTitle}</h2>
+              <h2 className="font-semibold">{t.claim.docsTitle}</h2>
               <ul className="mt-2 flex flex-col gap-1 text-sm">
                 {assessment.documents.map((d) => (
                   <li key={d}>☐ {t.claim.docs[d as keyof typeof t.claim.docs] ?? d}</li>
@@ -408,16 +408,16 @@ export default function ClaimAssistant() {
               </ul>
               <Link
                 href={`/receipts/${encodeURIComponent(receiptId)}`}
-                className="mt-3 inline-block text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                className="mt-3 inline-block text-sm font-medium text-tint hover:underline"
               >
-                🧾 {t.claim.openReceipt}
+                {t.claim.openReceipt}
               </Link>
             </section>
 
             {help && (
               <section className={card}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="font-semibold">✉️ {t.claim.letterTitle}</h2>
+                  <h2 className="font-semibold">{t.claim.letterTitle}</h2>
                   <div className="flex gap-2">
                     <button
                       onClick={() => {
@@ -426,22 +426,22 @@ export default function ClaimAssistant() {
                           setTimeout(() => setCopied(false), 2000);
                         });
                       }}
-                      className="rounded-full border border-stone-300 px-3 py-1 text-sm hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
+                      className="pressable rounded-full bg-fill px-3 py-1 text-sm hover:bg-fill-2"
                     >
                       {copied ? t.claim.copied : t.claim.copy}
                     </button>
                     <a
                       href={`data:text/plain;charset=utf-8,${encodeURIComponent(letterText)}`}
                       download={`${help.letter.subject.replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 60)}.txt`}
-                      className="rounded-full border border-stone-300 px-3 py-1 text-sm hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
+                      className="pressable rounded-full bg-fill px-3 py-1 text-sm hover:bg-fill-2"
                     >
                       {t.claim.download}
                     </a>
                   </div>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                  <span className="text-stone-500">{t.claim.letterLang}</span>
-                  <div className="inline-flex rounded-full border border-stone-200 p-0.5 dark:border-stone-700">
+                  <span className="text-label-2">{t.claim.letterLang}</span>
+                  <div className="inline-flex rounded-full bg-fill p-0.5">
                     {(["en", "hu"] as LetterLang[]).map((l) => (
                       <button
                         key={l}
@@ -449,8 +449,8 @@ export default function ClaimAssistant() {
                         aria-pressed={letterLang === l}
                         className={`rounded-full px-3 py-1 ${
                           letterLang === l
-                            ? "bg-emerald-600 text-white"
-                            : "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
+                            ? "bg-cell text-label shadow-[0_1px_3px_#0000001f]"
+                            : "text-label hover:bg-fill-2"
                         }`}
                       >
                         {l === "en" ? "🇬🇧 English" : "🇭🇺 Magyar"}
@@ -458,19 +458,19 @@ export default function ClaimAssistant() {
                     ))}
                   </div>
                   {letterLang === "en" && (
-                    <span className="text-xs text-stone-500">{t.claim.letterLangHint}</span>
+                    <span className="text-xs text-label-2">{t.claim.letterLangHint}</span>
                   )}
                 </div>
-                <p className="mt-2 text-sm text-stone-500">{t.claim.letterHint}</p>
+                <p className="mt-2 text-sm text-label-2">{t.claim.letterHint}</p>
                 <textarea
                   value={letterText}
                   onChange={(e) => setLetterText(e.target.value)}
                   rows={16}
                   lang={letterLang}
                   aria-label={t.claim.letterTitle}
-                  className="mt-3 w-full rounded-xl border border-stone-300 bg-stone-50 p-3 font-mono text-xs leading-relaxed dark:border-stone-700 dark:bg-stone-950"
+                  className="mt-3 w-full rounded-[14px] bg-fill outline-none p-3 font-mono text-xs leading-relaxed"
                 />
-                <p className="mt-2 text-xs text-stone-500">
+                <p className="mt-2 text-xs text-label-2">
                   {loading
                     ? t.claim.writing
                     : help.source === "gemini"
@@ -483,11 +483,11 @@ export default function ClaimAssistant() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <button
                 onClick={() => setSubmitted(false)}
-                className="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                className="text-sm font-medium text-tint hover:underline"
               >
                 ← {t.claim.again}
               </button>
-              <p className="max-w-xl text-xs text-stone-500">{t.claim.disclaimer}</p>
+              <p className="max-w-xl text-xs text-label-2">{t.claim.disclaimer}</p>
             </div>
           </>
         )

@@ -1,59 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { allItems, warrantyByCategory } from "@/lib/spending";
 import { useReceipts } from "@/lib/store";
 import { categoryText } from "@/lib/i18n";
+import Icon from "./Icon";
 import { useT } from "./useT";
-import { CategoryLink, navRowClass } from "./Sidebar";
-import { Tile } from "./Icon";
 
-// "Warranties" in the sidebar: just the categories (Active/Expired are split
-// on the category page). Products are searched on the library page instead.
-export default function WarrantyNav({
-  onNavigate,
-}: {
-  onNavigate: () => void;
-}) {
+// The Warranties index: help with a claim first, then every category that
+// holds something with a guarantee, with how many are still running.
+export default function WarrantyNav() {
   const groups = warrantyByCategory(allItems(useReceipts()));
   const { t, lang } = useT();
-  const pathname = usePathname();
-
-  // Always first in the section: help when something broke or goes back.
-  const help = (
-    <Link
-      href="/warranties/help"
-      onClick={onNavigate}
-      aria-current={pathname === "/warranties/help" ? "page" : undefined}
-      className={navRowClass(pathname === "/warranties/help")}
-    >
-      <Tile icon="shield" color="#00c7be" />
-      <span className="min-w-0 flex-1 truncate">{t.claim.navHelp}</span>
-    </Link>
-  );
-
-  if (groups.length === 0) {
-    return (
-      <p className="px-2 py-2 text-footnote text-label-3">{t.warranty.navNone}</p>
-    );
-  }
 
   return (
-    <div className="flex flex-col gap-0.5">
-      {help}
-      {groups.map(({ category: c, items, active }) => (
-        <CategoryLink
-          key={c.slug}
-          slug={c.slug}
-          color={c.color}
-          href={`/warranties/${c.slug}`}
-          name={categoryText(c, lang).name}
-          n={items.length}
-          title={t.warranty.navCountTitle(active, items.length - active)}
-          onClick={onNavigate}
-        />
-      ))}
+    <div className="flex flex-col gap-8">
+      <Link
+        href="/warranties/help"
+        className="pressable group flex items-center justify-between gap-4 rounded-[18px] bg-cell p-6 shadow-card"
+      >
+        <span>
+          <span className="block text-title-2">{t.claim.bannerTitle}</span>
+          <span className="mt-1 block text-subhead text-label-2">{t.claim.bannerText}</span>
+        </span>
+        <Icon name="chevronRight" size={20} strokeWidth={2} className="text-tint transition-transform group-hover:translate-x-0.5" />
+      </Link>
+
+      {groups.length === 0 ? (
+        <p className="text-body text-label-2">{t.warranty.navNone}</p>
+      ) : (
+        <ul className="overflow-hidden rounded-[18px] bg-cell shadow-card">
+          {groups.map(({ category: c, items, active }) => (
+            <li key={c.slug} className="group/w">
+              <Link
+                href={`/warranties/${c.slug}`}
+                title={t.warranty.navCountTitle(active, items.length - active)}
+                className="flex items-center gap-4 pl-5 transition-colors hover:bg-fill/60"
+              >
+                <span className="flex min-w-0 flex-1 items-center gap-4 border-b border-sep py-4 pr-5 group-last/w:border-b-0">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body">{categoryText(c, lang).name}</span>
+                    <span className="block text-footnote text-label-2">
+                      {t.warranty.under(active)}
+                      {items.length > active && ` · ${t.warranty.expiredCount(items.length - active)}`}
+                    </span>
+                  </span>
+                  <Icon name="chevronRight" size={16} strokeWidth={2.25} className="text-label-3" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

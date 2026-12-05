@@ -7,6 +7,7 @@ import ReceiptStar from "./ReceiptStar";
 import { useMoney } from "./useMoney";
 import { usePagination } from "./usePagination";
 import { useT } from "./useT";
+import Icon from "./Icon";
 import { chainName } from "@/lib/chains";
 import { convert, FALLBACK_RATES } from "@/lib/currency";
 import { fmtDate } from "@/lib/i18n";
@@ -26,7 +27,7 @@ type Row = ParsedReceipt & {
 
 const SAMPLE_IDS = new Set(samples.map((x) => receiptId(x.raw)));
 const card =
-  "rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900";
+  "rounded-[18px] bg-cell shadow-card";
 
 // Every uploaded receipt: this browser's copies (which carry stars and
 // edits) merged with the server database (which knows the original file).
@@ -102,20 +103,20 @@ export default function ReceiptLedger() {
 
   if (rows.length === 0) {
     return server === null && local.length === 0 ? (
-      <p className="text-stone-500">{t.ledger.loading}</p>
+      <p className="text-label-2">{t.ledger.loading}</p>
     ) : (
       <section className={`${card} p-8 text-center`}>
         <p className="text-lg font-semibold">{t.ledger.empty}</p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/scan"
-            className="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+            className="rounded-full pressable bg-tint px-5 py-2 text-sm font-medium text-white hover:brightness-110 dark:text-black"
           >
             {t.ledger.scan}
           </Link>
           <Link
             href="/scan?sample=1"
-            className="text-sm font-medium text-emerald-700 underline dark:text-emerald-400"
+            className="text-sm font-medium text-tint underline"
           >
             {t.ledger.trySample}
           </Link>
@@ -150,7 +151,7 @@ export default function ReceiptLedger() {
       </section>
 
       {failed && (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+        <p className="rounded-[14px] bg-warn-soft p-3 text-sm text-label">
           {t.ledger.deleteFailed}
         </p>
       )}
@@ -158,67 +159,64 @@ export default function ReceiptLedger() {
       <div id="receipt-ledger" className="flex scroll-mt-20 flex-col gap-6">
         {months.map((m) => (
           <section key={m.key} className={`${card} p-2 sm:p-3`}>
-            <h2 className="px-3 pt-2 pb-1 text-sm font-semibold text-stone-600 dark:text-stone-300">
+            <h2 className="px-3 pt-2 pb-1 text-sm font-semibold text-label-2">
               {t.ledger.month(m.label, m.count, fmt(m.totalHuf))}
             </h2>
-            <ul className="divide-y divide-stone-100 dark:divide-stone-800">
+            <ul className="divide-y divide-sep/70">
               {m.rows.map((x) => {
                 const items = allItems([x]);
                 const warranties = items.filter((i) => i.guaranteeEnds).length;
                 const isSample = SAMPLE_IDS.has(x.id);
                 const file = isSample
-                  ? { icon: "🧾", label: t.ledger.file.sample }
+                  ? { icon: "receipt" as const, label: t.ledger.file.sample }
                   : x.fileType?.startsWith("image/")
-                    ? { icon: "📷", label: t.ledger.file.photo }
+                    ? { icon: "photo" as const, label: t.ledger.file.photo }
                     : x.fileType === "application/pdf"
-                      ? { icon: "📄", label: t.ledger.file.pdf }
-                      : { icon: "📝", label: t.ledger.file.none };
+                      ? { icon: "doc" as const, label: t.ledger.file.pdf }
+                      : { icon: "receipt" as const, label: t.ledger.file.none };
                 const shown = chainName(x.store);
                 return (
                   <li key={x.id} className="py-1">
                     <div className="flex items-center gap-1">
                       <Link
                         href={`/receipts/${encodeURIComponent(x.id)}`}
-                        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-stone-50 dark:hover:bg-stone-800/60"
+                        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-fill/60"
                       >
                         <span
                           title={file.label}
                           aria-label={file.label}
-                          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-stone-100 text-lg dark:bg-stone-800"
+                          className="hidden h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-fill text-label-2 sm:grid"
                         >
-                          {file.icon}
+                          <Icon name={file.icon} size={20} />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex flex-wrap items-baseline gap-x-2">
                             <span
-                              className="truncate font-medium"
+                              className="max-w-full truncate font-medium"
                               title={shown !== x.store ? x.store : undefined}
                             >
                               {shown}
                             </span>
-                            <span className="text-xs text-stone-500">
+                            <span className="text-xs text-label-2">
                               {fmtDate(x.date, lang)} · {t.items(x.lines.length)}
                             </span>
                           </span>
-                          <span className="mt-1 flex flex-wrap gap-1.5 text-xs empty:hidden">
-                            {(x.source === "mock" || isSample) && (
-                              <span
-                                title={x.source === "mock" ? t.ledger.mockTitle : t.ledger.sampleTitle}
-                                className="rounded-full bg-stone-100 px-2 py-0.5 text-stone-700 dark:bg-stone-800 dark:text-stone-300"
-                              >
-                                {t.ledger.mock}
-                              </span>
-                            )}
-                            {!x.sumMatches && (
-                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
-                                ⚠ {t.ledger.sumOff}
-                              </span>
-                            )}
-                            {warranties > 0 && (
-                              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">
-                                {t.ledger.warranties(warranties)}
-                              </span>
-                            )}
+                          <span className="mt-0.5 block text-footnote text-label-2 empty:hidden">
+                            {[
+                              (x.source === "mock" || isSample) && (
+                                <span key="m" title={x.source === "mock" ? t.ledger.mockTitle : t.ledger.sampleTitle}>
+                                  {t.ledger.mock}
+                                </span>
+                              ),
+                              !x.sumMatches && (
+                                <span key="s" className="text-warn">
+                                  {t.ledger.sumOff}
+                                </span>
+                              ),
+                              warranties > 0 && <span key="w">{t.ledger.warranties(warranties)}</span>,
+                            ]
+                              .filter(Boolean)
+                              .flatMap((el, i) => (i ? [<span key={`d${i}`} aria-hidden>{" · "}</span>, el] : [el]))}
                           </span>
                         </span>
                         <span className="shrink-0 text-right font-semibold tabular-nums">
@@ -233,25 +231,25 @@ export default function ReceiptLedger() {
                         }}
                         aria-label={t.ledger.actions}
                         aria-expanded={menu === x.id}
-                        className="shrink-0 rounded-lg px-2 py-2 text-lg leading-none text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800"
+                        className="shrink-0 rounded-lg px-2 py-2 text-lg leading-none text-label-2 hover:bg-fill-2"
                       >
                         ⋯
                       </button>
                     </div>
                     {menu === x.id && (
-                      <div className="mx-3 mb-2 flex flex-wrap items-center justify-end gap-2 rounded-lg bg-stone-50 p-2 text-sm dark:bg-stone-800/50">
+                      <div className="mx-3 mb-2 flex flex-wrap items-center justify-end gap-2 rounded-lg bg-fill p-2 text-sm">
                         {confirming === x.id ? (
                           <>
                             <span>{t.ledger.deleteAsk(x.lines.length)}</span>
                             <button
                               onClick={() => remove(x.id)}
-                              className="rounded-full bg-red-600 px-3 py-1 font-medium text-white hover:bg-red-700"
+                              className="pressable rounded-full bg-danger px-3 py-1 font-medium text-white hover:brightness-110"
                             >
                               {t.ledger.deleteYes}
                             </button>
                             <button
                               onClick={() => setConfirming(null)}
-                              className="rounded-full border border-stone-300 px-3 py-1 hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-700"
+                              className="pressable rounded-full bg-fill px-3 py-1 hover:bg-fill-2"
                             >
                               {t.ledger.deleteNo}
                             </button>
@@ -259,7 +257,7 @@ export default function ReceiptLedger() {
                         ) : (
                           <button
                             onClick={() => setConfirming(x.id)}
-                            className="rounded-full px-3 py-1 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
+                            className="rounded-full px-3 py-1 text-danger hover:bg-danger-soft"
                           >
                             {t.ledger.delete}
                           </button>
@@ -295,15 +293,15 @@ function Stat({
 }) {
   return (
     <div className={`${card} p-4 ${wide ? "col-span-2 sm:col-span-1" : ""}`}>
-      <p className="text-sm text-stone-500">{label}</p>
+      <p className="text-sm text-label-2">{label}</p>
       <p
-        className={`mt-1 font-bold tabular-nums ${
-          muted ? "text-base text-stone-500" : "text-xl sm:text-2xl"
+        className={`mt-1 font-semibold tabular-nums ${
+          muted ? "text-base text-label-2" : "text-xl sm:text-2xl"
         }`}
       >
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-label-2">{hint}</p>}
     </div>
   );
 }

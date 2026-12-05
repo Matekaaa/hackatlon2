@@ -14,19 +14,19 @@ export default function RecallCard() {
     <Link
       href="/recalls"
       data-testid="recall-card"
-      className="group rounded-2xl border-2 border-red-500 bg-red-50 p-5 text-red-950 transition hover:shadow-md dark:bg-red-950/40 dark:text-red-100"
+      className="pressable group block rounded-[18px] bg-cell p-6 shadow-card"
     >
-      <h2 className="text-lg font-bold">🚨 {t.recalls.cardTitle(hits.length)}</h2>
-      <p className="mt-1 text-sm">{t.recalls.cardText}</p>
-      <ul className="mt-3 flex flex-col gap-1 text-sm">
+      <h2 className="flex items-center gap-2 text-headline text-danger"><span aria-hidden className="h-2 w-2 rounded-full bg-red-500" />{t.recalls.cardTitle(hits.length)}</h2>
+      <p className="mt-1 text-subhead text-label-2">{t.recalls.cardText}</p>
+      <ul className="mt-3 flex flex-col gap-1 text-subhead">
         {hits.slice(0, 3).map((h) => (
           <li key={`${h.key}|${h.alert.id}`}>
             <span className="font-medium">{itemName(h.item, lang)}</span>
-            <span className="text-red-800 dark:text-red-300"> · {h.alert[lang].risk}</span>
+            <span className="text-label-2"> · {h.alert[lang].risk}</span>
           </li>
         ))}
       </ul>
-      <span className="mt-3 inline-block text-sm font-medium underline-offset-4 group-hover:underline">
+      <span className="mt-4 inline-block text-subhead text-tint group-hover:underline">
         {t.recalls.details}
       </span>
     </Link>

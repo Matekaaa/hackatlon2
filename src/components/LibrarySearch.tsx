@@ -77,10 +77,10 @@ export default function LibrarySearch() {
         };
   const chipLabel = (token: string) =>
     token === "starred"
-      ? `⭐ ${t.nav.starred}`
+      ? `${t.nav.starred}`
       : token === "receipts"
-        ? `🧾 ${t.library.receipts}`
-        : `${groups.find((g) => g.id === token)!.emoji} ${groupText(groups.find((g) => g.id === token)!, lang).name}`;
+        ? `${t.library.receipts}`
+        : groupText(groups.find((g) => g.id === token)!, lang).name;
 
   function update(next: { q?: string; f?: string[] }) {
     const p = new URLSearchParams(params);
@@ -165,10 +165,8 @@ export default function LibrarySearch() {
   const menuChips = tokens.filter((x) => x === "expiring" || x === "watched" || x.startsWith(CAT));
 
   const chip = (on: boolean) =>
-    `rounded-full px-3 py-1 text-sm ${
-      on
-        ? "bg-emerald-600 text-white"
-        : "bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
+    `pressable inline-flex min-h-8 items-center rounded-full px-3.5 text-subhead transition-colors ${
+      on ? "bg-label text-ground" : "bg-fill text-label hover:bg-fill-2"
     }`;
 
   return (
@@ -183,7 +181,7 @@ export default function LibrarySearch() {
           }}
           placeholder={t.library.placeholder}
           aria-label={t.library.searchLabel}
-          className="rounded-xl border border-stone-200 bg-white px-4 py-2 outline-none placeholder:text-stone-400 focus:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
+          className="rounded-[14px] bg-cell shadow-card px-4 py-2 outline-none placeholder:text-label-3 focus:ring-2 focus:ring-tint/40"
         />
         <div
           className="relative flex flex-wrap items-center gap-2"
@@ -207,7 +205,7 @@ export default function LibrarySearch() {
               {chipLabel(x)}
             </button>
           ))}
-          <span aria-hidden className="mx-0.5 hidden h-5 w-px bg-stone-300 sm:block dark:bg-stone-700" />
+          <span aria-hidden className="mx-0.5 hidden h-5 w-px bg-sep sm:block" />
           <button
             onClick={() => toggle("starred")}
             aria-pressed={fl.starred}
@@ -222,7 +220,7 @@ export default function LibrarySearch() {
               onClick={() => toggle(x)}
               aria-label={t.library.removeFilter(filterLabel(x, t, lang))}
               title={t.library.removeFilter(filterLabel(x, t, lang))}
-              className="flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-sm text-white hover:bg-emerald-700"
+              className="pressable inline-flex min-h-8 items-center gap-1.5 rounded-full bg-label px-3.5 text-subhead text-ground"
             >
               {filterLabel(x, t, lang)}
               <span aria-hidden className="text-xs opacity-80">
@@ -231,7 +229,7 @@ export default function LibrarySearch() {
             </button>
           ))}
         </div>
-        {summary && <p className="text-xs text-stone-500">{summary}</p>}
+        {summary && <p className="text-xs text-label-2">{summary}</p>}
         <div className="flex flex-wrap items-center justify-between gap-2">
           {insure == null ? <InsuranceStart onClick={() => setInsure([])} /> : <span />}
           <SortControl />
@@ -242,7 +240,7 @@ export default function LibrarySearch() {
       </div>
 
       {sections.length === 0 && foundReceipts.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
+        <section className="rounded-[18px] bg-cell p-10 text-center text-label-2 shadow-card">
           {receipts.length === 0
             ? t.library.noReceipts
             : tokens.join() === "starred" && q === ""
@@ -292,16 +290,16 @@ function LibraryGroup({
   return (
     <section
       id={anchor}
-      className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+      className="scroll-mt-20 rounded-[18px] bg-cell shadow-card p-5"
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-semibold">
-          {g.emoji} {groupText(g, lang).name}{" "}
-          <span className="font-normal text-stone-500">
+          {groupText(g, lang).name}{" "}
+          <span className="font-normal text-label-2">
             · {t.itemsShort(items.length)}
           </span>
         </h2>
-        <span className="text-xl font-bold">
+        <span className="text-xl font-semibold">
           {fmt(items.reduce((s, i) => s + toHuf(i, rates), 0))}
         </span>
       </div>
@@ -322,15 +320,15 @@ function LibraryReceipts({ receipts }: { receipts: SavedReceipt[] }) {
   return (
     <section
       id={anchor}
-      className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+      className="scroll-mt-20 rounded-[18px] bg-cell shadow-card p-5"
     >
       <h2 className="font-semibold">
-        🧾 {t.library.receipts}{" "}
-        <span className="font-normal text-stone-500">
+        {t.library.receipts}{" "}
+        <span className="font-normal text-label-2">
           · {t.library.receiptsCount(receipts.length)}
         </span>
       </h2>
-      <ul className="mt-2 divide-y divide-stone-100 dark:divide-stone-800">
+      <ul className="mt-2 divide-y divide-sep/70">
         {pager.slice(receipts).map((r) => {
           const shown = chainName(r.store);
           return (
@@ -338,7 +336,7 @@ function LibraryReceipts({ receipts }: { receipts: SavedReceipt[] }) {
               <ReceiptStar receipt={r} />
               <Link
                 href={`/receipts/${encodeURIComponent(r.id)}`}
-                className="flex min-w-0 flex-1 items-center justify-between gap-4 rounded-lg px-1 py-2 text-sm hover:bg-stone-50 dark:hover:bg-stone-800/60"
+                className="flex min-w-0 flex-1 items-center justify-between gap-4 rounded-lg px-1 py-2 text-sm hover:bg-fill/60"
               >
                 <span className="min-w-0">
                   <span
@@ -347,7 +345,7 @@ function LibraryReceipts({ receipts }: { receipts: SavedReceipt[] }) {
                   >
                     {shown}
                   </span>
-                  <span className="text-xs text-stone-500">
+                  <span className="text-xs text-label-2">
                     {fmtDate(r.date, lang)} · {t.items(r.lines.length)}
                   </span>
                 </span>

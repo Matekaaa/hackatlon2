@@ -36,11 +36,11 @@ export default function GuaranteeBar({
     stage === "soon" || stage === "expired"
       ? "bg-red-500"
       : stage === "half"
-        ? "bg-amber-500"
+        ? "bg-warn-soft0"
         : "bg-emerald-500";
 
   return (
-    <div className="mt-1 hidden items-center gap-2 text-xs text-stone-500 sm:flex">
+    <div className="mt-1 hidden items-center gap-2 text-xs text-label-2 sm:flex">
       <span className="tabular-nums">{fmtDate(from, lang)}</span>
       <div
         role="progressbar"
@@ -49,7 +49,7 @@ export default function GuaranteeBar({
         aria-valuemax={100}
         aria-valuenow={Math.round(share * 100)}
         title={t.guarantee.barTitle(Math.round(share * 100), left)}
-        className="h-1.5 w-48 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700"
+        className="h-1.5 w-48 overflow-hidden rounded-full bg-fill"
       >
         <div className={`h-full ${color}`} style={{ width: `${share * 100}%` }} />
       </div>

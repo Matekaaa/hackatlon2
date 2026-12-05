@@ -33,18 +33,18 @@ export default function PriceDropNotify() {
         />
         {t.priceDrops.notifyLabel}
       </label>
-      {permission === "denied" && <p className="text-red-600">{t.priceDrops.notifyBlocked}</p>}
-      {permission === "unsupported" && <p className="text-stone-500">{t.priceDrops.notifyUnsupported}</p>}
+      {permission === "denied" && <p className="text-danger">{t.priceDrops.notifyBlocked}</p>}
+      {permission === "unsupported" && <p className="text-label-2">{t.priceDrops.notifyUnsupported}</p>}
       {enabled && (
         <button
           type="button"
           onClick={() => notify(t.priceDrops.testTitle, t.priceDrops.testBody, "/", "afterbuy-test")}
-          className="self-start rounded-full border border-stone-300 px-3 py-1 hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800"
+          className="self-start pressable rounded-full bg-fill px-3 py-1 hover:bg-fill-2"
         >
           {t.priceDrops.notifyTest}
         </button>
       )}
-      <p className="text-xs text-stone-500">{t.priceDrops.notifyLimit}</p>
+      <p className="text-xs text-label-2">{t.priceDrops.notifyLimit}</p>
     </div>
   );
 }

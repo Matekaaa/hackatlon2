@@ -30,7 +30,7 @@ test("sample receipts show a price drop card with what to do", async ({ page }) 
   await expect(coffee).toContainText("Ask MediaMarkt to refund the difference");
   await expect(coffee).toContainText("Demo price (sample receipt)");
   // Over the auto-star amount, so it is watched for notifications too.
-  await expect(coffee).toContainText("⭐ watched");
+  await expect(coffee).toContainText("watched");
 
   // The link opens the item itself, not its receipt.
   await coffee.getByRole("link", { name: "Item →" }).click();

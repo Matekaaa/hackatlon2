@@ -134,21 +134,21 @@ export default function GmailImport({
   return (
     <section
       aria-label={g.title}
-      className="relative rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+      className="relative rounded-[18px] bg-cell shadow-card p-5"
     >
       <button
         onClick={onClose}
         aria-label={g.close}
         title={g.close}
-        className="absolute top-3 right-3 grid h-8 w-8 place-items-center rounded-full text-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+        className="absolute top-3 right-3 grid h-8 w-8 place-items-center rounded-full text-lg text-label-2 hover:bg-fill-2 hover:text-label"
       >
         ×
       </button>
-      <h2 className="pr-10 text-lg font-semibold">📧 {g.title}</h2>
-      <p className="mt-1 pr-10 text-sm text-stone-500">{g.privacy}</p>
+      <h2 className="pr-10 text-lg font-semibold">{g.title}</h2>
+      <p className="mt-1 pr-10 text-sm text-label-2">{g.privacy}</p>
 
       {clientId === undefined ? null : clientId === null ? (
-        <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+        <p className="mt-4 rounded-lg bg-warn-soft p-3 text-sm text-label">
           {g.notSetUp}
         </p>
       ) : step.s === "idle" || step.s === "connecting" || step.s === "error" ? (
@@ -156,7 +156,7 @@ export default function GmailImport({
           {step.s === "error" && (
             <p
               role="alert"
-              className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200"
+              className="rounded-lg bg-danger-soft p-3 text-sm text-danger"
             >
               {g.errors[step.code]}
               {step.detail && ` (${step.detail})`}
@@ -165,23 +165,23 @@ export default function GmailImport({
           <button
             onClick={connect}
             disabled={step.s === "connecting"}
-            className="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
+            className="rounded-full pressable bg-tint px-5 py-2 text-sm font-medium text-white hover:brightness-110 dark:text-black disabled:opacity-40"
           >
             {step.s === "connecting" ? g.connecting : g.connect}
           </button>
         </div>
       ) : step.s === "searching" || step.s === "importing" ? (
-        <p className="mt-4 animate-pulse text-sm text-stone-600 dark:text-stone-400">
+        <p className="mt-4 animate-pulse text-sm text-label-2 dark:text-label-3">
           {step.s === "searching" ? g.searching : g.importing}
         </p>
       ) : (
         <>
           {step.emails.length === 0 ? (
-            <p className="mt-4 text-sm text-stone-500">{g.none}</p>
+            <p className="mt-4 text-sm text-label-2">{g.none}</p>
           ) : (
             <>
               <p className="mt-4 text-sm font-medium">{g.found(step.emails.length, max)}</p>
-              <ul className="mt-2 divide-y divide-stone-100 dark:divide-stone-800">
+              <ul className="mt-2 divide-y divide-sep/70">
                 {step.emails.map((e) => {
                   const on = chosen.includes(e.id);
                   return (
@@ -197,14 +197,14 @@ export default function GmailImport({
                         <span className="min-w-0 flex-1">
                           <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                             <span className="font-medium break-words">{e.subject}</span>
-                            <span className="text-xs whitespace-nowrap text-stone-500">
+                            <span className="text-xs whitespace-nowrap text-label-2">
                               {e.date && fmtDate(e.date.slice(0, 10), lang)}
                             </span>
                           </span>
-                          <span className="block truncate text-xs text-stone-500">
+                          <span className="block truncate text-xs text-label-2">
                             {e.from}
                             {" · "}
-                            {e.pdfs.length > 0 ? `📎 ${g.pdf(e.pdfs.length)}` : `✉️ ${g.body}`}
+                            {e.pdfs.length > 0 ? `${g.pdf(e.pdfs.length)}` : `${g.body}`}
                             {done.has(e.id) && ` · ${g.imported}`}
                           </span>
                         </span>
@@ -219,19 +219,19 @@ export default function GmailImport({
             <button
               onClick={() => importChosen(step.emails)}
               disabled={chosen.length === 0}
-              className="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
+              className="rounded-full pressable bg-tint px-5 py-2 text-sm font-medium text-white hover:brightness-110 dark:text-black disabled:opacity-40"
             >
               {g.read(chosen.length)}
             </button>
             <button
               onClick={search}
-              className="text-sm text-emerald-700 hover:underline dark:text-emerald-400"
+              className="text-sm text-tint hover:underline"
             >
               {g.refresh}
             </button>
             <button
               onClick={disconnect}
-              className="text-sm text-stone-500 hover:underline"
+              className="text-sm text-label-2 hover:underline"
             >
               {g.disconnect}
             </button>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
+import Icon from "./Icon";
 import { itemName } from "@/lib/i18n";
 import { itemHref, itemKey, todayIso, type Item } from "@/lib/spending";
 import { useWarrantyAlertsEverywhere } from "@/lib/store";
@@ -39,7 +40,7 @@ export default function ItemList({
   // The clock is only read when some item has a guarantee date.
   const today = items.some((l) => l.guaranteeEnds) ? todayIso() : "";
   return (
-    <ul className="divide-y divide-stone-100 dark:divide-stone-800">
+    <ul className="divide-y divide-sep/70">
       {items.map((l, i) => {
         const saved = l.receiptId != null && l.index != null;
         const key = saved ? itemKey(l.receiptId!, l.index!) : `row-${i}`;
@@ -55,10 +56,10 @@ export default function ItemList({
                 {/* A tick box, so it is clear the row is being picked. */}
                 <span
                   aria-hidden
-                  className={`grid h-4 w-4 shrink-0 place-items-center rounded border-2 text-[10px] leading-none font-bold ${
+                  className={`grid h-4 w-4 shrink-0 place-items-center rounded border-2 text-[10px] leading-none font-semibold ${
                     picked
-                      ? "border-emerald-600 bg-emerald-600 text-white"
-                      : "border-stone-400 bg-white dark:border-stone-500 dark:bg-transparent"
+                      ? "border-tint bg-tint text-white dark:text-black"
+                      : "border-label-3 bg-transparent"
                   }`}
                 >
                   {picked ? "✓" : ""}
@@ -74,7 +75,7 @@ export default function ItemList({
                   role="img"
                   aria-label={t.guarantee.soonTitle}
                   title={t.guarantee.soonTitle}
-                  className="grid h-4 w-4 place-items-center rounded-full bg-red-100 text-[10px] leading-none font-bold text-red-700 dark:bg-red-900/50 dark:text-red-300"
+                  className="grid h-4 w-4 place-items-center rounded-full bg-danger-soft text-[10px] leading-none font-semibold text-danger"
                 >
                   !
                 </span>
@@ -85,14 +86,14 @@ export default function ItemList({
                   <span
                     data-testid="line-cheaper"
                     title={cmp.similar ? t.savings.similarMark : undefined}
-                    className="text-[11px] font-medium whitespace-nowrap text-emerald-700 dark:text-emerald-400"
+                    className="text-[11px] font-medium whitespace-nowrap text-tint"
                   >
                     {t.savings.lineCheaper(`${cmp.similar ? "≈ " : ""}${fmt(cmp.cost)}`, cmp.chain)}
                   </span>
                 )}
               </span>
               {!select && saved && (
-                <span aria-hidden className="text-xs text-stone-400">
+                <span aria-hidden className="text-xs text-label-3">
                   ›
                 </span>
               )}
@@ -110,11 +111,11 @@ export default function ItemList({
                   aria-pressed={starred}
                   aria-label={starred ? t.item.unstarItem : t.item.starItem}
                   title={starred ? t.item.unstar : t.item.star}
-                  className={`text-lg leading-5 ${
-                    starred ? "text-amber-500" : "text-stone-300 hover:text-amber-500 dark:text-stone-600"
+                  className={`pressable grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
+                    starred ? "text-label" : "text-label-3 hover:text-label"
                   }`}
                 >
-                  {starred ? "★" : "☆"}
+                  <Icon name="star" size={18} filled={starred} />
                 </button>
               )}
               {select ? (
@@ -123,8 +124,8 @@ export default function ItemList({
                   aria-pressed={picked}
                   className={`${rowClass} px-2 transition ${
                     picked
-                      ? "bg-emerald-100 text-emerald-900 ring-1 ring-emerald-400 dark:bg-emerald-900/40 dark:text-emerald-100 dark:ring-emerald-700"
-                      : "hover:bg-stone-50 dark:hover:bg-stone-800/60"
+                      ? "bg-tint-soft text-label ring-1 ring-tint/50"
+                      : "hover:bg-fill/60"
                   }`}
                 >
                   {body}
@@ -134,7 +135,7 @@ export default function ItemList({
                   href={itemHref(l.category, l.receiptId!, l.index!)}
                   data-testid="item-link"
                   title={t.item.open(itemName(l, lang))}
-                  className={`${rowClass} hover:bg-stone-50 dark:hover:bg-stone-800/60`}
+                  className={`${rowClass} hover:bg-fill/60`}
                 >
                   {body}
                 </Link>
