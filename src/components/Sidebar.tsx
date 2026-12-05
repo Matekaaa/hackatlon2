@@ -26,6 +26,7 @@ export default function Sidebar() {
     { href: "/recalls", label: t.nav.recalls, active: pathname.startsWith("/recalls"), dot: recalls > 0 },
   ];
   const bottomLinks = [
+    { href: "/real-or-mock", label: t.honest.nav, active: pathname === "/real-or-mock" },
     { href: "/settings", label: t.nav.settings, active: pathname === "/settings" },
     { href: "/login", label: t.nav.login, active: pathname === "/login" },
   ];
@@ -96,6 +97,15 @@ export default function Sidebar() {
               className="hidden h-9 w-9 place-items-center rounded-full text-label-2 transition-colors hover:text-label md:grid"
             >
               <Icon name="gear" size={18} />
+            </Link>
+            <Link
+              href="/real-or-mock"
+              aria-current={pathname === "/real-or-mock" ? "page" : undefined}
+              className={`hidden px-2 text-[0.8125rem] transition-colors hover:text-label md:block ${
+                pathname === "/real-or-mock" ? "text-label" : "text-label-2"
+              }`}
+            >
+              {t.honest.nav}
             </Link>
             <Link
               href="/login"
