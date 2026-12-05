@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { fmtDate, itemName } from "@/lib/i18n";
+import { allItems, itemHref } from "@/lib/spending";
 import { askNotify } from "@/lib/notify";
 import { setDropNotify, useDropNotify } from "@/lib/store";
 import { useMoney } from "./useMoney";
@@ -38,6 +39,11 @@ export default function PriceDropCard() {
       <ul className="mt-3 flex flex-col gap-3">
         {hits.slice(0, 5).map((h) => {
           const line = h.receipt.lines[h.index];
+          // The cheaper item itself, not the receipt it is on.
+          const item = allItems([h.receipt])[h.index];
+          const href = item
+            ? itemHref(item.category, h.receipt.id, h.index)
+            : `/receipts/${encodeURIComponent(h.receipt.id)}`;
           return (
             <li
               key={h.key}
@@ -77,10 +83,10 @@ export default function PriceDropCard() {
                   </span>
                 )}
                 <Link
-                  href={`/receipts/${encodeURIComponent(h.receipt.id)}`}
+                  href={href}
                   className="font-medium underline-offset-4 hover:underline"
                 >
-                  {t.priceDrops.openReceipt}
+                  {t.priceDrops.openItem}
                 </Link>
                 <button
                   type="button"
