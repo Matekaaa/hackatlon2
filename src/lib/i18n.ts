@@ -115,6 +115,34 @@ const en = {
     dismiss: "Dismiss",
     allChecked: "All receipts checked.",
   },
+  gmail: {
+    card: "Import from Gmail",
+    cardHint: "Order emails and PDF invoices, read-only",
+    title: "Import e-receipts from Gmail",
+    privacy:
+      "Read-only: AfterBuy can search and read your emails, never send, change or delete them. Only the emails you pick are read by the AI. Access ends when you close this tab.",
+    notSetUp:
+      "Gmail import is not set up on this server yet: GOOGLE_CLIENT_ID is missing (see the README).",
+    connect: "Connect Gmail (read-only)",
+    connecting: "Waiting for Google sign-in…",
+    searching: "Looking for order and receipt emails…",
+    importing: "Downloading the chosen emails…",
+    none: "No order or receipt emails found from the last year.",
+    found: (n: number, max: number) =>
+      `${n} ${s(n, "email", "emails")} found. Pick up to ${max} to read.`,
+    pdf: (n: number) => (n === 1 ? "PDF" : `${n} PDFs`),
+    body: "email text",
+    imported: "imported before",
+    read: (n: number) => (n === 0 ? "Read selected" : `Read ${n} selected`),
+    refresh: "Search again",
+    disconnect: "Disconnect",
+    close: "Close",
+    errors: {
+      denied: "Gmail access was not given.",
+      expired: "The Gmail sign-in expired. Connect again.",
+      failed: "Gmail could not be read.",
+    },
+  },
   match: {
     checking: "Looking up the products in Árfigyelő…",
     source: (date: string | null) =>
@@ -679,6 +707,33 @@ const hu: Dict = {
     addedTitle: (n) => `Hozzáadva · ${n}`,
     dismiss: "Elvetés",
     allChecked: "Minden blokk ellenőrizve.",
+  },
+  gmail: {
+    card: "Importálás Gmailből",
+    cardHint: "Rendelési e-mailek és PDF számlák, csak olvasásra",
+    title: "E-blokkok importálása Gmailből",
+    privacy:
+      "Csak olvasás: az AfterBuy keresni és olvasni tudja a leveleidet, küldeni, módosítani vagy törölni soha. Az AI csak a kiválasztott leveleket olvassa el. A hozzáférés a lap bezárásával megszűnik.",
+    notSetUp:
+      "A Gmail-import még nincs beállítva ezen a szerveren: hiányzik a GOOGLE_CLIENT_ID (lásd a README-t).",
+    connect: "Gmail összekapcsolása (csak olvasás)",
+    connecting: "Várakozás a Google bejelentkezésre…",
+    searching: "Rendelési és számlás levelek keresése…",
+    importing: "A kiválasztott levelek letöltése…",
+    none: "Nem találtam rendelési vagy számlás levelet az elmúlt egy évből.",
+    found: (n: number, max: number) => `${n} levelet találtam. Legfeljebb ${max} olvasható be egyszerre.`,
+    pdf: (n: number) => (n === 1 ? "PDF" : `${n} PDF`),
+    body: "levélszöveg",
+    imported: "már importálva",
+    read: (n: number) => (n === 0 ? "Kiválasztottak beolvasása" : `${n} kiválasztott beolvasása`),
+    refresh: "Újrakeresés",
+    disconnect: "Leválasztás",
+    close: "Bezárás",
+    errors: {
+      denied: "Nem kaptunk hozzáférést a Gmailhez.",
+      expired: "A Gmail bejelentkezés lejárt. Kapcsold össze újra.",
+      failed: "Nem sikerült olvasni a Gmailt.",
+    },
   },
   match: {
     checking: "A termékek keresése az Árfigyelőben…",

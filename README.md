@@ -19,6 +19,18 @@ Browser checks (Playwright): run `npx playwright install chromium` once, then `n
 
 Matching checks: `npm run test:unit` (parsers, rules), `npm run test:receipts` (builds synthetic test receipts from the loaded Árfigyelő table, with images), `npm run eval:savings` (which retailer the report picks for each test basket), `npm run eval:match` (accuracy per test set; see `tests/fixtures/receipts/real/README.md` to add real receipts).
 
+## Gmail import setup
+
+The Gmail import needs a Google OAuth client id (free, about 5 minutes):
+
+1. Open https://console.cloud.google.com/, create a project (e.g. "AfterBuy").
+2. APIs & Services → Library → **Gmail API** → Enable.
+3. APIs & Services → OAuth consent screen (Google Auth Platform): app name, your email, audience **External**. Under Data access add the scope `.../auth/gmail.readonly`. Under Audience → Test users add every Gmail address that will try it (the app stays in testing mode; only these users can sign in).
+4. Clients → Create client → **Web application**. Authorized JavaScript origins: `http://localhost:3000` and the Vercel address (e.g. `https://afterbuy.vercel.app`). No redirect URI is needed.
+5. Copy the Client ID into `GOOGLE_CLIENT_ID` in `.env.local` and in Vercel (Settings → Environment Variables). In Vercel, press Redeploy afterwards: a new variable only reaches new deployments.
+
+`gmail.readonly` is a restricted Google scope: going beyond 100 test users would need Google's verification, which a hackathon demo does not.
+
 ## What's here so far
 
 | Part | Path | Real or mock |
@@ -26,6 +38,7 @@ Matching checks: `npm run test:unit` (parsers, rules), `npm run test:receipts` (
 | Spending overview by category | `/` | Real, from receipts scanned in this browser (also saved to the receipt database below) |
 | Sidebar: Starred, Consumables and Valuables (10 categories), Warranties (just the categories), Receipts, Settings, Log in | all pages | Real navigation; Log in is a placeholder |
 | Scan: photo/PDF to line items | `/scan`, `POST /api/receipt` | Real: Gemini reads the receipt live (needs `GEMINI_API_KEY`). Up to 10 files at once, read one after another; each is checked and added or rejected on its own, one receipt per page (`?spage=`, `?apage=` for the added ones) |
+| Gmail import (idea #17) | `/scan` → Import from Gmail, `src/lib/gmail.ts`, `GET /api/gmail` | Real, needs `GOOGLE_CLIENT_ID` (see "Gmail import setup"). Read-only Google sign-in in the browser; the token stays in the tab. Searches the last year for order / invoice / receipt emails (Hungarian and English subjects, or an invoice-named PDF), skips Promotions and Social. Picked emails go to the normal reader: each PDF attachment as a PDF, an email without one as its text |
 | Sample receipts | `src/lib/samples.ts`, images in `public/` | Mock, always labelled: 4 stored receipts (Tesco 2023, MediaMarkt, dm, Decathlon) picked in any combination on `/scan`. They skip Gemini and go straight to review. Between them they show expired, red, amber and green guarantees, paid extra warranty lines, and a consumables-only receipt. `/scan?sample=1` adds the Tesco one directly |
 | Library search | `/library` | Real: products, stores and receipts. Several filters at once (`?f=valuable&f=starred`, repeatable; at most 20, junk ignored). Consumables, Valuables, Receipts and categories add sections (OR); Starred and Warranty expiring soon narrow what is shown (AND). The More filters menu is multi-select, with categories always at the bottom. Items and receipts each have their own pager (`?bpage=` for receipts) |
 | Sorting | `/library`, `/categories/[slug]` | Real: by date, name, price or store, either way (`?sort=price&dir=asc`). Stores sort and show by brand (`src/lib/chains.ts`): "Decathlon Budaörs" and "Decathlon Corvin" are both Decathlon; unknown shops lose their Kft./Bt. |
