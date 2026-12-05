@@ -29,6 +29,6 @@ export async function POST(request: Request) {
     );
   }
   const savings = buildReport(r, prices, { chains, dataDate: info.fileDate });
-  console.log(`[savings] ${savings.grocery} lines, ${savings.compared} compared, ${Date.now() - t0} ms`);
+  console.log(`[savings] best ${savings.best?.chain ?? "none"}, ${Date.now() - t0} ms`);
   return Response.json({ savings, priceCheck: priceCheckOf(savings) });
 }

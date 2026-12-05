@@ -3,7 +3,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildReport,
-  bigNumber,
   netPaid,
   priceCheckOf,
   yearly,
@@ -14,13 +13,10 @@ import type { LineMatch } from "../../src/lib/match/types.ts";
 import type { PriceRow } from "../../src/lib/savings/types.ts";
 
 const row = (ean: string, chain: string, minPrice: number, o: Partial<PriceRow> = {}): PriceRow => ({
-  ean, name: `P${ean}`, chain, minPrice, minUnitPrice: o.minUnitPrice ?? minPrice, unit: "db",
-  categoryId: "c1", packQty: 1, ...o,
+  ean, name: `P${ean}`, chain, minPrice, minUnitPrice: o.minUnitPrice ?? minPrice, unit: "db", ...o,
 });
 const prices = (rows: PriceRow[], tracked = ["Tesco", "Spar", "Lidl", "Aldi"]): Prices => ({
   rows: (ean) => rows.filter((r) => r.ean === ean),
-  swaps: (cat, ex, unit, max) =>
-    rows.filter((r) => r.categoryId === cat && r.ean !== ex && r.unit === unit && (r.minUnitPrice ?? 0) <= max),
   isTracked: (c) => tracked.includes(c),
 });
 const m = (ean: string | null, confidence = 0.9, o: Partial<LineMatch> = {}): LineMatch => ({
@@ -33,39 +29,53 @@ const L = (rawName: string, lineTotal: number, match: LineMatch | null | undefin
   rawName, lineTotal, quantity, match,
 });
 
-test("same product cheaper elsewhere: saving is paid minus the cheapest", () => {
-  const p = prices([row("1", "Tesco", 600), row("1", "Spar", 449)]);
-  const r = buildReport(rec([L("A", 649, m("1"))]), p);
-  assert.equal(r.overpaid, 200);
-  assert.equal(r.lines[0].cheapest?.chain, "Spar");
+test("one retailer for the whole basket: the cheapest total, not item by item", () => {
+  // Paid at Tesco: A 649, B 1000. Spar: A 449, B 1100 (dearer). Lidl: A 500, B 700.
+  const p = prices([
+    row("1", "Tesco", 649), row("1", "Spar", 449), row("1", "Lidl", 500),
+    row("2", "Tesco", 1000), row("2", "Spar", 1100), row("2", "Lidl", 700),
+  ]);
+  const r = buildReport(rec([L("A", 649, m("1")), L("B", 1000, m("2"))]), p);
+  // Spar: 1649 - 1549 = 100 (B is dearer there, which counts). Lidl: 1649 - 1200 = 449.
   assert.equal(r.state, "ok");
-  assert.deepEqual(r.cheaperAt, ["Spar"]);
-  assert.equal(r.percent, 200 / 649);
+  assert.equal(r.best?.chain, "Lidl");
+  assert.equal(r.best?.saving, 449);
+  assert.equal(r.best?.cost, 1200);
+  assert.equal(r.best?.paid, 1649);
+  assert.equal(r.best?.lines, 2);
+  assert.equal(r.best?.of, 2);
+  assert.equal(r.best?.percent, 449 / 1649);
 });
 
-test("own chain is the cheapest: 0 and 'cheapest already'", () => {
-  const p = prices([row("1", "Tesco", 600), row("1", "Spar", 700)]);
-  const r = buildReport(rec([L("A", 600, m("1"))]), p);
-  assert.equal(r.overpaid, 0);
-  assert.equal(r.lines[0].cheapestAlready, true);
+test("a dearer line at the competitor reduces the basket saving", () => {
+  const p = prices([row("1", "Tesco", 600), row("1", "Spar", 449), row("2", "Tesco", 400), row("2", "Spar", 900)]);
+  const r = buildReport(rec([L("A", 600, m("1")), L("B", 400, m("2"))]), p);
+  assert.equal(r.best?.saving, 600 + 400 - (449 + 900)); // -349
   assert.equal(r.state, "allCheapest");
+  assert.equal(priceCheckOf(r)?.overpaid, 0); // never negative
 });
 
-test("only one chain lists it: not compared, no priceCheck", () => {
+test("the own chain is never the suggestion", () => {
+  const p = prices([row("1", "Tesco", 100), row("1", "Spar", 500)]);
+  const r = buildReport(rec([L("A", 649, m("1"))]), p);
+  assert.equal(r.best?.chain, "Spar");
+});
+
+test("only lines a chain lists are compared, and the coverage is reported", () => {
+  const p = prices([row("1", "Tesco", 649), row("1", "Spar", 449), row("2", "Tesco", 1000)]);
+  const r = buildReport(rec([L("A", 649, m("1")), L("B", 1000, m("2"))]), p);
+  assert.equal(r.best?.chain, "Spar");
+  assert.equal(r.best?.paid, 649); // B is not listed at Spar, so it is left out
+  assert.equal(r.best?.saving, 200);
+  assert.equal(r.best?.lines, 1);
+  assert.equal(r.best?.of, 2);
+});
+
+test("nothing is listed by another chain: no best, no priceCheck", () => {
   const r = buildReport(rec([L("A", 600, m("1"))]), prices([row("1", "Tesco", 600)]));
-  assert.equal(r.lines[0].status, "single");
-  assert.equal(r.lines[0].onlyAt, "Tesco");
-  assert.equal(r.compared, 0);
-  assert.equal(priceCheckOf(r), null);
+  assert.equal(r.best, null);
   assert.equal(r.state, "nothing");
-});
-
-test("paid less than every listed price: 0, good price, never negative", () => {
-  const p = prices([row("1", "Spar", 700), row("1", "Lidl", 650)]);
-  const r = buildReport(rec([L("A", 500, m("1"))]), p);
-  assert.equal(r.lines[0].saving, 0);
-  assert.equal(r.lines[0].goodPrice, true);
-  assert.equal(r.overpaid, 0);
+  assert.equal(priceCheckOf(r), null);
 });
 
 test("weighed line compares by unit price", () => {
@@ -73,17 +83,15 @@ test("weighed line compares by unit price", () => {
     row("1", "Tesco", 1299, { minUnitPrice: 1299, unit: "kg" }),
     row("1", "Spar", 1000, { minUnitPrice: 999, unit: "kg" }),
   ]);
-  // 0.734 kg paid 947: at 999 /kg it would be 733.27 -> 213.73 -> 214
+  // 0.734 kg paid 947: at 999 /kg it would be 733.27 -> saving 214
   const r = buildReport(rec([L("VERNARANCS", 947, m("1"), 0.734)]), p);
-  assert.equal(r.lines[0].weighed, true);
-  assert.equal(r.lines[0].saving, 214);
-  assert.equal(r.lines[0].cheapest?.byUnit, true);
+  assert.equal(r.best?.saving, 214);
 });
 
-test("multi-buy: quantity multiplies the cheapest price", () => {
+test("multi-buy: quantity multiplies the competitor price", () => {
   const p = prices([row("1", "Tesco", 400), row("1", "Spar", 300)]);
   const r = buildReport(rec([L("A", 798, m("1"), 2)]), p); // 2 x 399
-  assert.equal(r.overpaid, 798 - 600);
+  assert.equal(r.best?.saving, 798 - 600);
 });
 
 test("a discount line is netted off the product line above", () => {
@@ -91,8 +99,8 @@ test("a discount line is netted off the product line above", () => {
   assert.deepEqual(netPaid(lines).paid, [549, 0]);
   const p = prices([row("1", "Tesco", 600), row("1", "Spar", 449)]);
   const r = buildReport(rec(lines), p);
-  assert.equal(r.lines[0].paid, 549);
-  assert.equal(r.overpaid, 100);
+  assert.equal(r.best?.paid, 549);
+  assert.equal(r.best?.saving, 100);
 });
 
 test("a discount with no product line above stays receipt-level", () => {
@@ -110,71 +118,30 @@ test("a discount under a non-grocery line does not touch groceries", () => {
 test("deposit and other unmatched lines are ignored", () => {
   const p = prices([row("1", "Tesco", 600), row("1", "Spar", 449)]);
   const r = buildReport(rec([L("A", 649, m("1")), L("BETETDIJ", 50, null)]), p);
-  assert.equal(r.grocery, 1);
   assert.equal(r.lines.length, 1);
 });
 
 test("an unsure match is not counted; confirmed under the threshold is", () => {
   const p = prices([row("1", "Tesco", 600), row("1", "Spar", 449)]);
   const unsure = buildReport(rec([L("A", 649, m("1", 0.4))]), p);
-  assert.equal(unsure.unsure, 1);
-  assert.equal(unsure.overpaid, 0);
+  assert.equal(unsure.best, null);
   assert.equal(unsure.state, "unsureOnly");
   const ok = buildReport(rec([L("A", 649, m("1", 0.4, { confirmed: true }))]), p);
-  assert.equal(ok.overpaid, 200);
+  assert.equal(ok.best?.saving, 200);
 });
 
 test("lines with no Árfigyelő product are counted as not listed", () => {
   const r = buildReport(rec([L("COORS", 480, m(null, 0))]), prices([]));
-  assert.equal(r.notListed, 1);
   assert.equal(r.state, "nothing");
 });
 
-test("swap rules: 10% cheaper per unit, pack 0.5x to 2x, kept out of the headline", () => {
-  // bought 500 g (0.5 kg) for 900 -> 1800 per kg
-  const rows = [
-    row("1", "Tesco", 900, { minUnitPrice: 1800, unit: "kg", packQty: 0.5 }),
-    row("1", "Spar", 900, { minUnitPrice: 1800, unit: "kg", packQty: 0.5 }),
-    row("2", "Spar", 600, { minUnitPrice: 1200, unit: "kg", packQty: 0.5 }), // ok: saves (1800-1200)*0.5 = 300
-    row("3", "Lidl", 800, { minUnitPrice: 1700, unit: "kg", packQty: 0.5 }), // only 5.6% cheaper
-    row("4", "Lidl", 5000, { minUnitPrice: 500, unit: "kg", packQty: 10 }), // 20x pack
-    row("5", "Lidl", 100, { minUnitPrice: 1000, unit: "kg", packQty: 0.1 }), // 0.2x pack
-  ];
-  const r = buildReport(rec([L("A", 900, m("1"))]), prices(rows));
-  assert.deepEqual(r.lines[0].swaps.map((s) => [s.ean, s.saving]), [["2", 300]]);
-  assert.equal(r.overpaid, 0);
-  assert.equal(r.swapSaving, 300);
-  assert.equal(bigNumber(r, false), 0);
-  assert.equal(bigNumber(r, true), 300);
-});
-
-test("swap saving is not added on a line that already has a same-product saving", () => {
-  const rows = [
-    row("1", "Tesco", 900, { minUnitPrice: 1800, unit: "kg", packQty: 0.5 }),
-    row("1", "Spar", 700, { minUnitPrice: 1400, unit: "kg", packQty: 0.5 }),
-    row("2", "Spar", 600, { minUnitPrice: 1200, unit: "kg", packQty: 0.5 }),
-  ];
-  const r = buildReport(rec([L("A", 900, m("1"))]), prices(rows));
-  assert.equal(r.overpaid, 200);
-  assert.equal(r.swapSaving, 0);
-  assert.equal(r.lines[0].swaps.length, 1);
-});
-
-test("chain filter limits the comparison and the swaps", () => {
-  const p = prices([row("1", "Tesco", 600), row("1", "Spar", 449), row("1", "Lidl", 500)]);
+test("chain filter limits the competitors considered", () => {
+  const p = prices([row("1", "Tesco", 649), row("1", "Spar", 449), row("1", "Lidl", 500)]);
   const all = buildReport(rec([L("A", 649, m("1"))]), p);
-  assert.equal(all.lines[0].cheapest?.chain, "Spar");
+  assert.equal(all.best?.chain, "Spar");
   const onlyLidl = buildReport(rec([L("A", 649, m("1"))]), p, { chains: ["Lidl"] });
-  assert.equal(onlyLidl.lines[0].cheapest?.chain, "Lidl");
-  assert.equal(onlyLidl.overpaid, 149);
-});
-
-test("percent is on the compared lines only", () => {
-  const p = prices([row("1", "Tesco", 600), row("1", "Spar", 500), row("2", "Tesco", 100)]);
-  const r = buildReport(rec([L("A", 600, m("1")), L("B", 9400, m("2"))]), p);
-  assert.equal(r.compared, 1);
-  assert.equal(r.comparedPaid, 600);
-  assert.equal(r.percent, 100 / 600);
+  assert.equal(onlyLidl.best?.chain, "Lidl");
+  assert.equal(onlyLidl.best?.saving, 149);
 });
 
 test("non-HUF receipts are not checked", () => {
@@ -186,7 +153,7 @@ test("non-HUF receipts are not checked", () => {
 test("an older receipt with no match field gives noMatches", () => {
   const r = buildReport(rec([L("A", 600, undefined)]), prices([]));
   assert.equal(r.state, "noMatches");
-  assert.equal(r.grocery, 0);
+  assert.equal(r.lines.length, 0);
 });
 
 test("a receipt much older than the data is flagged", () => {

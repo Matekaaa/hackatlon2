@@ -16,7 +16,7 @@ import { addReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory } from "@/lib/draft";
 import type { ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
-import SavingsReport, { SavingsLine, lineReport, type SavingsStatus } from "./SavingsReport";
+import SavingsReport, { type SavingsStatus } from "./SavingsReport";
 import { fetchSavings, savingsFresh } from "@/lib/savings/client";
 import { getSample, sampleResult, samples } from "@/lib/samples";
 
@@ -519,7 +519,6 @@ function ReviewEditor({
                     {l.rawName}
                   </span>
                   {l.match && <MatchLine match={l.match} />}
-                  {l.match && <SavingsLine line={lineReport(receipt.savings, i, l.rawName)} />}
                 </span>
                 <span className="text-right whitespace-nowrap tabular-nums">
                   {fmt(l.lineTotal, receipt.currency)}

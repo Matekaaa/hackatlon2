@@ -104,7 +104,7 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
       </section>
 
       {receipt.savings || savingsStatus ? (
-        <SavingsReport receipt={receipt} id={id} status={receipt.savings ? undefined : savingsStatus} showLines />
+        <SavingsReport receipt={receipt} id={id} status={receipt.savings ? undefined : savingsStatus} />
       ) : null}
 
       <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">

@@ -17,7 +17,7 @@ Open http://localhost:3000.
 
 Browser checks (Playwright): run `npx playwright install chromium` once, then `npm run test:e2e`. They build the app, start it on port 3210 with no Gemini key, a separate `data/e2e-receipts.db` and a 1,260-row slice of the real Árfigyelő file of 2026-12-05 (`tests/fixtures/arfigyelo-e2e.xlsx`).
 
-Matching checks: `npm run test:unit` (parsers, rules), `npm run test:receipts` (builds synthetic test receipts from the loaded Árfigyelő table, with images), `npm run eval:savings` (how much of each test basket the savings report can compare), `npm run eval:match` (accuracy per test set; see `tests/fixtures/receipts/real/README.md` to add real receipts).
+Matching checks: `npm run test:unit` (parsers, rules), `npm run test:receipts` (builds synthetic test receipts from the loaded Árfigyelő table, with images), `npm run eval:savings` (which retailer the report picks for each test basket), `npm run eval:match` (accuracy per test set; see `tests/fixtures/receipts/real/README.md` to add real receipts).
 
 ## What's here so far
 
@@ -41,9 +41,8 @@ Matching checks: `npm run test:unit` (parsers, rules), `npm run test:receipts` (
 | Dark mode | `/settings` | Real: Light, Dark or System |
 | Árfigyelő prices | `npm run data:arfigyelo` → `data/arfigyelo.db` | Real: the GVH daily file, loaded by script (or `-- <file.xlsx>`); its date shows on screen. Set `ARFIGYELO_DB_PATH` to move it |
 | Product matching (F3) | `POST /api/match`, `src/lib/match/` | Real: search for 10 candidates in code, then Gemini picks one or none and gives a confidence. It can only pick a listed candidate. Without a key: best text match only, labelled "Text match only" on screen |
-| Savings report (F5) | `POST /api/savings`, `src/lib/savings/`, panel on `/scan` and `/receipts/[id]` | Real: computed live from the Árfigyelő table, no AI. "You overpaid X Ft" = same product (same EAN) cheaper at another chain, only for trusted matches (70%+ or confirmed), discounts netted off, weighed lines by unit price. The panel always says how many grocery lines could be checked; Árfigyelő covers 161 basic categories only |
-| Cheaper swaps | savings panel | Real: same category, different product, at least 10% lower unit price, pack 0.5x-2x. Off by default and never in the headline unless the toggle is on |
-| Yearly figure | savings panel, `/receipts` | Real: from your own checked receipts of the last 12 months (2+ receipts spanning 4+ weeks), otherwise one receipt times 52, labelled as a weekly assumption |
+| Savings report (F5) | `POST /api/savings`, `src/lib/savings/`, card on `/scan` and `/receipts/[id]` | Real: computed live from the Árfigyelő table, no AI and no generated text. It prices the whole basket at every other chain and names the one retailer where the basket costs least and what it would save (only the lines that chain lists are compared; matches must be 70%+ or confirmed, discounts netted off, weighed lines by unit price). Not item by item |
+| Yearly figure | savings card, `/receipts` | Real: from your own checked receipts of the last 12 months (2+ receipts spanning 4+ weeks), otherwise one receipt times 52, labelled as a weekly assumption |
 | Login | `/login` | Mock: single demo user |
 
 Gemini puts each line into one of the categories in `src/lib/categories.ts` (the slugs are its enum). Code then adds the 2-year legal guarantee date for durable categories and checks the lines against the receipt total (within 1%).

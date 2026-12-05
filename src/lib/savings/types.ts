@@ -1,13 +1,7 @@
 // Savings report for one receipt (PRD F5). Computed in code from the
 // Árfigyelő table and the receipt; no AI. Shared by server and browser.
-
-export type SavingStatus =
-  | "compared" // trusted match, 2+ chains list it: a real comparison
-  | "single" // trusted match, but only one chain lists it
-  | "unsure" // match under the threshold and not confirmed: not counted
-  | "notListed" // no Árfigyelő product fits
-  | "noPrice" // matched, but the table has no usable price
-  | "foreignCurrency";
+// The report answers one question: which other retailer would make the
+// whole basket cheapest, and how much would that save.
 
 export type PriceRow = {
   ean: string;
@@ -16,39 +10,23 @@ export type PriceRow = {
   minPrice: number | null; // pack price, "from"
   minUnitPrice: number | null; // per kg / l / db
   unit: string | null; // "kg" | "l" | "db"
-  categoryId: string | null;
-  packQty: number | null; // pack size in the base unit (kg, l or db)
 };
 
-export type SwapOption = {
-  ean: string;
-  name: string;
+// What the lines of this receipt that a competitor lists would cost there.
+export type BasketOption = {
   chain: string;
-  unitPrice: number; // per kg / l / db, "from"
-  unit: string;
-  saving: number; // whole forints, for the quantity bought
-};
-
-export type LineSaving = {
-  index: number; // position on the receipt
-  rawName: string;
-  status: SavingStatus;
-  paid: number; // after discount lines were netted off
-  quantity: number;
-  weighed: boolean;
-  ownChain: string | null; // the receipt's chain if it is tracked
-  cheapest?: { chain: string; price: number; byUnit: boolean }; // same product
-  saving: number; // same-product saving, whole forints, never negative
-  cheapestAlready: boolean; // saving 0 and the own chain is the cheapest
-  goodPrice: boolean; // saving 0 and paid less than every listed price
-  onlyAt?: string; // status "single": the one chain that lists it
-  swaps: SwapOption[]; // best first, at most 3
+  paid: number; // what the customer paid for those lines
+  cost: number; // what the same lines cost at `chain`, "from" prices
+  saving: number; // paid - cost, whole forints (negative: dearer)
+  percent: number; // saving / paid
+  lines: number; // lines that chain lists
+  of: number; // lines that could be priced anywhere (trusted matches)
 };
 
 export type SavingsState =
-  | "ok" // overpaid > 0
-  | "allCheapest" // compared lines, nothing cheaper elsewhere
-  | "nothing" // grocery lines, but none comparable
+  | "ok" // a competitor is cheaper for the basket
+  | "allCheapest" // no competitor is cheaper
+  | "nothing" // grocery lines, but no competitor lists any of them
   | "unsureOnly" // there are matches, all unsure
   | "noMatches" // no grocery lines or receipt not matched yet
   | "foreignCurrency";
@@ -59,30 +37,20 @@ export type SavingsReport = {
   staleDays: number; // days the receipt is older than the data (0 if newer)
   chains: string[] | null; // chain filter used (F14 hook)
   lineCount: number; // receipt.lines.length when computed
+  lines: { index: number; rawName: string }[]; // lines that were looked up
   state: SavingsState;
-  overpaid: number; // same-product savings, whole forints
-  percent: number; // overpaid / comparedPaid, 0..1
-  comparedPaid: number; // what was paid on the compared lines
-  swapSaving: number; // best swap on lines with no same-product saving
-  cheaperAt: string[]; // chains where the cheaper prices were
-  grocery: number; // lines that were looked up
-  compared: number;
-  single: number;
-  unsure: number;
-  notListed: number;
-  receiptDiscount: number; // discount lines with no product above (negative)
+  best: BasketOption | null; // the cheapest competitor for the whole basket
   tracked: boolean; // the receipt's store is an Árfigyelő chain
   thinChain: string | null; // Aldi, Lidl or Penny
-  lines: LineSaving[];
 };
 
 // Stored on the receipt; the ledger sums `overpaid` over checked receipts.
+// `overpaid` is what the best alternative retailer would have saved.
 export type PriceCheck = {
   overpaid: number;
   checkedAt: string;
   dataDate?: string | null;
-  compared?: number;
-  swapSaving?: number;
+  chain?: string | null;
 };
 
 export type Yearly = { amount: number; basis: "own" | "weekly"; receipts: number };

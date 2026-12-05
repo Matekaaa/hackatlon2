@@ -1,31 +1,26 @@
 // The savings maths (PRD F5). Pure functions: the table lookups come in
 // through `Prices`, so everything here runs in unit tests without a database.
 // No imports with "@/": the eval script runs this file with Node.
+//
+// One answer per receipt: for every other chain, price the lines it lists at
+// its "from" prices, subtract from what was paid on those lines, and report
+// the chain with the biggest basket saving. Never line by line.
 
 import { chainName } from "../chains.ts";
 import { MATCH_THRESHOLD, type LineMatch } from "../match/types.ts";
-import { parsePack } from "../match/normalize.ts";
 import type {
-  LineSaving,
+  BasketOption,
   PriceCheck,
   PriceRow,
   SavingsReport,
-  SwapOption,
   Yearly,
 } from "./types.ts";
 
-// Swaps: at least 10% cheaper per unit, pack between half and double.
-export const SWAP_MIN_DISCOUNT = 0.1;
-export const SWAP_PACK_MIN = 0.5;
-export const SWAP_PACK_MAX = 2;
-export const SWAPS_PER_LINE = 3;
 export const THIN_CHAINS = ["Aldi", "Lidl", "Penny"];
 
 export type Prices = {
   // Every chain's row for one EAN.
   rows(ean: string): PriceRow[];
-  // Rows of other products in a category with a unit price at most `maxUnitPrice`.
-  swaps(categoryId: string, excludeEan: string, unit: string, maxUnitPrice: number): PriceRow[];
   isTracked(chain: string): boolean;
 };
 
@@ -43,7 +38,7 @@ export type ReceiptIn = {
   match?: { dataDate: string | null } | null;
 };
 
-export const trusted = (m: LineMatch | null | undefined): m is LineMatch =>
+export const trusted = (m: LineMatch | null | undefined): boolean =>
   !!m && !!m.ean && (m.confirmed === true || m.confidence >= MATCH_THRESHOLD);
 
 const round = (n: number) => Math.round(n);
@@ -70,14 +65,6 @@ export function netPaid(lines: Line[]): { paid: number[]; receiptDiscount: numbe
   return { paid, receiptDiscount };
 }
 
-// Pack size of the bought product in the base unit (kg, l or db).
-function boughtPack(m: LineMatch, rows: PriceRow[]): number | null {
-  const fromRows = rows.find((r) => r.packQty)?.packQty ?? null;
-  if (fromRows) return fromRows;
-  const p = m.packSize ? parsePack(m.packSize) : null;
-  return p ? (p.unit === "db" ? p.qty : p.qty / 1000) : null;
-}
-
 export function buildReport(
   receipt: ReceiptIn,
   prices: Prices,
@@ -87,113 +74,74 @@ export function buildReport(
   const dataDate = opts.dataDate ?? receipt.match?.dataDate ?? null;
   const own = chainName(receipt.store);
   const tracked = prices.isTracked(own);
-  const { paid, receiptDiscount } = netPaid(receipt.lines);
+  const { paid } = netPaid(receipt.lines);
   const base: SavingsReport = {
     dataDate,
     receiptDate: receipt.date,
     staleDays: dataDate && days(dataDate, receipt.date) > 60 ? Math.round(days(dataDate, receipt.date)) : 0,
     chains: filter ? [...opts.chains!] : null,
     lineCount: receipt.lines.length,
+    lines: [],
     state: "noMatches",
-    overpaid: 0,
-    percent: 0,
-    comparedPaid: 0,
-    swapSaving: 0,
-    cheaperAt: [],
-    grocery: 0,
-    compared: 0,
-    single: 0,
-    unsure: 0,
-    notListed: 0,
-    receiptDiscount,
+    best: null,
     tracked,
     thinChain: THIN_CHAINS.includes(own) ? own : null,
-    lines: [],
   };
   if (receipt.currency !== "HUF") return { ...base, state: "foreignCurrency" };
 
-  const cheaperAt = new Set<string>();
+  // Per competitor chain: what this receipt's priceable lines cost there.
+  const perChain = new Map<string, { paid: number; cost: number; lines: number }>();
+  let grocery = 0;
+  let unsure = 0;
+  let priceable = 0;
   receipt.lines.forEach((l, index) => {
     const m = l.match;
     if (!m) return; // not a grocery or drugstore line
-    base.grocery++;
-    const quantity = l.quantity > 0 ? l.quantity : 1;
-    const weighed = isWeighed(l);
-    const line: LineSaving = {
-      index,
-      rawName: l.rawName,
-      status: "compared",
-      paid: paid[index],
-      quantity,
-      weighed,
-      ownChain: tracked ? own : null,
-      saving: 0,
-      cheapestAlready: false,
-      goodPrice: false,
-      swaps: [],
-    };
-    base.lines.push(line);
-
-    if (!m.ean) {
-      line.status = "notListed";
-      base.notListed++;
-      return;
-    }
+    grocery++;
+    base.lines.push({ index, rawName: l.rawName });
     if (!trusted(m)) {
-      line.status = "unsure";
-      base.unsure++;
+      if (m.ean) unsure++;
       return;
     }
-    const all = prices.rows(m.ean).filter((r) => priceOf(r, weighed) != null);
-    const rows = filter ? all.filter((r) => filter.has(r.chain.toLowerCase())) : all;
-    // The own chain's row counts even when a chain filter hides it: the user
-    // did shop there. It is only the comparison target that is filtered.
-    const chains = new Set(all.map((r) => r.chain));
-    if (all.length === 0) {
-      line.status = "noPrice";
-      return;
+    const quantity = l.quantity > 0 ? l.quantity : 1;
+    const byUnit = isWeighed(l);
+    const rows = prices.rows(m.ean!).filter((r) => priceOf(r, byUnit) != null);
+    if (rows.length === 0) return;
+    priceable++;
+    // Cheapest price per chain for this product.
+    const cheapest = new Map<string, number>();
+    for (const r of rows) {
+      const p = priceOf(r, byUnit)!;
+      if (p < (cheapest.get(r.chain) ?? Infinity)) cheapest.set(r.chain, p);
     }
-    if (chains.size < 2) {
-      line.status = "single";
-      line.onlyAt = [...chains][0];
-      base.single++;
-    } else {
-      base.compared++;
-      base.comparedPaid += paid[index];
+    for (const [chain, price] of cheapest) {
+      if (chain.toLowerCase() === own.toLowerCase()) continue;
+      if (filter && !filter.has(chain.toLowerCase())) continue;
+      const t = perChain.get(chain) ?? { paid: 0, cost: 0, lines: 0 };
+      t.paid += paid[index];
+      t.cost += price * quantity;
+      t.lines++;
+      perChain.set(chain, t);
     }
-    const pool = rows.length ? rows : all;
-    const best = pool.reduce((a, b) => (priceOf(a, weighed)! <= priceOf(b, weighed)! ? a : b));
-    const cheapest = priceOf(best, weighed)!;
-    if (line.status === "compared") {
-      line.cheapest = { chain: best.chain, price: cheapest, byUnit: weighed };
-      line.saving = Math.max(0, round(paid[index] - cheapest * quantity));
-      if (line.saving === 0) {
-        if (own && best.chain.toLowerCase() === own.toLowerCase()) line.cheapestAlready = true;
-        else if (paid[index] < cheapest * quantity) line.goodPrice = true;
-        else line.cheapestAlready = true;
-      } else {
-        base.overpaid += line.saving;
-        cheaperAt.add(best.chain);
-      }
-    }
-    line.swaps = swapsFor(m, line, all, prices, filter);
   });
 
-  // Best swap, only on lines with no same-product saving (never both).
-  base.swapSaving = base.lines.reduce(
-    (s, l) => s + (l.saving === 0 && l.status !== "unsure" ? (l.swaps[0]?.saving ?? 0) : 0),
-    0,
-  );
-  base.cheaperAt = [...cheaperAt];
-  base.percent = base.comparedPaid > 0 ? base.overpaid / base.comparedPaid : 0;
+  let best: BasketOption | null = null;
+  for (const [chain, t] of perChain) {
+    const saving = round(t.paid - t.cost);
+    // Biggest saving wins; more lines covered breaks a tie.
+    if (!best || saving > best.saving || (saving === best.saving && t.lines > best.lines)) {
+      best = { chain, paid: round(t.paid), cost: round(t.cost), saving, percent: t.paid > 0 ? saving / t.paid : 0, lines: t.lines, of: priceable };
+    }
+  }
+  base.best = best;
   base.state =
-    base.grocery === 0
+    grocery === 0
       ? "noMatches"
-      : base.compared > 0
-        ? base.overpaid > 0
+      : best
+        ? best.saving > 0
           ? "ok"
           : "allCheapest"
-        : base.unsure > 0 && base.unsure === base.grocery - base.notListed
+        : unsure > 0 && priceable === 0
           ? "unsureOnly"
           : "nothing";
   return base;
@@ -204,55 +152,17 @@ const priceOf = (r: PriceRow, byUnit: boolean) => {
   return p != null && p > 0 ? p : null;
 };
 
-function swapsFor(
-  m: LineMatch,
-  line: LineSaving,
-  rows: PriceRow[],
-  prices: Prices,
-  filter: Set<string> | null,
-): SwapOption[] {
-  const first = rows[0];
-  const categoryId = first?.categoryId ?? m.candidates.find((c) => c.ean === m.ean)?.categoryId ?? null;
-  const unit = first?.unit ?? null;
-  if (!categoryId || !unit || line.paid <= 0) return [];
-  const pack = boughtPack(m, rows);
-  // Quantity bought in the base unit, and what was paid per base unit.
-  const qtyBase = line.weighed ? line.quantity : pack ? pack * line.quantity : null;
-  if (!qtyBase) return [];
-  const paidPerUnit = line.paid / qtyBase;
-  const best = new Map<string, SwapOption>();
-  for (const r of prices.swaps(categoryId, m.ean!, unit, paidPerUnit * (1 - SWAP_MIN_DISCOUNT))) {
-    if (r.ean === m.ean || r.unit !== unit || !r.minUnitPrice || r.minUnitPrice <= 0) continue;
-    if (filter && !filter.has(r.chain.toLowerCase())) continue;
-    if (r.minUnitPrice > paidPerUnit * (1 - SWAP_MIN_DISCOUNT)) continue;
-    if (!line.weighed && pack && r.packQty) {
-      const ratio = r.packQty / pack;
-      if (ratio < SWAP_PACK_MIN || ratio > SWAP_PACK_MAX) continue;
-    }
-    const saving = round((paidPerUnit - r.minUnitPrice) * qtyBase);
-    if (saving <= 0) continue;
-    const prev = best.get(r.ean);
-    if (!prev || prev.unitPrice > r.minUnitPrice)
-      best.set(r.ean, { ean: r.ean, name: r.name, chain: r.chain, unitPrice: r.minUnitPrice, unit, saving });
-  }
-  return [...best.values()].sort((a, b) => b.saving - a.saving).slice(0, SWAPS_PER_LINE);
-}
-
-// The PriceCheck stored on the receipt: only when something was compared, so
-// a receipt with nothing checkable is never counted as "0 Ft overpaid".
+// The PriceCheck stored on the receipt: only when a competitor could price
+// part of the basket, so a receipt with nothing checkable is never counted as
+// "0 Ft overpaid".
 export function priceCheckOf(r: SavingsReport, now = new Date()): PriceCheck | null {
-  if (r.compared === 0) return null;
+  if (!r.best) return null;
   return {
-    overpaid: r.overpaid,
+    overpaid: Math.max(0, r.best.saving),
     checkedAt: now.toISOString(),
     dataDate: r.dataDate,
-    compared: r.compared,
-    swapSaving: r.swapSaving,
+    chain: r.best.chain,
   };
-}
-
-export function bigNumber(r: SavingsReport, includeSwaps: boolean) {
-  return r.overpaid + (includeSwaps ? r.swapSaving : 0);
 }
 
 export const YEARLY_MIN_SPAN_DAYS = 28;
