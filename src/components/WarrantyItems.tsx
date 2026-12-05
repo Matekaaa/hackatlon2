@@ -12,6 +12,7 @@ import { allItems, warrantyItems } from "@/lib/spending";
 import { useReceipts } from "@/lib/store";
 import { guaranteeText, guaranteeTypes, type GuaranteeType } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
+import { AddAllToCalendar } from "./AddToCalendar";
 
 export default function WarrantyItems({ slug }: { slug: string }) {
   const { t, lang } = useT();
@@ -47,10 +48,15 @@ export default function WarrantyItems({ slug }: { slug: string }) {
         id="warranty-active"
         className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
       >
-        <h2 className="font-semibold">
-          {t.warranty.under(items.length)}
-        </h2>
-        <p className="text-sm text-stone-500">{t.warranty.soonest}</p>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="font-semibold">
+              {t.warranty.under(items.length)}
+            </h2>
+            <p className="text-sm text-stone-500">{t.warranty.soonest}</p>
+          </div>
+          <AddAllToCalendar items={items} name={name} />
+        </div>
         <div className="mt-2">
           {items.length > 0 ? (
             <>
