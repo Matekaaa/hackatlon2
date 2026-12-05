@@ -1,12 +1,30 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { readPaging, type PageSpec } from "@/lib/pagination";
+
+// Phones (below Tailwind's sm breakpoint) default every list to its smallest
+// page size, so a page fits on a small screen without endless scrolling.
+const SMALL = "(max-width: 639px)";
+function subscribeSmall(cb: () => void) {
+  const mq = window.matchMedia(SMALL);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+export function useSmallScreen() {
+  return useSyncExternalStore(
+    subscribeSmall,
+    () => window.matchMedia(SMALL).matches,
+    () => false,
+  );
+}
 
 // Paging state for one list, read from and written to the URL.
 // `anchor` is the id of the list's element, scrolled into view on page change.
-export function usePagination(total: number, spec: PageSpec, anchor?: string) {
+export function usePagination(total: number, baseSpec: PageSpec, anchor?: string) {
+  const small = useSmallScreen();
+  const spec: PageSpec = small ? { ...baseSpec, fallback: baseSpec.options[0] } : baseSpec;
   const params = useSearchParams();
   const pathname = usePathname();
   const paging = readPaging((n) => params.get(n), spec, total);
