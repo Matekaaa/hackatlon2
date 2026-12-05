@@ -12,7 +12,7 @@ test.beforeEach(async ({ page, request }) => {
 test("without a key every grocery line of the sample gets a fuzzy match", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/scan?sample=1");
+  await page.goto("/scan?sample=1&rper=40"); // all lines on one page
   const status = page.getByTestId("match-status");
   await expect(status).toContainText("data from 2026-12-01");
   await expect(status).toContainText("Text match only");
