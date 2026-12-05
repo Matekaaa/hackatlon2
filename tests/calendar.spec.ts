@@ -84,13 +84,13 @@ test("the warranty page and item details have no help button; details are one fa
   const active = page.locator("#warranty-active");
   await active.getByTestId("item-link").first().click();
   const details = page.locator("main section").first();
-  await expect(details).not.toContainText("·");
-  // Wide screen: the bar shows the end date, so "until" is not repeated.
-  await expect(details.getByText(/^ ?until /)).toBeHidden();
+  // The end dates are shown once, in the twin card's guarantee block.
+  await expect(details.getByTestId("twin-guarantees")).toBeVisible();
+  await expect(details.getByText(/^ ?until /)).toHaveCount(0);
 
   // Phone: no calendar buttons and no "starred automatically" note.
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(details.getByRole("button", { name: "Add to calendar", exact: true })).toBeHidden();
   await expect(details.getByText(/Starred automatically/)).toBeHidden();
-  await expect(details.getByText(/until /)).toBeVisible();
+  await expect(details.getByTestId("twin-legal")).toBeVisible();
 });
