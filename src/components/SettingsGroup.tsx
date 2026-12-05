@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-// A collapsible group of settings (native <details>, open by default).
+// One collapsible block of settings: a single rounded card (native <details>,
+// open by default) whose sections are told apart by thin dividers.
 export default function SettingsGroup({
   title,
   id,
@@ -14,10 +15,10 @@ export default function SettingsGroup({
     <details
       open
       id={id}
-      className="group flex flex-col gap-6"
+      className="group rounded-[18px] bg-cell p-5 shadow-card"
       data-testid="settings-group"
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between rounded-[18px] bg-cell p-5 text-lg font-semibold shadow-card [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold [&::-webkit-details-marker]:hidden">
         {title}
         <span
           aria-hidden
@@ -26,7 +27,9 @@ export default function SettingsGroup({
           ⌄
         </span>
       </summary>
-      {children}
+      <div className="mt-5 flex flex-col gap-5 [&>*+*]:border-t [&>*+*]:border-sep/70 [&>*+*]:pt-5">
+        {children}
+      </div>
     </details>
   );
 }

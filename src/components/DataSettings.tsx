@@ -19,8 +19,7 @@ export default function DataSettings() {
 
   return (
     <div className="mt-2 flex flex-col gap-3 text-sm text-label-2 dark:text-label-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span>{t.settings.saved(n)}</span>
+      <div className="flex flex-col items-start gap-3">
         {n > 0 && !isDemo && !asking && (
           <button
             onClick={() => setAsking(true)}
@@ -29,10 +28,17 @@ export default function DataSettings() {
             {t.settings.deleteAll}
           </button>
         )}
+        <span>{t.settings.saved(n)}</span>
       </div>
-      {n > 0 && isDemo && <p className="text-footnote">{t.settings.deleteAllDemo}</p>}
+      {n > 0 && isDemo && (
+        <p className="text-footnote">{t.settings.deleteAllDemo}</p>
+      )}
       {asking && n > 0 && (
-        <div role="alertdialog" aria-label={t.settings.deleteAll} className="flex flex-col gap-3 rounded-[14px] bg-danger-soft p-4 text-label">
+        <div
+          role="alertdialog"
+          aria-label={t.settings.deleteAll}
+          className="flex flex-col gap-3 rounded-[14px] bg-danger-soft p-4 text-label"
+        >
           <p>{t.settings.deleteAllAsk(n)}</p>
           <div className="flex flex-wrap gap-2">
             <button

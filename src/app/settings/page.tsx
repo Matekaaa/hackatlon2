@@ -47,9 +47,7 @@ export default function SettingsPage() {
       </section>
 
       <SettingsGroup title={<T k="settings.advancedTitle" />}>
-        {/* One card for both auto-star amounts (items, whole receipts), each
-          half its own section. */}
-        <div className={card}>
+        <div>
           <section>
             <h2 className="font-semibold">
               <T k="settings.autoTitle" />
@@ -70,21 +68,23 @@ export default function SettingsPage() {
           </section>
         </div>
 
-        <section className={card}>
+        <section>
           <h2 className="font-semibold">
             <T k="settings.alertTitle" />
           </h2>
+          <WarrantyAlertSetting />
           <p className="mt-1 text-sm text-label-2 dark:text-label-3">
             <T k="settings.alertText" />
           </p>
-          <WarrantyAlertSetting />
-          <p className="mt-4 text-sm text-label-2 dark:text-label-3">
+          <div className="mt-4">
+            <RecallMarkSetting />
+          </div>
+          <p className="mt-1 text-sm text-label-2 dark:text-label-3">
             <T k="recalls.markText" />
           </p>
-          <RecallMarkSetting />
         </section>
 
-        <section className={card}>
+        <section>
           <h2 className="font-semibold">
             <T k="priceDrops.settingsTitle" />
           </h2>
@@ -94,7 +94,7 @@ export default function SettingsPage() {
           <PriceDropNotify />
         </section>
 
-        <section className={card}>
+        <section>
           <h2 className="font-semibold">
             <T k="settings.collectTitle" />
           </h2>
@@ -106,10 +106,16 @@ export default function SettingsPage() {
       </SettingsGroup>
 
       <SettingsGroup id="account" title={<T k="settings.dataAccountTitle" />}>
-        <section className={card}>
+        <section>
+          <h2 className="font-semibold">
+            <T k="settings.dataTitle" />
+          </h2>
           <DataSettings />
         </section>
-        <section className={card}>
+        <section>
+          <h2 className="font-semibold">
+            <T k="account.title" />
+          </h2>
           <AccountSettings />
         </section>
       </SettingsGroup>
