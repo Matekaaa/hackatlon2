@@ -1,49 +1,65 @@
 # Design
 
-AfterBuy's visual world is **Wallet Passes**: Apple-inspired, phone first. A receipt is a pass (a rounded card in its store's colour), and its details open as inset grouped lists, like iOS Settings. It replaced the earlier stone-and-emerald look (dashed drop zones, emoji icons, stacked bordered boxes) in December 2026, starting with Scan and review.
+AfterBuy looks like apple.com: calm and editorial. It uses big semibold headlines, plenty of space, light grey sections, white cards, and one accent colour, AfterBuy green. The work is a receipt, a sum or a guarantee date, and the interface stays quiet around it. Nothing is gamified: there are no emoji, badges, rainbow tiles, gradients or bordered alert boxes.
 
-Product truth lives in PRODUCT.md. The direction contract for the scan screen lives in `.impeccable/surfaces/src-app-scan-page-tsx.md`.
+Four decisions set the look: **calm editorial**, an **AfterBuy green** accent, a **thin top bar**, and **expressive moments**.
 
-## Tokens (src/app/globals.css)
+## Colour (src/app/globals.css)
 
-Semantic roles switch with the theme (`html.dark`). Use them in new code instead of raw colours.
+The semantic tokens switch with `html.dark`. Use the utilities, not raw scales.
 
-| Role | Utility | Light | Dark | Use |
-|---|---|---|---|---|
-| Ground | `bg-ground` | #f2f2f7 | #000 | Page background behind groups |
-| Cell | `bg-cell` | #fff | #1c1c1e | Grouped list cells, cards |
-| Label | `text-label` | #000 | #fff | Primary text |
-| Secondary | `text-label-2` | 80% #3c3c43 | 80% #ebebf5 | Hints, footnotes, basis lines |
-| Tertiary | `text-label-3` | 60% | 60% | Raw receipt text, empty counts |
-| Separator | `border-sep` | hairline | hairline | Inset row separators |
-| Fill | `bg-fill`, `bg-fill-2` | translucent grey | | Segmented track, select, hover |
-| Tint | `bg-tint`, `text-tint`, `bg-tint-soft` | #248a3d | #30d158 | Primary action, savings, confirmed |
-| Warn | `text-warn`, `bg-warn-soft`, `bg-warn-fill` | #c93400 | #ffb340 | "Needs you": the match picker, duplicates |
-| Danger | `text-danger`, `bg-danger-soft` | #d70015 | #ff6961 | Errors, delete, reject |
+| Role | Light | Dark | Utility |
+| --- | --- | --- | --- |
+| Page | #f5f5f7 | #000 | `bg-ground` |
+| Card | #fff | #1d1d1f | `bg-cell` |
+| Text | #1d1d1f | #f5f5f7 | `text-label` |
+| Secondary text | #6e6e73 | #a1a1a6 | `text-label-2` |
+| Tertiary text | #86868b | | `text-label-3` |
+| Hairline | #d2d2d7 | #424245 | `border-sep`, `divide-sep/70` |
+| Quiet fill (chips, inputs, segmented) | #e8e8ed | | `bg-fill`, `bg-fill-2` |
+| Accent: links, primary buttons, focus | #0b7a52 | #3ccf8e | `text-tint`, `bg-tint`, `bg-tint-soft` |
+| Money saved | same green | | `text-saving` |
+| Needs attention | #b64400 | | `text-warn`, `bg-warn-soft` |
+| Error, recall, delete | #e30000 | | `text-danger`, `bg-danger-soft` |
 
-The Tailwind `stone`, `emerald`, `amber` and `red` scales are retuned to the iOS greys, green, orange and red. Screens not yet moved to the roles still sit in the world. On a tint fill, text is white in light mode and black in dark mode (`text-white dark:text-black`).
+- Green is the only accent. Use it for actions and savings, never for decoration.
+- Categories are told apart by name, not by colour or picture. `CategoryTile` renders nothing and `Tile` ignores `color`.
+- The stone, emerald, amber and red scales are retuned to match, so older markup still fits. New code uses the tokens.
 
 ## Type
 
-The system font (`-apple-system`, SF Pro on Apple devices) with size-specific tracking, as iOS text styles: `text-large-title` (34, bold, −0.022em), `text-title-2` (22, bold), `text-headline` (17, semibold), `text-body` (17), `text-subhead` (15), `text-footnote` (13), `text-caption` (12). Money uses `tabular-nums`. Raw receipt text stays monospace, because it is printed data.
+- Use the system font (SF Pro on Apple devices), with slightly negative tracking site-wide.
+- `text-large-title` is for page titles. The empty home hero uses 40, 56 or 64px semibold.
+- `text-title-2` is for section titles. `text-headline` is for card titles. Use `text-subhead`, `text-footnote` and `text-caption` for supporting text.
+- Use semibold, never bold. Hierarchy comes from size and grey, not from weight stacking.
+- Give numbers `tabular-nums`. Big sums get tight tracking (`-0.03em`).
 
-## Components
+## Layout and components
 
-- **Pass** (`ReceiptCard` in Scanner.tsx): 22px radius, store tint from `src/lib/storeTint.ts` (graphite when the store is unknown), white text. Store and date are on top, with a receipt thumbnail on phones. Next comes the **perforation**, the signature move: notches cut in both edges in `bg-ground` with a dashed tear line. Last are the total at 40px and chips only for what needs attention.
-- **Group / Row**: `rounded-2xl bg-cell`. Each row has a 28px Settings tile (white glyph on colour), a title and hint, and a chevron. Separators are inset past the tile (`group-last/*:border-b-0`).
-- **Tiles and icons** (`src/components/Icon.tsx`): authored SVGs on a 24px grid with a 1.75 stroke. Categories use `CategoryTile` with their colour from `src/lib/categories.ts`. Emoji are not icons.
-- **Segmented control** (`KindControl`): a `bg-fill` track with a white raised thumb.
-- **Select** (`CategorySelect`): `bg-fill` pill, no border, no emoji in options.
-- **Match picker** (`MatchLine`): a `bg-warn-soft` group with candidates in a white inset list, plus "None of these" in the tint.
-- **Bottom action bar**: `material-bar` (translucent, blurred; solid under reduced transparency), sticky under the review. It holds Reject as a danger text button and Add as a filled tint capsule.
-- **Navigation** (`Sidebar.tsx`): Settings-style rows with tiles. The active row fills with the tint, counts are quiet numbers, and alerts are red or orange badges. On phones, a translucent top bar has the menu on the left and a centred title; the drawer slides in on a 400ms `cubic-bezier(0.32,0.72,0,1)` curve.
+- **Global nav** (`Sidebar.tsx`): a translucent 48px bar (`material-bar`) with the wordmark, five 13px links (the active one underlined), settings, log in, and a green Scan pill. On phones the menu button sits on the left and opens a full-screen sheet with large links and categories. There is no sidebar.
+- **Content**: one centred column, `max-w-5xl`.
+- **Cards**: `rounded-[18px] bg-cell shadow-card` with no border. Rows inside them are split by `divide-sep/70` hairlines.
+- **Buttons**:
+  - Primary is a green pill: `bg-tint text-white` (black text in dark mode).
+  - Secondary is a grey pill: `bg-fill hover:bg-fill-2`.
+  - Outlined is `ring-1 ring-tint/50 text-tint`.
+  - Destructive is `bg-danger`.
+  - Everything pressable gets `pressable`.
+- **Chips and filters**: grey `bg-fill` when off, `bg-label text-ground` when on.
+- **Segmented controls**: a `bg-fill` track, with the selected segment in `bg-cell` and a small shadow.
+- **Inputs**: `bg-fill` or `bg-cell`, no border, with a green focus ring (`focus:ring-2 focus:ring-tint/40`).
+- **Status in a list**: a word in `text-warn` or `text-danger`, or a small red dot. Never a coloured pill.
+- **Icons**: `Icon.tsx`, one 1.75 stroke. The star is filled when on. No emoji anywhere, except the ✓ ☑ ☐ marks in text.
 
-## Motion and feedback
+## Motion
 
-- `pressable`: scale 0.97 on pointer-down.
-- Transitions run 120–400ms with ease-out curves.
-- Reduced motion drops the scale, the spinners and the pulses.
+Motion stays subtle, with a few expressive moments.
 
-## Not yet moved
-
-Home, library, categories, warranties, the claim assistant, item and receipt pages, and settings still use the retuned Tailwind scales and some emoji. They should move to the roles and components above, one surface at a time.
+- **Page entrance**: `app/template.tsx` wraps every page in `page-enter` (420ms fade and 8px rise).
+- **Cards settling in**: `rise` (360ms), staggered with `animationDelay` on home cards and the scan pass.
+- **Count-up numbers**: `CountUp` animates the home total and the scanned receipt total once (ease-out-quart).
+- **Category bars**: drawn in once with `bar-grow`, staggered.
+- **Phone menu**: links stagger in (40ms + 25ms each). The menu glyph folds into an X.
+- **Press**: `pressable` scales to 0.97.
+- **Curves**: `--ease-out` (0.23, 1, 0.32, 1) and `--ease-drawer` (0.32, 0.72, 0, 1).
+- **Reduced motion**: everything falls back to a plain fade or no motion. Lists, filters and keyboard actions do not animate.

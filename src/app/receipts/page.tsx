@@ -6,11 +6,10 @@ export default function ReceiptsPage() {
   return (
     <div className="flex flex-col gap-6">
       <section>
-        <div className="text-5xl">🧾</div>
-        <h1 className="mt-3 text-3xl font-bold">
+        <h1 className="text-large-title">
           <T k="ledger.title" />
         </h1>
-        <p className="mt-2 max-w-2xl text-stone-600 dark:text-stone-400">
+        <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">
           <T k="ledger.intro" />
         </p>
       </section>

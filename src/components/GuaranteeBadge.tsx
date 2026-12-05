@@ -5,7 +5,7 @@ import { useT } from "./useT";
 
 const colors: Record<GuaranteeType, string> = {
   warranty: "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-100",
-  legal: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300",
+  legal: "bg-fill text-label",
   extended: "bg-violet-100 text-violet-900 dark:bg-violet-900/40 dark:text-violet-100",
 };
 

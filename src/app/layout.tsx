@@ -28,12 +28,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full bg-ground text-label">
         <HtmlLang />
-        <div className="md:flex">
-          <Sidebar />
-          <main className="mx-auto w-full max-w-4xl min-w-0 flex-1 px-4 pt-6 pb-16 md:px-8 md:pt-10">
-            {children}
-          </main>
-        </div>
+        <Sidebar />
+        <main className="mx-auto w-full max-w-5xl min-w-0 px-5 pt-8 pb-24 md:px-6 md:pt-14">
+          {children}
+        </main>
       </body>
     </html>
   );

@@ -19,7 +19,7 @@ test("one item and the whole warranty list download as .ics", async ({ page }) =
   const main = page.locator("main");
 
   const one = page.waitForEvent("download");
-  await main.getByRole("button", { name: "📅 Add to calendar", exact: true }).first().click();
+  await main.getByRole("button", { name: "Add to calendar", exact: true }).first().click();
   const file = await one;
   expect(file.suggestedFilename()).toMatch(/^guarantee-.+\.ics$/);
   const ics = await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b).toString());
@@ -36,11 +36,11 @@ test("one item and the whole warranty list download as .ics", async ({ page }) =
   // starred ones, then none.
   await expect(active.getByRole("button", { name: /Add \d+ to calendar/ })).toHaveCount(0);
   await active.getByRole("button", { name: "Unstar item" }).first().click(); // one unstarred
-  await active.getByRole("button", { name: "📅 Add to calendar…" }).click();
+  await active.getByRole("button", { name: "Add to calendar…" }).click();
   // Rows select, they do not open the item page.
   await expect(active.getByTestId("item-link")).toHaveCount(0);
-  const add = active.getByRole("button", { name: /📅 Add \d+ to calendar/ });
-  await expect(add).toHaveText("📅 Add 0 to calendar");
+  const add = active.getByRole("button", { name: /Add \d+ to calendar/ });
+  await expect(add).toHaveText("Add 0 to calendar");
   await expect(add).toBeDisabled();
 
   const square = active.getByRole("checkbox");
@@ -54,21 +54,21 @@ test("one item and the whole warranty list download as .ics", async ({ page }) =
   const starred = await active.getByRole("button", { name: "Unstar item" }).count();
   expect(starred).toBeGreaterThan(0);
   expect(starred).toBeLessThan(n);
-  await expect(add).toHaveText(`📅 Add ${starred} to calendar`);
+  await expect(add).toHaveText(`Add ${starred} to calendar`);
   await square.click(); // none
-  await expect(add).toHaveText("📅 Add 0 to calendar");
+  await expect(add).toHaveText("Add 0 to calendar");
 
   // Cancel leaves picking; rows open again.
   await active.getByRole("button", { name: "Cancel" }).click();
   await expect(active.getByRole("checkbox")).toHaveCount(0);
-  await active.getByRole("button", { name: "📅 Add to calendar…" }).click();
+  await active.getByRole("button", { name: "Add to calendar…" }).click();
 
   // Pick two rows by hand and add them.
   const rows = active.locator("button[aria-pressed]:not([aria-label])");
   await rows.nth(0).click();
   await rows.nth(1).click();
   await expect(rows.nth(0)).toHaveAttribute("aria-pressed", "true");
-  await expect(add).toHaveText("📅 Add 2 to calendar");
+  await expect(add).toHaveText("Add 2 to calendar");
   const all = page.waitForEvent("download");
   await add.click();
   const many = await (await (await all).createReadStream()).toArray().then((b) => Buffer.concat(b).toString());
@@ -90,7 +90,7 @@ test("the warranty page and item details have no help button; details are one fa
 
   // Phone: no calendar buttons and no "starred automatically" note.
   await page.setViewportSize({ width: 390, height: 800 });
-  await expect(details.getByRole("button", { name: "📅 Add to calendar", exact: true })).toBeHidden();
+  await expect(details.getByRole("button", { name: "Add to calendar", exact: true })).toBeHidden();
   await expect(details.getByText(/Starred automatically/)).toBeHidden();
   await expect(details.getByText(/until /)).toBeVisible();
 });

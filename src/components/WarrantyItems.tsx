@@ -49,13 +49,13 @@ export default function WarrantyItems({ slug }: { slug: string }) {
 
   if (all.length === 0) {
     return (
-      <section className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center dark:border-stone-700 dark:bg-stone-900">
-        <p className="text-stone-600 dark:text-stone-400">
+      <section className="rounded-[18px] bg-cell p-10 text-center text-label-2 shadow-card">
+        <p className="text-label-2 dark:text-label-3">
           {t.warranty.none(name)}
         </p>
         <Link
           href={`/categories/${slug}`}
-          className="mt-4 inline-block rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+          className="mt-4 inline-block rounded-full pressable bg-tint px-5 py-2 text-sm font-medium text-white hover:brightness-110 dark:text-black"
         >
           {t.warranty.seeAll(name)}
         </Link>
@@ -67,21 +67,21 @@ export default function WarrantyItems({ slug }: { slug: string }) {
     <>
       <section
         id="warranty-active"
-        className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+        className="scroll-mt-20 rounded-[18px] bg-cell shadow-card p-5"
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="font-semibold">
               {t.warranty.under(items.length)}
             </h2>
-            <p className="text-sm text-stone-500">{t.warranty.soonest}</p>
+            <p className="text-sm text-label-2">{t.warranty.soonest}</p>
           </div>
           {items.length > 0 &&
             (picked == null ? (
               <button
                 onClick={() => setPicked([])}
                 title={t.calendar.pickTitle}
-                className="shrink-0 rounded-full border border-emerald-600 px-3 py-1 text-sm font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950"
+                className="shrink-0 rounded-full pressable px-3 py-1 text-sm font-medium text-tint ring-1 ring-tint/50 hover:bg-tint-soft"
               >
                 {t.calendar.pick}
               </button>
@@ -89,7 +89,7 @@ export default function WarrantyItems({ slug }: { slug: string }) {
               <span className="flex shrink-0 items-center gap-2">
                 <button
                   onClick={() => setPicked(null)}
-                  className="rounded-full border border-stone-300 px-3 py-1 text-sm hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800"
+                  className="pressable rounded-full bg-fill px-3 py-1 text-sm hover:bg-fill-2"
                 >
                   {t.calendar.cancel}
                 </button>
@@ -103,7 +103,7 @@ export default function WarrantyItems({ slug }: { slug: string }) {
                     setPicked(null);
                   }}
                   title={t.calendar.addAllTitle}
-                  className="rounded-full bg-emerald-600 px-3 py-1 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
+                  className="rounded-full pressable bg-tint px-3 py-1 text-sm font-medium text-white hover:brightness-110 dark:text-black disabled:opacity-40"
                 >
                   {t.calendar.addAll(picked.length)}
                 </button>
@@ -149,7 +149,7 @@ export default function WarrantyItems({ slug }: { slug: string }) {
               <Pagination p={pa} />
             </>
           ) : (
-            <p className="py-2 text-sm text-stone-500">
+            <p className="py-2 text-sm text-label-2">
               {t.warranty.allExpired(name)}
             </p>
           )}
@@ -158,9 +158,9 @@ export default function WarrantyItems({ slug }: { slug: string }) {
       {expired.length > 0 && (
         <section
           id="warranty-expired"
-          className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 opacity-80 dark:border-stone-800 dark:bg-stone-900"
+          className="scroll-mt-20 rounded-[18px] bg-cell shadow-card p-5 opacity-80"
         >
-          <h2 className="font-semibold text-red-700 dark:text-red-400">
+          <h2 className="font-semibold text-danger">
             {t.warranty.expiredCount(expired.length)}
           </h2>
           <div className="mt-2">
@@ -169,26 +169,26 @@ export default function WarrantyItems({ slug }: { slug: string }) {
           <Pagination p={px} />
         </section>
       )}
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 text-sm dark:border-stone-800 dark:bg-stone-900">
+      <section className="rounded-[18px] bg-cell shadow-card p-5 text-sm">
         <h2 className="font-semibold">{t.guarantee.typesTitle}</h2>
         <ul className="mt-2 flex flex-col gap-2">
           {(Object.keys(guaranteeTypes) as GuaranteeType[]).map((type) => (
             <li key={type}>
               <GuaranteeBadge type={type} />{" "}
-              <span className="text-stone-500">({guaranteeTypes[type].hu})</span>
-              <span className="ml-1 text-stone-500">
+              <span className="text-label-2">({guaranteeTypes[type].hu})</span>
+              <span className="ml-1 text-label-2">
                 · {t.guarantee.here(all.filter((i) => i.guaranteeType === type).length)}
               </span>
-              <p className="mt-0.5 text-stone-600 dark:text-stone-400">
+              <p className="mt-0.5 text-label-2 dark:text-label-3">
                 {guaranteeText(type, lang).description}
               </p>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-stone-500">
+        <p className="mt-2 text-xs text-label-2">
           {t.guarantee.typesNote}
         </p>
-        <p className="mt-1 text-xs text-stone-500">
+        <p className="mt-1 text-xs text-label-2">
           {t.guarantee.productNote}
         </p>
       </section>
@@ -209,23 +209,23 @@ function SelectAll({
   onClick: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 border-b border-stone-100 py-2 text-sm dark:border-stone-800">
+    <div className="flex items-center gap-3 border-b border-sep py-2 text-sm">
       <button
         role="checkbox"
         aria-checked={state}
         aria-label={label}
         title={label}
         onClick={onClick}
-        className={`grid h-5 w-5 place-items-center rounded border-2 text-xs leading-none font-bold ${
+        className={`grid h-5 w-5 place-items-center rounded border-2 text-xs leading-none font-semibold ${
           state === false
-            ? "border-stone-400 dark:border-stone-500"
-            : "border-emerald-600 bg-emerald-600 text-white"
+            ? "border-label-3"
+            : "border-tint bg-tint text-white dark:text-black"
         }`}
       >
         {state === true ? "✓" : state === "mixed" ? "–" : ""}
       </button>
-      <span className="text-stone-500">{count}</span>
-      <span className="text-xs text-stone-400">({label})</span>
+      <span className="text-label-2">{count}</span>
+      <span className="text-xs text-label-3">({label})</span>
     </div>
   );
 }

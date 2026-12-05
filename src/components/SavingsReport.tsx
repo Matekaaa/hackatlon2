@@ -31,7 +31,7 @@ export default function SavingsReport({
     <p
       data-testid="savings-status"
       role={busy ? "status" : undefined}
-      className={`flex items-center gap-3 rounded-2xl bg-cell p-4 text-subhead text-label-2 ${
+      className={`flex items-center gap-3 rounded-[18px] bg-cell p-4 text-subhead text-label-2 ${
         busy ? "animate-pulse motion-reduce:animate-none" : ""
       }`}
     >
@@ -55,7 +55,7 @@ export default function SavingsReport({
 
   return (
     <section data-testid="savings" aria-label={t.savings.title} className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-2xl bg-cell">
+      <div className="overflow-hidden rounded-[18px] bg-cell">
         <div className="p-4">
           <h4 className="flex items-center gap-2.5 text-subhead font-semibold text-label-2">
             <Tile icon="tag" color="#34c759" size={24} />

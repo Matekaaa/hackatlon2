@@ -22,7 +22,7 @@ import { guaranteeFor } from "@/lib/warranty";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
 import Icon, { CategoryTile, Tile } from "./Icon";
-import { storeTint } from "@/lib/storeTint";
+import CountUp from "./CountUp";
 import GmailImport from "./GmailImport";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
 import { fetchSavings, fetchWebPrices, savingsFresh } from "@/lib/savings/client";
@@ -278,7 +278,7 @@ export default function Scanner() {
       {/* On phones, receipts being scanned come first, above the buttons,
           so they show without scrolling. */}
       <div className={`flex flex-col gap-3 ${entries.length > 0 ? "max-sm:order-last" : ""}`}>
-        <label className="pressable flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-tint px-5 text-headline text-white hover:brightness-110 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-tint-fill/60 dark:text-black">
+        <label className="pressable flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-[18px] bg-tint px-5 text-headline text-white hover:brightness-110 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-tint-fill/60 dark:text-black">
           <Icon name="camera" size={22} strokeWidth={2} />
           {t.scan.chooseMany}
           <input
@@ -354,7 +354,7 @@ export default function Scanner() {
                   {t.scan.reading}
                 </p>
               ) : e.status === "error" ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-danger-soft p-4 text-subhead text-danger">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-danger-soft p-4 text-subhead text-danger">
                   <span className="flex min-w-0 gap-2">
                     <Icon name="alert" size={18} className="mt-0.5" />
                     <span className="min-w-0 break-words">
@@ -387,7 +387,7 @@ export default function Scanner() {
               )}
             </ReceiptCard>
           ))}
-          <div className="rounded-2xl bg-cell px-5 py-3 empty:hidden">
+          <div className="rounded-[18px] bg-cell px-5 py-3 empty:hidden">
             <Pagination p={pq} bare />
           </div>
         </section>
@@ -399,7 +399,7 @@ export default function Scanner() {
           {pa.slice(added).map((e, k) => (
             <AddedReceipt key={e.key} entry={e} slot={k} />
           ))}
-          <div className="rounded-2xl bg-cell px-5 py-3 empty:hidden">
+          <div className="rounded-[18px] bg-cell px-5 py-3 empty:hidden">
             <Pagination p={pa} bare />
           </div>
           {pending.length === 0 && !reading && (
@@ -419,7 +419,7 @@ export default function Scanner() {
 
 // An inset grouped list, as in iOS Settings.
 function Group({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`overflow-hidden rounded-2xl bg-cell ${className}`}>{children}</div>;
+  return <div className={`overflow-hidden rounded-[18px] bg-cell ${className}`}>{children}</div>;
 }
 
 // One row of a group: tile, title and hint, chevron. A label when it wraps a
@@ -472,7 +472,7 @@ function Row({
 function Notice({ tone, children }: { tone?: "warn"; children: React.ReactNode }) {
   return (
     <p
-      className={`flex gap-2.5 rounded-2xl p-4 text-subhead ${
+      className={`flex gap-2.5 rounded-[18px] p-4 text-subhead ${
         tone === "warn" ? "bg-warn-soft text-warn" : "bg-cell text-label-2"
       }`}
     >
@@ -482,8 +482,8 @@ function Notice({ tone, children }: { tone?: "warn"; children: React.ReactNode }
   );
 }
 
-// One receipt as a Wallet-style pass: the store's colour, the date, the
-// total, then a perforation, then whatever needs attention. The photo sits
+// One receipt as a pass: the store, the date, the total, then a
+// perforation, then whatever needs attention. The photo sits
 // beside it on wider screens and behind a thumbnail on phones.
 function ReceiptCard({ entry, children }: { entry: Entry; children: React.ReactNode }) {
   const { fmt } = useMoney();
@@ -505,16 +505,15 @@ function ReceiptCard({ entry, children }: { entry: Entry; children: React.ReactN
       )}
       <div className="flex min-w-0 flex-col gap-5">
         <div
-          style={{ background: storeTint(r?.store) }}
-          className="relative isolate overflow-hidden rounded-[22px] text-white shadow-pass"
+          className="rise relative isolate overflow-hidden rounded-[22px] bg-cell shadow-pass"
         >
           <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-6">
             <div className="min-w-0">
               <h3 className="text-headline break-words">{r?.store ?? names}</h3>
-              {r && <p className="mt-0.5 text-footnote text-white/75">{fmtDate(r.date, lang)}</p>}
+              {r && <p className="mt-0.5 text-footnote text-label-2">{fmtDate(r.date, lang)}</p>}
               {/* One receipt from several files: say which ones. */}
               {r && entry.extra && (
-                <p title={names} className="mt-1 truncate text-footnote text-white/75">
+                <p title={names} className="mt-1 truncate text-footnote text-label-2">
                   {names}
                 </p>
               )}
@@ -525,7 +524,7 @@ function ReceiptCard({ entry, children }: { entry: Entry; children: React.ReactN
                 onClick={() => setPhoto((p) => !p)}
                 aria-expanded={photo}
                 aria-label={t.scan.receiptAlt}
-                className="pressable -mt-1 -mr-1 shrink-0 overflow-hidden rounded-md ring-2 ring-white/40 md:hidden"
+                className="pressable -mt-1 -mr-1 shrink-0 overflow-hidden rounded-md ring-1 ring-sep md:hidden"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={entry.preview} alt="" className="h-14 w-11 object-cover object-top" />
@@ -536,31 +535,34 @@ function ReceiptCard({ entry, children }: { entry: Entry; children: React.ReactN
           <div aria-hidden className="relative h-0">
             <span className="absolute -top-2.5 -left-2.5 h-5 w-5 rounded-full bg-ground" />
             <span className="absolute -top-2.5 -right-2.5 h-5 w-5 rounded-full bg-ground" />
-            <span className="absolute inset-x-4 top-0 border-t border-dashed border-white/35" />
+            <span className="absolute inset-x-4 top-0 border-t border-dashed border-sep" />
           </div>
           <div className="px-5 pt-5 pb-5">
             {r ? (
               <>
-                <p className="text-[2.5rem] leading-none font-bold tracking-[-0.03em] tabular-nums">
-                  {fmt(r.total, r.currency)}
-                </p>
+                <CountUp
+                  value={r.total}
+                  format={(n) => fmt(n, r.currency)}
+                  duration={700}
+                  className="block text-[2.5rem] leading-none font-semibold tracking-[-0.03em]"
+                />
                 {/* Only what needs attention: a total that does not match, and
                     the note that a sample is a stored answer (not read by AI). */}
                 {(!r.sumMatches || r.source !== "gemini") && (
                   <div className="mt-4 flex flex-wrap gap-2 text-footnote">
                     {!r.sumMatches && (
-                      <span className="rounded-full bg-amber-300 px-2.5 py-1 font-medium text-black">
+                      <span className="rounded-full bg-warn-soft px-2.5 py-1 font-medium text-warn">
                         {t.scan.sumOff(fmt(r.linesSum, r.currency))}
                       </span>
                     )}
                     {r.source !== "gemini" && (
-                      <span className="rounded-full bg-white/20 px-2.5 py-1">{t.scan.mock}</span>
+                      <span className="rounded-full bg-fill px-2.5 py-1 text-label-2">{t.scan.mock}</span>
                     )}
                   </div>
                 )}
               </>
             ) : (
-              <div aria-hidden className="h-10 w-40 animate-pulse rounded-lg bg-white/15 motion-reduce:animate-none" />
+              <div aria-hidden className="h-10 w-40 animate-pulse rounded-lg bg-fill motion-reduce:animate-none" />
             )}
           </div>
         </div>
@@ -590,7 +592,7 @@ function AddedReceipt({ entry, slot }: { entry: Entry; slot: number }) {
 
   return (
     <ReceiptCard entry={entry}>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-tint-soft p-4 text-subhead">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-tint-soft p-4 text-subhead">
         <span className="flex gap-2.5">
           <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-tint text-white dark:text-black">
             <Icon name="check" size={15} strokeWidth={2.5} />
@@ -669,7 +671,7 @@ function ReviewEditor({
         <div
           role="alert"
           data-testid="duplicate-warning"
-          className="flex flex-col gap-3 rounded-2xl bg-warn-soft p-4 text-subhead"
+          className="flex flex-col gap-3 rounded-[18px] bg-warn-soft p-4 text-subhead"
         >
           <p className="flex gap-2.5">
             <Icon name="alert" size={18} className="mt-0.5 text-warn" />
@@ -710,10 +712,10 @@ function ReviewEditor({
           <p className="mt-0.5 text-footnote text-label-2">{t.scan.editText}</p>
         </div>
         {receipt.lines.length === 0 ? (
-          <p className="rounded-2xl bg-cell p-4 text-subhead text-label-2">{t.scan.noLines}</p>
+          <p className="rounded-[18px] bg-cell p-4 text-subhead text-label-2">{t.scan.noLines}</p>
         ) : (
           <>
-          <ul id={anchor} className="scroll-mt-20 overflow-hidden rounded-2xl bg-cell">
+          <ul id={anchor} className="scroll-mt-20 overflow-hidden rounded-[18px] bg-cell">
             {pager.slice(receipt.lines).map((l, k) => {
               const i = pager.start + k; // position on the whole receipt
               const cat = getCategory(l.category);
@@ -781,7 +783,7 @@ function ReviewEditor({
       </div>
 
       {/* The two answers stay in reach while the lines scroll. */}
-      <div className="material-bar sticky bottom-0 z-10 -mx-4 flex gap-3 border-t border-sep px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:rounded-2xl sm:border sm:p-3">
+      <div className="material-bar sticky bottom-0 z-10 -mx-4 flex gap-3 border-t border-sep px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:rounded-[18px] sm:border sm:p-3">
         <button
           onClick={onReject}
           className="pressable min-h-12 rounded-full px-5 text-headline text-danger hover:bg-danger-soft"
@@ -832,7 +834,7 @@ function ScanGroup({
         </span>
       </div>
       {cats.map(({ c, lines }) => (
-        <div key={c.slug} className="rounded-2xl bg-cell p-4">
+        <div key={c.slug} className="rounded-[18px] bg-cell p-4">
           <h3>
             <Link href={`/categories/${c.slug}`} className="inline-flex items-center gap-2.5 text-headline hover:underline">
               <CategoryTile slug={c.slug} color={c.color} size={26} />
@@ -844,7 +846,7 @@ function ScanGroup({
           </div>
         </div>
       ))}
-      <div className="rounded-2xl bg-cell px-5 py-3 empty:hidden">
+      <div className="rounded-[18px] bg-cell px-5 py-3 empty:hidden">
         <Pagination p={pager} bare />
       </div>
     </div>
@@ -921,7 +923,7 @@ function SamplePicker({
           <Icon name="close" size={16} strokeWidth={2.5} />
         </button>
       </div>
-      <ul className="overflow-hidden rounded-2xl bg-cell">
+      <ul className="overflow-hidden rounded-[18px] bg-cell">
         {samples.map((x) => {
           const on = chosen.includes(x.id);
           return (

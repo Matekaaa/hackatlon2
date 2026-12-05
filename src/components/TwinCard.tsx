@@ -78,7 +78,7 @@ export function KindControl({
             onClick={() => (value === "consumable") !== (k === "consumable") && onChange(k)}
             className={`min-h-8 flex-1 rounded-[7px] px-2 py-1 transition-[background-color,box-shadow] duration-200 ${
               (value === "consumable") === (k === "consumable")
-                ? "bg-white font-semibold shadow-[0_3px_8px_#0000001f,0_3px_1px_#0000000a] dark:bg-[#636366]"
+                ? "bg-cell font-semibold shadow-[0_3px_8px_#0000001f,0_3px_1px_#0000000a] dark:bg-[#636366]"
                 : "text-label hover:bg-fill"
             }`}
           >
@@ -163,7 +163,7 @@ export default function TwinCard({
 
   const fact = (label: string, value: React.ReactNode, key: string) => (
     <div key={key} className="flex min-w-0 justify-between gap-3">
-      <dt className="shrink-0 text-stone-500">{label}</dt>
+      <dt className="shrink-0 text-label-2">{label}</dt>
       <dd className="min-w-0 text-right break-words">{value}</dd>
     </div>
   );
@@ -181,7 +181,7 @@ export default function TwinCard({
             setEditing(false);
           }
         }}
-        className="max-w-[10rem] rounded border border-stone-200 bg-transparent px-1 dark:border-stone-700"
+        className="max-w-[10rem] rounded-md bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-1"
       />
       {delivered && (
         <button
@@ -204,10 +204,10 @@ export default function TwinCard({
     <section
       data-testid="twin-card"
       aria-label={`${t.twin.title}: ${name}`}
-      className="flex min-w-0 flex-col gap-3 rounded-lg border border-stone-200 bg-white p-3 text-xs text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+      className="flex min-w-0 flex-col gap-3 rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 p-3 text-xs text-label"
     >
       <h4 className="flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold">
-        <span className="min-w-0 break-words">🪞 {name}</span>
+        <span className="min-w-0 break-words">{name}</span>
         <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-900 dark:bg-violet-900/40 dark:text-violet-100">
           {t.twin.kind[kind.kind]}
         </span>
@@ -236,7 +236,7 @@ export default function TwinCard({
                     <button
                       type="button"
                       onClick={() => setEditing(true)}
-                      className="self-start text-emerald-700 hover:underline dark:text-emerald-400"
+                      className="self-start text-tint hover:underline"
                     >
                       {t.twin.addDelivery}
                     </button>
@@ -249,7 +249,7 @@ export default function TwinCard({
       <div className="grid grid-cols-2 gap-3">
         {fileUrl && (
           <figure className="flex min-w-0 flex-col gap-1">
-            <figcaption className="text-stone-500">{t.twin.receipt}</figcaption>
+            <figcaption className="text-label-2">{t.twin.receipt}</figcaption>
             {(() => {
               const thumb = receiptImg ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -257,11 +257,11 @@ export default function TwinCard({
                   src={fileUrl}
                   alt={t.twin.receiptAlt}
                   onError={() => setReceiptImg(false)}
-                  className="h-24 w-full rounded border border-stone-200 object-cover object-top dark:border-stone-700"
+                  className="h-24 w-full rounded border border-sep object-cover object-top"
                 />
               ) : (
-                <span className="grid h-24 w-full place-items-center rounded border border-stone-200 text-3xl dark:border-stone-700">
-                  🧾
+                <span className="grid h-24 w-full place-items-center rounded border border-sep text-3xl">
+                  
                 </span>
               );
               return item.receiptId === currentReceiptId ? (
@@ -276,28 +276,28 @@ export default function TwinCard({
         )}
         {saved && (
           <figure className="flex min-w-0 flex-col gap-1">
-            <figcaption className="text-stone-500">{t.twin.photo}</figcaption>
+            <figcaption className="text-label-2">{t.twin.photo}</figcaption>
             {item.photo ? (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`${item.photoUrl}?v=${encodeURIComponent(item.photo.savedAt)}`}
                   alt={t.twin.photoAlt(name)}
-                  className="h-24 w-full rounded border border-stone-200 object-cover dark:border-stone-700"
+                  className="h-24 w-full rounded border border-sep object-cover"
                 />
                 <span className="flex flex-wrap gap-2">
                   <label className="cursor-pointer underline">
                     {t.twin.photoReplace}
                     <PhotoInput onFile={upload} />
                   </label>
-                  <button type="button" onClick={removePhoto} className="text-red-600 underline dark:text-red-400">
+                  <button type="button" onClick={removePhoto} className="text-danger underline">
                     {t.twin.photoRemove}
                   </button>
                 </span>
               </>
             ) : (
               <label
-                className={`grid h-24 w-full cursor-pointer place-items-center rounded border border-dashed border-stone-300 px-2 text-center text-emerald-700 hover:border-emerald-500 dark:border-stone-600 dark:text-emerald-400 ${busy ? "animate-pulse" : ""}`}
+                className={`grid h-24 w-full cursor-pointer place-items-center rounded border border-dashed border-sep px-2 text-center text-tint hover:border-emerald-500 ${busy ? "animate-pulse" : ""}`}
               >
                 {t.twin.photoAdd}
                 <PhotoInput onFile={upload} />
@@ -306,8 +306,8 @@ export default function TwinCard({
           </figure>
         )}
       </div>
-      {saved && <p className="text-stone-500">{t.twin.photoWhy}</p>}
-      {photoError && <p role="alert" className="text-red-600 dark:text-red-400">{photoError}</p>}
+      {saved && <p className="text-label-2">{t.twin.photoWhy}</p>}
+      {photoError && <p role="alert" className="text-danger">{photoError}</p>}
 
       {collectible ? (
         <div data-testid="twin-proof" className="flex flex-col gap-1 rounded-md bg-violet-50 p-2 dark:bg-violet-950/40">
@@ -315,24 +315,24 @@ export default function TwinCard({
           {kind.vintage ? <span>{t.twin.proofVintage(kind.vintage)}</span> : null}
           {kind.ageYears ? <span>{t.twin.proofAge(kind.ageYears)}</span> : null}
           <span>{t.twin.proofPaid(fmt(item.lineTotal / (item.quantity || 1), item.currency))}</span>
-          <span className="text-stone-500">{t.twin.proofText}</span>
+          <span className="text-label-2">{t.twin.proofText}</span>
         </div>
       ) : g ? (
         <div data-testid="twin-guarantees" className="flex flex-col gap-1">
           {g.warrantyEnds && <span data-testid="twin-warranty">{t.twin.warrantyUntil(fmtDate(g.warrantyEnds, lang))}</span>}
           <span data-testid="twin-legal">{t.twin.legalUntil(fmtDate(g.legalEnds, lang))}</span>
           {g.extraYears > 0 && <span>{t.twin.extendedUntil(fmtDate(g.ends, lang))}</span>}
-          <span className="text-stone-500">
+          <span className="text-label-2">
             {g.imEstimated
               ? `IM: ${t.twin.imEstimated}`
               : im
                 ? t.twin.imOn(im.n, imShort(im, "hu"))
                 : t.twin.imNot}
           </span>
-          <span className="text-stone-500">
+          <span className="text-label-2">
             {g.startFrom === "delivery" ? t.twin.fromDelivery(fmtDate(g.start, lang)) : t.twin.fromPurchase}
           </span>
-          {g.used && <span className="text-amber-700 dark:text-amber-300">{t.twin.usedNote}</span>}
+          {g.used && <span className="text-amber-700">{t.twin.usedNote}</span>}
           <GuaranteeBar from={g.start} to={g.ends} today={today} />
         </div>
       ) : null}
@@ -344,7 +344,7 @@ export default function TwinCard({
           type="button"
           aria-pressed={!!item.used}
           onClick={() => setUsed(!item.used)}
-          className="self-start rounded-md px-1 py-0.5 hover:bg-stone-100 dark:hover:bg-stone-800"
+          className="self-start rounded-md px-1 py-0.5 hover:bg-fill-2"
         >
           {item.used ? t.twin.usedOn : t.twin.usedOff}
         </button>
@@ -353,7 +353,7 @@ export default function TwinCard({
       {saved && (
         <Link
           href={`/warranties/help?r=${encodeURIComponent(item.receiptId!)}&i=${item.index}${collectible ? "&cause=theft" : ""}`}
-          className="self-start font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+          className="self-start font-medium text-tint hover:underline"
         >
           {collectible ? t.twin.stolen : t.twin.claim}
         </Link>

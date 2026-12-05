@@ -13,15 +13,14 @@ export default function CategoryHeader({ slug }: { slug: string }) {
 
   return (
     <section>
-      <p className="text-sm text-stone-500">
+      <p className="text-sm text-label-2">
         <Link href={`/library?f=${group.id}`} className="hover:underline">
-          {group.emoji} {groupText(group, lang).name}
+          {groupText(group, lang).name}
         </Link>{" "}
         › {c.name}
       </p>
-      <div className="mt-2 text-5xl">{category.emoji}</div>
-      <h1 className="mt-3 text-3xl font-bold">{c.name}</h1>
-      <p className="mt-2 max-w-2xl text-stone-600 dark:text-stone-400">
+      <h1 className="text-large-title">{c.name}</h1>
+      <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">
         {c.tagline}
         {category.durable &&
           (category.mandatoryWarranty
@@ -32,7 +31,7 @@ export default function CategoryHeader({ slug }: { slug: string }) {
         {c.examples.map((e) => (
           <span
             key={e}
-            className="rounded-full bg-stone-100 px-3 py-1 text-sm dark:bg-stone-800"
+            className="rounded-full bg-fill px-3 py-1 text-sm"
           >
             {e}
           </span>

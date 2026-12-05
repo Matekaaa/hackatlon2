@@ -23,7 +23,7 @@ export default function ThemePicker() {
   const { t } = useT();
 
   return (
-    <div className="mt-4 inline-flex rounded-full border border-stone-200 p-1 dark:border-stone-700">
+    <div className="mt-4 inline-flex rounded-full bg-fill p-1">
       {options.map((o) => (
         <button
           key={o.value}
@@ -33,8 +33,8 @@ export default function ThemePicker() {
           }}
           className={`rounded-full px-4 py-1.5 text-sm transition ${
             theme === o.value
-              ? "bg-emerald-600 text-white"
-              : "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
+              ? "bg-cell text-label shadow-[0_1px_3px_#0000001f]"
+              : "text-label hover:bg-fill-2"
           }`}
         >
           {t.settings[o.key]}
