@@ -728,6 +728,17 @@ const en = {
     hidden: (n: number) => `${n} hidden`,
     showHidden: "Show again",
   },
+  returnWindow: {
+    left: (days: number) =>
+      days === 0 ? "Last day to send it back" : `${days} more ${s(days, "day", "days")} to send it back`,
+    expired: "14-day return period over",
+    leftShort: (days: number) => `${days}d`,
+    expiredShort: "Over",
+    until: (date: string) => `Online order: you can withdraw without a reason until ${date} (14 days from delivery).`,
+    expiredText: (date: string) => `The 14-day withdrawal ended on ${date}. Faults are still covered by the guarantee.`,
+    checkPrice: "Check the price on Árukereső",
+    checkPriceTitle: (name: string) => `Search Árukereső for ${name} (opens in a new tab)`,
+  },
   priceDrops: {
     cardTitle: (n: number) =>
       n === 1 ? "1 thing you bought got cheaper" : `${n} things you bought got cheaper`,
@@ -1476,6 +1487,16 @@ const hu: Dict = {
     dismiss: "Nem az enyém, elrejtés",
     hidden: (n: number) => `${n} elrejtve`,
     showHidden: "Mutasd újra",
+  },
+  returnWindow: {
+    left: (days: number) => (days === 0 ? "Ma van az utolsó nap visszaküldeni" : `Még ${days} nap visszaküldeni`),
+    expired: "Lejárt a 14 napos visszaküldés",
+    leftShort: (days: number) => `${days} nap`,
+    expiredShort: "Lejárt",
+    until: (date: string) => `Online rendelés: indoklás nélkül elállhatsz eddig: ${date} (az átvételtől 14 nap).`,
+    expiredText: (date: string) => `A 14 napos elállási idő lejárt (${date}). A hibákra a garancia továbbra is él.`,
+    checkPrice: "Ár ellenőrzése az Árukeresőn",
+    checkPriceTitle: (name: string) => `${name} keresése az Árukeresőn (új lapon nyílik)`,
   },
   priceDrops: {
     cardTitle: (n: number) => `${n} megvett termékednek csökkent az ára`,

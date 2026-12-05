@@ -222,3 +222,27 @@ export function assessClaim(item: ClaimItem, a: ClaimAnswers, today: string): As
     documents,
   };
 }
+
+// F11: the 14-day withdrawal countdown of an online order, shown on the item
+// and its digital twin. An order counts as online when it has a delivery date
+// (as for price drops); the 14 days run from that handover. null when the
+// item is not an online order, or the window ended over a week ago.
+export type ReturnLevel = "ok" | "soon" | "urgent" | "expired";
+export const RETURN_SOON_DAYS = 7; // yellow from here
+export const RETURN_URGENT_DAYS = 3; // red from here
+export const RETURN_EXPIRED_SHOWN_DAYS = 7; // "expired" stays this long
+
+export function returnWindow(deliveredOn: string | null | undefined, today: string) {
+  if (!deliveredOn || !/^\d{4}-\d{2}-\d{2}$/.test(deliveredOn)) return null;
+  const ends = addDays(deliveredOn, WITHDRAWAL_DAYS);
+  const daysLeft = daysBetween(today, ends); // 0: today is the last day
+  if (daysLeft < -RETURN_EXPIRED_SHOWN_DAYS) return null;
+  const level: ReturnLevel =
+    daysLeft < 0 ? "expired" : daysLeft <= RETURN_URGENT_DAYS ? "urgent" : daysLeft <= RETURN_SOON_DAYS ? "soon" : "ok";
+  return { ends, daysLeft, level };
+}
+
+// Árukereső's own search page for the product name: only a link, nothing is
+// fetched from it.
+export const arukeresoUrl = (name: string) =>
+  `https://www.arukereso.hu/CategorySearch.php?st=${encodeURIComponent(name.trim()).replace(/%20/g, "+")}`;
