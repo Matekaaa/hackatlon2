@@ -90,7 +90,7 @@ test("library groups page independently", async ({ page }) => {
   await expect(page).toHaveURL(/[?&]cpage=2(&|$)/);
 
   // One group picked: only its pager.
-  await page.getByRole("button", { name: "💎 Valuables" }).click();
+  await page.getByRole("button", { name: "Valuables" }).click();
   await expect(page.getByLabel("Per page")).toHaveCount(1);
   await expect(valuables.getByText("1–10 of 36")).toBeVisible();
 });
@@ -151,7 +151,7 @@ test("receipts ledger lists, badges and deletes a receipt", async ({ page }) => 
   const row = page.locator("#receipt-ledger li").first();
   await expect(row).toContainText("Tesco");
   await expect(row).toContainText("Mock");
-  await expect(row).toContainText(/🛡 \d+ warranties/);
+  await expect(row).toContainText(/\d+ warranties/);
   await expect(page.getByText(/December 2023 · 1 receipt ·/)).toBeVisible();
 
   await row.getByRole("button", { name: "Receipt actions" }).click();
@@ -311,7 +311,7 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
   await menu.getByRole("menuitemcheckbox", { name: /Fashion/ }).click();
   await menu.getByRole("menuitemcheckbox", { name: /Electronics/ }).click();
   await expect(menu).toBeVisible();
-  await expect(page.getByRole("button", { name: "Remove filter: 👟 Fashion" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove filter: Fashion" })).toBeVisible();
   await expect(page).toHaveURL(/f=cat%3Afashion/);
   await expect(page).toHaveURL(/f=cat%3Atech/);
   const valuables = page.locator("#library-valuable");
@@ -321,20 +321,20 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
   // Starred narrows (AND): only the starred ones of those categories.
   await page.getByRole("button", { name: /Starred/, pressed: false }).click();
   await expect(valuables).toContainText("3 items");
-  await expect(page.getByText(/only ⭐ Starred/)).toBeVisible();
+  await expect(page.getByText(/only Starred/)).toBeVisible();
   // Reclicking removes it again.
   await page.getByRole("button", { name: /Starred/, pressed: true }).click();
   await expect(valuables).toContainText("4 items");
 
   // A group chip adds its section (OR) instead of emptying the page.
-  await page.getByRole("button", { name: "🛒 Consumables" }).click();
+  await page.getByRole("button", { name: "Consumables" }).click();
   await expect(page.locator("#library-consumable")).toContainText("6 items");
   await expect(valuables).toContainText("4 items");
 
   // Clicking outside the menu (here the chip) closed it; remove a chip with its ×.
   await expect(menu).toHaveCount(0);
   await expect(open).toBeVisible();
-  await page.getByRole("button", { name: "Remove filter: 👟 Fashion" }).click();
+  await page.getByRole("button", { name: "Remove filter: Fashion" }).click();
   await expect(valuables).toContainText("3 items");
   // All clears everything.
   await page.getByRole("button", { name: "All", exact: true }).click();
@@ -359,7 +359,7 @@ test("filters in the address bar: old links work, junk and floods are ignored", 
   await expect(page.getByRole("button", { name: /Starred/, pressed: true })).toBeVisible();
   const flood = Array.from({ length: 200 }, (_, i) => `f=cat%3Anope${i}`).join("&");
   await page.goto(`/library?f=valuable&f=%3Cscript%3E&${flood}`);
-  await expect(page.getByRole("button", { name: "💎 Valuables", pressed: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Valuables", pressed: true })).toBeVisible();
   await expect(page.locator("#library-valuable")).toBeVisible();
   await expect(page.locator("#library-consumable")).toHaveCount(0);
 });

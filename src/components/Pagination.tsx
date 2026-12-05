@@ -20,15 +20,15 @@ export default function Pagination({
   const btn =
     "min-w-9 rounded-lg px-2.5 py-1.5 text-sm tabular-nums transition disabled:opacity-30";
   const idle =
-    "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800";
+    "text-label hover:bg-fill-2";
 
   return (
     <div
       className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
-        bare ? "" : "mt-3 border-t border-stone-100 pt-3 dark:border-stone-800"
+        bare ? "" : "mt-3 border-t border-sep pt-3"
       }`}
     >
-      <div className="flex flex-wrap items-center gap-3 text-sm text-stone-500">
+      <div className="flex flex-wrap items-center gap-3 text-sm text-label-2">
         <span className="tabular-nums">
           {t.pager.showing(p.start + 1, p.end, p.total)}
         </span>
@@ -37,7 +37,7 @@ export default function Pagination({
           <select
             value={p.per}
             onChange={(e) => p.setPer(Number(e.target.value))}
-            className="rounded-md border border-stone-200 bg-transparent px-2 py-1 text-stone-800 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+            className="rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-2 py-1 text-label"
           >
             {p.options.map((o) => (
               <option key={o} value={o}>
@@ -62,13 +62,13 @@ export default function Pagination({
             ‹
           </button>
           {/* Phones: "3 / 9". Wider screens: numbered buttons. */}
-          <span className="px-2 text-sm tabular-nums text-stone-600 sm:hidden dark:text-stone-400">
+          <span className="px-2 text-sm tabular-nums text-label-2 sm:hidden dark:text-label-3">
             {p.page} / {p.pages}
           </span>
           <span className="hidden items-center gap-1 sm:flex">
             {pageWindow(p.page, p.pages).map((n, i) =>
               n === null ? (
-                <span key={`gap-${i}`} className="px-1 text-stone-400">
+                <span key={`gap-${i}`} className="px-1 text-label-3">
                   …
                 </span>
               ) : (
@@ -79,7 +79,7 @@ export default function Pagination({
                   aria-current={n === p.page ? "page" : undefined}
                   className={`${btn} ${
                     n === p.page
-                      ? "bg-emerald-600 font-medium text-white"
+                      ? "bg-label font-medium text-ground"
                       : idle
                   }`}
                 >

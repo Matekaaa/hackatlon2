@@ -17,7 +17,7 @@ import { setReceiptSavings, useReceipts } from "@/lib/store";
 import type { StoredReceipt } from "@/lib/db";
 
 const card =
-  "rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900";
+  "rounded-[18px] bg-cell shadow-card p-5";
 
 const decode = (s: string) => {
   try {
@@ -81,7 +81,7 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
   const p = usePagination(items.length, PAGE_SPECS.items, "receipt-items");
   if (!receipt) {
     return (
-      <p className="text-stone-600 dark:text-stone-400">
+      <p className="text-label-2 dark:text-label-3">
         {server === undefined ? t.receipt.loading : t.receipt.notFound}
       </p>
     );
@@ -101,12 +101,12 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
   return (
     <div className="flex flex-col gap-6">
       <section>
-        <p className="text-sm text-stone-500">🧾 {t.receipt.title}</p>
-        <h1 className="mt-1 flex items-center gap-2 text-3xl font-bold">
+        <p className="text-sm text-label-2">{t.receipt.title}</p>
+        <h1 className="mt-1 flex items-center gap-2 text-large-title">
           <ReceiptStar receipt={{ ...receipt, id }} className="text-3xl leading-8" />
           {receipt.store}
         </h1>
-        <p className="mt-1 text-stone-600 dark:text-stone-400">
+        <p className="mt-1 text-label-2 dark:text-label-3">
           {fmtDate(receipt.date, lang)} · {t.receipt.total}{" "}
           <span className="font-semibold">{fmt(receipt.total, receipt.currency)}</span>
           {server && ` · ${t.receipt.scanned(fmtDate(server.savedAt.slice(0, 10), lang))}`}
@@ -126,7 +126,7 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
               <img
                 src={fileUrl}
                 alt={t.receipt.original}
-                className="mt-3 w-full rounded-lg border border-stone-200 dark:border-stone-800"
+                className="mt-3 w-full rounded-lg border border-sep"
               />
             </a>
           ) : fileType ? (
@@ -134,12 +134,12 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
               href={fileUrl}
               target="_blank"
               rel="noreferrer"
-              className="mt-3 inline-block text-emerald-700 underline dark:text-emerald-400"
+              className="mt-3 inline-block text-tint underline"
             >
-              📄 {t.receipt.openFile}
+              {t.receipt.openFile}
             </a>
           ) : (
-            <p className="mt-2 text-sm text-stone-500">
+            <p className="mt-2 text-sm text-label-2">
               {server === undefined ? t.receipt.loading : t.receipt.noFile}
             </p>
           )}

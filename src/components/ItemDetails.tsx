@@ -69,7 +69,7 @@ export default function ItemDetails({
     ) : null,
     l.guaranteeEnds ? (
       ended ? (
-        <span key="g" className="text-red-600 dark:text-red-400">
+        <span key="g" className="text-danger">
           {t.item.expired(guaranteeLabel(l, lang), fmtDate(l.guaranteeEnds, lang))}
         </span>
       ) : (
@@ -97,8 +97,8 @@ export default function ItemDetails({
   ].filter(Boolean);
 
   return (
-    <div className="flex flex-col gap-3 text-sm text-stone-700 dark:text-stone-300">
-      <div className="font-mono text-xs text-stone-500">
+    <div className="flex flex-col gap-3 text-sm text-label">
+      <div className="font-mono text-xs text-label-2">
         {l.rawName}
         {l.quantity !== 1 && ` × ${l.quantity}`}
       </div>
@@ -116,7 +116,7 @@ export default function ItemDetails({
         onChange={edits.category}
         label={t.item.categoryOf(itemName(l, lang))}
         disabled={l.extraWarranty?.source === "receipt"}
-        className="max-w-sm self-start bg-white"
+        className="max-w-sm self-start bg-cell"
       />
       {twin && (
         <TwinCard item={l} kind={kind} onUsed={edits.used} onDelivered={edits.delivered} />
@@ -134,21 +134,21 @@ export default function ItemDetails({
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
         <Link
           href={`/receipts/${encodeURIComponent(l.receiptId!)}`}
-          className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+          className="font-medium text-tint hover:underline"
         >
-          🧾 {t.item.viewReceipt}
+          {t.item.viewReceipt}
         </Link>
         {l.lineTotal > 0 && (l.currency ?? "HUF") === "HUF" &&
           (starred ? (
-            <span className="text-xs text-stone-500">{t.priceDrops.watchStarred}</span>
+            <span className="text-xs text-label-2">{t.priceDrops.watchStarred}</span>
           ) : (
             <button
               onClick={() => togglePriceWatch(key)}
               aria-pressed={watched.includes(key)}
               className={`rounded-full border px-2 py-0.5 text-xs ${
                 watched.includes(key)
-                  ? "border-amber-400 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
-                  : "border-stone-300 hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800"
+                  ? "border-amber-400 bg-warn-soft text-label"
+                  : "border-sep hover:bg-fill-2"
               }`}
             >
               {watched.includes(key) ? t.priceDrops.watching : t.priceDrops.watch}
@@ -159,13 +159,13 @@ export default function ItemDetails({
             <span>{t.item.deleteAsk}</span>
             <button
               onClick={onDelete}
-              className="rounded-full bg-red-600 px-3 py-1 font-medium text-white hover:bg-red-700"
+              className="pressable rounded-full bg-danger px-3 py-1 font-medium text-white hover:brightness-110"
             >
               {t.item.deleteYes}
             </button>
             <button
               onClick={() => setConfirming(false)}
-              className="rounded-full border border-stone-300 px-3 py-1 hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-700"
+              className="pressable rounded-full bg-fill px-3 py-1 hover:bg-fill-2"
             >
               {t.item.deleteNo}
             </button>
@@ -173,7 +173,7 @@ export default function ItemDetails({
         ) : (
           <button
             onClick={() => setConfirming(true)}
-            className="rounded-full px-2 py-1 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
+            className="rounded-full px-2 py-1 text-danger hover:bg-danger-soft"
           >
             {t.item.delete}
           </button>
@@ -200,7 +200,7 @@ function FreeExtra({
       <button
         onClick={() => setOpen(true)}
         aria-expanded={false}
-        className="text-emerald-700 hover:underline dark:text-emerald-400"
+        className="text-tint hover:underline"
       >
         {years > 0 ? `${t.item.freeAsk} +${t.guarantee.years(years)}` : t.item.freeAsk}
       </button>
@@ -212,7 +212,7 @@ function FreeExtra({
         <select
           value={years}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="rounded border border-stone-200 bg-transparent px-1 dark:border-stone-700"
+          className="rounded-md bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-1"
         >
           {[0, 1, 2, 3, 4, 5].map((y) => (
             <option key={y} value={y}>
@@ -224,7 +224,7 @@ function FreeExtra({
       <button
         onClick={() => setOpen(false)}
         aria-expanded
-        className="text-stone-500 underline hover:text-stone-800 dark:hover:text-stone-200"
+        className="text-label-2 underline hover:text-label"
       >
         {t.item.hide}
       </button>

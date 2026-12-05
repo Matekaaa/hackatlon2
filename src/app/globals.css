@@ -10,48 +10,56 @@
  * and red, so screens not yet moved to the roles still sit in the world.
  */
 :root {
-  --ground: #f2f2f7; /* grouped background */
-  --cell: #ffffff; /* grouped cell */
-  --cell-press: #e5e5ea;
-  --label: #000000;
-  --label-2: #3c3c43cc; /* secondary, 80%: 7.9:1 on white */
-  --label-3: #3c3c4399; /* tertiary, 60%: 4.6:1 on white */
-  --sep: #3c3c4333; /* hairline separator */
-  --fill: #7676801f; /* segmented track, input fill */
-  --fill-2: #78788029;
-  --bar: #f9f9f9cc; /* translucent bar material */
-  --tint: #248a3d; /* AfterBuy green, accessible on white */
-  --tint-fill: #34c759;
-  --tint-soft: #34c75924;
-  --warn: #c93400;
-  --warn-fill: #ff9500;
-  --warn-soft: #ff95001f;
-  --danger: #d70015;
-  --danger-soft: #ff3b301a;
-  --shadow-pass: 0 1px 2px #0000001a, 0 8px 24px -6px #00000038;
+  /* The apple.com vibe in AfterBuy's own colour: neutral greys, near-black
+     text, one deep green for actions and money saved, red only for errors. */
+  --ground: #f5f5f7; /* page */
+  --cell: #ffffff; /* cards and grouped cells */
+  --cell-press: #e8e8ed;
+  --label: #1d1d1f;
+  --label-2: #6e6e73; /* 5.1:1 on white */
+  --label-3: #86868b; /* hints, decorative only at small sizes */
+  --sep: #d2d2d7;
+  --fill: #e8e8ed; /* inputs, segmented track */
+  --fill-2: #d2d2d7;
+  --bar: #fbfbfdcc; /* translucent nav material */
+  --tint: #0b7a52; /* links and text actions: 5.3:1 on white */
+  --tint-fill: #0b7a52; /* filled buttons, white text */
+  --tint-soft: #0b7a5214;
+  --saving: #0b7a52;
+  --saving-soft: #0b7a5214;
+  --warn: #b64400;
+  --warn-fill: #ff9f0a;
+  --warn-soft: #ff9f0a1f;
+  --danger: #e30000;
+  --danger-soft: #e300000f;
+  --shadow-card: 0 1px 2px #0000000a, 0 4px 16px #0000000d;
+  --shadow-pass: 0 1px 2px #0000000f, 0 10px 30px -8px #00000026;
 }
 
 html.dark {
   color-scheme: dark;
   --ground: #000000;
-  --cell: #1c1c1e;
-  --cell-press: #2c2c2e;
-  --label: #ffffff;
-  --label-2: #ebebf5cc;
-  --label-3: #ebebf599;
-  --sep: #54545899;
-  --fill: #7676803d;
-  --fill-2: #7878805c;
-  --bar: #1e1e1ecc;
-  --tint: #30d158;
-  --tint-fill: #30d158;
-  --tint-soft: #30d15829;
+  --cell: #1d1d1f;
+  --cell-press: #2d2d2f;
+  --label: #f5f5f7;
+  --label-2: #a1a1a6;
+  --label-3: #86868b;
+  --sep: #424245;
+  --fill: #2d2d2f;
+  --fill-2: #424245;
+  --bar: #161617cc;
+  --tint: #3ccf8e;
+  --tint-fill: #1f9d68;
+  --tint-soft: #3ccf8e24;
+  --saving: #3ccf8e;
+  --saving-soft: #3ccf8e1f;
   --warn: #ffb340;
   --warn-fill: #ff9f0a;
-  --warn-soft: #ff9f0a29;
+  --warn-soft: #ff9f0a26;
   --danger: #ff6961;
-  --danger-soft: #ff453a29;
-  --shadow-pass: 0 1px 2px #00000080, 0 8px 24px -6px #000000b3;
+  --danger-soft: #ff453a26;
+  --shadow-card: 0 0 0 1px #ffffff0f;
+  --shadow-pass: 0 0 0 1px #ffffff14, 0 10px 30px -8px #000000b3;
 }
 
 @theme inline {
@@ -71,72 +79,74 @@ html.dark {
   --color-tint: var(--tint);
   --color-tint-fill: var(--tint-fill);
   --color-tint-soft: var(--tint-soft);
+  --color-saving: var(--saving);
+  --color-saving-soft: var(--saving-soft);
   --color-warn: var(--warn);
   --color-warn-fill: var(--warn-fill);
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --shadow-pass: var(--shadow-pass);
+  --shadow-card: var(--shadow-card);
 }
 
 @theme {
-  /* iOS system greys (light ladder up to 600, dark surfaces from 700). */
-  --color-stone-50: #f2f2f7;
-  --color-stone-100: #e5e5ea;
-  --color-stone-200: #d1d1d6;
+  /* The Tailwind scales older markup uses, retuned to the same world:
+     stone = Apple greys, emerald = the AfterBuy green, amber = alert orange. */
+  --color-stone-50: #f5f5f7;
+  --color-stone-100: #e8e8ed;
+  --color-stone-200: #d2d2d7;
   --color-stone-300: #c7c7cc;
-  --color-stone-400: #aeaeb2;
+  --color-stone-400: #86868b;
   --color-stone-500: #6e6e73;
-  --color-stone-600: #545458;
-  --color-stone-700: #3a3a3c;
-  --color-stone-800: #2c2c2e;
-  --color-stone-900: #1c1c1e;
+  --color-stone-600: #515154;
+  --color-stone-700: #424245;
+  --color-stone-800: #2d2d2f;
+  --color-stone-900: #1d1d1f;
   --color-stone-950: #000000;
 
-  /* iOS green; 600 and up are dark enough for white text and for text on white. */
-  --color-emerald-50: #ebf9ef;
-  --color-emerald-100: #d4f3dc;
-  --color-emerald-200: #a8e6b8;
-  --color-emerald-300: #6fd389;
-  --color-emerald-400: #30d158;
-  --color-emerald-500: #34c759;
-  --color-emerald-600: #248a3d;
-  --color-emerald-700: #1f7a35;
-  --color-emerald-800: #1a6b2e;
-  --color-emerald-900: #0f4a1f;
-  --color-emerald-950: #072b12;
+  --color-emerald-50: #eef8f3;
+  --color-emerald-100: #d9f0e5;
+  --color-emerald-200: #b3e0cb;
+  --color-emerald-300: #7cc9a6;
+  --color-emerald-400: #3ccf8e;
+  --color-emerald-500: #1f9d68;
+  --color-emerald-600: #0b7a52;
+  --color-emerald-700: #0b7a52;
+  --color-emerald-800: #08603f;
+  --color-emerald-900: #06472f;
+  --color-emerald-950: #032a1c;
 
-  /* iOS orange. */
-  --color-amber-50: #fff5e6;
-  --color-amber-100: #ffe7c4;
-  --color-amber-200: #ffd08a;
-  --color-amber-300: #ffb340;
+  --color-amber-50: #fff8ef;
+  --color-amber-100: #ffefd9;
+  --color-amber-200: #ffdcae;
+  --color-amber-300: #ffc46b;
   --color-amber-400: #ff9f0a;
-  --color-amber-500: #ff9500;
-  --color-amber-600: #c93400;
-  --color-amber-700: #a62c00;
-  --color-amber-800: #7a2400;
-  --color-amber-900: #5c1c00;
-  --color-amber-950: #331000;
+  --color-amber-500: #f28c00;
+  --color-amber-600: #b64400;
+  --color-amber-700: #9a3a00;
+  --color-amber-800: #7a2e00;
+  --color-amber-900: #5c2200;
+  --color-amber-950: #331300;
 
-  /* iOS red. */
-  --color-red-50: #fff0ef;
-  --color-red-100: #ffdedc;
-  --color-red-200: #ffbcb8;
-  --color-red-300: #ff8d86;
+  --color-red-50: #fff2f2;
+  --color-red-100: #ffe0e0;
+  --color-red-200: #ffbdbd;
+  --color-red-300: #ff8a8a;
   --color-red-400: #ff6961;
   --color-red-500: #ff3b30;
-  --color-red-600: #d70015;
-  --color-red-700: #b00012;
-  --color-red-800: #8a000e;
-  --color-red-900: #5e000a;
-  --color-red-950: #330005;
+  --color-red-600: #e30000;
+  --color-red-700: #bf0000;
+  --color-red-800: #8f0000;
+  --color-red-900: #5e0000;
+  --color-red-950: #330000;
 }
 
 /* Browser surfaces carry the world too. */
 html {
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
+  letter-spacing: -0.011em; /* inherits as about -0.18px: SF Text tracking at 15–17px */
 }
 ::selection {
   background: var(--tint-soft);
@@ -159,16 +169,16 @@ a {
 
 /* Type ramp after the iOS text styles, with size-specific tracking. */
 @utility text-large-title {
-  font-size: 2.125rem;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.022em;
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 @utility text-title-2 {
-  font-size: 1.375rem;
-  line-height: 1.27;
-  font-weight: 700;
-  letter-spacing: -0.016em;
+  font-size: 1.5rem;
+  line-height: 1.17;
+  font-weight: 600;
+  letter-spacing: 0.009em;
 }
 @utility text-headline {
   font-size: 1.0625rem;
@@ -220,5 +230,51 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .pressable:active:not(:disabled) {
     transform: none;
+  }
+}
+
+/* Motion: strong ease-out for things arriving, the iOS drawer curve for
+   sheets. One entrance per page, nothing that loops. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@utility page-enter {
+  animation: page-in 420ms var(--ease-out) both;
+}
+@utility rise {
+  animation: page-in 360ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .rise {
+    animation: fade-in 200ms ease both;
+  }
+}
+
+/* Bars grow from their start, once. */
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@utility bar-grow {
+  transform-origin: left;
+  animation: bar-grow 700ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-grow {
+    animation: none;
   }
 }

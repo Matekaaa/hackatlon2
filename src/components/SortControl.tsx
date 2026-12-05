@@ -33,14 +33,14 @@ export default function SortControl() {
   return (
     <div className="flex items-center gap-2 text-sm">
       <label className="flex items-center gap-2">
-        <span className="text-stone-500">{t.sort.label}</span>
+        <span className="text-label-2">{t.sort.label}</span>
         <select
           value={sort.key}
           onChange={(e) => {
             const key = e.target.value as SortKey;
             write({ key, dir: naturalDir[key] });
           }}
-          className="rounded-md border border-stone-200 bg-transparent px-2 py-1 text-stone-800 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+          className="rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-2 py-1 text-label"
         >
           {SORT_KEYS.map((k) => (
             <option key={k} value={k}>
@@ -53,7 +53,7 @@ export default function SortControl() {
         onClick={() => write({ ...sort, dir: sort.dir === "asc" ? "desc" : "asc" })}
         aria-label={`${t.sort.dirLabel}: ${dirLabel}`}
         title={t.sort.flip}
-        className="flex items-center gap-1 rounded-md border border-stone-200 px-2 py-1 whitespace-nowrap text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+        className="flex items-center gap-1 pressable rounded-full bg-fill px-2 py-1 whitespace-nowrap text-label hover:bg-fill-2"
       >
         <span aria-hidden>{sort.dir === "asc" ? "↑" : "↓"}</span>
         {dirLabel}

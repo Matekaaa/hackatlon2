@@ -25,6 +25,7 @@ const paths = {
   arrowRight: "M5 12h14M13.5 6.5 19 12l-5.5 5.5",
   shield: "M12 3.5 19 6v6c0 4.2-3 7.4-7 8.5-4-1.1-7-4.3-7-8.5V6z",
   sparkle: "M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l2.5 2.5M15 15l2.5 2.5M17.5 6.5 15 9M9 15l-2.5 2.5",
+  doc: "M6.5 3.5h7l4 4v13h-11zM13.5 3.5v4h4M9 12h6M9 15.5h6",
   tag: "M3.5 12.5V4.5h8l9 9-8 8zM8 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2",
   // Categories
   cart: "M3.5 4.5h2.2l2.1 10.5h10.4L20.5 8H6.8M9.5 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2M17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2",
@@ -48,19 +49,21 @@ export default function Icon({
   label,
   className = "",
   strokeWidth = 1.75,
+  filled = false,
 }: {
   name: IconName;
   size?: number;
   label?: string;
   className?: string;
   strokeWidth?: number;
+  filled?: boolean;
 }) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth={strokeWidth}
       strokeLinecap="round"
@@ -89,39 +92,33 @@ const categoryIcons: Record<string, IconName> = {
   "valuables-other": "gem",
 };
 
-// The Settings-style tile: a white glyph on the category's own colour.
+// A row's leading glyph, in the accent colour. The world is neutral: colour
+// is not used to tell rows apart, so `color` is accepted and ignored.
 export function Tile({
   icon,
-  color,
   size = 28,
   className = "",
 }: {
   icon: IconName;
-  color: string;
+  color?: string;
   size?: number;
   className?: string;
 }) {
   return (
     <span
       aria-hidden
-      style={{ background: color, width: size, height: size, borderRadius: size * 0.27 }}
-      className={`grid shrink-0 place-items-center text-white ${className}`}
+      style={{ width: size, height: size }}
+      className={`grid shrink-0 place-items-center text-tint ${className}`}
     >
-      <Icon name={icon} size={Math.round(size * 0.64)} strokeWidth={2} />
+      <Icon name={icon} size={Math.round(size * 0.78)} />
     </span>
   );
 }
 
-export function CategoryTile({
-  slug,
-  color,
-  size,
-  className,
-}: {
-  slug: string;
-  color: string;
-  size?: number;
-  className?: string;
-}) {
-  return <Tile icon={categoryIcons[slug] ?? "box"} color={color} size={size} className={className} />;
+// Categories are told apart by name, not by colour or picture.
+export function CategoryTile(_: { slug: string; color: string; size?: number; className?: string }) {
+  void _;
+  return null;
 }
+
+export { categoryIcons };

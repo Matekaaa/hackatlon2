@@ -7,6 +7,7 @@ import ItemDetails, { type ItemEdits } from "./ItemDetails";
 import { useMoney } from "./useMoney";
 import { useStars } from "./useStars";
 import { useT } from "./useT";
+import Icon from "./Icon";
 import { getCategory, groupOfKind, placeCategory } from "@/lib/categories";
 import { categoryText, itemName } from "@/lib/i18n";
 import { pickMatch } from "@/lib/match/pick";
@@ -58,7 +59,7 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
   const category = getCategory(item?.category ?? slug) ?? getCategory(slug);
   const backName = category ? categoryText(category, lang).name : "";
   const back = (
-    <Link href={`/categories/${category?.slug ?? slug}`} className="text-sm text-emerald-700 hover:underline dark:text-emerald-400">
+    <Link href={`/categories/${category?.slug ?? slug}`} className="text-sm text-tint hover:underline">
       {t.item.back(backName)}
     </Link>
   );
@@ -68,7 +69,7 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
     return (
       <div className="flex flex-col gap-4">
         {back}
-        {receipts.length > 0 && <p className="text-stone-600 dark:text-stone-400">{t.item.gone}</p>}
+        {receipts.length > 0 && <p className="text-label-2 dark:text-label-3">{t.item.gone}</p>}
       </div>
     );
   }
@@ -125,17 +126,17 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
           aria-pressed={starred}
           aria-label={starred ? t.item.unstarItem : t.item.starItem}
           title={starred ? t.item.unstar : t.item.star}
-          className={`text-3xl leading-8 ${starred ? "text-amber-500" : "text-stone-300 hover:text-amber-500 dark:text-stone-600"}`}
+          className={`pressable mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors ${starred ? "text-label" : "text-label-3 hover:text-label"}`}
         >
-          {starred ? "★" : "☆"}
+          <Icon name="star" size={24} filled={starred} />
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold break-words">{itemName(item, lang)}</h1>
+          <h1 className="text-large-title break-words">{itemName(item, lang)}</h1>
           <p className="text-lg font-semibold tabular-nums">{fmt(item.lineTotal, item.currency)}</p>
         </div>
       </div>
 
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+      <section className="rounded-[18px] bg-cell shadow-card p-5">
         <ItemDetails
           item={item}
           edits={edits}
@@ -147,7 +148,7 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
       </section>
 
       {justSaved && !dirty && (
-        <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
+        <p role="status" className="text-sm text-tint">
           ✓ {t.item.saved}
         </p>
       )}
@@ -157,19 +158,19 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
         <div
           role="region"
           aria-label={t.item.unsaved}
-          className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 shadow-lg dark:border-amber-700 dark:bg-amber-950"
+          className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-warn-soft p-4 shadow-lg"
         >
-          <span className="text-sm font-medium text-amber-900 dark:text-amber-100">{t.item.unsaved}</span>
+          <span className="text-sm font-medium text-label">{t.item.unsaved}</span>
           <span className="flex gap-2">
             <button
               onClick={() => setDraft(null)}
-              className="rounded-full border border-stone-300 bg-white px-4 py-1.5 text-sm hover:bg-stone-100 dark:border-stone-600 dark:bg-stone-900 dark:hover:bg-stone-800"
+              className="pressable rounded-full bg-fill px-4 py-1.5 text-sm hover:bg-fill-2"
             >
               {t.item.discard}
             </button>
             <button
               onClick={save}
-              className="rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
+              className="rounded-full pressable bg-tint px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 dark:text-black"
             >
               {t.item.save}
             </button>

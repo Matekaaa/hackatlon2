@@ -40,7 +40,7 @@ export function AddToCalendar({ item }: { item: Item }) {
           downloadIcs(icsFileName(t.calendar.file, name), buildIcs([ev]))
         }
         title={t.calendar.addTitle}
-        className="rounded-full border border-emerald-600 px-3 py-1 font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950"
+        className="rounded-full pressable px-3 py-1 font-medium text-tint ring-1 ring-tint/50 hover:bg-tint-soft"
       >
         {t.calendar.add}
       </button>
@@ -49,7 +49,7 @@ export function AddToCalendar({ item }: { item: Item }) {
         target="_blank"
         rel="noopener noreferrer"
         title={t.calendar.googleTitle}
-        className="text-stone-500 underline hover:text-stone-800 dark:hover:text-stone-200"
+        className="text-label-2 underline hover:text-label"
       >
         {t.calendar.google}
       </a>
