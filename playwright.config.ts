@@ -19,6 +19,8 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       GEMINI_API_KEY: "",
+      // Gmail import (idea #17): Google sign-in and Gmail are faked in tests/gmail.spec.ts.
+      GOOGLE_CLIENT_ID: "e2e-client.apps.googleusercontent.com",
       RECEIPTS_DB_PATH: "data/e2e-receipts.db",
       // A slice of the real Árfigyelő file of 2026-12-05 (tests/fixtures/arfigyelo-e2e.xlsx),
       // loaded before the server starts, so matching runs without the real file.
