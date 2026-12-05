@@ -5,11 +5,11 @@ import { useState } from "react";
 import ItemList from "./ItemList";
 import Pagination from "./Pagination";
 import { usePagination } from "./usePagination";
-import { PAGE_SPECS } from "@/lib/pagination";
+import { GROUP_PAGE_SPECS, paramNames } from "@/lib/pagination";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { groupText } from "@/lib/i18n";
-import { groups } from "@/lib/categories";
+import { groups, type GroupId } from "@/lib/categories";
 import {
   allItems,
   itemGroup,
@@ -40,7 +40,6 @@ export default function LibrarySearch() {
 
   const receipts = useReceipts();
   const { isStarred } = useStars();
-  const { fmt, rates } = useMoney();
   const { t, lang } = useT();
   const filterLabel = (id: (typeof filters)[number]["id"]) =>
     id === "all"
@@ -51,7 +50,8 @@ export default function LibrarySearch() {
 
   function update(next: { q?: string; f?: string }) {
     const p = new URLSearchParams(params);
-    p.delete("page"); // a new search starts on page 1
+    // A new search starts every group on page 1.
+    for (const spec of Object.values(GROUP_PAGE_SPECS)) p.delete(paramNames(spec).page);
     for (const [k, v] of Object.entries(next)) {
       if (v && v !== "all") p.set(k, v);
       else p.delete(k);
@@ -68,18 +68,9 @@ export default function LibrarySearch() {
           (f === "starred" ? isStarred(i) : itemGroup(i) === f)),
     )
     .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-  // One list paged across both groups: consumables, then valuables. Each
-  // section shows its share of the current page, with the group's full
-  // count and total in its header.
-  const ordered = groups.flatMap((g) => items.filter((i) => itemGroup(i) === g.id));
-  const pager = usePagination(ordered.length, PAGE_SPECS.items, "library-results");
-  const onPage = pager.slice(ordered);
+  // Each group pages on its own (see GROUP_PAGE_SPECS).
   const sections = groups
-    .map((g) => ({
-      ...g,
-      all: items.filter((i) => itemGroup(i) === g.id),
-      items: onPage.filter((i) => itemGroup(i) === g.id),
-    }))
+    .map((g) => ({ ...g, items: items.filter((i) => itemGroup(i) === g.id) }))
     .filter((g) => g.items.length > 0);
 
   return (
@@ -123,33 +114,51 @@ export default function LibrarySearch() {
               : t.library.noMatch}
         </section>
       ) : (
-        <div id="library-results" className="flex scroll-mt-20 flex-col gap-6">
-        {sections.map((g) => (
-          <section
-            key={g.id}
-            className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
-          >
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-semibold">
-                {g.emoji} {groupText(g, lang).name}{" "}
-                <span className="font-normal text-stone-500">
-                  · {t.itemsShort(g.all.length)}
-                </span>
-              </h2>
-              <span className="text-xl font-bold">
-                {fmt(g.all.reduce((s, i) => s + toHuf(i, rates), 0))}
-              </span>
-            </div>
-            <div className="mt-2">
-              <ItemList items={g.items} />
-            </div>
-          </section>
-        ))}
-        <div className="rounded-2xl border border-stone-200 bg-white px-5 py-3 empty:hidden dark:border-stone-800 dark:bg-stone-900">
-          <Pagination p={pager} bare />
-        </div>
+        <div id="library-results" className="flex flex-col gap-6">
+          {sections.map((g) => (
+            <LibraryGroup key={g.id} group={g.id} items={g.items} />
+          ))}
         </div>
       )}
     </>
+  );
+}
+
+// One group's card: header with the group's full count and total, then the
+// current page of its items and its own pager.
+function LibraryGroup({
+  group,
+  items,
+}: {
+  group: GroupId;
+  items: ReturnType<typeof allItems>;
+}) {
+  const { fmt, rates } = useMoney();
+  const { t, lang } = useT();
+  const g = groups.find((x) => x.id === group)!;
+  const anchor = `library-${group}`;
+  const pager = usePagination(items.length, GROUP_PAGE_SPECS[group], anchor);
+
+  return (
+    <section
+      id={anchor}
+      className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-semibold">
+          {g.emoji} {groupText(g, lang).name}{" "}
+          <span className="font-normal text-stone-500">
+            · {t.itemsShort(items.length)}
+          </span>
+        </h2>
+        <span className="text-xl font-bold">
+          {fmt(items.reduce((s, i) => s + toHuf(i, rates), 0))}
+        </span>
+      </div>
+      <div className="mt-2">
+        <ItemList items={pager.slice(items)} />
+      </div>
+      <Pagination p={pager} />
+    </section>
   );
 }

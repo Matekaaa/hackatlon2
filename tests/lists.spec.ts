@@ -32,30 +32,61 @@ test("a receipt page never links to itself", async ({ page }) => {
   expect(hrefs).not.toContain(here);
 });
 
+// The sample has 6 consumable and 6 valuable lines; repeat them n times.
+async function repeatSample(page: Page, n: number) {
+  await page.evaluate((n) => {
+    const r = JSON.parse(localStorage.getItem("receipts")!);
+    r[0].lines = Array.from({ length: n }, () => r[0].lines).flat();
+    localStorage.setItem("receipts", JSON.stringify(r));
+  }, n);
+}
+
 test("page size and page typed into the address bar are clamped", async ({ page }) => {
   await addSample(page);
-  // 12 lines × 40 = 480 items.
-  await page.evaluate(() => {
-    const r = JSON.parse(localStorage.getItem("receipts")!);
-    r[0].lines = Array.from({ length: 40 }, () => r[0].lines).flat();
-    localStorage.setItem("receipts", JSON.stringify(r));
-  });
+  await repeatSample(page, 40); // 240 consumables, 240 valuables
+  const consumables = page.locator("#library-consumable");
+  const valuables = page.locator("#library-valuable");
 
-  await page.goto("/library?per=999999&page=99999");
+  await page.goto("/library?cper=999999&cpage=99999");
   // An unknown size falls back to the default (25, left out of the URL);
-  // the page is clamped to the last one (480 / 25 → 20).
-  await expect(page).toHaveURL(/[?&]page=20(&|$)/);
+  // the page is clamped to the last one (240 / 25 → 10).
+  await expect(page).toHaveURL(/[?&]cpage=10(&|$)/);
   await expect(page).not.toHaveURL(/per=/);
-  await expect(page.getByText("476–480 of 480")).toBeVisible();
+  await expect(consumables.getByText("226–240 of 240")).toBeVisible();
+  await expect(valuables.getByText("1–25 of 240")).toBeVisible();
 
-  await page.getByLabel("Per page").selectOption("50");
-  await expect(page).toHaveURL(/[?&]per=50(&|$)/);
-  await expect(page).not.toHaveURL(/page=/);
-  await expect(page.getByText("1–50 of 480")).toBeVisible();
+  await consumables.getByLabel("Per page").selectOption("50");
+  await expect(page).toHaveURL(/[?&]cper=50(&|$)/);
+  await expect(page).not.toHaveURL(/cpage=/);
+  await expect(consumables.getByText("1–50 of 240")).toBeVisible();
+  await expect(valuables.getByText("1–25 of 240")).toBeVisible();
 
-  await page.goto("/library?page=abc&per=-5");
+  await page.goto("/library?cpage=abc&cper=-5&vpage=0");
   await expect(page).not.toHaveURL(/page=|per=/);
-  await expect(page.getByText("1–25 of 480")).toBeVisible();
+  await expect(consumables.getByText("1–25 of 240")).toBeVisible();
+});
+
+test("library groups page independently", async ({ page }) => {
+  await addSample(page);
+  await repeatSample(page, 3); // 18 + 18: over 25 together, not apart
+  await page.goto("/library");
+  await expect(page.locator("#library-consumable")).toContainText("18");
+  await expect(page.getByLabel("Per page")).toHaveCount(0);
+
+  await repeatSample(page, 2); // 36 + 36
+  await page.goto("/library");
+  const consumables = page.locator("#library-consumable");
+  const valuables = page.locator("#library-valuable");
+  await expect(page.getByLabel("Per page")).toHaveCount(2);
+  await consumables.getByRole("button", { name: "Next page" }).click();
+  await expect(consumables.getByText("26–36 of 36")).toBeVisible();
+  await expect(valuables.getByText("1–25 of 36")).toBeVisible();
+  await expect(page).toHaveURL(/[?&]cpage=2(&|$)/);
+
+  // One group picked: only its pager.
+  await page.getByRole("button", { name: "💎 Valuables" }).click();
+  await expect(page.getByLabel("Per page")).toHaveCount(1);
+  await expect(valuables.getByText("1–25 of 36")).toBeVisible();
 });
 
 test("receipts ledger lists, badges and deletes a receipt", async ({ page }) => {

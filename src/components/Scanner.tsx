@@ -6,11 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import ItemList from "./ItemList";
 import Pagination from "./Pagination";
 import { usePagination } from "./usePagination";
-import { PAGE_SPECS } from "@/lib/pagination";
+import { GROUP_PAGE_SPECS, PAGE_SPECS } from "@/lib/pagination";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { categoryText, fmtDate, groupText, itemName, type Dict } from "@/lib/i18n";
-import { categoriesIn, getCategory, groups } from "@/lib/categories";
+import { categoriesIn, getCategory, groups, type GroupId } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
 import { addReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory } from "@/lib/draft";
@@ -36,7 +36,7 @@ export default function Scanner() {
   const receipts = useReceipts();
   const [preview, setPreview] = useState<string | null>(null);
   const started = useRef(false);
-  const { fmt, rates } = useMoney();
+  const { fmt } = useMoney();
   const { t, lang } = useT();
 
   async function send(
@@ -115,21 +115,13 @@ export default function Scanner() {
   // Lines come from the saved copy, so category corrections show at once.
   const saved = receipts.find((r) => r.id === savedId);
   const items = saved ? allItems([saved]) : [];
-  // Paged in display order (group, then category); headers keep full totals.
-  const ordered = groups.flatMap((g) =>
-    categoriesIn(g.id).flatMap((c) => items.filter((i) => i.category === c.slug)),
-  );
-  const pager = usePagination(ordered.length, PAGE_SPECS.items, "scan-result");
-  const onPage = pager.slice(ordered);
+  // Each group pages on its own; its header keeps the full total.
   const sections = groups
-    .map((g) => {
-      const all = items.filter((i) => categoriesIn(g.id).some((c) => c.slug === i.category));
-      const cats = categoriesIn(g.id)
-        .map((c) => ({ c, lines: onPage.filter((i) => i.category === c.slug) }))
-        .filter((x) => x.lines.length > 0);
-      return { g, cats, totalHuf: all.reduce((s, i) => s + toHuf(i, rates), 0) };
-    })
-    .filter((x) => x.cats.length > 0);
+    .map((g) => ({
+      g,
+      lines: categoriesIn(g.id).flatMap((c) => items.filter((i) => i.category === c.slug)),
+    }))
+    .filter((x) => x.lines.length > 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -247,33 +239,15 @@ export default function Scanner() {
                       </Link>
                     )}
                   </div>
-                  <div id="scan-result" className="flex scroll-mt-20 flex-col gap-4">
-                  {sections.map(({ g, cats, totalHuf }) => (
-                    <div key={g.id} className="flex flex-col gap-3">
-                      <div className="flex items-baseline justify-between px-1">
-                        <h2 className="text-lg font-semibold">
-                          {g.emoji} {groupText(g, lang).name}
-                        </h2>
-                        <span className="font-semibold">{fmt(totalHuf)}</span>
-                      </div>
-                      {cats.map(({ c, lines }) => (
-                        <div
-                          key={c.slug}
-                          className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
-                        >
-                          <h3 className="font-semibold">
-                            <Link href={`/categories/${c.slug}`} className="hover:underline">
-                              {c.emoji} {categoryText(c, lang).name}
-                            </Link>
-                          </h3>
-                          <div className="mt-2">
-                            <ItemList items={lines} currentReceiptId={savedId ?? undefined} />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                  <Pagination p={pager} />
+                  <div className="flex flex-col gap-4">
+                    {sections.map(({ g, lines }) => (
+                      <ScanGroup
+                        key={g.id}
+                        group={g.id}
+                        items={lines}
+                        receiptId={savedId ?? undefined}
+                      />
+                    ))}
                   </div>
                 </>
               )}
@@ -420,6 +394,59 @@ function ReviewEditor({
         >
           {t.scan.reject}
         </button>
+      </div>
+    </div>
+  );
+}
+
+// One group of the added receipt: its full total, the current page of its
+// lines under their category headings, and the group's own pager.
+function ScanGroup({
+  group,
+  items,
+  receiptId,
+}: {
+  group: GroupId;
+  items: ReturnType<typeof allItems>;
+  receiptId?: string;
+}) {
+  const { fmt, rates } = useMoney();
+  const { lang } = useT();
+  const g = groups.find((x) => x.id === group)!;
+  const anchor = `scan-${group}`;
+  const pager = usePagination(items.length, GROUP_PAGE_SPECS[group], anchor);
+  const onPage = pager.slice(items);
+  const cats = categoriesIn(group)
+    .map((c) => ({ c, lines: onPage.filter((i) => i.category === c.slug) }))
+    .filter((x) => x.lines.length > 0);
+
+  return (
+    <div id={anchor} className="flex scroll-mt-20 flex-col gap-3">
+      <div className="flex items-baseline justify-between px-1">
+        <h2 className="text-lg font-semibold">
+          {g.emoji} {groupText(g, lang).name}
+        </h2>
+        <span className="font-semibold">
+          {fmt(items.reduce((s, i) => s + toHuf(i, rates), 0))}
+        </span>
+      </div>
+      {cats.map(({ c, lines }) => (
+        <div
+          key={c.slug}
+          className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+        >
+          <h3 className="font-semibold">
+            <Link href={`/categories/${c.slug}`} className="hover:underline">
+              {c.emoji} {categoryText(c, lang).name}
+            </Link>
+          </h3>
+          <div className="mt-2">
+            <ItemList items={lines} currentReceiptId={receiptId} />
+          </div>
+        </div>
+      ))}
+      <div className="rounded-2xl border border-stone-200 bg-white px-5 py-3 empty:hidden dark:border-stone-800 dark:bg-stone-900">
+        <Pagination p={pager} bare />
       </div>
     </div>
   );

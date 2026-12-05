@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { readPaging, type PageSpec } from "@/lib/pagination";
 
@@ -8,18 +8,20 @@ import { readPaging, type PageSpec } from "@/lib/pagination";
 // `anchor` is the id of the list's element, scrolled into view on page change.
 export function usePagination(total: number, spec: PageSpec, anchor?: string) {
   const params = useSearchParams();
-  const router = useRouter();
   const pathname = usePathname();
   const paging = readPaging((n) => params.get(n), spec, total);
 
+  // Native replaceState changes the address bar at once (Next.js syncs
+  // useSearchParams with it), so two pagers on one page fixing their params
+  // in the same render build on each other instead of one undoing the other.
   function write(next: Record<string, string | null>) {
-    const p = new URLSearchParams(params);
+    const p = new URLSearchParams(window.location.search);
     for (const [k, v] of Object.entries(next)) {
       if (v == null) p.delete(k);
       else p.set(k, v);
     }
     const s = p.toString();
-    router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false });
+    window.history.replaceState(null, "", s ? `${pathname}?${s}` : pathname);
   }
 
   // Put a hand-typed or out-of-range value in the address bar right.

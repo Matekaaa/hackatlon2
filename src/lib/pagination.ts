@@ -4,6 +4,8 @@
 // the page size must be one of the list's own options (never above
 // MAX_PER_PAGE), and the page is clamped to the pages that exist.
 
+import type { GroupId } from "./categories";
+
 export const MAX_PER_PAGE = 100;
 
 export type PageSpec = {
@@ -24,6 +26,13 @@ export const PAGE_SPECS = {
   // The receipts ledger: icon, badges and a menu on every row.
   receipts: { key: "", options: [10, 20, 40], fallback: 10 },
 } satisfies Record<string, PageSpec>;
+
+// Lists split into Consumables and Valuables (library, scan result) page
+// each group on its own, so one group's size never turns on the other's pager.
+export const GROUP_PAGE_SPECS = {
+  consumable: { ...PAGE_SPECS.items, key: "c" },
+  valuable: { ...PAGE_SPECS.items, key: "v" },
+} satisfies Record<GroupId, PageSpec>;
 
 export const paramNames = (spec: PageSpec) => ({
   page: `${spec.key}page`,
