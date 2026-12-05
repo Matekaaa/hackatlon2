@@ -93,7 +93,7 @@ export default function Sidebar() {
   return (
     <>
       {/* Mobile top bar */}
-      {/* Menu button on the left, where the menu slides in from. */}
+      {/* Menu button on the left, where the menu slides in from; app name on the right. */}
       <div className="sticky top-0 z-30 flex items-center gap-2 border-b border-stone-200 bg-white px-4 py-3 md:hidden dark:border-stone-800 dark:bg-stone-900">
         <button
           onClick={() => setOpen(true)}
@@ -102,8 +102,8 @@ export default function Sidebar() {
         >
           ☰
         </button>
-        <Link href="/" className="font-semibold">
-          🧾 Receipt Saver
+        <Link href="/" className="ml-auto font-semibold">
+          🧾 AfterBuy
         </Link>
       </div>
 
@@ -129,7 +129,7 @@ export default function Sidebar() {
             ✕
           </button>
           <Link href="/" onClick={close} className="text-lg font-semibold">
-            🧾 Receipt Saver
+            🧾 AfterBuy
           </Link>
         </div>
 

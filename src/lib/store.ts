@@ -1,5 +1,6 @@
 "use client";
 
+import { pickMatch } from "./match/pick";
 import { useSyncExternalStore } from "react";
 import type { Currency } from "./currency";
 import type { Lang } from "./i18n";
@@ -139,6 +140,27 @@ export function setReceiptSavings(
   const r = all.find((x) => x.id === receiptId);
   if (!r) return;
   const next = { ...r, ...patch };
+  receiptStore.set(all.map((x) => (x.id === receiptId ? next : x)));
+  fetch(`/api/receipts/${encodeURIComponent(receiptId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(next),
+  }).catch(() => {});
+}
+
+// F4: the user confirmed or fixed a saved line's Árfigyelő match. Drops the
+// savings report so the receipt page works it out again with the choice.
+export function setLineMatch(receiptId: string, index: number, ean: string | null) {
+  const all = receiptStore.get();
+  const r = all.find((x) => x.id === receiptId);
+  const m = r?.lines[index]?.match;
+  if (!r || !m) return;
+  const next = {
+    ...r,
+    lines: r.lines.map((l, i) => (i === index ? { ...l, match: pickMatch(m, ean) } : l)),
+    savings: null,
+    priceCheck: null,
+  };
   receiptStore.set(all.map((x) => (x.id === receiptId ? next : x)));
   fetch(`/api/receipts/${encodeURIComponent(receiptId)}`, {
     method: "PATCH",

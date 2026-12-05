@@ -1,5 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
-import { geminiKey } from "@/lib/geminiKey";
+import { geminiClient } from "@/lib/geminiKey";
 import { assessClaim, type ClaimAnswers, type ClaimItem } from "@/lib/claim";
 import { claimLetter, type LetterLang } from "@/lib/claimLetter";
 
@@ -70,13 +69,12 @@ export async function POST(request: Request) {
 
   const assessment = assessClaim(item, answers, today);
   const template = claimLetter(item, answers, assessment, today, letterLang);
-  const apiKey = geminiKey();
-  if (!apiKey || !answers.description.trim()) {
+  const ai = geminiClient();
+  if (!ai || !answers.description.trim()) {
     return Response.json({ assessment, letter: template, check: null, source: "template" });
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
       model: MODEL,
       contents: [{ role: "user", parts: [{ text: prompt(item, answers, assessment.route, template, lang, letterLang) }] }],

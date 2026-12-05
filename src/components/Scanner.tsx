@@ -14,11 +14,13 @@ import { fmtOn } from "@/lib/format";
 import { categoriesIn, getCategory, groups, type GroupId } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
 import { addReceipt, useReceipts } from "@/lib/store";
-import { removeDraftLine, setDraftCategory, setDraftKind } from "@/lib/draft";
+import { removeDraftLine, setDraftCategory, setDraftKind, setDraftMatch } from "@/lib/draft";
+import { matchSig } from "@/lib/match/pick";
 import { KindControl, useKindWhy, useLineKind } from "./TwinCard";
 import { guaranteeFor } from "@/lib/warranty";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
+import GmailImport from "./GmailImport";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
 import { fetchSavings, fetchWebPrices, savingsFresh } from "@/lib/savings/client";
 import { getSample, sampleResult, samples } from "@/lib/samples";
@@ -54,6 +56,7 @@ export default function Scanner() {
   const [tooMany, setTooMany] = useState<number | null>(null);
   const [rejected, setRejected] = useState<"rejected" | "skipped" | null>(null);
   const [picking, setPicking] = useState(false);
+  const [gmail, setGmail] = useState(false);
   const started = useRef(false);
   const asked = useRef(new Set<string>()); // savings requests already sent
   // Receipts are read one after another, to stay inside the AI rate limit.
@@ -221,7 +224,7 @@ export default function Scanner() {
         continue;
       }
       if (e.savings || savingsFresh(e.result)) continue;
-      const sig = `${key}|${e.result.lines.map((l) => l.rawName).join("|")}|${e.result.webPrices?.length ?? 0}`;
+      const sig = `${key}|${e.result.lines.map((l) => l.rawName).join("|")}|${e.result.webPrices?.length ?? 0}|${matchSig(e.result.lines)}`;
       if (asked.current.has(sig)) continue;
       asked.current.add(sig);
       fetchSavings(e.result).then((res) =>
@@ -256,7 +259,7 @@ export default function Scanner() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900">
           <span className="text-4xl">📷</span>
           <span className="font-medium">{t.scan.chooseMany}</span>
@@ -273,7 +276,10 @@ export default function Scanner() {
           />
         </label>
         <button
-          onClick={() => setPicking(true)}
+          onClick={() => {
+            setPicking(true);
+            setGmail(false);
+          }}
           aria-expanded={picking}
           className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
         >
@@ -283,9 +289,24 @@ export default function Scanner() {
             {t.scan.sampleHint}
           </span>
         </button>
+        <button
+          onClick={() => {
+            setGmail(true);
+            setPicking(false);
+          }}
+          aria-expanded={gmail}
+          className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 sm:col-span-2 lg:col-span-1 dark:border-stone-700 dark:bg-stone-900"
+        >
+          <span className="text-4xl">📧</span>
+          <span className="font-medium">{t.gmail.card}</span>
+          <span className="text-xs text-stone-500">{t.gmail.cardHint}</span>
+        </button>
       </div>
 
       {picking && <SamplePicker onAdd={addSamples} onClose={() => setPicking(false)} />}
+      {gmail && (
+        <GmailImport onFiles={sendFiles} onClose={() => setGmail(false)} />
+      )}
 
       {tooMany != null && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
@@ -610,7 +631,9 @@ function ReviewEditor({
                   >
                     {l.rawName}
                   </span>
-                  {l.match && <MatchLine match={l.match} />}
+                  {l.match && (
+                    <MatchLine match={l.match} onPick={(ean) => onChange(setDraftMatch(receipt, i, ean))} />
+                  )}
                 </span>
                 <span className="text-right whitespace-nowrap tabular-nums">
                   {fmt(l.lineTotal, receipt.currency)}

@@ -6,12 +6,13 @@ import { yearly } from "@/lib/savings/report";
 import type { ParsedReceipt } from "@/lib/receipt";
 import { useReceipts } from "@/lib/store";
 import { todayIso } from "@/lib/spending";
+import { itemName } from "@/lib/i18n";
 
 export type SavingsStatus = "running" | "no_data" | "failed";
 
 // The savings check of one receipt (PRD F5): the one other retailer that
 // would make the whole basket cheapest, what it would save, and a yearly
-// figure. No per-item list.
+// figure, and the items that are cheaper there ("389 Ft → 315 Ft").
 export default function SavingsReport({
   receipt,
   id,
@@ -21,7 +22,7 @@ export default function SavingsReport({
   id: string | null; // saved id, to leave this receipt out of the yearly sum
   status?: SavingsStatus;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { fmt } = useMoney();
   const local = useReceipts();
   const r = receipt.savings;
@@ -64,12 +65,35 @@ export default function SavingsReport({
                 <div data-testid="savings-items" className="mt-3">
                   <p className="text-xs font-semibold">{t.savings.saveTitle(best.chain)}</p>
                   <ul className="mt-1 divide-y divide-emerald-100 text-sm dark:divide-emerald-900">
-                    {cheaper.map((it) => (
-                      <li key={it.index} data-testid="savings-item" className="flex justify-between gap-3 py-1">
-                        <span className="min-w-0 truncate">{it.name}</span>
-                        <span className="shrink-0 font-medium">{t.savings.saveRow(fmt(it.paid - it.cost))}</span>
-                      </li>
-                    ))}
+                    {cheaper.map((it) => {
+                      const line = receipt.lines[it.index];
+                      const similar = it.kind !== "same";
+                      return (
+                        <li
+                          key={it.index}
+                          data-testid="savings-item"
+                          title={t.savings.arrowTitle(fmt(it.paid), fmt(it.cost), best.chain)}
+                          className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 py-1.5"
+                        >
+                          <span className="min-w-0 truncate">{line ? itemName(line, lang) : it.rawName}</span>
+                          <span data-testid="savings-arrow" className="text-right whitespace-nowrap tabular-nums">
+                            <span className="text-stone-600 dark:text-stone-400">{fmt(it.paid)}</span>
+                            <span aria-hidden className="mx-1.5 text-emerald-700 dark:text-emerald-400">→</span>
+                            <span className="font-semibold text-emerald-800 dark:text-emerald-300">
+                              {similar && <span title={t.savings.similarMark}>≈ </span>}
+                              {fmt(it.cost)}
+                            </span>
+                          </span>
+                          <span className="min-w-0 truncate text-xs text-stone-500">
+                            {similar && "≈ "}
+                            {it.name}
+                          </span>
+                          <span className="text-right text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                            {t.savings.saveRow(fmt(it.paid - it.cost))}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                   {rest > 0 && <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">{t.savings.saveDearer(rest)}</p>}
                 </div>

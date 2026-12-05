@@ -17,7 +17,10 @@ test("without a key every grocery line of the sample gets a fuzzy match", async 
   await expect(status).toContainText("data from 2026-12-01");
   await expect(status).toContainText("Text match only");
   // 4 groceries and the dog food; the tech, fashion and warranty lines are not matched.
-  await expect(page.getByTestId("match-line")).toHaveCount(5);
+  // The unsure milk (TS TEJ) asks the user to pick one of 3 candidates (F4).
+  await expect(page.getByTestId("match-line")).toHaveCount(4);
+  await expect(page.getByTestId("match-picker")).toHaveCount(1);
+  await expect(page.getByTestId("match-candidate")).toHaveCount(3);
   await expect(page.getByText(/Árfigyelő: MIZO TEJFÖL 20% 330 g/)).toBeVisible();
   // The match is kept when the receipt is added.
   await page.getByRole("button", { name: /Add receipt/ }).click();
@@ -83,4 +86,19 @@ test("receipts saved before matching existed still open", async ({ page }) => {
   await page.goto("/library");
   await expect(page.locator("body")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("F4: one tap confirms an unsure match and keeps it when added", async ({ page }) => {
+  await page.goto("/scan?sample=1&rper=40");
+  await expect(page.getByTestId("match-picker")).toHaveCount(1);
+  await page.getByTestId("match-candidate").first().click();
+  await expect(page.getByTestId("match-picker")).toHaveCount(0);
+  await expect(page.getByText("✓ Confirmed by you")).toBeVisible();
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.getByText("Receipt added")).toBeVisible();
+  const milk = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("receipts")!)[0].lines.find((l: { rawName: string }) => l.rawName === "TS TEJ 2,8% 1L").match,
+  );
+  expect(milk.confirmed).toBe(true);
+  expect(milk.confidence).toBe(1);
 });

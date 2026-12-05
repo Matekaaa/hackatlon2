@@ -9,7 +9,7 @@ import { categoryText, fmtDate, itemName } from "@/lib/i18n";
 import { getCategory } from "@/lib/categories";
 import { chainName } from "@/lib/chains";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
-import { deleteLine, setLineExtraWarranty, setLineKind, useWarrantyAlertsEverywhere } from "@/lib/store";
+import { deleteLine, setLineExtraWarranty, setLineKind, setLineMatch, useWarrantyAlertsEverywhere } from "@/lib/store";
 import { useStars } from "./useStars";
 import { guaranteeDetail, guaranteeLabel, warrantyStage } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
@@ -26,6 +26,7 @@ export default function ItemList({
   currentReceiptId,
   warrantyPage,
   select,
+  cheaper,
 }: {
   items: Item[];
   editWarranty?: boolean; // lets the user add extra warranty years
@@ -38,6 +39,9 @@ export default function ItemList({
   // Picking items (for the calendar): a click selects or unselects the row
   // instead of opening it.
   select?: { selected: string[]; toggle: (key: string) => void };
+  // On a receipt page: lines of that receipt that cost less at the savings
+  // report's retailer, by line index. Shown as "→ 315 Ft at Lidl".
+  cheaper?: Record<number, { cost: number; chain: string; similar: boolean }>;
 }) {
   const { fmt } = useMoney();
   const { isStarred, autoReason, toggle } = useStars();
@@ -68,6 +72,8 @@ export default function ItemList({
         // shows the store, dates and guarantees itself.
         const kind = expanded && l.date ? kindOf(l, { date: l.date, currency: l.currency ?? "HUF" }) : null;
         const twin = kind != null && kind.kind !== "consumable" && l.receiptId != null;
+        const cmp =
+          l.index != null && l.receiptId === currentReceiptId ? cheaper?.[l.index] : undefined;
         // Each fact on its own row. Some are only for wider screens.
         const rows = [
           c ? (
@@ -180,7 +186,18 @@ export default function ItemList({
                       !
                     </span>
                   )}
-                  {fmt(l.lineTotal, l.currency)}
+                  <span className="flex flex-col items-end leading-tight">
+                    {fmt(l.lineTotal, l.currency)}
+                    {cmp && (
+                      <span
+                        data-testid="line-cheaper"
+                        title={cmp.similar ? t.savings.similarMark : undefined}
+                        className="text-[11px] font-medium whitespace-nowrap text-emerald-700 dark:text-emerald-400"
+                      >
+                        {t.savings.lineCheaper(`${cmp.similar ? "≈ " : ""}${fmt(cmp.cost)}`, cmp.chain)}
+                      </span>
+                    )}
+                  </span>
                   <span
                     aria-hidden
                     className={`text-xs text-stone-400 transition-transform ${expanded ? "" : "-rotate-90"}`}
@@ -207,7 +224,16 @@ export default function ItemList({
                 )}
                 {twin && <TwinCard item={l} kind={kind} currentReceiptId={currentReceiptId} />}
                 {rows}
-                {l.match && <MatchLine match={l.match} />}
+                {l.match && (
+                  <MatchLine
+                    match={l.match}
+                    onPick={
+                      l.receiptId != null && l.index != null
+                        ? (ean) => setLineMatch(l.receiptId!, l.index!, ean)
+                        : undefined
+                    }
+                  />
+                )}
                 {l.guaranteeEnds && l.date && !twin && (
                   <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={today} />
                 )}

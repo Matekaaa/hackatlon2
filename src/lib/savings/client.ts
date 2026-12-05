@@ -21,8 +21,10 @@ export async function fetchSavings(r: ParsedReceipt): Promise<SavingsResult | "n
 }
 
 // Does the stored report still describe this receipt (same lines, matched)?
+// Reports saved before the one-retailer rewrite have no `best`: recompute.
 export const savingsFresh = (r: ParsedReceipt) =>
   !!r.savings &&
+  "best" in r.savings &&
   r.savings.lineCount === r.lines.length &&
   (r.webPrices?.length ?? 0) === (r.savings.webCount ?? 0) &&
   r.savings.lines.every((x) => r.lines[x.index]?.rawName === x.rawName);

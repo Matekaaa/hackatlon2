@@ -12,6 +12,7 @@ import { useT } from "./useT";
 import { fmtDate } from "@/lib/i18n";
 import { allItems } from "@/lib/spending";
 import { fetchSavings, savingsFresh, type SavingsResult } from "@/lib/savings/client";
+import { matchSig } from "@/lib/match/pick";
 import { setReceiptSavings, useReceipts } from "@/lib/store";
 import type { StoredReceipt } from "@/lib/db";
 
@@ -57,7 +58,7 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
   // or whose report is older than the loaded Árfigyelő table, and save them.
   useEffect(() => {
     if (!base || !base.lines.some((l) => l.match)) return;
-    const key = `${id}|${base.lines.length}|${base.savings?.dataDate ?? ""}`;
+    const key = `${id}|${base.lines.length}|${base.savings?.dataDate ?? ""}|${matchSig(base.lines)}`;
     if (checked.current === key) return;
     checked.current = key;
     fetchSavings(base).then((res) => {
@@ -85,6 +86,15 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
       </p>
     );
   }
+  // Lines that cost less at the savings report's retailer (shown on the line).
+  const best = receipt.savings?.state === "ok" ? receipt.savings.best : null;
+  const cheaper = best
+    ? Object.fromEntries(
+        best.items
+          .filter((it) => it.cost < it.paid)
+          .map((it) => [it.index, { cost: it.cost, chain: best.chain, similar: it.kind !== "same" }]),
+      )
+    : undefined;
   const fileUrl = `/api/receipts/${encodeURIComponent(id)}/file`;
   const fileType = server?.fileType;
 
@@ -138,7 +148,7 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
         <section id="receipt-items" className={`${card} min-w-0 scroll-mt-20`}>
           <h2 className="font-semibold">{t.receipt.items}</h2>
           <div className="mt-2">
-            <ItemList items={p.slice(items)} editWarranty currentReceiptId={id} />
+            <ItemList items={p.slice(items)} editWarranty currentReceiptId={id} cheaper={cheaper} />
           </div>
           <Pagination p={p} />
         </section>

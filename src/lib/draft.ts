@@ -4,6 +4,7 @@
 import type { ParsedReceipt, ReceiptLine } from "./receipt";
 import type { Kind } from "./classify";
 import { guaranteeFor } from "./warranty";
+import { pickMatch } from "./match/pick";
 
 function withGuarantee(l: ReceiptLine, r: ParsedReceipt): ReceiptLine {
   const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn);
@@ -67,4 +68,15 @@ export function removeDraftLine<R extends ParsedReceipt>(r: R, index: number): R
         : l,
     );
   return finish(r, lines);
+}
+
+// F4: the user picked the right product (or "None of these") for an unsure
+// match. The savings report is dropped so it is worked out again.
+export function setDraftMatch<R extends ParsedReceipt>(r: R, index: number, ean: string | null): R {
+  return {
+    ...r,
+    lines: r.lines.map((l, i) => (i === index && l.match ? { ...l, match: pickMatch(l.match, ean) } : l)),
+    savings: undefined,
+    priceCheck: undefined,
+  };
 }
