@@ -10,11 +10,12 @@ import { GROUP_PAGE_SPECS, PAGE_SPECS, inSlot } from "@/lib/pagination";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { categoryText, fmtDate, groupText, itemName, type Dict } from "@/lib/i18n";
+import { fmtOn } from "@/lib/format";
 import { categoriesIn, getCategory, groups, type GroupId } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
 import { addReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory } from "@/lib/draft";
-import type { ParsedReceipt } from "@/lib/receipt";
+import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
 import { fetchSavings, fetchWebPrices, savingsFresh } from "@/lib/savings/client";
@@ -36,6 +37,7 @@ type Entry = {
   error?: { code: string; detail?: string };
   savedId?: string;
   dbSaved?: boolean;
+  replaced?: boolean; // it replaced a copy saved before (idea #14)
   // Árfigyelő lookup (PRD F3), started once the receipt is read.
   matching?: "running" | "done" | "no_data" | "failed";
   savings?: SavingsStatus; // state of the F5 savings check
@@ -48,13 +50,14 @@ export default function Scanner() {
   // Nothing is saved before "Add receipt" on that receipt.
   const [entries, setEntries] = useState<Entry[]>([]);
   const [tooMany, setTooMany] = useState<number | null>(null);
-  const [rejected, setRejected] = useState(false);
+  const [rejected, setRejected] = useState<"rejected" | "skipped" | null>(null);
   const [picking, setPicking] = useState(false);
   const started = useRef(false);
   const asked = useRef(new Set<string>()); // savings requests already sent
   // Receipts are read one after another, to stay inside the AI rate limit.
   const queue = useRef<Promise<void>>(Promise.resolve());
   const { t } = useT();
+  const savedReceipts = useReceipts();
 
   const patch = (key: string, p: Partial<Entry>) =>
     setEntries((es) => es.map((e) => (e.key === key ? { ...e, ...p } : e)));
@@ -74,7 +77,7 @@ export default function Scanner() {
     setEntries((es) => [...es, ...added]);
     // Samples skip the reader, not the Árfigyelő lookup.
     for (const e of added) void lookUp(e.key, e.result);
-    setRejected(false);
+    setRejected(null);
     setPicking(false);
   }
 
@@ -85,7 +88,7 @@ export default function Scanner() {
       ...es,
       { key, file, sample: null, preview, status: "reading" },
     ]);
-    setRejected(false);
+    setRejected(null);
     queue.current = queue.current.then(async () => {
       try {
         // Phone photos can exceed Vercel's 4.5 MB request limit: shrink first.
@@ -159,8 +162,9 @@ export default function Scanner() {
 
   async function accept(e: Entry) {
     if (!e.result) return;
+    const replaced = savedReceipts.some((r) => r.id === receiptId(e.result!));
     const saved = addReceipt(e.result);
-    patch(e.key, { status: "accepted", savedId: saved.id, dbSaved: true });
+    patch(e.key, { status: "accepted", savedId: saved.id, dbSaved: true, replaced });
     // The server copy keeps the original file for the receipt page.
     const fd = new FormData();
     fd.set("receipt", JSON.stringify(e.result));
@@ -175,10 +179,23 @@ export default function Scanner() {
   }
 
   // Rejecting (or dismissing a failed read) drops the receipt from the list.
-  function drop(e: Entry) {
+  function drop(e: Entry, why: "rejected" | "skipped" = "rejected") {
     if (e.preview?.startsWith("blob:")) URL.revokeObjectURL(e.preview);
     setEntries((es) => es.filter((x) => x.key !== e.key));
-    if (e.status === "review") setRejected(true);
+    if (e.status === "review") setRejected(why);
+  }
+
+  // Idea #14: is this receipt (same store, date and total) already saved, or
+  // also earlier in this upload? Saving it would replace the other copy.
+  function duplicateOf(e: Entry): Duplicate | undefined {
+    if (!e.result) return undefined;
+    const id = receiptId(e.result);
+    const saved = savedReceipts.find((r) => r.id === id);
+    if (saved) return { savedAt: saved.savedAt };
+    const first = entries.find(
+      (x) => x.status === "review" && x.result && receiptId(x.result) === id,
+    );
+    return first && first.key !== e.key ? { savedAt: null } : undefined;
   }
 
   // F5: once a receipt has its matches, compare prices (and again after the
@@ -274,7 +291,7 @@ export default function Scanner() {
       )}
       {rejected && (
         <p className="rounded-lg bg-stone-100 p-3 text-sm text-stone-700 dark:bg-stone-800 dark:text-stone-300">
-          {t.scan.rejected}
+          {rejected === "skipped" ? t.scan.skipped : t.scan.rejected}
           {pending.length === 0 && added.length > 0 && ` ${t.scan.allChecked}`}
         </p>
       )}
@@ -310,9 +327,11 @@ export default function Scanner() {
                     (e.matching === "done" && e.result && !savingsFresh(e.result) ? "running" : undefined)
                   }
                   receipt={e.result!}
+                  duplicate={duplicateOf(e)}
                   onChange={(r) => patch(e.key, { result: r })}
                   onAccept={() => accept(e)}
                   onReject={() => drop(e)}
+                  onSkip={() => drop(e, "skipped")}
                 />
               )}
             </ReceiptCard>
@@ -420,7 +439,10 @@ function AddedReceipt({ entry, slot }: { entry: Entry; slot: number }) {
   return (
     <ReceiptCard entry={entry}>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
-        <span>{entry.dbSaved ? t.scan.accepted : t.scan.acceptedNoDb}</span>
+        <span>
+          {entry.dbSaved ? t.scan.accepted : t.scan.acceptedNoDb}
+          {entry.replaced && ` ${t.scan.replaced}`}
+        </span>
         {entry.savedId && (
           <Link
             href={`/receipts/${encodeURIComponent(entry.savedId)}`}
@@ -483,22 +505,29 @@ function CategorySelect({
 
 // The review step: every line can be recategorised or removed, then the
 // whole receipt is added or rejected.
+// A receipt already saved (savedAt: when) or also earlier in this upload (null).
+type Duplicate = { savedAt: string | null };
+
 function ReviewEditor({
   slot,
   matching,
   savings,
   receipt,
+  duplicate,
   onChange,
   onAccept,
   onReject,
+  onSkip,
 }: {
   slot: number;
   matching?: Entry["matching"];
   savings?: Entry["savings"];
   receipt: ParsedReceipt;
+  duplicate?: Duplicate;
   onChange: (r: ParsedReceipt) => void;
   onAccept: () => void;
   onReject: () => void;
+  onSkip: () => void;
 }) {
   const { t, lang } = useT();
   const { fmt } = useMoney();
@@ -510,6 +539,41 @@ function ReviewEditor({
         <h3 className="text-lg font-semibold">{t.scan.reviewTitle}</h3>
         <p className="text-sm text-stone-500">{t.scan.reviewText}</p>
       </div>
+
+      {duplicate && (
+        <div
+          role="alert"
+          data-testid="duplicate-warning"
+          className="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+        >
+          <p>
+            <b className="font-semibold">
+              ⚠️{" "}
+              {duplicate.savedAt
+                ? t.scan.dupSaved(fmtOn(duplicate.savedAt, lang))
+                : t.scan.dupBatch}
+            </b>{" "}
+            {duplicate.savedAt ? t.scan.dupText : t.scan.dupBatchText}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {duplicate.savedAt && (
+              <button
+                onClick={onAccept}
+                disabled={receipt.lines.length === 0}
+                className="rounded-full bg-amber-600 px-4 py-1.5 font-medium text-white hover:bg-amber-700 disabled:opacity-40"
+              >
+                {t.scan.dupReplace}
+              </button>
+            )}
+            <button
+              onClick={onSkip}
+              className="rounded-full border border-amber-400 px-4 py-1.5 font-medium hover:bg-amber-100 dark:border-amber-700 dark:hover:bg-amber-900"
+            >
+              {t.scan.dupSkip}
+            </button>
+          </div>
+        </div>
+      )}
 
       <MatchStatus matching={matching} receipt={receipt} />
       <SavingsReport receipt={receipt} id={null} status={savings} />
@@ -575,7 +639,7 @@ function ReviewEditor({
           disabled={receipt.lines.length === 0}
           className="rounded-full bg-emerald-600 px-6 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
         >
-          {t.scan.accept}
+          {duplicate?.savedAt ? t.scan.dupReplace : t.scan.accept}
         </button>
         <button
           onClick={onReject}
