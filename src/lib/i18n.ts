@@ -27,7 +27,8 @@ const en = {
   },
   items: (n: number) => `${n} ${s(n, "item", "items")}`,
   pager: {
-    showing: (a: number, b: number, n: number) => `${a}–${b} of ${n}`,
+    showing: (a: number, b: number, n: number) =>
+      a === b ? `${a} of ${n}` : `${a}–${b} of ${n}`,
     perPage: "Per page",
     nav: "Pages",
     prev: "Previous page",
@@ -55,7 +56,7 @@ const en = {
       "Take a photo of a paper receipt or upload a PDF invoice. Gemini reads every line, and each item is sorted into a category.",
     choose: "Choose a photo or PDF",
     sample: "Use the sample receipt",
-    sampleHint: "Groceries, tech, sneakers, LEGO, dog food and a 2015 Tokaji",
+    sampleHint: "Two years old: groceries, a laptop, a TV with paid extra warranty, sneakers, LEGO and a 2015 Tokaji",
     reading: "Reading the receipt…",
     receiptAlt: "Receipt",
     sumOk: (n: number) => `✓ ${n} ${s(n, "line adds", "lines add")} up to the total`,
@@ -78,6 +79,14 @@ const en = {
     remove: "Remove",
     removeLabel: (name: string) => `Remove ${name}`,
     noLines: "No items left. Reject the receipt, or scan it again.",
+    chooseMany: "Choose photos or PDFs",
+    chooseHint: (n: number) => `Several at once is fine, up to ${n}`,
+    tooMany: (n: number, max: number) =>
+      `You picked ${n} files. Only the first ${max} are read; add the rest in another batch.`,
+    pendingTitle: (n: number) => `To check · ${n}`,
+    addedTitle: (n: number) => `Added · ${n}`,
+    dismiss: "Dismiss",
+    allChecked: "All receipts checked.",
   },
   errors: {
     no_file: "No file uploaded.",
@@ -99,6 +108,11 @@ const en = {
     noReceipts: "No receipts yet. Scan one to fill your library.",
     noStarred: "No starred items yet. Tap ☆ next to any item.",
     noMatch: "No matching items.",
+    receipts: "Receipts",
+    receiptsCount: (n: number) => `${n} ${s(n, "receipt", "receipts")}`,
+    more: "More filters",
+    expiring: "Warranty expiring soon",
+    noExpiring: "No guarantee runs out soon.",
   },
   item: {
     expired: (label: string, d: string) => `${label} expired ${d}`,
@@ -203,6 +217,7 @@ const en = {
     untilLower: (d: string) => `until ${d}`,
   },
   guarantee: {
+    soonTitle: "Guarantee runs out soon",
     generic: "Guarantee",
     years: (n: number) => `${n} ${s(n, "yr", "yrs")}`,
     barExpired: "expired",
@@ -218,6 +233,10 @@ const en = {
       "Product guarantee (termékszavatosság) against the manufacturer also lasts 2 years, from when it put the product on the market.",
   },
   settings: {
+    alertTitle: "⚠️ Warranty alerts",
+    alertText:
+      "Items whose guarantee runs out within a month, or has used up 90% of its time, get a small ! next to the price.",
+    alertEverywhere: "Show it on every list, not only under Warranties",
     title: "Settings",
     autoTitle: "⭐ Auto-starring",
     autoText:
@@ -273,7 +292,7 @@ const hu: Dict = {
   },
   items: (n) => `${n} tétel`,
   pager: {
-    showing: (a, b, n) => `${a}–${b} / ${n}`,
+    showing: (a, b, n) => (a === b ? `${a} / ${n}` : `${a}–${b} / ${n}`),
     perPage: "Oldalanként",
     nav: "Oldalak",
     prev: "Előző oldal",
@@ -299,7 +318,7 @@ const hu: Dict = {
       "Fotózz le egy papírblokkot vagy tölts fel egy PDF számlát. A Gemini minden sort elolvas, és minden tételt kategóriába sorol.",
     choose: "Fotó vagy PDF kiválasztása",
     sample: "Mintablokk használata",
-    sampleHint: "Élelmiszer, technika, sportcipő, LEGO, kutyatáp és egy 2015-ös tokaji",
+    sampleHint: "Két éves: élelmiszer, laptop, tévé fizetős extra garanciával, sportcipő, LEGO és egy 2015-ös tokaji",
     reading: "A blokk beolvasása…",
     receiptAlt: "Blokk",
     sumOk: (n) => `✓ A ${n} sor összege egyezik a végösszeggel`,
@@ -322,6 +341,14 @@ const hu: Dict = {
     remove: "Törlés",
     removeLabel: (name) => `${name} törlése`,
     noLines: "Nem maradt tétel. Utasítsd el a blokkot, vagy olvasd be újra.",
+    chooseMany: "Fotók vagy PDF-ek kiválasztása",
+    chooseHint: (n) => `Egyszerre többet is választhatsz, legfeljebb ${n}-et`,
+    tooMany: (n, max) =>
+      `${n} fájlt választottál. Csak az első ${max} kerül beolvasásra, a többit add hozzá egy újabb körben.`,
+    pendingTitle: (n) => `Ellenőrzésre vár · ${n}`,
+    addedTitle: (n) => `Hozzáadva · ${n}`,
+    dismiss: "Elvetés",
+    allChecked: "Minden blokk ellenőrizve.",
   },
   errors: {
     no_file: "Nincs feltöltött fájl.",
@@ -343,6 +370,11 @@ const hu: Dict = {
     noReceipts: "Még nincs blokk. Olvass be egyet, hogy megteljen a tár.",
     noStarred: "Még nincs csillagozott tétel. Koppints a ☆ jelre bármelyik tétel mellett.",
     noMatch: "Nincs találat.",
+    receipts: "Blokkok",
+    receiptsCount: (n) => `${n} blokk`,
+    more: "További szűrők",
+    expiring: "Hamarosan lejáró garancia",
+    noExpiring: "Egyik garancia sem jár le hamarosan.",
   },
   item: {
     expired: (label, d) => `${label} lejárt: ${d}`,
@@ -444,6 +476,7 @@ const hu: Dict = {
     untilLower: (d) => `eddig: ${d}`,
   },
   guarantee: {
+    soonTitle: "A garancia hamarosan lejár",
     generic: "Garancia",
     years: (n) => `${n} év`,
     barExpired: "lejárt",
@@ -459,6 +492,10 @@ const hu: Dict = {
       "A gyártóval szembeni termékszavatosság szintén 2 évig tart, attól számítva, hogy a gyártó forgalomba hozta a terméket.",
   },
   settings: {
+    alertTitle: "⚠️ Garancia-figyelmeztetés",
+    alertText:
+      "Ha egy tétel garanciája egy hónapon belül lejár, vagy az ideje 90%-a eltelt, kis ! jel kerül az ára mellé.",
+    alertEverywhere: "Minden listán jelenjen meg, ne csak a Garanciák alatt",
     title: "Beállítások",
     autoTitle: "⭐ Automatikus csillagozás",
     autoText:

@@ -22,13 +22,15 @@ Browser checks (Playwright): run `npx playwright install chromium` once, then `n
 | --- | --- | --- |
 | Spending overview by category | `/` | Real, from receipts scanned in this browser (also saved to the receipt database below) |
 | Sidebar: Starred, Consumables and Valuables (10 categories), Warranties, Receipts, Settings, Log in | all pages | Real navigation; Log in is a placeholder |
-| Scan: photo/PDF to line items | `/scan`, `POST /api/receipt` | Real: Gemini reads the receipt live (needs `GEMINI_API_KEY`) |
-| Sample receipt | `public/sample-receipt.png`, `/scan?sample=1` | Real with a key. Without a key it returns a stored answer, labelled "Mock" on screen |
+| Scan: photo/PDF to line items | `/scan`, `POST /api/receipt` | Real: Gemini reads the receipt live (needs `GEMINI_API_KEY`). Up to 10 files at once, read one after another; each is checked and added or rejected on its own, one receipt per page (`?spage=`, `?apage=` for the added ones) |
+| Sample receipt | `public/sample-receipt.png`, `/scan?sample=1` | Real with a key. Without a key it returns a stored answer, labelled "Mock" on screen. Dated 20 Dec 2024, so its guarantees show every stage: 2-year ones about to run out, a laptop past half of its 3 years, and a TV with 2 paid extra years |
+| Library search | `/library` | Real: products, stores and receipts. Chips for All, Consumables, Valuables, Receipts (`?f=receipts`) and Starred, plus a More filters menu (for now: Warranty expiring soon, `?f=expiring`). Items and receipts each have their own pager (`?bpage=` for receipts) |
+| Warranty alerts | item rows, `/settings` | Real: a small ! on rows whose guarantee ends within a month or has used 90% of its time; the bar is red then, amber past 50%, green otherwise. Settings can limit the ! to the Warranties pages |
 | Starred and auto-starring | `/library?f=starred`, `/settings` | Real: star any item by hand; items from the amount set in Settings (default 50,000 Ft) are starred automatically, which can be turned off |
 | Receipt database | `data/receipts.db`, `GET/DELETE /api/receipts`, `/api/receipts/[id]`, `/api/receipts/[id]/file` | Real: every scanned receipt and its original file, in SQLite (built into Node 22.13+). Set `RECEIPTS_DB_PATH` to move it |
 | Saved receipt page | `/receipts/[id]` | Real: the original photo or PDF and its items; every item elsewhere links here (but not to the page you are already on) |
 | Receipts ledger | `/receipts` | Real: every receipt, newest first, grouped by month with totals; store names normalised to the chain (`src/lib/chains.ts`); badges for Mock, lines that don't add up, and warranties; delete with a confirm step. "Overpaid" shows "Not checked yet" because the Árfigyelő price check isn't built |
-| Pagination on every list | `?page=` and `?per=` in the URL | Real: each list has its own page sizes (items 25/50/100, warranties and receipts 10/20/40, scan review 10/20/40). Anything else in the URL is corrected, with at most 100 per page |
+| Pagination on every list | `?page=` and `?per=` in the URL (`?cpage=`/`?vpage=` for the Consumables and Valuables groups, which page independently) | Real: a pager shows only when that list alone is over its smallest page size. Each list has its own page sizes (items 25/50/100, warranties and receipts 10/20/40, scan review 10/20/40). Anything else in the URL is corrected, with at most 100 per page |
 | Currency (HUF, EUR, USD) and converter | `/settings`, `GET /api/rates` | Real: Frankfurter reference rates, cached for 1 hour. Falls back to fixed approximate rates, labelled as such, if the service is down |
 | Dark mode | `/settings` | Real: Light, Dark or System |
 | Login | `/login` | Mock: single demo user |

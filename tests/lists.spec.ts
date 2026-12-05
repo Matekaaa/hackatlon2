@@ -32,30 +32,95 @@ test("a receipt page never links to itself", async ({ page }) => {
   expect(hrefs).not.toContain(here);
 });
 
+// The sample has 6 consumable and 6 valuable lines; repeat them n times.
+async function repeatSample(page: Page, n: number) {
+  await page.evaluate((n) => {
+    const r = JSON.parse(localStorage.getItem("receipts")!);
+    r[0].lines = Array.from({ length: n }, () => r[0].lines).flat();
+    localStorage.setItem("receipts", JSON.stringify(r));
+  }, n);
+}
+
 test("page size and page typed into the address bar are clamped", async ({ page }) => {
   await addSample(page);
-  // 12 lines × 40 = 480 items.
-  await page.evaluate(() => {
-    const r = JSON.parse(localStorage.getItem("receipts")!);
-    r[0].lines = Array.from({ length: 40 }, () => r[0].lines).flat();
-    localStorage.setItem("receipts", JSON.stringify(r));
-  });
+  await repeatSample(page, 40); // 240 consumables, 240 valuables
+  const consumables = page.locator("#library-consumable");
+  const valuables = page.locator("#library-valuable");
 
-  await page.goto("/library?per=999999&page=99999");
+  await page.goto("/library?cper=999999&cpage=99999");
   // An unknown size falls back to the default (25, left out of the URL);
-  // the page is clamped to the last one (480 / 25 → 20).
-  await expect(page).toHaveURL(/[?&]page=20(&|$)/);
+  // the page is clamped to the last one (240 / 25 → 10).
+  await expect(page).toHaveURL(/[?&]cpage=10(&|$)/);
   await expect(page).not.toHaveURL(/per=/);
-  await expect(page.getByText("476–480 of 480")).toBeVisible();
+  await expect(consumables.getByText("226–240 of 240")).toBeVisible();
+  await expect(valuables.getByText("1–25 of 240")).toBeVisible();
 
-  await page.getByLabel("Per page").selectOption("50");
-  await expect(page).toHaveURL(/[?&]per=50(&|$)/);
-  await expect(page).not.toHaveURL(/page=/);
-  await expect(page.getByText("1–50 of 480")).toBeVisible();
+  await consumables.getByLabel("Per page").selectOption("50");
+  await expect(page).toHaveURL(/[?&]cper=50(&|$)/);
+  await expect(page).not.toHaveURL(/cpage=/);
+  await expect(consumables.getByText("1–50 of 240")).toBeVisible();
+  await expect(valuables.getByText("1–25 of 240")).toBeVisible();
 
-  await page.goto("/library?page=abc&per=-5");
+  await page.goto("/library?cpage=abc&cper=-5&vpage=0");
   await expect(page).not.toHaveURL(/page=|per=/);
-  await expect(page.getByText("1–25 of 480")).toBeVisible();
+  await expect(consumables.getByText("1–25 of 240")).toBeVisible();
+});
+
+test("library groups page independently", async ({ page }) => {
+  await addSample(page);
+  await repeatSample(page, 3); // 18 + 18: over 25 together, not apart
+  await page.goto("/library");
+  await expect(page.locator("#library-consumable")).toContainText("18");
+  await expect(page.getByLabel("Per page")).toHaveCount(0);
+
+  await repeatSample(page, 2); // 36 + 36
+  await page.goto("/library");
+  const consumables = page.locator("#library-consumable");
+  const valuables = page.locator("#library-valuable");
+  await expect(page.getByLabel("Per page")).toHaveCount(2);
+  await consumables.getByRole("button", { name: "Next page" }).click();
+  await expect(consumables.getByText("26–36 of 36")).toBeVisible();
+  await expect(valuables.getByText("1–25 of 36")).toBeVisible();
+  await expect(page).toHaveURL(/[?&]cpage=2(&|$)/);
+
+  // One group picked: only its pager.
+  await page.getByRole("button", { name: "💎 Valuables" }).click();
+  await expect(page.getByLabel("Per page")).toHaveCount(1);
+  await expect(valuables.getByText("1–25 of 36")).toBeVisible();
+});
+
+test("several receipts are checked one per page", async ({ page }) => {
+  await page.goto("/scan");
+  const sample = page.getByRole("button", { name: /Use the sample receipt/ });
+  for (let i = 0; i < 3; i++) await sample.click();
+  const queue = page.locator("#scan-queue");
+  await expect(queue.getByText("To check · 3")).toBeVisible();
+  await expect(queue.getByText("1 of 3")).toBeVisible();
+  await expect(queue.getByRole("button", { name: /Add receipt/ })).toHaveCount(1);
+
+  // Rejecting drops it from the list; adding moves it to "Added".
+  await queue.getByRole("button", { name: /Reject/ }).click();
+  await expect(queue.getByText("To check · 2")).toBeVisible();
+  await queue.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(queue.getByText("To check · 1")).toBeVisible();
+  await queue.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.locator("#scan-queue")).toHaveCount(0);
+
+  const added = page.locator("#scan-added");
+  await expect(added.getByText("Added · 2")).toBeVisible();
+  await expect(added.getByText("1 of 2")).toBeVisible();
+  await expect(added.getByText("Receipt added.")).toHaveCount(1);
+
+  // Several files at once: each is read on its own (no key here, so each fails
+  // with its own message and can be dismissed).
+  await page.locator('input[type="file"]').setInputFiles([
+    { name: "a.png", mimeType: "image/png", buffer: Buffer.from("x") },
+    { name: "b.png", mimeType: "image/png", buffer: Buffer.from("y") },
+  ]);
+  await expect(queue.getByText("To check · 2")).toBeVisible();
+  await expect(queue.getByText(/a\.png: .*GEMINI_API_KEY/)).toBeVisible();
+  await queue.getByRole("button", { name: "Dismiss" }).click();
+  await expect(queue.getByText(/b\.png: .*GEMINI_API_KEY/)).toBeVisible();
 });
 
 test("receipts ledger lists, badges and deletes a receipt", async ({ page }) => {
@@ -68,11 +133,74 @@ test("receipts ledger lists, badges and deletes a receipt", async ({ page }) => 
   await expect(row).toContainText("Tesco");
   await expect(row).toContainText("Mock");
   await expect(row).toContainText(/🛡 \d+ warranties/);
-  await expect(page.getByText(/December 2026 · 1 receipt ·/)).toBeVisible();
+  await expect(page.getByText(/December 2024 · 1 receipt ·/)).toBeVisible();
 
   await row.getByRole("button", { name: "Receipt actions" }).click();
   await row.getByRole("button", { name: /Delete receipt/ }).click();
   await row.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("No receipts yet")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("receipts"))).toBe("[]");
+});
+
+test("library finds receipts, with their own pager", async ({ page }) => {
+  await addSample(page);
+  // 12 receipts on different days.
+  await page.evaluate(() => {
+    const [r] = JSON.parse(localStorage.getItem("receipts")!);
+    const list = Array.from({ length: 12 }, (_, k) => {
+      const date = `2026-11-${String(k + 1).padStart(2, "0")}`;
+      return { ...r, date, id: `${r.store}|${date}|${r.total}` };
+    });
+    localStorage.setItem("receipts", JSON.stringify(list));
+  });
+  await page.goto("/library?f=receipts");
+  const found = page.locator("#library-receipts");
+  await expect(found).toContainText("Tesco");
+  await expect(found.getByText("1–10 of 12")).toBeVisible();
+  await expect(page.locator("#library-consumable")).toHaveCount(0);
+
+  // In All, an item match also finds its receipt; the groups keep their pagers.
+  await page.goto("/library?q=lego");
+  await expect(page.locator("#library-valuable")).toContainText("LEGO");
+  await expect(found.getByText("1–10 of 12")).toBeVisible();
+});
+
+test("guarantees running out soon get a ! and a red bar", async ({ page }) => {
+  await addSample(page);
+  // Bought 2 years minus 10 days ago: the 2-year guarantees end in 10 days.
+  const slug = await page.evaluate(() => {
+    const r = JSON.parse(localStorage.getItem("receipts")!);
+    const d = new Date(Date.now() + 10 * 86_400_000);
+    d.setUTCFullYear(d.getUTCFullYear() - 2);
+    r[0].date = d.toISOString().slice(0, 10);
+    localStorage.setItem("receipts", JSON.stringify(r));
+    return r[0].lines.find((l: { productName: string }) => l.productName.includes("JBL"))
+      .category as string;
+  });
+  const bang = page.getByRole("img", { name: "Guarantee runs out soon" });
+  const tv = page.getByRole("button", { name: /JBL Tune/ });
+
+  await page.goto("/library");
+  await expect(tv.getByRole("img", { name: "Guarantee runs out soon" })).toBeVisible();
+  // Groceries have no guarantee, so no mark.
+  await expect(
+    page.getByRole("button", { name: /Brown bread/ }).getByRole("img"),
+  ).toHaveCount(0);
+  await tv.click();
+  await expect(page.locator('[role="progressbar"] > div')).toHaveClass(/bg-red-500/);
+
+  // More filters → only items running out soon (none of the groceries).
+  await page.getByLabel("More filters").selectOption("expiring");
+  await expect(page).toHaveURL(/f=expiring/);
+  await expect(page.locator("#library-consumable")).toHaveCount(0);
+  await expect(page.locator("#library-valuable")).toContainText("JBL");
+
+  // Off in Settings: gone from the library, still on the Warranties page.
+  await page.goto("/settings");
+  await page.getByLabel(/Show it on every list/).uncheck();
+  await page.goto("/library");
+  await expect(page.locator("#library-valuable")).toBeVisible();
+  await expect(bang).toHaveCount(0);
+  await page.goto(`/warranties/${slug}`);
+  await expect(tv.getByRole("img", { name: "Guarantee runs out soon" })).toBeVisible();
 });
