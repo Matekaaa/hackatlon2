@@ -23,7 +23,7 @@ export default function DataSettings() {
         {n > 0 && !isDemo && !asking && (
           <button
             onClick={() => setAsking(true)}
-            className="pressable min-h-11 rounded-full px-4 text-danger ring-1 ring-danger/40 hover:bg-danger-soft"
+            className="pressable rounded-full px-4 py-1.5 text-subhead text-danger ring-1 ring-danger/40 hover:bg-danger-soft"
           >
             {t.settings.deleteAll}
           </button>
