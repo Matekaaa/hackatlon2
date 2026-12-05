@@ -181,6 +181,15 @@ export default function ItemList({
                 {l.guaranteeEnds && l.date && (
                   <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={today} />
                 )}
+                {l.receiptId != null && l.index != null && l.lineTotal > 0 &&
+                  (l.guaranteeEnds || c?.durable) && (
+                  <Link
+                    href={`/warranties/help?r=${encodeURIComponent(l.receiptId)}&i=${l.index}`}
+                    className="mt-1 self-start rounded-full border border-emerald-600 px-3 py-1 font-medium text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950"
+                  >
+                    🛠️ {t.claim.button}
+                  </Link>
+                )}
                 {l.receiptId != null && (
                   <div
                     className={`mt-1 flex flex-wrap items-center gap-2 ${
