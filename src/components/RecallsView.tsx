@@ -78,7 +78,20 @@ export default function RecallsView() {
               data-testid="recall-hit"
               className="rounded-[18px] bg-cell p-5 shadow-card"
             >
-              <div className="flex flex-wrap items-start gap-4">
+              <h2 className="text-xl font-semibold">
+                <Link
+                  href={itemHref(
+                    h.item.category,
+                    h.item.receiptId!,
+                    h.item.index!,
+                  )}
+                  data-testid="recall-item-link"
+                  className="hover:underline"
+                >
+                  {itemName(h.item, lang)}
+                </Link>
+              </h2>
+              <div className="mt-3 flex items-start gap-4">
                 {a.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -91,19 +104,6 @@ export default function RecallsView() {
                   />
                 )}
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-xl font-semibold">
-                    <Link
-                      href={itemHref(
-                        h.item.category,
-                        h.item.receiptId!,
-                        h.item.index!,
-                      )}
-                      data-testid="recall-item-link"
-                      className="hover:underline"
-                    >
-                      {itemName(h.item, lang)}
-                    </Link>
-                  </h2>
                   <p className="text-sm text-label-2">
                     {t.recalls.bought(
                       h.item.store ?? "",
