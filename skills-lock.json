@@ -1,5 +1,12 @@
 {
   "skills": {
+    "audit-website": {
+      "commit": "b0a6a596009deae77e8b99666af348093dde2c51",
+      "computedHash": "8c70b30bb5b8adf664a62aac1cd490e71b0365fb47284848dd513985e819c0a1",
+      "skillPath": "skills/audit-website/SKILL.md",
+      "source": "squirrelscan/skills",
+      "sourceType": "github"
+    },
     "supabase": {
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
       "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
