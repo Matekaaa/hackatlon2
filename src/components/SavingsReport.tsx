@@ -7,6 +7,7 @@ import type { ParsedReceipt } from "@/lib/receipt";
 import { useReceipts } from "@/lib/store";
 import { todayIso } from "@/lib/spending";
 import { itemName } from "@/lib/i18n";
+import Icon, { Tile } from "./Icon";
 
 export type SavingsStatus = "running" | "no_data" | "failed";
 
@@ -26,16 +27,22 @@ export default function SavingsReport({
   const { fmt } = useMoney();
   const local = useReceipts();
   const r = receipt.savings;
-  const box =
-    "rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm dark:border-emerald-900 dark:bg-emerald-950/40";
-  const note = "rounded-lg bg-stone-100 p-3 text-xs text-stone-700 dark:bg-stone-800 dark:text-stone-300";
+  const note = (text: string, busy?: boolean) => (
+    <p
+      data-testid="savings-status"
+      role={busy ? "status" : undefined}
+      className={`flex items-center gap-3 rounded-2xl bg-cell p-4 text-subhead text-label-2 ${
+        busy ? "animate-pulse motion-reduce:animate-none" : ""
+      }`}
+    >
+      <Tile icon="tag" color="#34c759" />
+      {text}
+    </p>
+  );
 
-  if (status === "running")
-    return <p data-testid="savings-status" className={`${note} animate-pulse`}>💸 {t.savings.checking}</p>;
-  if (status === "no_data")
-    return <p data-testid="savings-status" className={note}>💸 {t.savings.empty.noData}</p>;
-  if (status === "failed")
-    return <p data-testid="savings-status" className={note}>💸 {t.savings.empty.failed}</p>;
+  if (status === "running") return note(t.savings.checking, true);
+  if (status === "no_data") return note(t.savings.empty.noData);
+  if (status === "failed") return note(t.savings.empty.failed);
   if (!r) return null;
 
   const best = r.state === "ok" ? r.best : null;
@@ -47,24 +54,44 @@ export default function SavingsReport({
     : null;
 
   return (
-    <section data-testid="savings" aria-label={t.savings.title} className={box}>
-      <h4 className="font-semibold">💸 {t.savings.title}</h4>
-      {best ? (
-        <>
-          <p data-testid="savings-big" className="mt-2 text-xl font-bold">
-            {t.savings.headline(best.chain, fmt(best.saving))}
-          </p>
-          <p data-testid="savings-basis" className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-            {t.savings.basis(Math.round(best.percent * 100), fmt(best.paid), fmt(best.cost), best.lines, best.of)}
-          </p>
-          {(() => {
+    <section data-testid="savings" aria-label={t.savings.title} className="flex flex-col gap-2">
+      <div className="overflow-hidden rounded-2xl bg-cell">
+        <div className="p-4">
+          <h4 className="flex items-center gap-2.5 text-subhead font-semibold text-label-2">
+            <Tile icon="tag" color="#34c759" size={24} />
+            {t.savings.title}
+          </h4>
+          {best ? (
+            <>
+              <p data-testid="savings-big" className="mt-3 text-title-2 text-balance">
+                {t.savings.headline(best.chain, fmt(best.saving))}
+              </p>
+              <p data-testid="savings-basis" className="mt-1 text-footnote text-label-2">
+                {t.savings.basis(Math.round(best.percent * 100), fmt(best.paid), fmt(best.cost), best.lines, best.of)}
+              </p>
+              {year && (
+                <p data-testid="savings-yearly" className="mt-2 text-subhead font-semibold text-tint">
+                  {year.basis === "own"
+                    ? t.savings.yearlyOwn(fmt(year.amount), year.receipts)
+                    : t.savings.yearlyWeekly(fmt(year.amount))}
+                </p>
+              )}
+            </>
+          ) : (
+            <p data-testid="savings-empty" className="mt-2 text-subhead">
+              {t.savings.empty[r.state as keyof typeof t.savings.empty]}
+            </p>
+          )}
+        </div>
+        {best &&
+          (() => {
             const cheaper = best.items.filter((it) => it.paid > it.cost).sort((a, b) => b.paid - b.cost - (a.paid - a.cost));
             const rest = best.items.length - cheaper.length;
             return (
               cheaper.length > 0 && (
-                <div data-testid="savings-items" className="mt-3">
-                  <p className="text-xs font-semibold">{t.savings.saveTitle(best.chain)}</p>
-                  <ul className="mt-1 divide-y divide-emerald-100 text-sm dark:divide-emerald-900">
+                <div data-testid="savings-items" className="border-t border-sep">
+                  <p className="px-4 pt-3 text-footnote font-semibold text-label-2">{t.savings.saveTitle(best.chain)}</p>
+                  <ul>
                     {cheaper.map((it) => {
                       const line = receipt.lines[it.index];
                       const similar = it.kind !== "same";
@@ -73,39 +100,45 @@ export default function SavingsReport({
                           key={it.index}
                           data-testid="savings-item"
                           title={t.savings.arrowTitle(fmt(it.paid), fmt(it.cost), best.chain)}
-                          className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 py-1.5"
+                          className="group/sv pl-4"
                         >
-                          <span className="min-w-0 truncate">{line ? itemName(line, lang) : it.rawName}</span>
-                          <span data-testid="savings-arrow" className="text-right whitespace-nowrap tabular-nums">
-                            <span className="text-stone-600 dark:text-stone-400">{fmt(it.paid)}</span>
-                            <span aria-hidden className="mx-1.5 text-emerald-700 dark:text-emerald-400">→</span>
-                            <span className="font-semibold text-emerald-800 dark:text-emerald-300">
-                              {similar && <span title={t.savings.similarMark}>≈ </span>}
-                              {fmt(it.cost)}
+                          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-sep py-2.5 pr-4 group-last/sv:border-b-0">
+                            <span className="min-w-0 truncate text-subhead font-medium">{line ? itemName(line, lang) : it.rawName}</span>
+                            <span data-testid="savings-arrow" className="flex items-center text-subhead whitespace-nowrap tabular-nums">
+                              <span className="text-label-2">{fmt(it.paid)}</span>
+                              <Icon name="arrowRight" size={14} strokeWidth={2.25} className="mx-1.5 text-tint" />
+                              <span className="font-semibold text-tint">
+                                {similar && <span title={t.savings.similarMark}>≈ </span>}
+                                {fmt(it.cost)}
+                              </span>
                             </span>
-                          </span>
-                          <span className="min-w-0 truncate text-xs text-stone-500">
-                            {similar && "≈ "}
-                            {it.name}
-                          </span>
-                          <span className="text-right text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                            {t.savings.saveRow(fmt(it.paid - it.cost))}
-                          </span>
+                            <span className="min-w-0 truncate text-footnote text-label-2">
+                              {similar && "≈ "}
+                              {it.name}
+                            </span>
+                            <span className="text-right text-footnote font-medium text-tint">
+                              {t.savings.saveRow(fmt(it.paid - it.cost))}
+                            </span>
+                          </div>
                         </li>
                       );
                     })}
                   </ul>
-                  {rest > 0 && <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">{t.savings.saveDearer(rest)}</p>}
+                  {rest > 0 && <p className="px-4 pb-3 text-footnote text-label-2">{t.savings.saveDearer(rest)}</p>}
                 </div>
               )
             );
           })()}
-          <details data-testid="savings-how" className="mt-2 text-xs">
-            <summary className="cursor-pointer font-medium">{t.savings.howTitle}</summary>
-            <ul className="mt-1 divide-y divide-emerald-100 dark:divide-emerald-900">
+        {best && (
+          <details data-testid="savings-how" className="group/how border-t border-sep text-footnote">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-subhead text-tint hover:bg-fill [&::-webkit-details-marker]:hidden">
+              {t.savings.howTitle}
+              <Icon name="chevronRight" size={16} strokeWidth={2.25} className="transition-transform group-open/how:rotate-90" />
+            </summary>
+            <ul className="px-4 pb-3">
               {best.items.map((it) => (
-                <li key={it.index} className="py-1.5">
-                  <span className="block font-mono text-stone-500">{it.rawName}</span>
+                <li key={it.index} className="border-t border-sep py-2 first:border-t-0">
+                  <span className="block font-mono text-caption text-label-3">{it.rawName}</span>
                   <span className="block">
                     {it.kind === "same"
                       ? t.savings.howSame(it.name)
@@ -115,43 +148,26 @@ export default function SavingsReport({
                     {it.kind === "web" && it.url && (
                       <>
                         {" · "}
-                        <a href={it.url} target="_blank" rel="noreferrer" className="underline">
+                        <a href={it.url} target="_blank" rel="noreferrer" className="text-tint underline">
                           {new URL(it.url).hostname.replace(/^www\./, "")}
                         </a>
                         {it.fetchedAt && ` · ${t.savings.webDate(it.fetchedAt.slice(0, 10))}`}
                       </>
                     )}
                   </span>
-                  <span className="block text-stone-600 dark:text-stone-400">
-                    {t.savings.howCost(fmt(it.paid), fmt(it.cost))}
-                  </span>
+                  <span className="block text-label-2 tabular-nums">{t.savings.howCost(fmt(it.paid), fmt(it.cost))}</span>
                 </li>
               ))}
             </ul>
-            {best.webLines > 0 && <p className="mt-1 text-stone-600 dark:text-stone-400">{t.savings.webNote}</p>}
+            {best.webLines > 0 && <p className="px-4 pb-3 text-label-2">{t.savings.webNote}</p>}
           </details>
-          {year && (
-            <p data-testid="savings-yearly" className="mt-2 font-medium">
-              {year.basis === "own"
-                ? t.savings.yearlyOwn(fmt(year.amount), year.receipts)
-                : t.savings.yearlyWeekly(fmt(year.amount))}
-            </p>
-          )}
-        </>
-      ) : (
-        <p data-testid="savings-empty" className="mt-2">
-          {t.savings.empty[r.state as keyof typeof t.savings.empty]}
-        </p>
-      )}
-      {r.thinChain && r.state !== "foreignCurrency" && (
-        <p className="mt-2 text-xs text-stone-600 dark:text-stone-400">{t.savings.thin(r.thinChain)}</p>
-      )}
-      {r.staleDays > 0 && (
-        <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-          {t.savings.stale(r.dataDate ?? "", r.receiptDate)}
-        </p>
-      )}
-      <p className="mt-3 text-[11px] text-stone-500">{t.savings.source(r.dataDate)}</p>
+        )}
+      </div>
+      <div className="flex flex-col gap-1 px-4 text-footnote text-label-2">
+        {r.thinChain && r.state !== "foreignCurrency" && <p>{t.savings.thin(r.thinChain)}</p>}
+        {r.staleDays > 0 && <p>{t.savings.stale(r.dataDate ?? "", r.receiptDate)}</p>}
+        <p>{t.savings.source(r.dataDate)}</p>
+      </div>
     </section>
   );
 }

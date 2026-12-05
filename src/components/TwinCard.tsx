@@ -67,7 +67,7 @@ export function KindControl({
       <div
         role="group"
         aria-label={t.twin.kindLabel(name)}
-        className="inline-flex w-full max-w-sm overflow-hidden rounded-md border border-stone-200 text-xs dark:border-stone-700"
+        className="inline-flex w-full max-w-sm gap-0.5 rounded-[9px] bg-fill p-0.5 text-footnote"
       >
         {KINDS.map((k) => (
           <button
@@ -75,17 +75,17 @@ export function KindControl({
             type="button"
             aria-pressed={(value === "consumable") === (k === "consumable")}
             onClick={() => (value === "consumable") !== (k === "consumable") && onChange(k)}
-            className={`flex-1 px-2 py-1.5 transition ${
+            className={`min-h-8 flex-1 rounded-[7px] px-2 py-1 transition-[background-color,box-shadow] duration-200 ${
               (value === "consumable") === (k === "consumable")
-                ? "bg-emerald-600 font-medium text-white"
-                : "bg-white hover:bg-stone-100 dark:bg-stone-900 dark:hover:bg-stone-800"
+                ? "bg-white font-semibold shadow-[0_3px_8px_#0000001f,0_3px_1px_#0000000a] dark:bg-[#636366]"
+                : "text-label hover:bg-fill"
             }`}
           >
             {t.twin.kind[k]}
           </button>
         ))}
       </div>
-      <p data-testid="kind-why" className="text-xs text-stone-500">
+      <p data-testid="kind-why" className="text-footnote text-label-2">
         {why}
       </p>
     </div>

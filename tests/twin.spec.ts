@@ -64,17 +64,17 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
   const tokajiKind = review.getByRole("group", { name: /Kind of Tokaji/ });
   // Only two choices; the Tokaji is a Valuable, filed under Collectibles.
   await expect(tokajiKind.getByRole("button")).toHaveCount(2);
-  await expect(tokajiKind.getByRole("button", { name: "💎 Valuable (digital twin)" })).toHaveAttribute("aria-pressed", "true");
+  await expect(tokajiKind.getByRole("button", { name: "Valuable (digital twin)" })).toHaveAttribute("aria-pressed", "true");
   await expect(review.getByText("Collectible: vintage 2015")).toBeVisible();
   const tokajiCat = review.getByRole("combobox", { name: /Category of Tokaji/ });
   await expect(tokajiCat).toHaveValue("collectibles");
   // Valuables offer only their own categories, Collectibles among them.
   await expect(tokajiCat.locator("option")).toHaveText([
-    "💻 Electronics & appliances", "🛋️ Home, DIY & car", "🚲 Sports & outdoors", "👟 Fashion",
-    "🎮 Toys, games & media", "🍷 Collectibles", "💎 Other valuables",
+    "Electronics & appliances", "Home, DIY & car", "Sports & outdoors", "Fashion",
+    "Toys, games & media", "Collectibles", "Other valuables",
   ]);
   const milkCat = review.getByRole("combobox", { name: /Category of .*[Mm]ilk/ }).first();
-  await expect(milkCat.locator("option")).toHaveText(["🛒 Groceries", "🧴 Drugstore & health", "🐾 Pets", "📦 Other"]);
+  await expect(milkCat.locator("option")).toHaveText(["Groceries", "Drugstore & health", "Pets", "Other"]);
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByText("Receipt added")).toBeVisible();
 
@@ -133,11 +133,11 @@ test("new sample: glasses are a twin on a Warranties page, the used item gets 1 
 test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ page }) => {
   await reviewSample(page, /MediaMarkt/);
   const kind = page.locator("#scan-queue").getByRole("group", { name: /Kind of Duracell/ });
-  await expect(kind.getByRole("button", { name: "🛒 Consumable (used up)" })).toHaveAttribute("aria-pressed", "true");
+  await expect(kind.getByRole("button", { name: "Consumable (used up)" })).toHaveAttribute("aria-pressed", "true");
   const cat = page.locator("#scan-queue").getByRole("combobox", { name: /Category of Duracell/ });
   await expect(cat).toHaveValue("other");
-  await kind.getByRole("button", { name: "💎 Valuable (digital twin)" }).click();
-  await expect(kind.getByRole("button", { name: "💎 Valuable (digital twin)" })).toHaveAttribute("aria-pressed", "true");
+  await kind.getByRole("button", { name: "Valuable (digital twin)" }).click();
+  await expect(kind.getByRole("button", { name: "Valuable (digital twin)" })).toHaveAttribute("aria-pressed", "true");
   // Now a Valuable: the category moves to one of the Valuables, and can be changed.
   await expect(cat).toHaveValue("valuables-other");
   await cat.selectOption("tech");
@@ -158,7 +158,7 @@ test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ pag
 
   // And back from the item details.
   const li = await open(page, /Duracell/);
-  await li.getByRole("group", { name: /Kind of Duracell/ }).getByRole("button", { name: "🛒 Consumable (used up)" }).click();
+  await li.getByRole("group", { name: /Kind of Duracell/ }).getByRole("button", { name: "Consumable (used up)" }).click();
   // Not stored until Save; the save moves it to its new address.
   await expect(page).toHaveURL(/\/categories\/tech\//);
   await save(page);

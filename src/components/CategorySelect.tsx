@@ -29,11 +29,11 @@ export default function CategorySelect({
       onChange={(e) => onChange(e.target.value)}
       aria-label={label}
       disabled={disabled}
-      className={`min-w-0 rounded-md border border-stone-200 bg-transparent px-2 py-1.5 text-sm dark:border-stone-700 dark:bg-stone-900 ${className}`}
+      className={`min-h-9 min-w-0 rounded-[9px] border-0 bg-fill px-2.5 py-1.5 text-subhead text-label disabled:opacity-50 ${className}`}
     >
       {categoriesIn(group).map((o) => (
         <option key={o.slug} value={o.slug}>
-          {o.emoji} {categoryText(o, lang).name}
+          {categoryText(o, lang).name}
         </option>
       ))}
     </select>
