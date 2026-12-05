@@ -25,8 +25,7 @@ export default function Sidebar() {
     { href: "/receipts", label: t.nav.receipts, active: pathname.startsWith("/receipts") },
     { href: "/recalls", label: t.nav.recalls, active: pathname.startsWith("/recalls"), dot: recalls > 0 },
   ];
-  const sheetLinks = [
-    ...links,
+  const bottomLinks = [
     { href: "/settings", label: t.nav.settings, active: pathname === "/settings" },
     { href: "/login", label: t.nav.login, active: pathname === "/login" },
   ];
@@ -126,48 +125,80 @@ export default function Sidebar() {
       >
         <div className="px-8 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
           <ul className="flex flex-col gap-1">
-            {sheetLinks.map((l, i) => (
-              <li
-                key={l.href}
-                style={{ transitionDelay: open ? `${40 + i * 25}ms` : "0ms" }}
-                className={`transition-[opacity,transform] duration-300 ease-[var(--ease-out)] motion-reduce:transform-none ${
-                  open ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
-                }`}
-              >
-                <Link
-                  href={l.href}
-                  aria-current={l.active ? "page" : undefined}
-                  className={`flex items-center gap-2 py-1.5 text-[1.75rem] leading-tight font-semibold tracking-[-0.015em] ${
-                    l.active ? "text-label" : "text-label/80"
-                  }`}
-                >
-                  {l.label}
-                  {"dot" in l && l.dot && <span aria-hidden className="h-2 w-2 rounded-full bg-red-500" />}
-                </Link>
-              </li>
+            {links.map((l, i) => (
+              <SheetItem key={l.href} open={open} index={i} href={l.href} active={l.active} dot={l.dot}>
+                {l.label}
+              </SheetItem>
             ))}
           </ul>
 
-          <p className="mt-10 text-[0.8125rem] text-label-2">{t.nav.categories}</p>
-          <div className="mt-3 grid gap-6">
-            {groups.map((g) => (
-              <div key={g.id}>
-                <p className="text-[0.8125rem] font-semibold">{groupText(g, lang).name}</p>
-                <ul className="mt-1">
-                  {categoriesIn(g.id).map((c) => (
-                    <li key={c.slug}>
-                      <Link href={`/categories/${c.slug}`} className="block py-1.5 text-[1.0625rem] text-label/80 hover:text-label">
-                        {categoryText(c, lang).name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          {groups.map((g, gi) => (
+            <section key={g.id} className="mt-10">
+              <h2 className="text-[0.8125rem] text-label-2">{groupText(g, lang).name}</h2>
+              <ul className="mt-2 flex flex-col gap-1">
+                {categoriesIn(g.id).map((c, ci) => (
+                  <SheetItem
+                    key={c.slug}
+                    open={open}
+                    index={links.length + gi * 4 + ci}
+                    href={`/categories/${c.slug}`}
+                    active={pathname.startsWith(`/categories/${c.slug}`)}
+                  >
+                    {categoryText(c, lang).name}
+                  </SheetItem>
+                ))}
+              </ul>
+            </section>
+          ))}
+
+          {/* Account and preferences last: used less often than the rest. */}
+          <ul className="mt-10 flex flex-col gap-1 border-t border-sep/70 pt-6">
+            {bottomLinks.map((l, i) => (
+              <SheetItem key={l.href} open={open} index={links.length + 12 + i} href={l.href} active={l.active}>
+                {l.label}
+              </SheetItem>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </header>
+  );
+}
+
+// One large link in the phone menu; each settles in a moment after the one above.
+function SheetItem({
+  open,
+  index,
+  href,
+  active,
+  dot,
+  children,
+}: {
+  open: boolean;
+  index: number;
+  href: string;
+  active: boolean;
+  dot?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <li
+      style={{ transitionDelay: open ? `${40 + Math.min(index, 16) * 20}ms` : "0ms" }}
+      className={`transition-[opacity,transform] duration-300 ease-[var(--ease-out)] motion-reduce:transform-none ${
+        open ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
+      }`}
+    >
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={`flex items-center gap-2 py-1.5 text-[1.75rem] leading-tight font-semibold tracking-[-0.015em] ${
+          active ? "text-label" : "text-label/80 hover:text-label"
+        }`}
+      >
+        {children}
+        {dot && <span aria-hidden className="h-2 w-2 rounded-full bg-red-500" />}
+      </Link>
+    </li>
   );
 }
 
