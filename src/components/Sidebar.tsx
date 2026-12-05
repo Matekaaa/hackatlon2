@@ -93,10 +93,8 @@ export default function Sidebar() {
   return (
     <>
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-stone-200 bg-white px-4 py-3 md:hidden dark:border-stone-800 dark:bg-stone-900">
-        <Link href="/" className="font-semibold">
-          🧾 Receipt Saver
-        </Link>
+      {/* Menu button on the left, where the menu slides in from. */}
+      <div className="sticky top-0 z-30 flex items-center gap-2 border-b border-stone-200 bg-white px-4 py-3 md:hidden dark:border-stone-800 dark:bg-stone-900">
         <button
           onClick={() => setOpen(true)}
           aria-label={t.nav.openMenu}
@@ -104,6 +102,9 @@ export default function Sidebar() {
         >
           ☰
         </button>
+        <Link href="/" className="font-semibold">
+          🧾 Receipt Saver
+        </Link>
       </div>
 
       {open && (
@@ -118,17 +119,18 @@ export default function Sidebar() {
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between px-4 py-4">
-          <Link href="/" onClick={close} className="text-lg font-semibold">
-            🧾 Receipt Saver
-          </Link>
+        {/* On mobile the close button sits where the menu button was. */}
+        <div className="flex items-center gap-2 px-4 py-4">
           <button
             onClick={close}
             aria-label={t.nav.closeMenu}
-            className="rounded-lg px-2 text-xl md:hidden"
+            className="rounded-lg px-2 py-1 text-xl hover:bg-stone-100 md:hidden dark:hover:bg-stone-800"
           >
             ✕
           </button>
+          <Link href="/" onClick={close} className="text-lg font-semibold">
+            🧾 Receipt Saver
+          </Link>
         </div>
 
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3">
