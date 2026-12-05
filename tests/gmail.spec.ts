@@ -128,7 +128,7 @@ test("order emails are found in Gmail and read like uploads", async ({ page }) =
   await expect(panel).toContainText("2 emails found");
   await expect(panel).toContainText("Számla a rendelésedhez");
   await expect(panel).toContainText("Tech Shop · PDF");
-  await expect(panel).toContainText("Book Store · email text");
+  await expect(panel).toContainText("Book Store · Email text");
   // Nothing is ticked at first.
   await expect(panel.getByRole("checkbox", { checked: true })).toHaveCount(0);
   await expect(panel.getByRole("button", { name: "Read selected" })).toBeDisabled();
@@ -148,7 +148,7 @@ test("order emails are found in Gmail and read like uploads", async ({ page }) =
 
   // Reopening marks both as imported before and ticks none.
   await page.getByRole("button", { name: /Import from Gmail/ }).click();
-  await expect(panel).toContainText("imported before");
+  await expect(panel).toContainText("Imported before");
   await expect(panel.getByRole("button", { name: "Read selected" })).toBeDisabled();
 });
 

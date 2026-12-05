@@ -89,7 +89,9 @@ export const samples: Sample[] = [
   },
   {
     // F11 demo: an online order delivered in three parcels, so the return
-    // countdown shows all three colours (3, 6 and 10 days left).
+    // countdown shows all three colours (3, 6 and 10 days left). The
+    // headphones got much cheaper since (demo price drop on the home page,
+    // src/lib/priceDrops/drops.ts), still inside the withdrawal period.
     id: "emag",
     image: "/samples/emag.png",
     raw: withTotal({
