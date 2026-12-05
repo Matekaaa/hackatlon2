@@ -203,7 +203,8 @@ test("guarantees running out soon get a ! and a red bar", async ({ page }) => {
   await expect(page.locator('[role="progressbar"] > div')).toHaveClass(/bg-red-500/);
 
   // More filters → only items running out soon (none of the groceries).
-  await page.getByLabel("More filters").selectOption("expiring");
+  await page.getByRole("button", { name: "More filters" }).click();
+  await page.getByRole("menuitemcheckbox", { name: /Warranty expiring soon/ }).click();
   await expect(page).toHaveURL(/f=expiring/);
   await expect(page.locator("#library-consumable")).toHaveCount(0);
   await expect(page.locator("#library-valuable")).toContainText("JBL");
@@ -263,20 +264,91 @@ test("item lists sort by date, name, price and store, both ways", async ({ page 
   await expect(stores).toHaveText(["Decathlon", "Decathlon", "Kisbolt", "Tesco"]);
 });
 
-test("More filters lists every category, below a line", async ({ page }) => {
+test("More filters: a multi-select menu with categories at the bottom", async ({ page }) => {
   await addSample(page);
   await page.goto("/library");
-  const more = page.getByLabel("More filters");
-  // Two separator lines: above consumables, and between the groups.
-  await expect(more.locator("option[disabled]")).toHaveCount(2);
-  const values = await more.locator("option").evaluateAll((os) =>
-    os.map((o) => (o as HTMLOptionElement).value),
-  );
-  expect(values.slice(0, 3)).toEqual(["", "expiring", "line-consumable"]);
-  expect(values.indexOf("line-valuable")).toBeGreaterThan(values.indexOf("cat:groceries"));
+  const open = page.getByRole("button", { name: "More filters" });
+  await open.click();
+  // The button now says it closes the menu.
+  await expect(page.getByRole("button", { name: "Close filters" })).toBeVisible();
+  const menu = page.getByRole("menu");
 
-  await more.selectOption("cat:groceries");
-  await expect(page).toHaveURL(/f=cat%3Agroceries|f=cat:groceries/);
-  await expect(page.locator("#library-consumable")).toContainText("4 items");
-  await expect(page.locator("#library-valuable")).toHaveCount(0);
+  // "Expiring soon" first, then 4 consumable and 6 valuable categories,
+  // with a line above each group, running the full width of the menu.
+  const items = menu.getByRole("menuitemcheckbox");
+  await expect(items).toHaveCount(11);
+  await expect(items.first()).toContainText("Warranty expiring soon");
+  const lines = menu.getByRole("separator");
+  await expect(lines).toHaveCount(2);
+  const m = (await menu.boundingBox())!;
+  for (const box of await lines.evaluateAll((ls) =>
+    ls.map((l) => {
+      const r = l.getBoundingClientRect();
+      return { x: r.x, w: r.width };
+    }),
+  )) {
+    expect(box.w).toBeGreaterThan(m.width - 4); // edge to edge (minus the 1px border)
+    expect(Math.abs(box.x - m.x)).toBeLessThan(3);
+  }
+  // The lines sit before the first consumable and the first valuable category.
+  const order = await menu.locator("li").evaluateAll((ls) =>
+    ls.map((l) => (l.getAttribute("role") === "separator" ? "|" : "x")).join(""),
+  );
+  expect(order).toBe("x|xxxx|xxxxxx");
+
+  // Pick two categories (OR), the menu stays open and the choice shows as chips.
+  await menu.getByRole("menuitemcheckbox", { name: /Fashion/ }).click();
+  await menu.getByRole("menuitemcheckbox", { name: /Electronics/ }).click();
+  await expect(menu).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove filter: 👟 Fashion" })).toBeVisible();
+  await expect(page).toHaveURL(/f=cat%3Afashion/);
+  await expect(page).toHaveURL(/f=cat%3Atech/);
+  const valuables = page.locator("#library-valuable");
+  await expect(valuables).toContainText("4 items"); // 3 electronics + 1 sneakers
+  await expect(page.locator("#library-consumable")).toHaveCount(0);
+
+  // Starred narrows (AND): only the starred ones of those categories.
+  await page.getByRole("button", { name: /Starred/, pressed: false }).click();
+  await expect(valuables).toContainText("3 items");
+  await expect(page.getByText(/only ⭐ Starred/)).toBeVisible();
+  // Reclicking removes it again.
+  await page.getByRole("button", { name: /Starred/, pressed: true }).click();
+  await expect(valuables).toContainText("4 items");
+
+  // A group chip adds its section (OR) instead of emptying the page.
+  await page.getByRole("button", { name: "🛒 Consumables" }).click();
+  await expect(page.locator("#library-consumable")).toContainText("6 items");
+  await expect(valuables).toContainText("4 items");
+
+  // Clicking outside the menu (here the chip) closed it; remove a chip with its ×.
+  await expect(menu).toHaveCount(0);
+  await expect(open).toBeVisible();
+  await page.getByRole("button", { name: "Remove filter: 👟 Fashion" }).click();
+  await expect(valuables).toContainText("3 items");
+  // All clears everything.
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(page).not.toHaveURL(/f=/);
+  await expect(page.locator("#library-consumable")).toContainText("6 items");
+
+  // The menu's own button, Escape and an outside click all close it.
+  await open.click();
+  await page.getByRole("button", { name: "Close filters" }).click();
+  await expect(menu).toHaveCount(0);
+  await open.click();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await open.click();
+  await page.getByPlaceholder("Search products or stores…").click();
+  await expect(menu).toHaveCount(0);
+});
+
+test("filters in the address bar: old links work, junk and floods are ignored", async ({ page }) => {
+  await addSample(page);
+  await page.goto("/library?f=starred");
+  await expect(page.getByRole("button", { name: /Starred/, pressed: true })).toBeVisible();
+  const flood = Array.from({ length: 200 }, (_, i) => `f=cat%3Anope${i}`).join("&");
+  await page.goto(`/library?f=valuable&f=%3Cscript%3E&${flood}`);
+  await expect(page.getByRole("button", { name: "💎 Valuables", pressed: true })).toBeVisible();
+  await expect(page.locator("#library-valuable")).toBeVisible();
+  await expect(page.locator("#library-consumable")).toHaveCount(0);
 });
