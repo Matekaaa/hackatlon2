@@ -3,11 +3,17 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import ItemList from "./ItemList";
+import FilterMenu, { filterLabel } from "./FilterMenu";
 import SortControl, { useSort } from "./SortControl";
+import {
+  CAT,
+  NARROW_TOKENS,
+  parseFilters,
+  splitFilters,
+  toggleToken,
+} from "@/lib/libraryFilters";
 import { sortItems, type Sort } from "@/lib/sorting";
-import { categoriesIn, getCategory } from "@/lib/categories";
 import { convert, FALLBACK_RATES, type Rates } from "@/lib/currency";
-import { categoryText } from "@/lib/i18n";
 import Pagination from "./Pagination";
 import { usePagination } from "./usePagination";
 import { GROUP_PAGE_SPECS, PAGE_SPECS, paramNames } from "@/lib/pagination";
@@ -28,105 +34,110 @@ import {
 import { useReceipts, type SavedReceipt } from "@/lib/store";
 import { useStars } from "./useStars";
 
-// The chips, in order, then the "More filters" menu for everything else.
-const filters = [
-  { id: "all" },
-  { id: "consumable" },
-  { id: "valuable" },
-  { id: "receipts" },
-  { id: "starred" },
-] as const;
-// The "More filters" menu: filters like Starred first, then one entry per
-// category. Categories always stay at the bottom of the menu, below a line,
-// consumables then valuables with a line between them. Add new non-category
-// filters to moreFilters, never below the categories.
-const moreFilters = ["expiring"] as const;
-const CAT = "cat:"; // ?f=cat:groceries
+// The chips, in order: "All" clears every filter; Consumables, Valuables and
+// Receipts are scope filters (OR); Starred narrows (AND). The rest are in the
+// "More filters" menu. See src/lib/libraryFilters.ts for how they combine.
+const scopeChips = ["consumable", "valuable", "receipts"] as const;
 
 // Matching receipts page on their own, like each item group.
 const RECEIPT_SPEC = { ...PAGE_SPECS.receipts, key: "b" };
 
-// Query (q) and filter (f) live in the URL, so other pages can link to a
-// filtered view, e.g. /library?f=starred.
+// Query (q) and filters (f, repeatable) live in the URL, so other pages can
+// link to a filtered view, e.g. /library?f=starred.
 export default function LibrarySearch() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   // Typed text is local state so the box stays responsive; the URL follows.
   const [q, setQ] = useState(params.get("q") ?? "");
-  const asked = params.get("f") ?? "";
-  const f =
-    filters.some((x) => x.id === asked) ||
-    (moreFilters as readonly string[]).includes(asked) ||
-    (asked.startsWith(CAT) && getCategory(asked.slice(CAT.length)) != null)
-      ? asked
-      : "all";
-  const catSlug = f.startsWith(CAT) ? f.slice(CAT.length) : null;
+  const tokens = parseFilters(params.getAll("f"));
+  const fl = splitFilters(tokens);
+  const scopeOn = fl.groups.size + fl.cats.size > 0;
 
   const receipts = useReceipts();
   const { isStarred } = useStars();
   const { t, lang } = useT();
   const { rates } = useMoney();
   const sort = useSort();
-  const filterLabel = (id: (typeof filters)[number]["id"]) =>
-    id === "all"
-      ? t.library.all
-      : id === "starred"
-        ? `⭐ ${t.nav.starred}`
-        : id === "receipts"
-          ? `🧾 ${t.library.receipts}`
-        : `${groups.find((g) => g.id === id)!.emoji} ${groupText(groups.find((g) => g.id === id)!, lang).name}`;
+  const chipLabel = (token: string) =>
+    token === "starred"
+      ? `⭐ ${t.nav.starred}`
+      : token === "receipts"
+        ? `🧾 ${t.library.receipts}`
+        : `${groups.find((g) => g.id === token)!.emoji} ${groupText(groups.find((g) => g.id === token)!, lang).name}`;
 
-  function update(next: { q?: string; f?: string }) {
+  function update(next: { q?: string; f?: string[] }) {
     const p = new URLSearchParams(params);
-    // A new search starts every group on page 1.
+    // A new search or filter starts every list on page 1.
     for (const spec of [...Object.values(GROUP_PAGE_SPECS), RECEIPT_SPEC])
       p.delete(paramNames(spec).page);
-    for (const [k, v] of Object.entries(next)) {
-      if (v && v !== "all") p.set(k, v);
-      else p.delete(k);
+    if (next.q !== undefined) {
+      if (next.q) p.set("q", next.q);
+      else p.delete("q");
+    }
+    if (next.f) {
+      p.delete("f");
+      for (const v of next.f) p.append("f", v);
     }
     const s = p.toString();
     router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false });
   }
+  const toggle = (token: string) => update({ f: toggleToken(tokens, token) });
 
   // Read the clock only when there are items to compare.
   const today = receipts.length > 0 ? todayIso() : "";
-  const items = sortItems(
-    allItems(receipts).filter(
-      (i) =>
-        f !== "receipts" &&
-        matchesQuery(i, q) &&
-        (f === "all" ||
-          (f === "starred"
-            ? isStarred(i)
-            : f === "expiring"
-              ? warrantyStage(i.date, i.guaranteeEnds, today) === "soon"
-              : catSlug
-                ? i.category === catSlug
-                : itemGroup(i) === f)),
-    ),
-    sort,
-    lang,
-    rates,
-  );
+  // Scope: sections to show (OR). Narrowing: Starred / expiring (AND).
+  const narrowOk = (i: ReturnType<typeof allItems>[number]) =>
+    (!fl.starred || isStarred(i)) &&
+    (!fl.expiring || warrantyStage(i.date, i.guaranteeEnds, today) === "soon");
+  // Only "Receipts" selected: the items stay hidden, just the receipts show.
+  const showItems = scopeOn || !fl.receipts;
+  const items = showItems
+    ? sortItems(
+        allItems(receipts).filter(
+          (i) =>
+            matchesQuery(i, q) &&
+            narrowOk(i) &&
+            (!scopeOn || fl.groups.has(itemGroup(i)) || fl.cats.has(i.category)),
+        ),
+        sort,
+        lang,
+        rates,
+      )
+    : [];
   // Each group pages on its own (see GROUP_PAGE_SPECS).
   const sections = groups
     .map((g) => ({ ...g, items: items.filter((i) => itemGroup(i) === g.id) }))
     .filter((g) => g.items.length > 0);
-  // Receipts whose store, or any of whose items, match the search.
-  const foundReceipts =
-    f === "all" || f === "receipts"
-      ? receipts
-          .filter(
-            (r) =>
-              q.trim() === "" ||
-              chainName(r.store).toLowerCase().includes(q.trim().toLowerCase()) ||
-              allItems([r]).some((i) => matchesQuery(i, q)),
-          )
-          .sort(receiptOrder(sort, lang, rates))
-      : [];
-  const more = (moreFilters as readonly string[]).includes(f) || catSlug ? f : "";
+  // Receipts show when selected, or when nothing narrows the view. They need
+  // an item that matches the search (store or product) and the narrowing.
+  const showReceipts = fl.receipts || (!scopeOn && !fl.starred && !fl.expiring);
+  const foundReceipts = showReceipts
+    ? receipts
+        .filter((r) => allItems([r]).some((i) => matchesQuery(i, q) && narrowOk(i)))
+        .sort(receiptOrder(sort, lang, rates))
+    : [];
+
+  // "Showing Consumables or Fashion, only Starred" once filters are combined.
+  const scopeNames = tokens
+    .filter((x) => !(NARROW_TOKENS as readonly string[]).includes(x))
+    .map((x) => (x.startsWith(CAT) ? filterLabel(x, t, lang) : chipLabel(x)));
+  const narrowNames = tokens
+    .filter((x) => (NARROW_TOKENS as readonly string[]).includes(x))
+    .map((x) => (x === "starred" ? chipLabel(x) : filterLabel(x, t, lang)));
+  const summary =
+    tokens.length > 1
+      ? t.library.summary(scopeNames.join(` ${t.library.or} `), narrowNames.join(` ${t.library.and} `))
+      : "";
+  // Selected menu entries show as removable chips beside the menu button.
+  const menuChips = tokens.filter((x) => x === "expiring" || x.startsWith(CAT));
+
+  const chip = (on: boolean) =>
+    `rounded-full px-3 py-1 text-sm ${
+      on
+        ? "bg-emerald-600 text-white"
+        : "bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
+    }`;
 
   return (
     <>
@@ -142,46 +153,53 @@ export default function LibrarySearch() {
           aria-label={t.library.searchLabel}
           className="rounded-xl border border-stone-200 bg-white px-4 py-2 outline-none placeholder:text-stone-400 focus:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
         />
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t.library.filterLabel}>
-          {filters.map((x) => (
+        <div
+          className="relative flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label={t.library.filterLabel}
+        >
+          <button
+            onClick={() => update({ f: [] })}
+            aria-pressed={tokens.length === 0}
+            className={chip(tokens.length === 0)}
+          >
+            {t.library.all}
+          </button>
+          {scopeChips.map((x) => (
             <button
-              key={x.id}
-              onClick={() => update({ f: x.id })}
-              aria-pressed={f === x.id}
-              className={`rounded-full px-3 py-1 text-sm ${
-                f === x.id
-                  ? "bg-emerald-600 text-white"
-                  : "bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
-              }`}
+              key={x}
+              onClick={() => toggle(x)}
+              aria-pressed={tokens.includes(x)}
+              className={chip(tokens.includes(x))}
             >
-              {filterLabel(x.id)}
+              {chipLabel(x)}
             </button>
           ))}
-          <select
-            value={more}
-            onChange={(e) => update({ f: e.target.value || "all" })}
-            aria-label={t.library.more}
-            className={`max-w-52 truncate rounded-full border-0 py-1 pr-7 pl-3 text-sm ${
-              more
-                ? "bg-emerald-600 text-white"
-                : "bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
-            }`}
+          <span aria-hidden className="mx-0.5 hidden h-5 w-px bg-stone-300 sm:block dark:bg-stone-700" />
+          <button
+            onClick={() => toggle("starred")}
+            aria-pressed={fl.starred}
+            className={chip(fl.starred)}
           >
-            <option value="">{t.library.more}</option>
-            <option value="expiring">⚠️ {t.library.expiring}</option>
-            {/* Categories: always last, below a line; a line between groups. */}
-            {groups.map((g) => [
-              <option key={`line-${g.id}`} disabled value={`line-${g.id}`}>
-                ──────────
-              </option>,
-              ...categoriesIn(g.id).map((c) => (
-                <option key={c.slug} value={`${CAT}${c.slug}`}>
-                  {c.emoji} {categoryText(c, lang).name}
-                </option>
-              )),
-            ])}
-          </select>
+            {chipLabel("starred")}
+          </button>
+          <FilterMenu selected={tokens} onToggle={toggle} />
+          {menuChips.map((x) => (
+            <button
+              key={x}
+              onClick={() => toggle(x)}
+              aria-label={t.library.removeFilter(filterLabel(x, t, lang))}
+              title={t.library.removeFilter(filterLabel(x, t, lang))}
+              className="flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-sm text-white hover:bg-emerald-700"
+            >
+              {filterLabel(x, t, lang)}
+              <span aria-hidden className="text-xs opacity-80">
+                ×
+              </span>
+            </button>
+          ))}
         </div>
+        {summary && <p className="text-xs text-stone-500">{summary}</p>}
         <div className="flex justify-end">
           <SortControl />
         </div>
@@ -191,11 +209,11 @@ export default function LibrarySearch() {
         <section className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-400">
           {receipts.length === 0
             ? t.library.noReceipts
-            : f === "starred" && q === ""
+            : tokens.join() === "starred" && q === ""
               ? t.library.noStarred
-              : f === "expiring" && q === ""
+              : tokens.join() === "expiring" && q === ""
                 ? t.library.noExpiring
-              : t.library.noMatch}
+                : t.library.noMatch}
         </section>
       ) : (
         <div id="library-results" className="flex flex-col gap-6">
