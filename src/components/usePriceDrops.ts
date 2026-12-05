@@ -7,6 +7,8 @@ import { watchInfo } from "@/lib/priceDrops/drops";
 import type { DropItem, DropResult, PriceDrop } from "@/lib/priceDrops/types";
 import { itemName } from "@/lib/i18n";
 import { notify } from "@/lib/notify";
+import { lineKind } from "@/lib/classify";
+import { FALLBACK_RATES } from "@/lib/currency";
 import { allItems, itemKey, todayIso } from "@/lib/spending";
 import { useStars } from "./useStars";
 import { useT } from "./useT";
@@ -15,6 +17,8 @@ import {
   getDropNotified,
   setDropNotified,
   useDropNotify,
+  useDropConsumables,
+  getCollectibleMinFt,
   usePriceWatch,
   setDismissedDrops,
   setDropCheck,
@@ -49,14 +53,27 @@ function netPaid(lines: SavedReceipt["lines"]) {
 // Lines that can be checked: HUF, whole pieces (weighed goods have no pack
 // price), not a discount or a paid warranty. Bought in the last 30 days, or
 // followed (starred or watched by hand) at any age.
-function watchedItems(receipts: SavedReceipt[], today: string, followed: Set<string>): DropItem[] {
+function watchedItems(
+  receipts: SavedReceipt[],
+  today: string,
+  followed: Set<string>,
+  consumables: boolean,
+): DropItem[] {
   const out: DropItem[] = [];
   for (const r of receipts) {
     if (r.currency !== "HUF") continue;
     const recent = watchInfo(r.deliveredOn || r.date, today, !!r.deliveredOn).watched;
     const paid = netPaid(r.lines);
     r.lines.forEach((l, index) => {
-      if (!recent && !followed.has(itemKey(r.id, index))) return;
+      const key = itemKey(r.id, index);
+      if (!recent && !followed.has(key)) return;
+      // Used-up goods only when the setting is on (or the user follows it).
+      if (
+        !consumables &&
+        !followed.has(key) &&
+        lineKind(l, r, { collectibleMinFt: getCollectibleMinFt(), rates: FALLBACK_RATES }).kind === "consumable"
+      )
+        return;
       const q = l.quantity > 0 ? l.quantity : 1;
       if (paid[index] <= 0 || !Number.isInteger(q) || (l.warrantyYears ?? 0) > 0) return;
       const m = l.match;
@@ -129,6 +146,7 @@ export function usePriceDrops() {
   const dismissed = useDismissedDrops();
   const manual = usePriceWatch();
   const notifyOn = useDropNotify();
+  const consumables = useDropConsumables();
   const { isStarred } = useStars();
   const { t, lang } = useT();
   const busy = useSyncExternalStore(subscribe, () => checking, () => false);
@@ -136,7 +154,7 @@ export function usePriceDrops() {
   for (const i of allItems(receipts)) if (isStarred(i)) followed.add(itemKey(i.receiptId!, i.index!));
   // The clock is only read with receipts (prerendering has none).
   const today = receipts.length ? todayIso() : "";
-  const items = receipts.length ? watchedItems(receipts, today, followed) : [];
+  const items = receipts.length ? watchedItems(receipts, today, followed, consumables) : [];
   const sig = signature(items);
 
   useEffect(() => {

@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { askNotify, notify, notifyPermission } from "@/lib/notify";
-import { setDropNotify, useDropNotify } from "@/lib/store";
+import { setDropConsumables, setDropNotify, useDropConsumables, useDropNotify } from "@/lib/store";
 import { useT } from "./useT";
 
 const noop = () => () => {};
@@ -10,6 +10,7 @@ const noop = () => () => {};
 // Settings: turn price drop notifications on (asks the browser) or off.
 export default function PriceDropNotify() {
   const on = useDropNotify();
+  const consumables = useDropConsumables();
   const { t } = useT();
   const initial = useSyncExternalStore(noop, notifyPermission, () => "default" as const);
   const [perm, setPerm] = useState<string | null>(null);
@@ -45,6 +46,16 @@ export default function PriceDropNotify() {
         </button>
       )}
       <p className="text-xs text-label-2">{t.priceDrops.notifyLimit}</p>
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          data-testid="drop-consumables"
+          checked={consumables}
+          onChange={(e) => setDropConsumables(e.target.checked)}
+          className="h-4 w-4 accent-emerald-600"
+        />
+        {t.priceDrops.consumablesLabel}
+      </label>
     </div>
   );
 }

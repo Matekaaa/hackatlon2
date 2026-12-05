@@ -12,6 +12,7 @@ test.beforeEach(async ({ page, request }) => {
 const today = () => new Date().toISOString().slice(0, 10);
 
 test("sample receipts show a price drop card with what to do", async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem("priceDropConsumables", "true"));
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   const pick = page.getByRole("region", { name: "Choose sample receipts" });
@@ -47,6 +48,7 @@ test("sample receipts show a price drop card with what to do", async ({ page }) 
 });
 
 test("a real Árfigyelő price below what was paid at the same chain is a drop", async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem("priceDropConsumables", "true"));
   await page.evaluate((date) => {
     const line = {
       rawName: "MIZO TEJFOL 20% 330G", productName: "Mizo sour cream 20% 330 g", productNameHu: "Mizo tejföl 20% 330 g",
@@ -67,4 +69,27 @@ test("a real Árfigyelő price below what was paid at the same chain is a drop",
   // Tesco lists it 1 Ft cheaper: too small to mention.
   await expect(drop).not.toContainText("Even cheaper");
   await expect(page.getByTestId("price-drop-card")).toContainText("Prices: Árfigyelő");
+});
+
+test("used-up goods are only checked for price drops when the setting is on", async ({ page }) => {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+  const pick = page.getByRole("region", { name: "Choose sample receipts" });
+  await pick.getByRole("button", { name: /MediaMarkt/ }).click();
+  await pick.getByRole("button", { name: /dm Westend/ }).click();
+  await page.getByRole("button", { name: "Add 2 to check" }).click();
+  await page.getByRole("button", { name: /Add receipt/ }).first().click();
+  await page.getByRole("button", { name: /Add receipt/ }).first().click();
+
+  // Off by default: the coffee machine only (Balea is a drugstore item).
+  await page.goto("/");
+  await expect(page.getByTestId("price-drop")).toHaveCount(1);
+  await expect(page.getByTestId("price-drop")).toContainText("Philips EP2231");
+
+  await page.goto("/settings");
+  const box = page.getByTestId("drop-consumables");
+  await expect(box).not.toBeChecked();
+  await box.check();
+  await page.goto("/");
+  await expect(page.getByTestId("price-drop")).toHaveCount(2);
 });

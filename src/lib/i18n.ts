@@ -794,6 +794,7 @@ const en = {
     settingsText:
       "Starred items and the ones you set to “Watch price” are checked against today's prices (Árfigyelő), even after 30 days. When one gets cheaper than you paid, you get a notification.",
     notifyLabel: "Send a notification when a watched item gets cheaper",
+    consumablesLabel: "Also check used-up goods (groceries, drugstore, …) for price drops",
     notifyBlocked: "Notifications are blocked for this site. Allow them in the browser's site settings.",
     notifyUnsupported: "This browser cannot show notifications.",
     notifyLimit:
@@ -1581,6 +1582,7 @@ const hu: Dict = {
     settingsText:
       "A csillagozott tételeket és azokat, amelyeknél bekapcsoltad az „Ár figyelése” gombot, összevetjük a mai árakkal (Árfigyelő), 30 nap után is. Ha valamelyik olcsóbb lesz, mint amennyit fizettél, értesítést kapsz.",
     notifyLabel: "Értesítés, ha egy figyelt tétel olcsóbb lett",
+    consumablesLabel: "Az elfogyó termékeket (élelmiszer, drogéria, …) is nézze árcsökkenésre",
     notifyBlocked: "Az értesítések tiltva vannak ennél az oldalnál. Engedélyezd a böngésző webhely-beállításaiban.",
     notifyUnsupported: "Ez a böngésző nem tud értesítést mutatni.",
     notifyLimit:

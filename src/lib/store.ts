@@ -484,6 +484,11 @@ export function togglePriceWatch(key: string) {
 const dropNotifyStore = makeStore<boolean>("priceDropNotify", false);
 export const useDropNotify = dropNotifyStore.use;
 export const setDropNotify = dropNotifyStore.set;
+// Whether used-up goods (consumables) are checked for price drops too.
+// Off by default: only valuables (and anything starred or watched) are.
+const dropConsumablesStore = makeStore<boolean>("priceDropConsumables", false);
+export const useDropConsumables = dropConsumablesStore.use;
+export const setDropConsumables = dropConsumablesStore.set;
 const dropNotifiedStore = makeStore<string[]>("priceDropNotified", []);
 export const getDropNotified = dropNotifiedStore.get;
 export const setDropNotified = dropNotifiedStore.set;
