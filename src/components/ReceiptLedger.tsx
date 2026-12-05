@@ -12,7 +12,8 @@ import { fmtDate } from "@/lib/i18n";
 import { PAGE_SPECS } from "@/lib/pagination";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import { samples } from "@/lib/samples";
-import { allItems } from "@/lib/spending";
+import { allItems, todayIso } from "@/lib/spending";
+import { yearly } from "@/lib/savings/report";
 import { deleteReceipt, useReceipts } from "@/lib/store";
 import type { StoredReceipt } from "@/lib/db";
 
@@ -67,6 +68,16 @@ export default function ReceiptLedger() {
     0,
   );
 
+  // Yearly figure (F5): from the checked receipts, or the latest one times 52.
+  const latest = [...checked].sort((a, b) => b.date.localeCompare(a.date))[0];
+  const year = latest
+    ? yearly(
+        { date: latest.date, overpaid: latest.priceCheck!.overpaid },
+        checked.filter((x) => x !== latest).map((x) => ({ date: x.date, overpaid: x.priceCheck!.overpaid })),
+        todayIso(),
+      )
+    : null;
+
   const p = usePagination(rows.length, PAGE_SPECS.receipts, "receipt-ledger");
   const onPage = p.slice(rows);
   const monthKey = (x: Row) => x.date.slice(0, 7);
@@ -114,7 +125,7 @@ export default function ReceiptLedger() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label={t.ledger.receiptsLabel} value={String(rows.length)} />
         <Stat label={t.ledger.spent} value={fmt(spentHuf)} />
         <Stat
@@ -122,7 +133,18 @@ export default function ReceiptLedger() {
           value={checked.length ? fmt(overpaidHuf) : t.ledger.overpaidNone}
           hint={t.ledger.overpaidHint(checked.length, rows.length)}
           muted={checked.length === 0}
-          wide
+        />
+        <Stat
+          label={t.savings.yearlyLabel}
+          value={year ? `≈ ${fmt(year.amount)}` : t.savings.yearlyNone}
+          hint={
+            year
+              ? year.basis === "own"
+                ? t.savings.yearlyHint(year.receipts)
+                : t.savings.yearlyWeekly(fmt(year.amount))
+              : undefined
+          }
+          muted={!year}
         />
       </section>
 

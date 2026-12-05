@@ -20,6 +20,7 @@ export type LineMatch = {
   packSize?: string;
   confidence: number; // 0..1
   reason?: string;
+  confirmed?: boolean; // the user confirmed this match (F4); counts as trusted
   method: "ai" | "fuzzy"; // "fuzzy": no AI available, best search hit only
   storeTracked: boolean; // the receipt's store is an Árfigyelő chain
   candidates: MatchCandidate[]; // top 3, best first

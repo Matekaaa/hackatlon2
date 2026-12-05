@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import SavingsReport from "./SavingsReport";
 import ItemList from "./ItemList";
 import Pagination from "./Pagination";
 import { usePagination } from "./usePagination";
@@ -9,7 +10,8 @@ import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { fmtDate } from "@/lib/i18n";
 import { allItems } from "@/lib/spending";
-import { useReceipts } from "@/lib/store";
+import { fetchSavings, savingsFresh, type SavingsResult } from "@/lib/savings/client";
+import { setReceiptSavings, useReceipts } from "@/lib/store";
 import type { StoredReceipt } from "@/lib/db";
 
 const card =
@@ -44,7 +46,35 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
     };
   }, [id]);
 
-  const receipt = local ?? server;
+  const [fresh, setFresh] = useState<SavingsResult | null>(null);
+  const [savingsStatus, setSavingsStatus] = useState<"no_data" | undefined>();
+  const base = local ?? server;
+  const receipt = base && fresh ? { ...base, ...fresh } : base;
+  const checked = useRef("");
+
+  // Savings (F5): compute them for a receipt that has matches but no report,
+  // or whose report is older than the loaded Árfigyelő table, and save them.
+  useEffect(() => {
+    if (!base || !base.lines.some((l) => l.match)) return;
+    const key = `${id}|${base.lines.length}|${base.savings?.dataDate ?? ""}`;
+    if (checked.current === key) return;
+    checked.current = key;
+    fetchSavings(base).then((res) => {
+      if (res === "no_data") return setSavingsStatus("no_data");
+      if (!res) return;
+      const same =
+        savingsFresh(base) && base.savings?.dataDate === res.savings.dataDate;
+      if (same) return;
+      setFresh(res);
+      if (local) setReceiptSavings(id, res);
+      else
+        fetch(`/api/receipts/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...base, ...res }),
+        }).catch(() => {});
+    });
+  }, [base, id, local]);
   const items = receipt ? allItems([{ ...receipt, id }]) : [];
   const p = usePagination(items.length, PAGE_SPECS.items, "receipt-items");
   if (!receipt) {
@@ -68,6 +98,10 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
           {server && ` · ${t.receipt.scanned(fmtDate(server.savedAt.slice(0, 10), lang))}`}
         </p>
       </section>
+
+      {receipt.savings || savingsStatus ? (
+        <SavingsReport receipt={receipt} id={id} status={receipt.savings ? undefined : savingsStatus} showLines />
+      ) : null}
 
       <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
         <section className={`${card} self-start`}>
