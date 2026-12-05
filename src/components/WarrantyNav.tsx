@@ -37,10 +37,7 @@ export default function WarrantyNav({
 
   if (groups.length === 0) {
     return (
-      <div className="flex flex-col gap-1">
-        {help}
-        <p className="px-3 py-2 text-sm text-stone-500">{t.warranty.navNone}</p>
-      </div>
+      <p className="px-3 py-2 text-sm text-stone-500">{t.warranty.navNone}</p>
     );
   }
 
