@@ -46,6 +46,12 @@ line shows one. If none is the same product, answer "none". Never answer an
 EAN that is not in that line's candidates.
 Confidence: 0.9+ when brand, product and size all agree; 0.6-0.8 when one
 detail cannot be checked; below 0.5 when it is only the same kind of product.
+Fresh fruit, vegetables and meat: a loose item sold by the kilo ("lédig",
+"Ft/kg", "kg") is the same product as a pre-packed one of the same kind and
+variety, so pick it, with confidence 0.5-0.65 (only the kind can be
+checked, the price is per kilo). Compound names can be written apart
+("koktél paradicsom" = "koktélparadicsom"); cherry tomato = koktélparadicsom.
+Lines may start with a tax code ("C00", "A00"): ignore it.
 "TS" = Tesco own brand, "SP" = Spar own brand. Receipt words are often cut
 short ("TEJF" = tejföl, "KENY" = kenyér).`;
 

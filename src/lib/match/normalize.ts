@@ -2,7 +2,8 @@
 // No imports with "@/": the scripts run this file directly with Node.
 
 // Lowercase, no accents, only letters, digits and single spaces.
-// Decimal commas stay as dots so "2,8%" and "2.8%" compare equal.
+// Decimal commas stay as dots so "2,8%" and "2.8%" compare equal; any other
+// dot splits words ("CSIR.MELLF.GMO", "PARADICSOM K.250G").
 export function normalize(text: string): string {
   return text
     .toLowerCase()
@@ -10,7 +11,7 @@ export function normalize(text: string): string {
     .replace(/[̀-ͯ]/g, "")
     .replace(/(\d),(\d)/g, "$1.$2")
     .replace(/[^a-z0-9.%]+/g, " ")
-    .replace(/(^|\s)\.+|\.+(\s|$)/g, " ")
+    .replace(/(?<!\d)\.|\.(?!\d)/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -125,6 +126,10 @@ export function packSimilarity(a: Pack | null, b: Pack | null): number | null {
 // percentage tokens dropped (pack size is compared separately).
 // Shorthand that spans punctuation, replaced before normalising.
 const phrases: [RegExp, string][] = [
+  // Tax-group code some chains print before the name ("C00 Lime 500g" at Aldi).
+  [/^\s*[a-z]\d{2}\s+/i, ""],
+  // Cherry tomato is koktélparadicsom in the table.
+  [/\bcherry\s*-?\s*parad/gi, "koktel parad"],
   [/\bh\s*&\s*s\b/gi, "head shoulders"],
   [/\bmr\.?\s*muscle\b/gi, "mr muscle"],
   [/\bl\s*'?\s*oreal\b/gi, "loreal"],
