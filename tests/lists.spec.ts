@@ -500,3 +500,23 @@ test("a new auto-star amount stars again what was unstarred by hand", async ({ p
   await page.goto("/library");
   await expect(tv.getByRole("button", { name: "Unstar item" })).toBeVisible();
 });
+
+test("with no receipts, Receipts, Items, Warranties and Recalls show the same centred card", async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/receipts", "/library", "/warranties", "/recalls"]) {
+      await page.goto(path);
+      const card = page.getByTestId("empty-receipts");
+      await expect(card, path).toBeVisible();
+      await expect(card).toContainText("No receipts yet");
+      await expect(card).toHaveCSS("text-align", "center");
+      await expect(card).toHaveClass(/bg-cell/);
+      await expect(card.getByRole("link", { name: "Scan a receipt" })).toBeVisible();
+      await expect(page.getByText("Try the sample receipt")).toHaveCount(0);
+      // The button sits in the middle of the card.
+      const c = (await card.boundingBox())!;
+      const b = (await card.getByRole("link").boundingBox())!;
+      expect(Math.abs(b.x + b.width / 2 - (c.x + c.width / 2))).toBeLessThan(2);
+    }
+  }
+});

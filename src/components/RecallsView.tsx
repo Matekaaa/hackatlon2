@@ -60,10 +60,7 @@ export default function RecallsView() {
       {r.error && <p className="text-danger">{t.recalls.failed}</p>}
 
       {r.itemCount === 0 ? (
-        <div className={card}>
-          <p>{t.recalls.empty}</p>
-          <EmptyActions />
-        </div>
+        <EmptyActions />
       ) : r.hits.length === 0 && r.info ? (
         <p className={`${card} text-tint`}>{t.recalls.none(r.itemCount)}</p>
       ) : null}
