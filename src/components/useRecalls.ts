@@ -72,16 +72,6 @@ function maybeCheck(items: RecallItem[], sig: string, force: boolean) {
   if (!fresh || force) void check(items, sig);
 }
 
-// The keys of the items with a recall that is not hidden. Reads the last
-// check only (the sidebar starts it), so any list can call it cheaply.
-export function useRecalledKeys() {
-  const stored = useRecallCheck();
-  const dismissed = useDismissedRecalls();
-  return new Set(
-    (stored?.hits ?? []).filter((h) => !dismissed.includes(`${h.key}|${h.alert.id}`)).map((h) => h.key),
-  );
-}
-
 // The user's products that match a recall alert. Checks when the app opens:
 // again only after a day, or when the products change.
 export function useRecalls() {
