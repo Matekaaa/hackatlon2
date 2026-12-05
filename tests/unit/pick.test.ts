@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchSig, needsPick, pickMatch } from "../../src/lib/match/pick.ts";
+import { looseMatch, matchSig, needsPick, pickMatch, repeatOfEarlier } from "../../src/lib/match/pick.ts";
 import type { LineMatch, MatchCandidate } from "../../src/lib/match/types.ts";
 
 const cand = (ean: string, name: string, categoryId: string): MatchCandidate => ({
@@ -60,4 +60,29 @@ test("None of these after a pick drops the picked product's category", () => {
   assert.equal(none.categoryId, null); // the 3 candidates are in 3 categories
   const agree = { ...unsure, candidates: unsure.candidates.map((c) => ({ ...c, categoryId: "3" })) };
   assert.equal(pickMatch(agree, null).categoryId, "3");
+});
+
+test("an obvious by-the-kilo match does not ask; a packed or unclear one does", () => {
+  const chicken: LineMatch = {
+    ...unsure,
+    ean: "9",
+    name: "GMO MENTES CSIRKEMELL FILÉ Ft/kg QQ",
+    confidence: 0.6,
+    candidates: [cand("9", "GMO MENTES CSIRKEMELL FILÉ Ft/kg QQ", "40"), ...unsure.candidates.slice(0, 2)],
+  };
+  const weighed = { rawName: "A00 Csir.mellf.GMO kg", quantity: 0.652 };
+  assert.equal(looseMatch(chicken, weighed), true);
+  assert.equal(needsPick(chicken, weighed), false);
+  // Not a weighed line, or a packed product: still ask.
+  assert.equal(needsPick(chicken, { rawName: "CSIRKEMELL 500G", quantity: 1 }), true);
+  assert.equal(needsPick({ ...chicken, name: "Master Good csirkemellfilé 500 g" }, weighed), true);
+  // An AI "none" on a weighed line still asks (no product to be obvious).
+  assert.equal(needsPick({ ...chicken, ean: null, name: undefined, confidence: 0 }, weighed), true);
+});
+
+test("repeated lines ask once", () => {
+  assert.deepEqual(
+    repeatOfEarlier([{ rawName: "A" }, { rawName: "B" }, { rawName: "A" }, { rawName: "A" }]),
+    [false, false, true, true],
+  );
 });

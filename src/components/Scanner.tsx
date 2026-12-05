@@ -15,7 +15,7 @@ import { categoriesIn, getCategory, groups, type GroupId } from "@/lib/categorie
 import { allItems, toHuf } from "@/lib/spending";
 import { addReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory, setDraftKind, setDraftMatch } from "@/lib/draft";
-import { matchSig } from "@/lib/match/pick";
+import { matchSig, repeatOfEarlier } from "@/lib/match/pick";
 import { KindControl, useKindWhy, useLineKind } from "./TwinCard";
 import { guaranteeFor } from "@/lib/warranty";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
@@ -559,6 +559,7 @@ function ReviewEditor({
   const kindOf = useLineKind();
   const whyOf = useKindWhy();
   const pager = usePagination(receipt.lines.length, inSlot(PAGE_SPECS.review, slot), anchor);
+  const repeats = repeatOfEarlier(receipt.lines); // F4 asks once per repeated line
   return (
     <div className="flex flex-col gap-4 rounded-2xl border-2 border-emerald-500 bg-white p-5 dark:bg-stone-900">
       <div>
@@ -632,7 +633,12 @@ function ReviewEditor({
                     {l.rawName}
                   </span>
                   {l.match && (
-                    <MatchLine match={l.match} onPick={(ean) => onChange(setDraftMatch(receipt, i, ean))} />
+                    <MatchLine
+                      match={l.match}
+                      line={l}
+                      repeat={repeats[i]}
+                      onPick={(ean) => onChange(setDraftMatch(receipt, i, ean))}
+                    />
                   )}
                 </span>
                 <span className="text-right whitespace-nowrap tabular-nums">

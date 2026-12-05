@@ -72,10 +72,14 @@ export function removeDraftLine<R extends ParsedReceipt>(r: R, index: number): R
 
 // F4: the user picked the right product (or "None of these") for an unsure
 // match. The savings report is dropped so it is worked out again.
+// The answer applies to every line with the same printed text.
 export function setDraftMatch<R extends ParsedReceipt>(r: R, index: number, ean: string | null): R {
+  const raw = r.lines[index]?.rawName;
   return {
     ...r,
-    lines: r.lines.map((l, i) => (i === index && l.match ? { ...l, match: pickMatch(l.match, ean) } : l)),
+    lines: r.lines.map((l, i) =>
+      (i === index || l.rawName === raw) && l.match ? { ...l, match: pickMatch(l.match, ean) } : l,
+    ),
     savings: undefined,
     priceCheck: undefined,
   };

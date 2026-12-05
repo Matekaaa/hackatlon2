@@ -227,6 +227,7 @@ export default function ItemList({
                 {l.match && (
                   <MatchLine
                     match={l.match}
+                    line={l}
                     onPick={
                       l.receiptId != null && l.index != null
                         ? (ean) => setLineMatch(l.receiptId!, l.index!, ean)

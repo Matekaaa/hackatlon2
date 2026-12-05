@@ -157,7 +157,12 @@ export function setLineMatch(receiptId: string, index: number, ean: string | nul
   if (!r || !m) return;
   const next = {
     ...r,
-    lines: r.lines.map((l, i) => (i === index ? { ...l, match: pickMatch(m, ean) } : l)),
+    // The answer applies to every line with the same printed text.
+    lines: r.lines.map((l, i) =>
+      i === index ? { ...l, match: pickMatch(m, ean) }
+      : l.rawName === r.lines[index].rawName && l.match ? { ...l, match: pickMatch(l.match, ean) }
+      : l,
+    ),
     savings: null,
     priceCheck: null,
   };
