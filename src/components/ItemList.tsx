@@ -8,6 +8,7 @@ import { itemHref, itemKey, todayIso, type Item } from "@/lib/spending";
 import { useWarrantyAlertsEverywhere } from "@/lib/store";
 import { useStars } from "./useStars";
 import { warrantyStage } from "@/lib/warranty";
+import { ReturnChip } from "./ReturnCountdown";
 
 // Each row shows the star, name and price. Clicking it opens the item's own
 // page, where everything else is shown and can be changed.
@@ -69,6 +70,7 @@ export default function ItemList({
               <span className="font-medium">{itemName(l, lang)}</span>
             )}
             <span className="flex shrink-0 items-center gap-2">
+              {l.guaranteeEnds && <ReturnChip deliveredOn={l.deliveredOn || l.receiptDeliveredOn} today={today} compact />}
               {soon && (
                 <span
                   role="img"

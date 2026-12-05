@@ -144,3 +144,18 @@ test("withdrawal, swap and presumption count from the delivery date when set", (
   const legal = assessClaim({ ...cable, deliveredOn: "2026-12-10" }, { ...fault, channel: "store" }, "2027-12-08");
   assert.ok(legal.deadlines.some((d) => d.kind === "presumption" && d.date === "2027-12-10"));
 });
+
+test("F11: return countdown runs 14 days from delivery, then turns grey for a week", async () => {
+  const { returnWindow, arukeresoUrl } = await import("../../src/lib/claim.ts");
+  assert.equal(returnWindow(null, "2026-12-05"), null);
+  assert.deepEqual(returnWindow("2026-12-01", "2026-12-05"), { ends: "2026-12-15", daysLeft: 10, level: "ok" });
+  assert.equal(returnWindow("2026-12-01", "2026-12-08")!.level, "soon"); // 7 left
+  assert.equal(returnWindow("2026-12-01", "2026-12-12")!.level, "urgent"); // 3 left
+  assert.deepEqual(returnWindow("2026-12-01", "2026-12-15"), { ends: "2026-12-15", daysLeft: 0, level: "urgent" });
+  assert.equal(returnWindow("2026-12-01", "2026-12-16")!.level, "expired");
+  assert.equal(returnWindow("2026-12-01", "2026-12-23"), null);
+  assert.equal(
+    arukeresoUrl("Sony WH-1000XM5 fejhallgató"),
+    "https://www.arukereso.hu/CategorySearch.php?st=Sony+WH-1000XM5+fejhallgat%C3%B3",
+  );
+});

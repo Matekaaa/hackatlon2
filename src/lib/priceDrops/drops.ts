@@ -4,12 +4,13 @@
 
 import type { PriceRow } from "../savings/types.ts";
 import type { DropItem, PriceDrop } from "./types.ts";
+import { WITHDRAWAL_DAYS } from "../claim.ts";
 
 // How long after buying a drop is still worth showing (price guarantees and
 // the 14-day online withdrawal both fit in this).
 export const WATCH_DAYS = 30;
 // The online withdrawal period (elállás, 45/2014. Korm. rendelet).
-export const RETURN_DAYS = 14;
+export const RETURN_DAYS = WITHDRAWAL_DAYS;
 // A drop smaller than this is noise ("from" prices move a few forints).
 export const MIN_SAVING_FT = 20;
 export const MIN_PERCENT = 0.02;

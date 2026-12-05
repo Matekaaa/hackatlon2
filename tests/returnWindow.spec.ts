@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+
+// F11: the 14-day return countdown on online orders, with an Árukereső link.
+// The eMAG sample moves with the calendar: parcels delivered 11, 8 and 4
+// days ago, so 3, 6 and 10 days are left.
+
+test.beforeEach(async ({ page, request }) => {
+  await request.delete("/api/receipts");
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+});
+
+test("online sample: countdown per parcel in three colours, Árukereső link on the twin", async ({ page }) => {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /eMAG/ }).click();
+  await page.getByRole("button", { name: "Add 1 to check" }).click();
+  await page.getByRole("button", { name: /Add receipt/ }).first().click();
+  await expect(page.getByText(/Receipt added/)).toBeVisible();
+  const id = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
+
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  const chips = page.locator("[data-testid=return-countdown]:visible");
+  await expect(chips).toHaveCount(3); // not on the delivery fee
+  const row = (name: RegExp) => page.getByTestId("item-link").filter({ hasText: name });
+  await expect(row(/Sony/).getByTestId("return-countdown")).toHaveAttribute("data-level", "urgent");
+  await expect(row(/Sony/)).toContainText("3 more days to send it back");
+  await expect(row(/Logitech/).getByTestId("return-countdown")).toHaveAttribute("data-level", "soon");
+  await expect(row(/Kindle/).getByTestId("return-countdown")).toHaveAttribute("data-level", "ok");
+  await page.screenshot({ path: "test-results/return-list.png", fullPage: true });
+
+  await row(/Sony/).click();
+  const twin = page.locator("[data-testid=twin-card]:visible");
+  await expect(twin.getByTestId("return-window")).toContainText("you can withdraw without a reason until");
+  const link = twin.getByTestId("arukereso-link");
+  await expect(link).toHaveText(/Check the price on Árukereső/);
+  await expect(link).toHaveAttribute("href", /arukereso\.hu\/CategorySearch\.php\?st=Sony\+WH-1000XM5/);
+  await expect(link).toHaveAttribute("target", "_blank");
+  await twin.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "test-results/return-twin.png", fullPage: true });
+});

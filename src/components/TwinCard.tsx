@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import GuaranteeBar from "./GuaranteeBar";
+import ReturnCountdown from "./ReturnCountdown";
 import { fmtDate, itemName } from "@/lib/i18n";
 import { chainName } from "@/lib/chains";
 import { lineKind, type Kind, type KindLine, type KindResult } from "@/lib/classify";
@@ -242,6 +243,8 @@ export default function TwinCard({
                   </div>
                 ))}
       </dl>
+
+      {!collectible && <ReturnCountdown deliveredOn={delivered} name={name} />}
 
       <div className="grid grid-cols-2 gap-3">
         {fileUrl && (

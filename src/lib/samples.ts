@@ -3,12 +3,22 @@
 // review step without calling Gemini, and always labelled as a sample/mock.
 // Between them they show every guarantee stage and both item groups.
 
+import { addDays } from "./claim.ts";
 import { finishReceipt, sampleReceipt, type RawLine, type RawReceipt } from "./receipt.ts";
+
+// The online order sample moves with the calendar, so its 14-day return
+// countdown (F11) is always running in a demo. Local date, as todayIso.
+const localToday = () => {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+const daysAgo = (n: number) => addDays(localToday(), -n);
 
 export type Sample = {
   id: string;
   image: string; // under public/
-  raw: RawReceipt;
+  raw: RawReceipt & { deliveredOn?: string | null };
   note: { en: string; hu: string };
 };
 
@@ -18,7 +28,7 @@ const line = (
   productNameHu: string,
   price: number,
   category: string,
-  extra: Partial<RawLine> = {},
+  extra: Partial<RawLine> & { deliveredOn?: string | null } = {},
 ): RawLine => ({
   rawName,
   productName,
@@ -30,7 +40,7 @@ const line = (
   ...extra,
 });
 
-const withTotal = (r: Omit<RawReceipt, "total">): RawReceipt => ({
+const withTotal = <R extends Omit<RawReceipt, "total">>(r: R): R & { total: number } => ({
   ...r,
   total: r.lines.reduce((s, l) => s + l.lineTotal, 0),
 });
@@ -145,6 +155,28 @@ export const samples: Sample[] = [
     note: {
       en: "Last week: a face cream that the EU has since recalled (recall alert demo)",
       hu: "Múlt heti: egy arckrém, amelyet azóta visszahívtak az EU-ban (visszahívás demó)",
+    },
+  },
+  {
+    // F11 demo: an online order delivered in three parcels, so the return
+    // countdown shows all three colours (3, 6 and 10 days left).
+    id: "emag",
+    image: "/samples/emag.png",
+    raw: withTotal({
+      store: "eMAG online rendelés",
+      date: daysAgo(12),
+      deliveredOn: daysAgo(11),
+      currency: "HUF",
+      lines: [
+        line("SONY WH-1000XM5 FEJHALLGATO", "Sony WH-1000XM5 headphones", "Sony WH-1000XM5 fejhallgató", 119990, "tech", { kind: "durable", imItem: 15 }),
+        line("LOGITECH MX MASTER 3S EGER", "Logitech MX Master 3S mouse", "Logitech MX Master 3S egér", 34990, "tech", { kind: "durable", imItem: 16, deliveredOn: daysAgo(8) }),
+        line("KINDLE PAPERWHITE 16GB", "Kindle Paperwhite 16 GB e-reader", "Kindle Paperwhite 16 GB e-könyv olvasó", 64990, "tech", { kind: "durable", imItem: 16, deliveredOn: daysAgo(4) }),
+        line("SZALLITASI DIJ", "Delivery fee", "Szállítási díj", 1499, "other", { kind: "consumable", imItem: 0 }),
+      ],
+    }),
+    note: {
+      en: "Online order of the last two weeks: three parcels, the 14-day return countdown is running",
+      hu: "Az elmúlt két hét online rendelése: három csomag, fut a 14 napos visszaküldési visszaszámláló",
     },
   },
 ];
