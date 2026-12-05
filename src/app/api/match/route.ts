@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { matchLines } from "@/lib/match/match";
+import { ensureProducts } from "@/lib/match/products";
 import type { ParsedReceipt } from "@/lib/receipt";
 
 // gemini-3.5-flash is on the Gemini API free tier. Override with GEMINI_MODEL.
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
     return Response.json({ code: "bad_receipt", error: "Missing or invalid receipt." }, { status: 400 });
   }
 
+  await ensureProducts();
   const apiKey = process.env.GEMINI_API_KEY;
   const ai = apiKey ? { client: new GoogleGenAI({ apiKey }), model: MODEL } : null;
   try {

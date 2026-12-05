@@ -1,4 +1,4 @@
-import { dataInfo } from "@/lib/match/products";
+import { dataInfo, ensureProducts } from "@/lib/match/products";
 import type { ParsedReceipt } from "@/lib/receipt";
 import { buildReport, priceCheckOf } from "@/lib/savings/report";
 import { tablePrices } from "@/lib/savings/prices";
@@ -19,6 +19,7 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ code: "bad_receipt", error: "Missing or invalid receipt." }, { status: 400 });
   }
+  await ensureProducts();
   const t0 = Date.now();
   const prices = tablePrices();
   const info = dataInfo();

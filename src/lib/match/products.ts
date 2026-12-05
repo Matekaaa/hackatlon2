@@ -1,9 +1,13 @@
 // Read side of the Árfigyelő table loaded by scripts/load-arfigyelo.ts into
-// data/arfigyelo.db (or ARFIGYELO_DB_PATH). Server only.
+// data/arfigyelo.db (or ARFIGYELO_DB_PATH). On Vercel the project folder is
+// read-only, so the table lives in /tmp: ensureProducts() copies it there
+// from the deployment (put in by `prebuild`) or downloads the daily file.
+// Server only.
 // Relative imports with .ts on purpose: the eval script runs this with Node.
 
 import path from "node:path";
-import { existsSync } from "node:fs";
+import { copyFileSync, existsSync } from "node:fs";
+import { URL_DAILY, buildTable, downloadDaily } from "./load.ts";
 import {
   abbreviations,
   formatPack,
@@ -25,8 +29,39 @@ type SqliteModule = {
   DatabaseSync: new (file: string, opts?: { readOnly?: boolean }) => DatabaseSync;
 };
 
+const projectDbPath = () => path.join(process.cwd(), "data", "arfigyelo.db");
+
 export const arfigyeloDbPath = () =>
-  process.env.ARFIGYELO_DB_PATH || path.join(process.cwd(), "data", "arfigyelo.db");
+  process.env.ARFIGYELO_DB_PATH ||
+  (process.env.VERCEL ? path.join("/tmp", "arfigyelo.db") : projectDbPath());
+
+let loading: Promise<void> | null = null;
+
+// Makes sure the table file exists before openProducts() is called. Copies
+// the one shipped with the deployment, else downloads and builds it (a few
+// seconds, once per server instance). Never throws: if it fails, the table
+// stays missing and the callers answer "no_data" as before.
+export async function ensureProducts(): Promise<void> {
+  const file = arfigyeloDbPath();
+  if (existsSync(file)) return;
+  loading ??= (async () => {
+    const shipped = projectDbPath();
+    if (shipped !== file && existsSync(shipped)) {
+      copyFileSync(shipped, file);
+      console.log(`[arfigyelo] copied ${shipped} to ${file}`);
+      return;
+    }
+    const t0 = Date.now();
+    const { data, date } = await downloadDaily();
+    const r = await buildTable(data, file, { date, source: URL_DAILY });
+    console.log(`[arfigyelo] loaded ${r.rows} rows (file date ${date}) into ${file}, ${Date.now() - t0} ms`);
+  })()
+    .catch((e) => console.error("[arfigyelo] could not load the table", e))
+    .finally(() => {
+      loading = null;
+    });
+  await loading;
+}
 
 let db: DatabaseSync | null = null;
 let openedPath = "";

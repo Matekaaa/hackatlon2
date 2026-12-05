@@ -17,7 +17,9 @@ let db: Db | null = null;
 let openedPath = "";
 
 function open(): Db {
-  const file = process.env.WEB_PRICES_DB_PATH || path.join(process.cwd(), "data", "web-prices.db");
+  const file =
+    process.env.WEB_PRICES_DB_PATH ||
+    path.join(process.env.VERCEL ? "/tmp" : path.join(process.cwd(), "data"), "web-prices.db");
   if (db && openedPath === file) return db;
   const sqlite = process.getBuiltinModule("node:sqlite") as
     | { DatabaseSync: new (f: string) => Db }
