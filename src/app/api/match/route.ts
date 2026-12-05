@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { geminiClient } from "@/lib/geminiKey";
 import { matchLines } from "@/lib/match/match";
 import { ensureProducts } from "@/lib/match/products";
 import type { ParsedReceipt } from "@/lib/receipt";
@@ -20,8 +20,8 @@ export async function POST(request: Request) {
   }
 
   await ensureProducts();
-  const apiKey = process.env.GEMINI_API_KEY;
-  const ai = apiKey ? { client: new GoogleGenAI({ apiKey }), model: MODEL } : null;
+  const client = geminiClient();
+  const ai = client ? { client, model: MODEL } : null;
   try {
     const res = await matchLines(r, ai);
     if (!res) {

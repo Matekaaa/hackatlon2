@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { GoogleGenAI } from "@google/genai";
-import { geminiKey } from "@/lib/geminiKey";
+import { geminiClient, isQuotaError } from "@/lib/geminiKey";
 import {
   finishReceipt,
   receiptJsonSchema,
@@ -33,7 +32,7 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const form = await request.formData();
   const useSample = form.get("sample") === "1";
-  const apiKey = geminiKey();
+  const ai = geminiClient();
 
   let data: Buffer;
   let mimeType: string;
@@ -41,7 +40,7 @@ export async function POST(request: Request) {
   if (useSample) {
     // No key: return the known answer for the sample, marked as a mock.
     data = await readFile(samplePath());
-    if (!apiKey) {
+    if (!ai) {
       return reply(finishReceipt(sampleReceipt, "mock"));
     }
     mimeType = "image/png";
@@ -62,7 +61,7 @@ export async function POST(request: Request) {
         { status: 415 },
       );
     }
-    if (!apiKey) {
+    if (!ai) {
       return Response.json(
         {
           code: "no_key",
@@ -77,7 +76,6 @@ export async function POST(request: Request) {
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
       model: MODEL,
       contents: [
@@ -100,9 +98,9 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Gemini receipt read failed", err);
     const message = err instanceof Error ? err.message : String(err);
-    // The free Gemini quota is used up for the day: say so plainly instead of
+    // Every Gemini key's free quota is used up: say so plainly instead of
     // showing the raw API error.
-    if (/\b429\b|RESOURCE_EXHAUSTED|quota/i.test(message)) {
+    if (isQuotaError(err)) {
       return Response.json(
         { code: "quota", detail: "", error: "The daily Gemini quota is used up. Try again later." },
         { status: 429 },
