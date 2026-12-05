@@ -98,7 +98,7 @@ export default function AccountSettings() {
                 onChange={(e) => setConfirm(e.target.value)}
                 autoComplete="off"
                 lang={lang}
-                className="w-48 rounded-[10px] bg-fill px-3 py-2 outline-none focus:ring-2 focus:ring-tint/40"
+                className="w-48 rounded-[10px] bg-fill px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-tint"
               />
               <div className="flex gap-2">
                 <button

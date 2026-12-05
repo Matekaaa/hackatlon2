@@ -36,6 +36,7 @@ import {
 } from "@/lib/spending";
 import { useHydrated, usePriceWatch, useReceipts, type SavedReceipt } from "@/lib/store";
 import { useStars } from "./useStars";
+import EmptyActions from "./EmptyActions";
 import { InsuranceBar, InsuranceIntro, InsuranceStart, keyOf } from "./InsurancePdf";
 
 // The chips, in order: "All" clears every filter; Consumables, Valuables and
@@ -186,7 +187,7 @@ export default function LibrarySearch() {
           }}
           placeholder={t.library.placeholder}
           aria-label={t.library.searchLabel}
-          className="rounded-[14px] bg-cell shadow-card px-4 py-2 outline-none placeholder:text-label-3 focus:ring-2 focus:ring-tint/40"
+          className="rounded-[14px] bg-cell shadow-card px-4 py-2 outline-none placeholder:text-label-3 focus-visible:ring-2 focus-visible:ring-tint"
         />
         <div
           className="relative flex flex-wrap items-center gap-2"
@@ -255,6 +256,11 @@ export default function LibrarySearch() {
                 : tokens.join() === "watched" && q === ""
                   ? t.library.noWatched
                   : t.library.noMatch}
+          {receipts.length === 0 && (
+            <div className="flex justify-center">
+              <EmptyActions />
+            </div>
+          )}
         </section>
       ) : (
         <div id="library-results" className="flex flex-col gap-6">

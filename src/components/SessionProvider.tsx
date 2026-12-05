@@ -188,7 +188,7 @@ function SyncNotice() {
   return (
     <div
       role="status"
-      className="material-bar fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full px-4 py-2 text-footnote text-label shadow-pass"
+      className="material-bar fixed bottom-[calc(1rem+var(--tabbar))] left-1/2 z-50 -translate-x-1/2 rounded-full px-4 py-2 text-footnote text-label shadow-pass"
     >
       {t.sync.notSaved}
     </div>

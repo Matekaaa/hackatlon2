@@ -16,7 +16,7 @@ export default function CurrencySettings() {
   const n = Number(amount) || 0;
 
   const select =
-    "rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-2 py-2";
+    "rounded-[10px] bg-fill outline-none focus-visible:ring-2 focus-visible:ring-tint px-2 py-2";
 
   return (
     <div className="mt-4 flex flex-col gap-5">
@@ -41,11 +41,17 @@ export default function CurrencySettings() {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input
             type="number"
+            inputMode="decimal"
+            aria-label={t.settings.converterAmount}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             className={`${select} w-32`}
           />
+          <label htmlFor="conv-from" className="sr-only">
+            {t.settings.converterFrom}
+          </label>
           <select
+            id="conv-from"
             value={from}
             onChange={(e) => setFrom(e.target.value as Currency)}
             className={select}
@@ -60,11 +66,15 @@ export default function CurrencySettings() {
               setTo(from);
             }}
             aria-label={t.settings.swap}
-            className="px-2 text-lg"
+            className="pressable grid min-h-11 min-w-11 place-items-center rounded-full text-lg hover:bg-fill-2"
           >
             ⇄
           </button>
+          <label htmlFor="conv-to" className="sr-only">
+            {t.settings.converterTo}
+          </label>
           <select
+            id="conv-to"
             value={to}
             onChange={(e) => setTo(e.target.value as Currency)}
             className={select}

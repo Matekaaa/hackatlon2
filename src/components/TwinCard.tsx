@@ -186,7 +186,7 @@ export default function TwinCard({
             setEditing(false);
           }
         }}
-        className="max-w-[10rem] rounded-md bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-1"
+        className="max-w-[10rem] rounded-md bg-fill outline-none focus-visible:ring-2 focus-visible:ring-tint px-1"
       />
       {delivered && (
         <button
@@ -209,7 +209,7 @@ export default function TwinCard({
     <section
       data-testid="twin-card"
       aria-label={`${t.twin.title}: ${name}`}
-      className="flex min-w-0 flex-col gap-3 rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 p-3 text-xs text-label"
+      className="flex min-w-0 flex-col gap-3 rounded-[10px] bg-fill outline-none focus-visible:ring-2 focus-visible:ring-tint p-3 text-xs text-label"
     >
       <dl className="flex flex-col gap-1">
         {fact(t.twin.price, fmt(item.lineTotal / (item.quantity || 1), item.currency), "p")}
@@ -254,6 +254,8 @@ export default function TwinCard({
                 <img
                   src={fileUrl}
                   alt={t.twin.receiptAlt}
+                  width={160}
+                  height={96}
                   onError={() => setReceiptImg(false)}
                   className="h-24 w-full rounded border border-sep object-cover object-top"
                 />
@@ -281,6 +283,9 @@ export default function TwinCard({
                 <img
                   src={`${item.photoUrl}?v=${encodeURIComponent(item.photo.savedAt)}`}
                   alt={t.twin.photoAlt(name)}
+                  width={160}
+                  height={96}
+                  loading="lazy"
                   className="h-24 w-full rounded border border-sep object-cover"
                 />
                 <span className="flex flex-wrap gap-2">

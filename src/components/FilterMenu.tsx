@@ -59,7 +59,7 @@ export default function FilterMenu({
         >
           <span
             aria-hidden
-            className={`grid h-4 w-4 shrink-0 place-items-center rounded border text-[10px] ${
+            className={`grid h-5 w-5 shrink-0 place-items-center rounded border text-xs ${
               on
                 ? "border-tint bg-tint text-white dark:text-black"
                 : "border-sep"

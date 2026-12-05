@@ -1,6 +1,7 @@
 "use client";
 
 import { fmtDate, itemName } from "@/lib/i18n";
+import EmptyActions from "./EmptyActions";
 import { useRecalls } from "./useRecalls";
 import { useT } from "./useT";
 
@@ -48,7 +49,10 @@ export default function RecallsView() {
       {r.error && <p className="text-danger">{t.recalls.failed}</p>}
 
       {r.itemCount === 0 ? (
-        <p className={card}>{t.recalls.empty}</p>
+        <div className={card}>
+          <p>{t.recalls.empty}</p>
+          <EmptyActions />
+        </div>
       ) : r.hits.length === 0 && r.info ? (
         <p className={`${card} text-tint`}>
           {t.recalls.none(r.itemCount)}
@@ -70,6 +74,8 @@ export default function RecallsView() {
                 <img
                   src={a.image}
                   alt=""
+                  width={96}
+                  height={96}
                   onError={(e) => (e.currentTarget.style.display = "none")}
                   className="h-24 w-24 shrink-0 rounded-lg border border-sep object-contain"
                 />

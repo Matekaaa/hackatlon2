@@ -158,7 +158,7 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
         <div
           role="region"
           aria-label={t.item.unsaved}
-          className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-warn-soft p-4 shadow-lg"
+          className="sticky bottom-[calc(1rem+var(--tabbar))] z-10 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-warn-soft p-4 shadow-lg"
         >
           <span className="text-sm font-medium text-label">{t.item.unsaved}</span>
           <span className="flex gap-2">

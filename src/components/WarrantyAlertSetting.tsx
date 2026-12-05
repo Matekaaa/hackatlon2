@@ -12,12 +12,12 @@ export default function WarrantyAlertSetting() {
   const on = useWarrantyAlertsEverywhere();
   const { t } = useT();
   return (
-    <label className="mt-4 flex items-center gap-2 text-sm">
+    <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-3 text-sm">
       <input
         type="checkbox"
         checked={on}
         onChange={(e) => setWarrantyAlertsEverywhere(e.target.checked)}
-        className="h-4 w-4 accent-emerald-600"
+        className="h-5 w-5 shrink-0 accent-emerald-600"
       />
       {t.settings.alertEverywhere}
     </label>

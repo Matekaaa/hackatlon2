@@ -52,7 +52,7 @@ export default function ClaimItemPicker({ category }: { category: string | null 
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.claim.pickSearch}
           aria-label={t.claim.pickSearch}
-          className="mt-3 w-full rounded-[14px] bg-cell shadow-card px-4 py-2 outline-none placeholder:text-label-3 focus:ring-2 focus:ring-tint/40"
+          className="mt-3 w-full rounded-[14px] bg-cell shadow-card px-4 py-2 outline-none placeholder:text-label-3 focus-visible:ring-2 focus-visible:ring-tint"
         />
         {items.length === 0 ? (
           <div className="py-6 text-center text-sm text-label-2">

@@ -20,8 +20,8 @@ export default function SettingsPage() {
       </h1>
 
       {/* Most used first: how the app looks and reads, then the money
-          settings, then the auto-star amount (the feature people care
-          most about) and the alerts; niche and data settings last. */}
+          settings, then auto-starring (items and receipts together) and the
+          alerts; niche, data and account settings last. */}
       <section className={card}>
         <h2 className="font-semibold">
           <T k="settings.appearanceTitle" />
@@ -45,15 +45,28 @@ export default function SettingsPage() {
         <CurrencySettings />
       </section>
 
-      <section className={card}>
-        <h2 className="font-semibold">
-          <T k="settings.autoTitle" />
-        </h2>
-        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
-          <T k="settings.autoText" />
-        </p>
-        <ThresholdSetting />
-      </section>
+      {/* One card for both auto-star amounts (items, whole receipts), each
+          half its own section. */}
+      <div className={card}>
+        <section>
+          <h2 className="font-semibold">
+            <T k="settings.autoTitle" />
+          </h2>
+          <p className="mt-1 text-sm text-label-2 dark:text-label-3">
+            <T k="settings.autoText" />
+          </p>
+          <ThresholdSetting />
+        </section>
+        <section className="mt-5 border-t border-sep/70 pt-5">
+          <h3 className="font-semibold">
+            <T k="settings.receiptAutoTitle" />
+          </h3>
+          <p className="mt-1 text-sm text-label-2 dark:text-label-3">
+            <T k="settings.receiptAutoText" />
+          </p>
+          <ThresholdSetting kind="receipts" />
+        </section>
+      </div>
 
       <section className={card}>
         <h2 className="font-semibold">
@@ -73,16 +86,6 @@ export default function SettingsPage() {
           <T k="priceDrops.settingsText" />
         </p>
         <PriceDropNotify />
-      </section>
-
-      <section className={card}>
-        <h2 className="font-semibold">
-          <T k="settings.receiptAutoTitle" />
-        </h2>
-        <p className="mt-1 text-sm text-label-2 dark:text-label-3">
-          <T k="settings.receiptAutoText" />
-        </p>
-        <ThresholdSetting kind="receipts" />
       </section>
 
       <section className={card}>
