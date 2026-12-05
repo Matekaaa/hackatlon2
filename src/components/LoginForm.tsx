@@ -2,27 +2,22 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState, useState } from "react";
-import {
-  signIn,
-  signInDemo,
-  signInWithGoogle,
-  signUp,
-  type LoginError,
-  type LoginState,
-} from "@/app/login/actions";
+import { useActionState, useId, useState } from "react";
+import { signIn, signInDemo, signUp, type LoginError, type LoginState } from "@/app/login/actions";
 import type { AuthMode } from "@/lib/server/authMode";
 import { safeNext } from "@/lib/safeNext";
 import LanguagePicker from "./LanguagePicker";
 import { useT } from "./useT";
 
 const input =
-  "w-full rounded-[12px] bg-cell px-4 py-3 text-body shadow-card outline-none placeholder:text-label-3 focus:ring-2 focus:ring-tint/40";
+  "w-full rounded-[12px] bg-fill px-4 py-3 text-body outline-none placeholder:text-label-3 focus:ring-2 focus:ring-tint/40";
 const primary =
   "pressable flex min-h-12 w-full items-center justify-center rounded-full bg-tint px-6 text-body font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-black";
 const secondary =
   "pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-cell px-6 text-body font-medium text-label shadow-card hover:bg-fill disabled:opacity-50";
 
+// Sign in or create an account with email and password, in one card with a
+// two-way switch on top. The shared demo account sits below as a quick way in.
 export default function LoginForm({ mode, demo }: { mode: AuthMode; demo: boolean }) {
   const { t } = useT();
   const params = useSearchParams();
@@ -31,16 +26,17 @@ export default function LoginForm({ mode, demo }: { mode: AuthMode; demo: boolea
   const [inState, inAction, inPending] = useActionState<LoginState, FormData>(signIn, null);
   const [upState, upAction, upPending] = useActionState<LoginState, FormData>(signUp, null);
   const [demoState, demoAction, demoPending] = useActionState<LoginState>(signInDemo, null);
-  const urlError = params.get("error") === "google" ? ("google" as const) : null;
-  const error: LoginError | null =
-    (creating ? upState?.error : inState?.error) ?? demoState?.error ?? urlError ?? null;
+  const error: LoginError | null = (creating ? upState?.error : inState?.error) ?? demoState?.error ?? null;
   const deleted = params.get("deleted") === "1";
+  const id = useId();
+  const pending = creating ? upPending : inPending;
+  const label = creating ? t.login.createAccount : t.login.signIn;
 
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col gap-6 py-4">
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-col gap-2 text-center">
         <h1 className="text-large-title">{t.login.title}</h1>
-        {mode !== "local" && <p className="text-subhead text-label-2">{t.login.intro}</p>}
+        {mode !== "local" && <p className="text-subhead text-balance text-label-2">{t.login.intro}</p>}
       </header>
 
       {deleted && (
@@ -58,74 +54,83 @@ export default function LoginForm({ mode, demo }: { mode: AuthMode; demo: boolea
         </section>
       ) : (
         <>
+          <section className="flex flex-col gap-5 rounded-[20px] bg-cell p-5 shadow-card">
+            <div role="group" aria-label={t.login.modeLabel} className="grid grid-cols-2 rounded-full bg-fill p-1">
+              {[false, true].map((c) => (
+                <button
+                  key={String(c)}
+                  type="button"
+                  aria-pressed={creating === c}
+                  onClick={() => setCreating(c)}
+                  className={`min-h-10 rounded-full px-3 text-subhead font-medium transition-colors ${
+                    creating === c ? "bg-cell text-label shadow-card" : "bg-transparent text-label-2 hover:text-label"
+                  }`}
+                >
+                  {c ? t.login.createAccount : t.login.signIn}
+                </button>
+              ))}
+            </div>
+
+            <form action={creating ? upAction : inAction} className="flex flex-col gap-4" aria-label={label}>
+              <input type="hidden" name="next" value={next} />
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={`${id}-email`} className="text-footnote font-medium text-label-2">
+                  {t.login.email}
+                </label>
+                <input
+                  id={`${id}-email`}
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder={t.login.emailPlaceholder}
+                  className={input}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={`${id}-password`} className="text-footnote font-medium text-label-2">
+                  {t.login.password}
+                </label>
+                <input
+                  id={`${id}-password`}
+                  name="password"
+                  type="password"
+                  required
+                  minLength={creating ? 8 : undefined}
+                  autoComplete={creating ? "new-password" : "current-password"}
+                  aria-describedby={creating ? `${id}-hint` : undefined}
+                  className={input}
+                />
+                {creating && (
+                  <p id={`${id}-hint`} className="text-footnote text-label-3">
+                    {t.login.passwordHint}
+                  </p>
+                )}
+              </div>
+              {error && (
+                <p role="alert" className="text-footnote text-danger">
+                  {t.login.errors[error]}
+                </p>
+              )}
+              <button type="submit" disabled={pending} className={primary}>
+                {label}
+              </button>
+            </form>
+          </section>
+
           {demo && (
             <form action={demoAction} className="flex flex-col gap-2">
-              <button type="submit" disabled={demoPending} className={primary}>
+              <div className="flex items-center gap-3 text-footnote text-label-3">
+                <span className="h-px flex-1 bg-sep" />
+                {t.login.justLooking}
+                <span className="h-px flex-1 bg-sep" />
+              </div>
+              <button type="submit" disabled={demoPending} className={secondary}>
                 {t.login.demo}
               </button>
               <p className="text-center text-footnote text-label-2">{t.login.demoHint}</p>
             </form>
           )}
-
-          <form action={signInWithGoogle}>
-            <input type="hidden" name="next" value={next} />
-            <button type="submit" className={demo ? secondary : primary}>
-              <GoogleMark />
-              {t.login.google}
-            </button>
-          </form>
-
-          <div className="flex items-center gap-3 text-footnote text-label-3">
-            <span className="h-px flex-1 bg-sep" />
-            {t.login.or}
-            <span className="h-px flex-1 bg-sep" />
-          </div>
-
-          <form
-            action={creating ? upAction : inAction}
-            className="flex flex-col gap-3"
-            aria-label={creating ? t.login.createAccount : t.login.signIn}
-          >
-            <input type="hidden" name="next" value={next} />
-            <input
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              placeholder={t.login.email}
-              aria-label={t.login.email}
-              className={input}
-            />
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={creating ? 8 : undefined}
-              autoComplete={creating ? "new-password" : "current-password"}
-              placeholder={creating ? `${t.login.password} (${t.login.passwordHint.toLowerCase()})` : t.login.password}
-              aria-label={t.login.password}
-              className={input}
-            />
-            {error && (
-              <p role="alert" className="text-footnote text-danger">
-                {t.login.errors[error]}
-              </p>
-            )}
-            <button type="submit" disabled={inPending || upPending} className={secondary}>
-              {creating ? t.login.createAccount : t.login.signIn}
-            </button>
-          </form>
-
-          <p className="text-center text-subhead text-label-2">
-            {creating ? t.login.haveAccount : t.login.newHere}{" "}
-            <button
-              type="button"
-              onClick={() => setCreating((c) => !c)}
-              className="font-medium text-tint underline-offset-4 hover:underline"
-            >
-              {creating ? t.login.signIn : t.login.createAccount}
-            </button>
-          </p>
         </>
       )}
 
@@ -139,16 +144,5 @@ export default function LoginForm({ mode, demo }: { mode: AuthMode; demo: boolea
         <LanguagePicker />
       </div>
     </div>
-  );
-}
-
-function GoogleMark() {
-  return (
-    <svg aria-hidden width="18" height="18" viewBox="0 0 24 24">
-      <path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.6-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2-1.9 3.3-4.7 3.3-8.1" />
-      <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23" />
-      <path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10z" />
-      <path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4" />
-    </svg>
   );
 }
