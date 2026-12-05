@@ -1,0 +1,119 @@
+{
+  "id": "synthetic-08",
+  "heldOut": true,
+  "store": "Penny Budapest",
+  "date": "2026-12-04",
+  "currency": "HUF",
+  "total": 6553,
+  "lines": [
+    {
+      "rawName": "TRENDY MOS.SZER.KONC.C 0,5L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 329,
+      "lineTotal": 329,
+      "category": "groceries",
+      "expectedEan": "penny-54347",
+      "expectedName": "Trendy mos.szer.konc.citr.0,5l"
+    },
+    {
+      "rawName": "AMODENT WHIT FGKRM 0,1L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 499,
+      "lineTotal": 499,
+      "category": "groceries",
+      "expectedEan": "8934839134525",
+      "expectedName": "Amodent Whitening Fogkrém 100ml"
+    },
+    {
+      "rawName": "KARAT PAROS SZARAZKOLB 0,3KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1349,
+      "lineTotal": 1349,
+      "category": "groceries",
+      "expectedEan": "penny-100516",
+      "expectedName": "Karát páros szárazkolbász**"
+    },
+    {
+      "rawName": "KEDVEZMENY",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": -200,
+      "lineTotal": -200,
+      "category": "groceries",
+      "expectedEan": null
+    },
+    {
+      "rawName": "SISSY PALACKOS TEJ 2,8 1L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 349,
+      "lineTotal": 349,
+      "category": "groceries",
+      "expectedEan": "penny-21797",
+      "expectedName": "Sissy palackos tej 2,8% 1l"
+    },
+    {
+      "rawName": "OLD SPICE WHITEWATER 0,4L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1315,
+      "lineTotal": 1315,
+      "category": "groceries",
+      "expectedEan": "8700216856812",
+      "expectedName": "Old Spice Whitewater Férfi 3 az 1-ben Sampon és Tusfürdő, 400 ml"
+    },
+    {
+      "rawName": "ZOTT JOGO PANNA COTTA 0,15KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 149,
+      "lineTotal": 149,
+      "category": "groceries",
+      "expectedEan": "4014500511658",
+      "expectedName": "Zott Jogobella Panna Cotta élőflórás joghurt 150 g"
+    },
+    {
+      "rawName": "UJHAZI TYUK BELSOSEG 1KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 839,
+      "lineTotal": 839,
+      "category": "groceries",
+      "expectedEan": "penny-197",
+      "expectedName": "Újházi tyúk belsőség nélkül kg"
+    },
+    {
+      "rawName": "NIVEA MEN DEOSPRAY BLA 0,15L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1065,
+      "lineTotal": 1065,
+      "category": "groceries",
+      "expectedEan": "4005808729951",
+      "expectedName": "Nivea men deospray black 150ml"
+    },
+    {
+      "rawName": "BABA FOLYEKONY SZAP 0,5L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 859,
+      "lineTotal": 859,
+      "category": "groceries",
+      "expectedEan": "8720181740343",
+      "expectedName": "Baba folyékony szappan utántöltő Antibakteriális 500 ml"
+    }
+  ]
+}

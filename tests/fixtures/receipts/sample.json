@@ -1,0 +1,67 @@
+{
+  "id": "sample-tesco",
+  "image": "../../../public/sample-receipt.png",
+  "store": "Tesco Hipermarket Budaörs",
+  "date": "2023-12-20",
+  "currency": "HUF",
+  "note": "The grocery lines of the Tesco sample receipt (src/lib/samples.ts), labelled by hand against the Árfigyelő file of 2026-12-05. Lists = variants the line cannot tell apart; NONE = not in Árfigyelő.",
+  "lines": [
+    {
+      "rawName": "TS VERNARANCS 1KG",
+      "productName": "",
+      "productNameHu": "Tesco vérnarancs 1 kg",
+      "quantity": 1,
+      "unitPrice": 899,
+      "lineTotal": 899,
+      "category": "groceries",
+      "expectedEan": "0000024992404"
+    },
+    {
+      "rawName": "MIZO TEJFOL 20% 330G",
+      "productName": "",
+      "productNameHu": "Mizo tejföl 20% 330 g",
+      "quantity": 1,
+      "unitPrice": 649,
+      "lineTotal": 649,
+      "category": "groceries",
+      "expectedEan": "5998200462344"
+    },
+    {
+      "rawName": "TS TEJ 2,8% 1L",
+      "productName": "",
+      "productNameHu": "Tesco tej 2,8% 1 l",
+      "quantity": 1,
+      "unitPrice": 389,
+      "lineTotal": 389,
+      "category": "groceries",
+      "expectedEan": [
+        "5051007146272",
+        "5051007118187"
+      ]
+    },
+    {
+      "rawName": "BARNA KENYER 500G",
+      "productName": "",
+      "productNameHu": "Barna kenyér 500 g",
+      "quantity": 1,
+      "unitPrice": 599,
+      "lineTotal": 599,
+      "category": "groceries",
+      "expectedEan": [
+        "5998779562940",
+        "5907176522891"
+      ]
+    },
+    {
+      "rawName": "PEDIGREE ADULT 2KG",
+      "productName": "",
+      "productNameHu": "Pedigree felnőtt kutyatáp 2 kg",
+      "quantity": 1,
+      "unitPrice": 2490,
+      "lineTotal": 2490,
+      "category": "pets",
+      "expectedEan": "NONE"
+    }
+  ],
+  "total": 5026
+}

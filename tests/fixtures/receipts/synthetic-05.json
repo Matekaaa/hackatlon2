@@ -1,0 +1,108 @@
+{
+  "id": "synthetic-05",
+  "heldOut": false,
+  "store": "Spar Budapest",
+  "date": "2026-12-04",
+  "currency": "HUF",
+  "total": 17246,
+  "lines": [
+    {
+      "rawName": "S BUDGET SZELETELT SON 0,2KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 415,
+      "lineTotal": 415,
+      "category": "groceries",
+      "expectedEan": "5999139400636",
+      "expectedName": "S-Budget szeletelt sonka sertéshúsból 200 g"
+    },
+    {
+      "rawName": "GILLETTE MACH 3 TURBO 8DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 9589,
+      "lineTotal": 9589,
+      "category": "groceries",
+      "expectedEan": "7702018416400",
+      "expectedName": "Gillette Mach 3 Turbo borotvabetét - 8 db"
+    },
+    {
+      "rawName": "LIPTON CLASS ZOLD TEA 0,026KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 899,
+      "lineTotal": 899,
+      "category": "groceries",
+      "expectedEan": "5063270105399",
+      "expectedName": "Lipton Classic zöld tea 20 filter 26 g"
+    },
+    {
+      "rawName": "LENOR OBLITO SPRING 0,798L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 849,
+      "lineTotal": 849,
+      "category": "groceries",
+      "expectedEan": "8700216724463",
+      "expectedName": "LENOR ÖBLÍTŐ SPRING AWAKENING 38 MOSÁS 798 ml"
+    },
+    {
+      "rawName": "DOVE NOURISHING SCRTS 0,4L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1790,
+      "lineTotal": 1790,
+      "category": "groceries",
+      "expectedEan": "8710908778230",
+      "expectedName": "Dove Nourishing Secrets Restoring Ritual testápoló minden bőrtípusra 400 ml"
+    },
+    {
+      "rawName": "SP NATUR PUR BIO ORSO 0,5KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 699,
+      "lineTotal": 699,
+      "category": "groceries",
+      "expectedEan": "9100000156729",
+      "expectedName": "SPAR Natur*pur Bio Orsó durum száraztészta 500 g"
+    },
+    {
+      "rawName": "KEDVEZMENY",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": -200,
+      "lineTotal": -200,
+      "category": "groceries",
+      "expectedEan": null
+    },
+    {
+      "rawName": "COLGATE TOTAL JUNIOR 0,05L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 2,
+      "unitPrice": 778,
+      "lineTotal": 1556,
+      "category": "groceries",
+      "expectedEan": "8718951433120",
+      "expectedName": "Colgate Total Junior gyerek fogkrém 7-12 éves gyermekeknek 50 ml"
+    },
+    {
+      "rawName": "BABA TUSFURDO MALNA 0,75L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1649,
+      "lineTotal": 1649,
+      "category": "groceries",
+      "expectedEan": "8720181209567",
+      "expectedName": "Baba tusfürdő málna és rózsafa illattal 750 ml"
+    }
+  ]
+}

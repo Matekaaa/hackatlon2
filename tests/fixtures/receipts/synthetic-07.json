@@ -1,0 +1,256 @@
+{
+  "id": "synthetic-07",
+  "heldOut": false,
+  "store": "Aldi Budapest",
+  "date": "2026-12-04",
+  "currency": "HUF",
+  "total": 14567,
+  "lines": [
+    {
+      "rawName": "GYULAI CSABAI SZLTLT 0,1KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 529,
+      "lineTotal": 529,
+      "category": "groceries",
+      "expectedEan": [
+        "aldi-320671001",
+        "aldi-320671002"
+      ],
+      "expectedName": "Gyulai/Csabai szeletelt szárazkolbász 100g"
+    },
+    {
+      "rawName": "TOALETTPAPIR 4 RETEGU, 10DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1395,
+      "lineTotal": 1395,
+      "category": "groceries",
+      "expectedEan": "aldi-524817",
+      "expectedName": "Toalettpapír 4 rétegű, 10x200"
+    },
+    {
+      "rawName": "BIO ZABITAL 1L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 399,
+      "lineTotal": 399,
+      "category": "groceries",
+      "expectedEan": [
+        "aldi-574185001",
+        "aldi-574185002"
+      ],
+      "expectedName": "Bio Zabital 1l"
+    },
+    {
+      "rawName": "PREMIUM GYUM. JOGHURT 0,2KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 142,
+      "lineTotal": 142,
+      "category": "groceries",
+      "expectedEan": [
+        "aldi-202693001",
+        "aldi-202693002",
+        "aldi-202693003",
+        "aldi-202693004",
+        "aldi-202693005",
+        "aldi-202693006",
+        "aldi-202693007",
+        "aldi-202693008",
+        "aldi-202693009",
+        "aldi-202693010",
+        "aldi-202693011"
+      ],
+      "expectedName": "Prémium gyüm. joghurt 200g"
+    },
+    {
+      "rawName": "SZELETELT SAJTOK EDAME 0,2KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 549,
+      "lineTotal": 549,
+      "category": "groceries",
+      "expectedEan": "aldi-111088001",
+      "expectedName": "Szeletelt sajtok Edamer 200g"
+    },
+    {
+      "rawName": "BELLASAN KOCK 70% ZSIR 0,25KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 2,
+      "unitPrice": 205,
+      "lineTotal": 410,
+      "category": "groceries",
+      "expectedEan": "aldi-266789",
+      "expectedName": "Bellasan kockamargarin 70% zsírtartalom 250 g"
+    },
+    {
+      "rawName": "PAPRIKA LECSO 0,75KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 749,
+      "lineTotal": 749,
+      "category": "groceries",
+      "expectedEan": "aldi-572984",
+      "expectedName": "Paprika lecsó 750 g"
+    },
+    {
+      "rawName": "BIO GYUM 100 0,1KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 209,
+      "lineTotal": 209,
+      "category": "groceries",
+      "expectedEan": [
+        "aldi-472668001",
+        "aldi-472668002",
+        "aldi-472668003",
+        "aldi-472668004",
+        "aldi-472668005"
+      ],
+      "expectedName": "Bio gyümölcspüré 100"
+    },
+    {
+      "rawName": "KREMFURDO 1L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 899,
+      "lineTotal": 899,
+      "category": "groceries",
+      "expectedEan": [
+        "aldi-522087001",
+        "aldi-522087002",
+        "aldi-522087003"
+      ],
+      "expectedName": "Krémfürdő 1l"
+    },
+    {
+      "rawName": "NORVEG LAZACFILESZELET 0,75KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 5399,
+      "lineTotal": 5399,
+      "category": "groceries",
+      "expectedEan": "aldi-484618",
+      "expectedName": "Norvég lazacfilészelet 750g"
+    },
+    {
+      "rawName": "POTTYOS TR PISZ 0,21KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1699,
+      "lineTotal": 1699,
+      "category": "groceries",
+      "expectedEan": "1290752886",
+      "expectedName": "Pöttyös TR pisztácia 6x35g"
+    },
+    {
+      "rawName": "BIO MIX MENU 0,19KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 385,
+      "lineTotal": 385,
+      "category": "groceries",
+      "expectedEan": [
+        "aldi-456583001",
+        "aldi-456583002",
+        "aldi-456583003",
+        "aldi-456583004"
+      ],
+      "expectedName": "Bio mix menü 190g"
+    },
+    {
+      "rawName": "VIZES ZSEMLE 1DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 65,
+      "lineTotal": 65,
+      "category": "groceries",
+      "expectedEan": [
+        "aldi-320702",
+        "penny-1311"
+      ],
+      "expectedName": "Vizes zsemle"
+    },
+    {
+      "rawName": "VENUSZ 100% ELSO PRESE 1L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 899,
+      "lineTotal": 899,
+      "category": "groceries",
+      "expectedEan": "5997003581139",
+      "expectedName": "Vénusz 100% első préselésű, finomított napraforgó-étolaj 1 l"
+    },
+    {
+      "rawName": "FA TUSFURDO 0,25L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 839,
+      "lineTotal": 839,
+      "category": "groceries",
+      "expectedEan": [
+        "4015000940139",
+        "4015000940146",
+        "4015001007442",
+        "4015100182330",
+        "4015100182439",
+        "4015100182446",
+        "4015100182903",
+        "4015100182927",
+        "4015100182934",
+        "4015100185607",
+        "4015100186659",
+        "4015100190106",
+        "4015100190908",
+        "4015100193343",
+        "4015100193350",
+        "4015100196788",
+        "4015100201574",
+        "4015100207668",
+        "4015100211573",
+        "4015100211917",
+        "4015100215915",
+        "4015100217711",
+        "4015100299878",
+        "4015100299939",
+        "4015100302998",
+        "4015100427400",
+        "4015100427424",
+        "4015100427509",
+        "4015100427561",
+        "4015100427806",
+        "4015100428087",
+        "4015100428209",
+        "4015100428223",
+        "4015100734157",
+        "4015100734171",
+        "4015100737806",
+        "9000100313186",
+        "9000101227192",
+        "9000101245486",
+        "9000101296563",
+        "9000101296624",
+        "9000101621952",
+        "9000101626407",
+        "9000101641158"
+      ],
+      "expectedName": "Fa tusfürdő 250ml"
+    }
+  ]
+}

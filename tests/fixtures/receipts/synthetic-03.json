@@ -1,0 +1,177 @@
+{
+  "id": "synthetic-03",
+  "heldOut": false,
+  "store": "Müller Budapest",
+  "date": "2026-12-04",
+  "currency": "HUF",
+  "total": 20125,
+  "lines": [
+    {
+      "rawName": "SENSIDENT FOGKREM FRES 0,125L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 245,
+      "lineTotal": 245,
+      "category": "drugstore",
+      "expectedEan": "4053776019024",
+      "expectedName": "SENSIDENT FOGKRÉM FRESH 125ML"
+    },
+    {
+      "rawName": "SOFTSTAR PAPIR 4RETEG 48DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 2,
+      "unitPrice": 220,
+      "lineTotal": 440,
+      "category": "drugstore",
+      "expectedEan": "4053776074566",
+      "expectedName": "SOFTSTAR PAPÍRZSEBKENDŐ 6X8 DB 4RÉTEG ÁR"
+    },
+    {
+      "rawName": "MOSOPARFUM SZUPERKONCE 0,2L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1590,
+      "lineTotal": 1590,
+      "category": "drugstore",
+      "expectedEan": "5999567262110",
+      "expectedName": "Mosóparfüm szuperkoncentrált Sweet Dreams, 40 mosás"
+    },
+    {
+      "rawName": "HIDRO FUGAL KLASSIK 0,055L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1385,
+      "lineTotal": 1385,
+      "category": "drugstore",
+      "expectedEan": "4006000294797",
+      "expectedName": "HIDRO FUGAL KLASSIK PUMPÁS DEZODOR 55 ml ÁR"
+    },
+    {
+      "rawName": "WELLA SP SAMPON COLOR 0,25L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 2465,
+      "lineTotal": 2465,
+      "category": "drugstore",
+      "expectedEan": "4064666097480",
+      "expectedName": "WELLA SP SAMPON COLOR SAVE 250ML"
+    },
+    {
+      "rawName": "NIVEA GOLY IZZ.GATLO 0,05L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1325,
+      "lineTotal": 1325,
+      "category": "drugstore",
+      "expectedEan": "42495376",
+      "expectedName": "NIVEA GOLY IZZ.GÁTLÓ FFI DERM CONT.CLIN..50ML"
+    },
+    {
+      "rawName": "TEE 0,05KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 2,
+      "unitPrice": 575,
+      "lineTotal": 1150,
+      "category": "drugstore",
+      "expectedEan": [
+        "5997005308130",
+        "5997005308154",
+        "5997005313066",
+        "5997005313691",
+        "5997005318122",
+        "5997005330070",
+        "5997005330094",
+        "5997005341113",
+        "5997005341397",
+        "5997005341786",
+        "5997005343056",
+        "5997005343933",
+        "5997005344695",
+        "6901206010012"
+      ],
+      "expectedName": "TEE"
+    },
+    {
+      "rawName": "FRUCTIS SAMPON ERO CSI 0,3L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1015,
+      "lineTotal": 1015,
+      "category": "drugstore",
+      "expectedEan": "3600542040068",
+      "expectedName": "FRUCTIS SAMPON ERŐ& CSILLOGÁS 300ML ÁR"
+    },
+    {
+      "rawName": "BEAUTY BABY BIO MENU12 0,25KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 525,
+      "lineTotal": 525,
+      "category": "drugstore",
+      "expectedEan": "4053776007816",
+      "expectedName": "BEAUTY BABY BIO MENÜ12M SPAGHETTI BOLO 250G*NEU"
+    },
+    {
+      "rawName": "JEAN LEN GOLYOS DEZOD 0,05L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1055,
+      "lineTotal": 1055,
+      "category": "drugstore",
+      "expectedEan": [
+        "4262500781285",
+        "4262500781308"
+      ],
+      "expectedName": "JEAN&LEN GOLYÓS DEZODOR RÓZSAVÍZ 50ML *AF"
+    },
+    {
+      "rawName": "S.OLIVER MAN SUPERIOR 0,2L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 2,
+      "unitPrice": 2485,
+      "lineTotal": 4970,
+      "category": "drugstore",
+      "expectedEan": "4011700858439",
+      "expectedName": "S.OLIVER MAN SUPERIOR TUSFÜRDŐ ÉS SAMPON 200ml"
+    },
+    {
+      "rawName": "ALWAYS ULTRA BINDE GP 40DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 2995,
+      "lineTotal": 2995,
+      "category": "drugstore",
+      "expectedEan": [
+        "8006530125550",
+        "8006530125611",
+        "8006530125697",
+        "8006530125734",
+        "8006530125963"
+      ],
+      "expectedName": "ALWAYS ULTRA BINDE GP NORMAL M.FLÜGEL 34ST"
+    },
+    {
+      "rawName": "ORGANIC SHOP BELLINI 1DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 965,
+      "lineTotal": 965,
+      "category": "drugstore",
+      "expectedEan": "4743318103969",
+      "expectedName": "ORGANIC SHOP BELLINI PLE HYDR. TUSFÜR. BARACK&DIN"
+    }
+  ]
+}

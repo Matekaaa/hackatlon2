@@ -9,12 +9,15 @@ The product spec is in [`instructions/`](instructions/).
 ```bash
 npm install
 cp .env.example .env.local   # then paste your Gemini API key
+npm run data:arfigyelo        # once a day: loads the Árfigyelő price table
 npm run dev
 ```
 
 Open http://localhost:3000.
 
-Browser checks (Playwright): run `npx playwright install chromium` once, then `npm run test:e2e`. They build the app, start it on port 3210 with no Gemini key and a separate `data/e2e-receipts.db`.
+Browser checks (Playwright): run `npx playwright install chromium` once, then `npm run test:e2e`. They build the app, start it on port 3210 with no Gemini key, a separate `data/e2e-receipts.db` and a 1,260-row slice of the real Árfigyelő file of 2026-12-05 (`tests/fixtures/arfigyelo-e2e.xlsx`).
+
+Matching checks: `npm run test:unit` (parsers, rules), `npm run test:receipts` (builds synthetic test receipts from the loaded Árfigyelő table, with images), `npm run eval:match` (accuracy per test set; see `tests/fixtures/receipts/real/README.md` to add real receipts).
 
 ## What's here so far
 
@@ -34,6 +37,8 @@ Browser checks (Playwright): run `npx playwright install chromium` once, then `n
 | Pagination on every list | `?page=` and `?per=` in the URL (`?cpage=`/`?vpage=` for the Consumables and Valuables groups, which page independently) | Real: a pager shows only when that list alone is over its smallest page size. Each list has its own page sizes (items 25/50/100, warranties and receipts 10/20/40, scan review 10/20/40). Anything else in the URL is corrected, with at most 100 per page |
 | Currency (HUF, EUR, USD) and converter | `/settings`, `GET /api/rates` | Real: Frankfurter reference rates, cached for 1 hour. Falls back to fixed approximate rates, labelled as such, if the service is down |
 | Dark mode | `/settings` | Real: Light, Dark or System |
+| Árfigyelő prices | `npm run data:arfigyelo` → `data/arfigyelo.db` | Real: the GVH daily file, loaded by script (or `-- <file.xlsx>`); its date shows on screen. Set `ARFIGYELO_DB_PATH` to move it |
+| Product matching (F3) | `POST /api/match`, `src/lib/match/` | Real: search for 10 candidates in code, then Gemini picks one or none and gives a confidence. It can only pick a listed candidate. Without a key: best text match only, labelled "Text match only" on screen |
 | Login | `/login` | Mock: single demo user |
 
 Gemini puts each line into one of the categories in `src/lib/categories.ts` (the slugs are its enum). Code then adds the 2-year legal guarantee date for durable categories and checks the lines against the receipt total (within 1%).

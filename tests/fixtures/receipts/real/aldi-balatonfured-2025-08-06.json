@@ -1,0 +1,101 @@
+{
+  "id": "aldi-balatonfured-2025-08-06",
+  "image": "real/aldi-balatonfured-2025-08-06.jpg",
+  "store": "ALDI 112. sz. üzlet Balatonfüred",
+  "date": "2025-08-06",
+  "currency": "HUF",
+  "total": 11445,
+  "lines": [
+    {
+      "rawName": "Kinley 1,5l",
+      "productName": "",
+      "quantity": 1,
+      "unitPrice": 699,
+      "lineTotal": 699,
+      "category": "groceries",
+      "expectedEan": "NONE"
+    },
+    {
+      "rawName": "Visszavált.díj 1db",
+      "productName": "",
+      "quantity": 1,
+      "unitPrice": 50,
+      "lineTotal": 50,
+      "category": "other",
+      "expectedEan": null
+    },
+    {
+      "rawName": "Pink Gin 0,7l",
+      "productName": "",
+      "quantity": 1,
+      "unitPrice": 4299,
+      "lineTotal": 4299,
+      "category": "groceries",
+      "expectedEan": "NONE"
+    },
+    {
+      "rawName": "Visszavált.díj 1db",
+      "productName": "",
+      "quantity": 1,
+      "unitPrice": 50,
+      "lineTotal": 50,
+      "category": "other",
+      "expectedEan": null
+    },
+    {
+      "rawName": "Pink Gin 0,7l",
+      "productName": "",
+      "quantity": 1,
+      "unitPrice": 4299,
+      "lineTotal": 4299,
+      "category": "groceries",
+      "expectedEan": "NONE"
+    },
+    {
+      "rawName": "Visszavált.díj 1db",
+      "productName": "",
+      "quantity": 1,
+      "unitPrice": 50,
+      "lineTotal": 50,
+      "category": "other",
+      "expectedEan": null
+    },
+    {
+      "rawName": "Hell Lim.Ed 0,25l",
+      "productName": "",
+      "quantity": 1,
+      "unitPrice": 299,
+      "lineTotal": 299,
+      "category": "groceries",
+      "expectedEan": "NONE"
+    },
+    {
+      "rawName": "Visszavált.díj 1db",
+      "productName": "",
+      "quantity": 1,
+      "unitPrice": 50,
+      "lineTotal": 50,
+      "category": "other",
+      "expectedEan": null
+    },
+    {
+      "rawName": "FrittmOlivia 0,75",
+      "productName": "",
+      "quantity": 1,
+      "unitPrice": 1599,
+      "lineTotal": 1599,
+      "category": "groceries",
+      "expectedEan": "NONE"
+    },
+    {
+      "rawName": "Visszavált.díj 1db",
+      "productName": "",
+      "quantity": 1,
+      "unitPrice": 50,
+      "lineTotal": 50,
+      "category": "other",
+      "expectedEan": null
+    }
+  ],
+  "note": "Transcribed by hand from the photo and checked against the Árfigyelő file of 2026-12-05. expectedEan: one EAN, or a list when the receipt cannot tell variants apart; \"NONE\" = a product Árfigyelő does not list (the right answer is no match); null = not a product (deposit, bag, discount)."
+}

@@ -1,0 +1,120 @@
+{
+  "id": "synthetic-02",
+  "heldOut": false,
+  "store": "Rossmann Budapest",
+  "date": "2026-12-04",
+  "currency": "HUF",
+  "total": 16545,
+  "lines": [
+    {
+      "rawName": "ZEWA SOFTIS SOFT SENSI 80DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 671,
+      "lineTotal": 671,
+      "category": "drugstore",
+      "expectedEan": "7322540926279",
+      "expectedName": "Zewa Softis Soft & Sensitive illatmentes dobozos papír zsebkendő 4 rétegű 80 db"
+    },
+    {
+      "rawName": "DEL REXONA ROLL ON COT 0,05L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 329,
+      "lineTotal": 329,
+      "category": "drugstore",
+      "expectedEan": "0000059099307",
+      "expectedName": "DEL REXONA ROLL-ON COTTON DRY NOI 50ML"
+    },
+    {
+      "rawName": "NICKY FASH PAPIR 6X10 60DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 249,
+      "lineTotal": 249,
+      "category": "drugstore",
+      "expectedEan": "8004260006125",
+      "expectedName": "Nicky Fashion papírzsebkendő 6x10 - 60 db"
+    },
+    {
+      "rawName": "REXONA THERMOCOOL FROZ 0,15L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1326,
+      "lineTotal": 1326,
+      "category": "drugstore",
+      "expectedEan": "8720181819834",
+      "expectedName": "Rexona Thermocool Frozen Acai & Jasmine izzadásgátló dezodor 150 ml"
+    },
+    {
+      "rawName": "DOVE ADVNCD CARE GO 0,2L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1500,
+      "lineTotal": 1500,
+      "category": "drugstore",
+      "expectedEan": "8720181565854",
+      "expectedName": "Dove Advanced Care Go Fresh Dragon Fruit & Coconut Cream Scent izzadásgátló 200 ml"
+    },
+    {
+      "rawName": "SIGNAL MICROGRANULES 0,075L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 559,
+      "lineTotal": 559,
+      "category": "drugstore",
+      "expectedEan": "5900300045709",
+      "expectedName": "Signal Microgranules fogkrém 75 ml"
+    },
+    {
+      "rawName": "TOPFER BIO 1 KECSKETEJ 0,4KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1949,
+      "lineTotal": 1949,
+      "category": "drugstore",
+      "expectedEan": "4006303009357",
+      "expectedName": "Töpfer Bio 1 Kecsketej alapú anyatej-helyettesítő tápszer újszülött kortól - 500 g"
+    },
+    {
+      "rawName": "FANNIZERO MAGIC MIX 0,5KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 5999,
+      "lineTotal": 5999,
+      "category": "drugstore",
+      "expectedEan": "5999862232009",
+      "expectedName": "Fannizero Magic Mix lisztkeverék - 500 g"
+    },
+    {
+      "rawName": "ALWAYS INTIM BETET U.M 16DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 2,
+      "unitPrice": 1151,
+      "lineTotal": 2302,
+      "category": "drugstore",
+      "expectedEan": "4015400214038",
+      "expectedName": "ALWAYS INTIM BETET U.MAXI 16DB"
+    },
+    {
+      "rawName": "JAR SENSITIVE TEA TREE 1,35L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1661,
+      "lineTotal": 1661,
+      "category": "drugstore",
+      "expectedEan": "8001090621887",
+      "expectedName": "Jar Sensitive Tea Tree & Mint Folyékony Mosogatószer, Kézkímélő 1350 ML"
+    }
+  ]
+}

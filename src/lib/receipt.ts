@@ -8,6 +8,7 @@ import {
   type ExtraWarranty,
   type GuaranteeType,
 } from "./warranty";
+import type { LineMatch, MatchInfo } from "./match/types";
 
 // What Gemini returns.
 export type RawLine = {
@@ -37,6 +38,7 @@ export type ReceiptLine = RawLine & {
   extraWarranty?: ExtraWarranty | null; // paid on the receipt or added by hand
   coversLine?: number; // on a paid warranty line: index of the product it covers
   edited?: boolean; // the user changed the category
+  match?: LineMatch | null; // Árfigyelő product (PRD F3); missing on older receipts
 };
 
 export type ParsedReceipt = Omit<RawReceipt, "lines"> & {
@@ -48,12 +50,14 @@ export type ParsedReceipt = Omit<RawReceipt, "lines"> & {
   // Set once the receipt has been checked against Árfigyelő prices (PRD F5,
   // not built yet). The receipts ledger sums `overpaid` over checked ones.
   priceCheck?: { overpaid: number; checkedAt: string } | null;
+  // Set once the lines were matched to Árfigyelő products (PRD F3).
+  match?: MatchInfo | null;
 };
 
 export const receiptJsonSchema = {
   type: "object",
   properties: {
-    store: { type: "string", description: "Store or chain name" },
+    store: { type: "string", description: "Chain brand if the receipt shows one anywhere (e.g. SPAR from www.spar.hu, even when a franchise company is printed on top), else the store name" },
     date: { type: "string", description: "Purchase date as YYYY-MM-DD" },
     currency: { type: "string", description: "ISO code, usually HUF" },
     total: { type: "number", description: "Grand total paid" },

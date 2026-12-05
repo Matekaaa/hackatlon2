@@ -1,0 +1,165 @@
+{
+  "id": "synthetic-10",
+  "heldOut": true,
+  "store": "Auchan Budapest",
+  "date": "2026-12-04",
+  "currency": "HUF",
+  "total": 23510,
+  "lines": [
+    {
+      "rawName": "HIDEGEN SAJTO TERM ALA 0,11KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 689,
+      "lineTotal": 689,
+      "category": "groceries",
+      "expectedEan": [
+        "5999545544320",
+        "5999545544344",
+        "5999545544375"
+      ],
+      "expectedName": "Hidegen sajtolt, természetes alapú, aromaterápiás növényi szappan 110g"
+    },
+    {
+      "rawName": "MILUMIL HA 3 PROSYNEO 0,4KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 6269,
+      "lineTotal": 6269,
+      "category": "groceries",
+      "expectedEan": "5900852050091",
+      "expectedName": "Milumil HA 3 Prosyneo Junior anyatej-kiegészítő tápszer hidrolizált fehérjével 12.hó+ 400 g"
+    },
+    {
+      "rawName": "JADE UNIVERSAL FOLYEKO 4L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 3199,
+      "lineTotal": 3199,
+      "category": "groceries",
+      "expectedEan": "5998147323401",
+      "expectedName": "Jade Universal folyékony mosószer 4 L"
+    },
+    {
+      "rawName": "KEDVEZMENY",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": -200,
+      "lineTotal": -200,
+      "category": "groceries",
+      "expectedEan": null
+    },
+    {
+      "rawName": "DOVE ADVA CARE GO FRES 0,05L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1269,
+      "lineTotal": 1269,
+      "category": "groceries",
+      "expectedEan": "59099628",
+      "expectedName": "Dove Advanced Care Go Fresh Pear Scent izzadásgátló stift 50 ml"
+    },
+    {
+      "rawName": "BABATI PARASZTKOLBASZ 1KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 4990,
+      "lineTotal": 4990,
+      "category": "groceries",
+      "expectedEan": "2110440000008",
+      "expectedName": "Babati parasztkolbász csemege Ft/kg"
+    },
+    {
+      "rawName": "KEDVEZMENY",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": -200,
+      "lineTotal": -200,
+      "category": "groceries",
+      "expectedEan": null
+    },
+    {
+      "rawName": "COSMIA FOLYEKONY SZAPP 0,5L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 549,
+      "lineTotal": 549,
+      "category": "groceries",
+      "expectedEan": "3596710521654",
+      "expectedName": "Cosmia folyékony szappan utántöltő tej és méz 500 ml"
+    },
+    {
+      "rawName": "HOCHLAND CREME FRISS 0,2KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 629,
+      "lineTotal": 629,
+      "category": "groceries",
+      "expectedEan": "5902899145228",
+      "expectedName": "Hochland Créme friss krémsajt zöldfűszeres 200 g"
+    },
+    {
+      "rawName": "KARAVAN DARABOLT CHEDD 0,2KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 1399,
+      "lineTotal": 1399,
+      "category": "groceries",
+      "expectedEan": "5998201450784",
+      "expectedName": "Karaván darabolt cheddar sajt védőgázas csomagolásban 200 g"
+    },
+    {
+      "rawName": "LACALUT AKTIV GUM PROT 0,75L",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 2019,
+      "lineTotal": 2019,
+      "category": "groceries",
+      "expectedEan": "4016369623435",
+      "expectedName": "Lacalut aktiv gum protection & gentle white fogkrém 75 ml"
+    },
+    {
+      "rawName": "TENTO DOBOZOS PAPIR 60DB",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 449,
+      "lineTotal": 449,
+      "category": "groceries",
+      "expectedEan": "8581010005619",
+      "expectedName": "Tento dobozos papír zsebkendő 3 rétegű 58 db"
+    },
+    {
+      "rawName": "GYULAI CSIPOS VASTAGKO 0,35KG",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 2399,
+      "lineTotal": 2399,
+      "category": "groceries",
+      "expectedEan": "5998001653378",
+      "expectedName": "Gyulai csípős vastagkolbász 350 g"
+    },
+    {
+      "rawName": "BETETDIJ 0,5L PALACK",
+      "productName": "",
+      "productNameHu": "",
+      "quantity": 1,
+      "unitPrice": 50,
+      "lineTotal": 50,
+      "category": "other",
+      "expectedEan": null
+    }
+  ]
+}
