@@ -56,6 +56,9 @@ export default function Sidebar() {
     };
   }, [open]);
 
+  // The sign-in page stands alone: nothing in the menu works before signing in.
+  if (pathname.startsWith("/login")) return null;
+
   return (
     <header className="sticky top-0 z-40">
       <div className="material-bar relative z-10 border-b border-sep/60 pt-[env(safe-area-inset-top)]">
