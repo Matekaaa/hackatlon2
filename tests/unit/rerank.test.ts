@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fuzzyPick, validate, type RerankLine } from "../../src/lib/match/rerank.ts";
+import { AI_CANDIDATES, clearHit, fuzzyPick, rerank, rerankInput, validate, type RerankLine } from "../../src/lib/match/rerank.ts";
 import { matchable } from "../../src/lib/match/match.ts";
 import type { Scored } from "../../src/lib/match/products.ts";
 
@@ -59,4 +59,44 @@ test("only consumable product lines are matched", () => {
   assert.equal(matchable({ ...base, rawName: "TEJ", category: "groceries", lineTotal: -200 }), false);
   assert.equal(matchable({ ...base, rawName: "GARANCIA +2 EV", category: "other", warrantyYears: 2 }), false);
   assert.equal(matchable({ ...base, rawName: "BETETDIJ PALACK", category: "other" }), false);
+});
+
+test("clear text hits skip the AI, close or weak ones do not", () => {
+  assert.equal(clearHit(line(0, [cand("1", 1.1), cand("2", 0.7)])), true);
+  assert.equal(clearHit(line(0, [cand("1", 1.1)])), true);
+  assert.equal(clearHit(line(0, [cand("1", 1.1), cand("2", 1.05)])), false); // close runner-up
+  assert.equal(clearHit(line(0, [cand("1", 0.8), cand("2", 0.3)])), false); // weak top hit
+  assert.equal(clearHit(line(0, [])), false);
+});
+
+test("the AI sees the top candidates only, and cannot pick one beyond them", () => {
+  const cs = Array.from({ length: 10 }, (_, i) => cand(String(i), 1 - i * 0.01));
+  assert.equal(rerankInput([line(0, cs)])[0].candidates.length, AI_CANDIDATES);
+  const out = validate([line(0, cs)], { matches: [{ line: 0, ean: "9", confidence: 0.9 }] });
+  assert.equal(out[0].ean, null);
+});
+
+test("rerank sends batches of 30 together, with a thinking level", async () => {
+  const lines = Array.from({ length: 45 }, (_, i) => line(i, [cand(`e${i}`, 0.5)]));
+  const reqs: { config: { thinkingConfig?: unknown } }[] = [];
+  let open = 0, maxOpen = 0;
+  const ai = {
+    models: {
+      async generateContent(req: unknown) {
+        reqs.push(req as (typeof reqs)[number]);
+        open++; maxOpen = Math.max(maxOpen, open);
+        await new Promise((r) => setTimeout(r, 10));
+        open--;
+        const body = JSON.stringify(req);
+        const ids = [...body.matchAll(/\\"line\\":(\d+)/g)].map((m) => Number(m[1]));
+        return { text: JSON.stringify({ matches: ids.map((l) => ({ line: l, ean: `e${l}`, confidence: 0.9 })) }) };
+      },
+    },
+  };
+  const out = await rerank(ai, "m", lines);
+  assert.equal(reqs.length, 2);
+  assert.equal(maxOpen, 2);
+  assert.ok(reqs.every((r) => r.config.thinkingConfig));
+  assert.equal(out.length, 45);
+  assert.ok(out.every((o) => o.ean === `e${o.line}`));
 });

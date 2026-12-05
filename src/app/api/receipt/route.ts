@@ -10,6 +10,7 @@ import {
   type RawReceipt,
 } from "@/lib/receipt";
 import { requireUser } from "@/lib/server/auth";
+import { SCAN_MODEL, SCAN_THINKING } from "@/lib/geminiModels";
 
 // Scanning only reads the receipt. Nothing is saved until the user presses
 // "Add receipt" on the review screen (POST /api/receipts).
@@ -17,8 +18,7 @@ const reply = (r: ParsedReceipt) => Response.json(r);
 
 const samplePath = () => path.join(process.cwd(), "public", "sample-receipt.png");
 
-// gemini-3.5-flash is on the Gemini API free tier. Override with GEMINI_MODEL.
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+const MODEL = SCAN_MODEL;
 // Vercel refuses request bodies over ~4.5 MB before this route runs; the
 // page shrinks photos first (src/lib/upload.ts), so this is a backstop.
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -125,6 +125,7 @@ export async function POST(request: Request) {
         responseMimeType: "application/json",
         responseJsonSchema: receiptJsonSchema,
         temperature: 0,
+        thinkingConfig: SCAN_THINKING,
       },
     });
     const raw = JSON.parse(response.text ?? "") as RawReceipt;

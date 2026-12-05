@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { GoogleGenAI } from "@google/genai";
+import { MATCH_MODEL } from "../src/lib/geminiModels.ts";
 import { matchLines } from "../src/lib/match/match.ts";
 import { dataInfo } from "../src/lib/match/products.ts";
 import { tablePrices } from "../src/lib/savings/prices.ts";
@@ -44,7 +45,7 @@ const sets: Record<string, Fixture[]> = {
 };
 
 const ai = process.env.GEMINI_API_KEY
-  ? { client: new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }), model: process.env.GEMINI_MODEL || "gemini-3.5-flash" }
+  ? { client: new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }), model: MATCH_MODEL }
   : null;
 
 async function main() {

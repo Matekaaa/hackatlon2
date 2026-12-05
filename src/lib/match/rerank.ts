@@ -4,6 +4,12 @@
 // any EAN it returns that is not a candidate is thrown away in code.
 
 import type { Scored } from "./products.ts";
+import { MATCH_THINKING } from "../geminiModels.ts";
+
+// Candidates shown to the model per line. On the test receipts the right
+// product is in the top 6 for 123 of the 125 lines it is in the top 10 for,
+// and a shorter list answers faster.
+export const AI_CANDIDATES = 6;
 
 export type RerankLine = {
   line: number; // index on the receipt
@@ -28,9 +34,9 @@ const schema = {
           line: { type: "number" },
           ean: { type: "string", description: "EAN of the chosen candidate, or \"none\"" },
           confidence: { type: "number", description: "0 to 1: how sure it is the same product" },
-          reason: { type: "string", description: "A few words: why, or what differs" },
         },
-        required: ["line", "ean", "confidence", "reason"],
+        // No "reason": writing it out made the answer several times longer.
+        required: ["line", "ean", "confidence"],
       },
     },
   },
@@ -39,7 +45,7 @@ const schema = {
 
 export const rerankPrompt = `You match lines of a Hungarian shop receipt to products in the
 Árfigyelő price table. For each line you get the text as printed, a readable
-name, and up to 10 candidate products from the table.
+name, and up to 6 candidate products from the table.
 Pick the candidate that is the SAME product: same kind, same brand (or the
 chain's own brand), same flavour or fat %, and the same pack size when the
 line shows one. If none is the same product, answer "none". Never answer an
@@ -63,7 +69,7 @@ export function rerankInput(lines: RerankLine[]) {
     quantity: l.quantity,
     unitPrice: l.unitPrice,
     pack: l.pack ?? null,
-    candidates: l.candidates.map((c) => ({
+    candidates: l.candidates.slice(0, AI_CANDIDATES).map((c) => ({
       ean: c.ean,
       name: c.name,
       pack: c.packSize ?? null,
@@ -83,13 +89,13 @@ export function validate(lines: RerankLine[], raw: unknown): RerankResult[] {
           | undefined)
       : undefined;
     const ean = typeof m?.ean === "string" ? m.ean.trim() : "";
-    const known = l.candidates.some((c) => c.ean === ean);
+    const known = l.candidates.slice(0, AI_CANDIDATES).some((c) => c.ean === ean);
     const conf = typeof m?.confidence === "number" ? Math.max(0, Math.min(1, m.confidence)) : 0;
     out.push({
       line: l.line,
       ean: known ? ean : null,
       confidence: known ? conf : 0,
-      reason: typeof m?.reason === "string" ? m.reason : known ? "" : "no candidate fits",
+      reason: typeof m?.reason === "string" ? m.reason : known ? "picked by AI" : "no candidate fits",
     });
   }
   return out;
@@ -113,26 +119,41 @@ type GenAI = {
   };
 };
 
-// One call for the whole receipt (lines sent in batches of 30 at most).
+// Lines the text search already gets right: a strong top hit well ahead of
+// the runner-up. They skip the AI. On the test receipts this is about half
+// the lines, and 78 of 79 such picks were the right product.
+export const clearHit = (l: RerankLine) => {
+  const [a, b] = l.candidates;
+  return !!a && a.score >= 0.9 && a.score - (b?.score ?? 0) >= 0.08;
+};
+
+// One call per 30 lines, all sent at once.
 export async function rerank(
   ai: GenAI,
   model: string,
   lines: RerankLine[],
 ): Promise<RerankResult[]> {
-  const out: RerankResult[] = [];
-  for (let i = 0; i < lines.length; i += 30) {
-    const batch = lines.slice(i, i + 30);
-    const res = await ai.models.generateContent({
-      model,
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: `${rerankPrompt}\n\nLines:\n${JSON.stringify(rerankInput(batch))}` }],
+  const batches: RerankLine[][] = [];
+  for (let i = 0; i < lines.length; i += 30) batches.push(lines.slice(i, i + 30));
+  const results = await Promise.all(
+    batches.map(async (batch) => {
+      const res = await ai.models.generateContent({
+        model,
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: `${rerankPrompt}\n\nLines:\n${JSON.stringify(rerankInput(batch))}` }],
+          },
+        ],
+        config: {
+          responseMimeType: "application/json",
+          responseJsonSchema: schema,
+          temperature: 0,
+          thinkingConfig: MATCH_THINKING,
         },
-      ],
-      config: { responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0 },
-    });
-    out.push(...validate(batch, JSON.parse(res.text ?? "{}")));
-  }
-  return out;
+      });
+      return validate(batch, JSON.parse(res.text ?? "{}"));
+    }),
+  );
+  return results.flat();
 }

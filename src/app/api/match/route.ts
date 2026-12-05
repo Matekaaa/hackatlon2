@@ -3,9 +3,8 @@ import { matchLines } from "@/lib/match/match";
 import { ensureProducts } from "@/lib/match/products";
 import type { ParsedReceipt } from "@/lib/receipt";
 import { requireUser } from "@/lib/server/auth";
+import { MATCH_MODEL } from "@/lib/geminiModels";
 
-// gemini-3.5-flash is on the Gemini API free tier. Override with GEMINI_MODEL.
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 
 // POST a read receipt (JSON, as /api/receipt returned it). Returns the same
 // receipt with an Árfigyelő match on every grocery and drugstore line.
@@ -24,7 +23,7 @@ export async function POST(request: Request) {
 
   await ensureProducts();
   const client = geminiClient();
-  const ai = client ? { client, model: MODEL } : null;
+  const ai = client ? { client, model: MATCH_MODEL } : null;
   try {
     const res = await matchLines(r, ai);
     if (!res) {
