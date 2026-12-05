@@ -48,22 +48,22 @@ test("page size and page typed into the address bar are clamped", async ({ page 
   const valuables = page.locator("#library-valuable");
 
   await page.goto("/library?cper=999999&cpage=99999");
-  // An unknown size falls back to the default (25, left out of the URL);
-  // the page is clamped to the last one (240 / 25 → 10).
-  await expect(page).toHaveURL(/[?&]cpage=10(&|$)/);
+  // An unknown size falls back to the default (10, left out of the URL);
+  // the page is clamped to the last one (240 / 10 → 24).
+  await expect(page).toHaveURL(/[?&]cpage=24(&|$)/);
   await expect(page).not.toHaveURL(/per=/);
-  await expect(consumables.getByText("226–240 of 240")).toBeVisible();
-  await expect(valuables.getByText("1–25 of 240")).toBeVisible();
+  await expect(consumables.getByText("231–240 of 240")).toBeVisible();
+  await expect(valuables.getByText("1–10 of 240")).toBeVisible();
 
-  await consumables.getByLabel("Per page").selectOption("10");
-  await expect(page).toHaveURL(/[?&]cper=10(&|$)/);
+  await consumables.getByLabel("Per page").selectOption("25");
+  await expect(page).toHaveURL(/[?&]cper=25(&|$)/);
   await expect(page).not.toHaveURL(/cpage=/);
-  await expect(consumables.getByText("1–10 of 240")).toBeVisible();
-  await expect(valuables.getByText("1–25 of 240")).toBeVisible();
+  await expect(consumables.getByText("1–25 of 240")).toBeVisible();
+  await expect(valuables.getByText("1–10 of 240")).toBeVisible();
 
   await page.goto("/library?cpage=abc&cper=-5&vpage=0");
   await expect(page).not.toHaveURL(/page=|per=/);
-  await expect(consumables.getByText("1–25 of 240")).toBeVisible();
+  await expect(consumables.getByText("1–10 of 240")).toBeVisible();
 });
 
 test("library groups page independently", async ({ page }) => {
@@ -78,14 +78,14 @@ test("library groups page independently", async ({ page }) => {
   const valuables = page.locator("#library-valuable");
   await expect(page.getByLabel("Per page")).toHaveCount(2);
   await consumables.getByRole("button", { name: "Next page" }).click();
-  await expect(consumables.getByText("26–36 of 36")).toBeVisible();
-  await expect(valuables.getByText("1–25 of 36")).toBeVisible();
+  await expect(consumables.getByText("11–20 of 36")).toBeVisible();
+  await expect(valuables.getByText("1–10 of 36")).toBeVisible();
   await expect(page).toHaveURL(/[?&]cpage=2(&|$)/);
 
   // One group picked: only its pager.
   await page.getByRole("button", { name: "💎 Valuables" }).click();
   await expect(page.getByLabel("Per page")).toHaveCount(1);
-  await expect(valuables.getByText("1–25 of 36")).toBeVisible();
+  await expect(valuables.getByText("1–10 of 36")).toBeVisible();
 });
 
 test("several receipts are checked one per page", async ({ page }) => {

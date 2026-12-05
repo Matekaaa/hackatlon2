@@ -44,6 +44,21 @@ export default function WarrantyItems({ slug }: { slug: string }) {
 
   return (
     <>
+      <Link
+        href={`/warranties/help?c=${slug}`}
+        className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 transition hover:border-emerald-500 dark:border-emerald-800 dark:bg-emerald-950/40"
+      >
+        <span className="flex items-center gap-3">
+          <span className="text-2xl">🛠️</span>
+          <span>
+            <span className="block font-semibold">{t.claim.bannerTitle}</span>
+            <span className="block text-sm text-stone-600 dark:text-stone-400">{t.claim.bannerText}</span>
+          </span>
+        </span>
+        <span className="rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white group-hover:bg-emerald-700">
+          {t.claim.bannerCta}
+        </span>
+      </Link>
       <section
         id="warranty-active"
         className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"

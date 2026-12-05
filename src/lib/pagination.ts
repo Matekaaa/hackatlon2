@@ -14,15 +14,16 @@ export type PageSpec = {
   fallback: number; // default page size; must be one of `options`
 };
 
-// Page sizes per kind of list. Rows with more on them get smaller pages.
+// Page sizes per kind of list. Rows with more on them get smaller pages. Default: the middle option
+// (the lower of the two middle ones), except one per page when scanning.
 export const PAGE_SPECS = {
   // Plain item rows (details only open on click).
-  items: { key: "", options: [5, 10, 25], fallback: 25 },
+  items: { key: "", options: [5, 10, 25], fallback: 10 },
   // Warranty rows carry badges and dates.
   warranties: { key: "", options: [5, 10, 25], fallback: 10 },
   expiredWarranties: { key: "x", options: [5, 10, 25], fallback: 10 },
   // The review editor: every row has a dropdown and a delete button.
-  review: { key: "r", options: [5, 10, 20, 40], fallback: 20 },
+  review: { key: "r", options: [5, 10, 20, 40], fallback: 10 },
   // A batch of scanned receipts: each one is a whole card (photo, summary,
   // editor), so pages stay very small. One per page by default.
   scanQueue: { key: "s", options: [1, 2, 3], fallback: 1 },
