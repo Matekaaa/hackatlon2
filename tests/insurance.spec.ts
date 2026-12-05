@@ -15,8 +15,8 @@ test("ticked items download as an insurance PDF", async ({ page }) => {
   const valuables = page.locator("#library-valuable");
   await page.getByRole("button", { name: "📄 Insurance PDF…" }).click();
 
-  // Rows tick instead of opening; nothing is ticked yet.
-  await expect(valuables.locator("button[aria-expanded]")).toHaveCount(0);
+  // Rows tick instead of opening the item page; nothing is ticked yet.
+  await expect(valuables.getByTestId("item-link")).toHaveCount(0);
   const count = page.getByTestId("insurance-count");
   await expect(count).toHaveText("0 selected");
   const download = page.getByRole("button", { name: "📄 Download PDF" });
@@ -50,8 +50,8 @@ test("ticked items download as an insurance PDF", async ({ page }) => {
   expect(text).toContain("(Home contents inventory) Tj");
   expect(text).toContain("(2) Tj"); // the item count
 
-  // Cancel: rows open again.
+  // Cancel: rows link to their pages again.
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByTestId("insurance-count")).toHaveCount(0);
-  await expect(valuables.locator("button[aria-expanded]").first()).toBeVisible();
+  await expect(valuables.getByTestId("item-link").first()).toBeVisible();
 });
