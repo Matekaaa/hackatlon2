@@ -1,4 +1,6 @@
-import { categories, getCategory, groupOf, type GroupId } from "./categories";
+import { categories, getCategory, groupOf, groupOfKind, placeCategory, type GroupId } from "./categories";
+import { lineKind } from "./classify";
+import { getCollectibleMinFt } from "./store";
 import { convert, FALLBACK_RATES, type Rates } from "./currency";
 import type { SavedReceipt } from "./store";
 import { guaranteeFor, type Guarantee } from "./warranty";
@@ -28,8 +30,12 @@ export const allItems = (receipts: SavedReceipt[]): Item[] =>
   receipts.flatMap((r) =>
     r.lines.map((l, index) => {
       const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn);
+      // The kind decides the group (used up = Consumables, twin = Valuables);
+      // the category is always one of that group's.
+      const { kind } = lineKind(l, r, { collectibleMinFt: getCollectibleMinFt(), rates: FALLBACK_RATES });
       return {
         ...l,
+        category: placeCategory(l.category, groupOfKind(kind)),
         guarantee: g,
         receiptDeliveredOn: r.deliveredOn ?? null,
         photoUrl: photoUrl(r.id, r.lines, index),

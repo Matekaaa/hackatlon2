@@ -1,6 +1,8 @@
-// PRD F6: is a receipt line used up (consumable), kept (durable: gets a
-// digital twin with guarantee dates) or a collectible drink (a twin with proof
-// of value)? Pure functions, run at read time, so changing the collectible
+// PRD F6: is a receipt line used up (consumable: the Consumables group), kept
+// (durable: a digital twin with guarantee dates, the Valuables group) or a
+// drink that keeps its value ("collectible": also a Valuables twin, with proof
+// of value instead of guarantees)? The user only picks between the two groups;
+// a drink moved to Valuables becomes the collectible kind. Pure functions, run at read time, so changing the collectible
 // amount in Settings re-sorts saved items at once.
 //
 // Gemini only reads the receipt: the product type (`kind`), whether it is an
@@ -131,7 +133,6 @@ export function lineKind(
 ): KindResult {
   // Paid warranties, deposits and discounts never get their own twin.
   if (isNotProduct(l)) return { kind: "consumable", why: "not_product" };
-  if (l.kindEdited && l.kind) return { kind: l.kind, why: "user" };
 
   const category = getCategory(l.category);
   const oldCollectibles = l.category === "collectibles";
@@ -139,6 +140,12 @@ export function lineKind(
     !!l.drink ||
     ((l.category === "groceries" || oldCollectibles || l.kind === "collectible") &&
       looksLikeDrink(l));
+
+  if (l.kindEdited && l.kind)
+    return {
+      kind: l.kind !== "consumable" ? (drink ? "collectible" : "durable") : "consumable",
+      why: "user",
+    };
 
   let base: Kind;
   if (l.kind === "durable") base = "durable";

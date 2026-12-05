@@ -4,7 +4,7 @@ import { pickMatch } from "./match/pick";
 import { useSyncExternalStore } from "react";
 import type { Currency } from "./currency";
 import type { Lang } from "./i18n";
-import { currentSlug } from "./categories";
+import { currentSlug, groupOfKind, placeCategory } from "./categories";
 import { lineKey, receiptId, type ParsedReceipt } from "./receipt";
 import type { Kind } from "./classify";
 import { DEFAULT_COLLECTIBLE_MIN_FT } from "./classify";
@@ -109,9 +109,15 @@ const updateLine = (
     lines: r.lines.map((l, i) => (i === index ? withGuarantee(fn(l), r) : l)),
   }));
 
-// F6 one-tap fix on a saved item: used up, kept (twin) or collectible.
+// F6 one-tap fix on a saved item: Consumables (used up) or Valuables (twin).
+// The category moves along when it is not one of the new group's.
 export const setLineKind = (receiptId: string, index: number, kind: Kind) =>
-  updateLine(receiptId, index, (l) => ({ ...l, kind, kindEdited: true }));
+  updateLine(receiptId, index, (l) => ({
+    ...l,
+    kind,
+    kindEdited: true,
+    category: placeCategory(l.category, groupOfKind(kind)),
+  }));
 
 // F7: the user marks an item as used (1-year legal guarantee, no warranty).
 export const setLineUsed = (receiptId: string, index: number, used: boolean) =>
@@ -374,6 +380,9 @@ export const setWarrantyAlertsEverywhere = warrantyAlertStore.set;
 const collectibleStore = makeStore<number>("collectibleMinFt", DEFAULT_COLLECTIBLE_MIN_FT);
 export const useCollectibleMinFt = collectibleStore.use;
 export const setCollectibleMinFt = collectibleStore.set;
+// The same, outside React (where an item's group is worked out).
+export const getCollectibleMinFt = () =>
+  typeof window === "undefined" ? DEFAULT_COLLECTIBLE_MIN_FT : collectibleStore.get();
 
 // ---- Currency ----
 const currencyStore = makeStore<Currency>("currency", "HUF");

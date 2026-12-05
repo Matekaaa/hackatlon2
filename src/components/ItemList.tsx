@@ -6,16 +6,17 @@ import { useState } from "react";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
 import { categoryText, fmtDate, itemName } from "@/lib/i18n";
-import { getCategory } from "@/lib/categories";
+import { getCategory, groupOfKind } from "@/lib/categories";
 import { chainName } from "@/lib/chains";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
-import { deleteLine, setLineExtraWarranty, setLineKind, setLineMatch, useWarrantyAlertsEverywhere } from "@/lib/store";
+import { deleteLine, setLineCategory, setLineExtraWarranty, setLineKind, setLineMatch, useWarrantyAlertsEverywhere } from "@/lib/store";
 import { useStars } from "./useStars";
 import { guaranteeDetail, guaranteeLabel, warrantyStage } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
 import GuaranteeBar from "./GuaranteeBar";
 import { AddToCalendar } from "./AddToCalendar";
 import TwinCard, { KindControl, useKindWhy, useLineKind } from "./TwinCard";
+import CategorySelect from "./CategorySelect";
 
 // Each row shows only the star, name and price. Clicking it opens the rest:
 // receipt text, category, store and date, guarantee, and a link to the
@@ -75,8 +76,10 @@ export default function ItemList({
         const cmp =
           l.index != null && l.receiptId === currentReceiptId ? cheaper?.[l.index] : undefined;
         // Each fact on its own row. Some are only for wider screens.
+        // Saved items pick their category here, from their group's list.
+        const pickCategory = kind != null && l.receiptId != null && l.index != null;
         const rows = [
-          c ? (
+          c && !pickCategory ? (
             <Link key="c" href={`/categories/${c.slug}`} className="self-start hover:underline">
               {c.emoji} {categoryText(c, lang).name}
             </Link>
@@ -220,6 +223,16 @@ export default function ItemList({
                     name={itemName(l, lang)}
                     why={whyOf(kind, l.guarantee)}
                     onChange={(k) => setLineKind(l.receiptId!, l.index!, k)}
+                  />
+                )}
+                {pickCategory && (
+                  <CategorySelect
+                    value={l.category}
+                    group={groupOfKind(kind.kind)}
+                    onChange={(slug) => setLineCategory(l.receiptId!, l.index!, slug)}
+                    label={t.item.categoryOf(itemName(l, lang))}
+                    disabled={l.extraWarranty?.source === "receipt"}
+                    className="max-w-sm self-start bg-white"
                   />
                 )}
                 {twin && <TwinCard item={l} kind={kind} currentReceiptId={currentReceiptId} />}

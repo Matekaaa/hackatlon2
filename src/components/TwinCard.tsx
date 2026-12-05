@@ -44,9 +44,12 @@ export function useKindWhy() {
   };
 }
 
-const KINDS: Kind[] = ["consumable", "durable", "collectible"];
+// The two groups: Consumables (used up) and Valuables (digital twin). A
+// drink that keeps its value is a Valuables twin too (the "collectible" kind,
+// set by the rules in src/lib/classify.ts, not picked here).
+const KINDS: Kind[] = ["consumable", "durable"];
 
-// "Used up / Keep (twin) / Collectible", one tap each.
+// "Consumable (used up) / Valuable (digital twin)", one tap each.
 export function KindControl({
   value,
   name,
@@ -70,10 +73,10 @@ export function KindControl({
           <button
             key={k}
             type="button"
-            aria-pressed={value === k}
-            onClick={() => value !== k && onChange(k)}
+            aria-pressed={(value === "consumable") === (k === "consumable")}
+            onClick={() => (value === "consumable") !== (k === "consumable") && onChange(k)}
             className={`flex-1 px-2 py-1.5 transition ${
-              value === k
+              (value === "consumable") === (k === "consumable")
                 ? "bg-emerald-600 font-medium text-white"
                 : "bg-white hover:bg-stone-100 dark:bg-stone-900 dark:hover:bg-stone-800"
             }`}

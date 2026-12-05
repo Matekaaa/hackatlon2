@@ -4,6 +4,7 @@
 import type { ParsedReceipt, ReceiptLine } from "./receipt";
 import type { Kind } from "./classify";
 import { guaranteeFor } from "./warranty";
+import { groupOfKind, placeCategory } from "./categories";
 import { pickMatch } from "./match/pick";
 
 function withGuarantee(l: ReceiptLine, r: ParsedReceipt): ReceiptLine {
@@ -38,12 +39,23 @@ export function setDraftCategory(r: ParsedReceipt, index: number, slug: string) 
   );
 }
 
-// F6 one-tap fix: used up, kept (twin) or collectible.
+// F6 one-tap fix: Consumables (used up) or Valuables (twin). The category
+// moves along when it is not one of the new group's.
 export function setDraftKind(r: ParsedReceipt, index: number, kind: Kind) {
   return finish(
     r,
     r.lines.map((l, i) =>
-      i !== index ? l : withGuarantee({ ...l, kind, kindEdited: true }, r),
+      i !== index
+        ? l
+        : withGuarantee(
+            {
+              ...l,
+              kind,
+              kindEdited: true,
+              category: placeCategory(l.category, groupOfKind(kind)),
+            },
+            r,
+          ),
     ),
   );
 }
