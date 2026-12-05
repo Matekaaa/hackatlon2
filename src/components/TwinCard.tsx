@@ -96,10 +96,16 @@ export default function TwinCard({
   item,
   kind,
   currentReceiptId,
+  onUsed,
+  onDelivered,
 }: {
   item: Item;
   kind: KindResult;
   currentReceiptId?: string;
+  // On the item page these change a draft that is saved with "Save";
+  // without them the change is saved at once.
+  onUsed?: (used: boolean) => void;
+  onDelivered?: (date: string | null) => void;
 }) {
   const { t, lang } = useT();
   const { fmt } = useMoney();
@@ -115,6 +121,10 @@ export default function TwinCard({
   // ?thumb=1: a receipt icon for a PDF or a receipt with no saved file.
   const fileUrl = saved ? `/api/receipts/${encodeURIComponent(item.receiptId!)}/file?thumb=1` : null;
   const today = g ? todayIso() : "";
+  const setDelivered = (d: string | null) =>
+    onDelivered ? onDelivered(d) : setReceiptDelivered(item.receiptId!, d);
+  const setUsed = (u: boolean) =>
+    onUsed ? onUsed(u) : setLineUsed(item.receiptId!, item.index!, u);
 
   async function upload(file: File) {
     if (!saved || !item.photoUrl) return;
@@ -166,7 +176,7 @@ export default function TwinCard({
         min={item.date}
         onChange={(e) => {
           if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value) && item.receiptId) {
-            setReceiptDelivered(item.receiptId, e.target.value);
+            setDelivered(e.target.value);
             setEditing(false);
           }
         }}
@@ -176,7 +186,7 @@ export default function TwinCard({
         <button
           type="button"
           onClick={() => {
-            setReceiptDelivered(item.receiptId!, null);
+            setDelivered(null);
             setEditing(false);
           }}
           className="underline"
@@ -330,7 +340,7 @@ export default function TwinCard({
         <button
           type="button"
           aria-pressed={!!item.used}
-          onClick={() => setLineUsed(item.receiptId!, item.index!, !item.used)}
+          onClick={() => setUsed(!item.used)}
           className="self-start rounded-md px-1 py-0.5 hover:bg-stone-100 dark:hover:bg-stone-800"
         >
           {item.used ? t.twin.usedOn : t.twin.usedOff}
