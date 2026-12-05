@@ -89,6 +89,20 @@ test("on a phone, opening a fold grows the page downwards, its header stays put"
   expect(Math.abs((await summary.boundingBox())!.y - before)).toBeLessThan(2);
 });
 
+test("leaving the scan page clears its added receipts; phones get no overview button", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/scan?sample=1");
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.getByText("Receipt added.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /See your spending overview/ })).toBeHidden();
+  await page.getByRole("link", { name: /Open receipt/ }).click();
+  await expect(page).toHaveURL(/\/receipts\//);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/scan/);
+  await expect(page.getByRole("button", { name: /Use a sample receipt/ })).toBeVisible();
+  await expect(page.locator("#scan-added")).toHaveCount(0);
+});
+
 test("the empty home page only offers scanning, not the sample receipt", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());

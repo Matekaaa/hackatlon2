@@ -19,7 +19,8 @@ test("a receipt uploaded before can be replaced or skipped", async ({ page }) =>
 
   await page.goto("/scan?sample=1");
   await page.getByTestId("duplicate-warning").getByRole("button", { name: "↻ Replace" }).click();
-  await expect(page.getByText("Receipt replaced.")).toBeVisible();
+  await expect(page.getByText("Receipt added.")).toBeVisible();
+  await expect(page.getByText("Receipt replaced.")).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!).length)).toBe(1);
 });
 

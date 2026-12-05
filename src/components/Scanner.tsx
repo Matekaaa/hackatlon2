@@ -13,7 +13,7 @@ import { categoryText, fmtDate, groupText, itemName, type Dict } from "@/lib/i18
 import { fmtOn } from "@/lib/format";
 import { categoriesIn, getCategory, groupOfKind, groups, type GroupId } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
-import { addReceipt, postReceipt, useReceipts } from "@/lib/store";
+import { addReceipt, setReceiptMatches, setReceiptSavings, postReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory, setDraftKind, setDraftMatch } from "@/lib/draft";
 import { matchSig, repeatOfEarlier } from "@/lib/match/pick";
 import { useAutoOpen } from "./Collapsible";
@@ -228,7 +228,7 @@ export default function Scanner() {
   // user removes a line, which makes the stored report stale).
   useEffect(() => {
     for (const e of entries) {
-      if (e.status !== "review" || e.matching !== "done" || !e.result) continue;
+      if ((e.status !== "review" && e.status !== "accepted") || e.matching !== "done" || !e.result) continue;
       const key = e.key;
       // Savings are fresh: look up web prices once for lines Árfigyelő could not match.
       if (!e.savings && e.result.webPrices === undefined && savingsFresh(e.result)) {
@@ -263,6 +263,35 @@ export default function Scanner() {
       );
     }
   });
+
+  // A receipt added before its lookup or savings check finished: copy what
+  // came later onto the saved receipt, once each.
+  const synced = useRef(new Set<string>());
+  useEffect(() => {
+    for (const e of entries) {
+      if (e.status !== "accepted" || !e.savedId || !e.result) continue;
+      const saved = savedReceipts.find((r) => r.id === e.savedId);
+      if (!saved) continue;
+      const m = `m|${e.key}`;
+      if (e.matching === "done" && !synced.current.has(m) && !saved.lines.some((l) => l.match)) {
+        synced.current.add(m);
+        setReceiptMatches(e.savedId, e.result);
+      }
+      const sv = `s|${e.key}|${e.result.savings?.dataDate ?? ""}`;
+      if (e.result.savings && !synced.current.has(sv) && !saved.savings) {
+        synced.current.add(sv);
+        setReceiptSavings(e.savedId, { savings: e.result.savings, priceCheck: e.result.priceCheck ?? null });
+      }
+    }
+  });
+
+  // Leaving the page clears the added receipts, so coming back starts with
+  // a clean scan page (they are on the Receipts page). Receipts still being
+  // checked stay.
+  useEffect(
+    () => () => setEntries((es) => es.filter((e) => e.status !== "accepted")),
+    [],
+  );
 
   useEffect(() => {
     if (autoSample && !started.current) {
@@ -386,10 +415,6 @@ export default function Scanner() {
                 <ReviewEditor
                   slot={k}
                   matching={e.matching}
-                  savings={
-                    e.savings ??
-                    (e.matching === "done" && e.result && !savingsFresh(e.result) ? "running" : undefined)
-                  }
                   receipt={e.result!}
                   duplicate={duplicateOf(e)}
                   onChange={(r) => patch(e.key, { result: r })}
@@ -415,10 +440,11 @@ export default function Scanner() {
           <div className="rounded-[18px] bg-cell px-5 py-3 empty:hidden">
             <Pagination p={pa} bare />
           </div>
+          {/* Phones have the Overview tab one tap away: no button there. */}
           {pending.length === 0 && !reading && (
             <Link
               href="/"
-              className="pressable flex min-h-12 items-center justify-center gap-2 self-stretch rounded-full bg-tint px-6 text-headline text-white sm:self-start dark:text-black"
+              className="pressable hidden min-h-12 items-center justify-center gap-2 self-start rounded-full bg-tint px-6 text-headline text-white sm:flex dark:text-black"
             >
               {t.scan.seeOverview}
               <Icon name="arrowRight" size={18} strokeWidth={2} />
@@ -612,7 +638,6 @@ function AddedReceipt({ entry, slot }: { entry: Entry; slot: number }) {
           </span>
           <span>
             {entry.dbSaved ? t.scan.accepted : t.scan.acceptedNoDb}
-            {entry.replaced && ` ${t.scan.replaced}`}
           </span>
         </span>
         {entry.savedId && (
@@ -621,10 +646,24 @@ function AddedReceipt({ entry, slot }: { entry: Entry; slot: number }) {
             className="flex items-center gap-0.5 font-semibold text-tint hover:underline"
           >
             {t.scan.openReceipt}
-            <Icon name="chevronRight" size={16} strokeWidth={2.25} />
           </Link>
         )}
       </div>
+      {/* The savings check comes after adding: it may still be running. */}
+      {saved && (
+        <SavingsReport
+          receipt={saved}
+          id={saved.id}
+          status={
+            saved.savings
+              ? undefined
+              : (entry.savings ??
+                (entry.matching === "running" || (entry.matching === "done" && !saved.savings)
+                  ? "running"
+                  : undefined))
+          }
+        />
+      )}
       <div className="flex flex-col gap-4">
         {sections.map(({ g, lines }) => (
           <ScanGroup
@@ -648,7 +687,6 @@ type Duplicate = { savedAt: string | null };
 function ReviewEditor({
   slot,
   matching,
-  savings,
   receipt,
   duplicate,
   onChange,
@@ -658,7 +696,6 @@ function ReviewEditor({
 }: {
   slot: number;
   matching?: Entry["matching"];
-  savings?: Entry["savings"];
   receipt: ParsedReceipt;
   duplicate?: Duplicate;
   onChange: (r: ParsedReceipt) => void;
@@ -712,9 +749,6 @@ function ReviewEditor({
         </div>
       )}
 
-      {/* The payoff first: on a phone it sits right under the receipt total,
-          above the fold, instead of under the edit list and the action bar. */}
-      <SavingsReport receipt={receipt} id={null} status={savings} />
 
       {/* Review and edit the lines: one group that folds away on phones,
           so the savings and the two answers fit on screen. */}

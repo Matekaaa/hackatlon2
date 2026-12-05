@@ -413,6 +413,25 @@ export function setReceiptSavings(
   pushReceipt(next);
 }
 
+// The Árfigyelő lookup finished after the receipt was already added: copy its
+// matches onto the saved lines (paired by printed text, like the scan page).
+export function setReceiptMatches(receiptId: string, matched: ParsedReceipt) {
+  const all = receiptStore.get();
+  const r = all.find((x) => x.id === receiptId);
+  if (!r) return;
+  const pool = matched.lines.filter((l) => l.match);
+  const lines = r.lines.map((l) => {
+    if (l.match) return l;
+    const k = pool.findIndex((m) => m.rawName === l.rawName);
+    if (k < 0) return l;
+    const [m] = pool.splice(k, 1);
+    return { ...l, match: m.match };
+  });
+  const next = { ...r, lines, match: matched.match ?? r.match, webPrices: matched.webPrices ?? r.webPrices };
+  receiptStore.set(all.map((x) => (x.id === receiptId ? next : x)));
+  pushReceipt(next);
+}
+
 // F4: the user confirmed or fixed a saved line's Árfigyelő match. Drops the
 // savings report so the receipt page works it out again with the choice.
 export function setLineMatch(receiptId: string, index: number, ean: string | null) {

@@ -40,7 +40,14 @@ const ITEM_PAGE = /\/categories\/[^/]+\/[^/?]+$/;
 // Open an item's own page from the list on screen (or from the list the
 // last item page was opened from).
 async function open(page: Page, name: string | RegExp) {
-  if (ITEM_PAGE.test(new URL(page.url()).pathname)) await page.goBack();
+  if (ITEM_PAGE.test(new URL(page.url()).pathname)) {
+    await page.goBack();
+    // Leaving the scan page clears its added receipts: go to the receipt instead.
+    if (new URL(page.url()).pathname === "/scan") {
+      const id = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
+      await page.goto(`/receipts/${encodeURIComponent(id)}`);
+    }
+  }
   await page.getByTestId("item-link").filter({ hasText: name }).first().click();
   await expect(page).toHaveURL(ITEM_PAGE);
   return page.locator("[data-testid=item-page]:visible");

@@ -96,7 +96,7 @@ const en = {
   scan: {
     title: "Scan a receipt",
     intro:
-      "Take a photo of a paper receipt or upload a PDF invoice. Gemini reads every line, and each item is sorted into a category.",
+      "Take a photo of a paper receipt or upload a PDF invoice.",
     choose: "Choose a photo or PDF",
     sample: "Use a sample receipt",
     sampleHint: "Pick from 5 ready-made receipts: no photo or API key needed",
@@ -112,7 +112,7 @@ const en = {
     editTitle: "Edit items",
     editText:
       "Fix a category, or remove a line that isn’t yours. An item moves to Consumables or Valuables with its category, and its guarantee date follows.",
-    seeOverview: "See your spending overview →",
+    seeOverview: "See your spending overview",
     reviewTitle: "Check this receipt before adding it",
     reviewText: "Nothing is saved yet. Add it to your spending, or reject it.",
     accept: "Add receipt",
@@ -996,7 +996,7 @@ const hu: Dict = {
   scan: {
     title: "Blokk beolvasása",
     intro:
-      "Fotózz le egy papírblokkot vagy tölts fel egy PDF számlát. A Gemini minden sort elolvas, és minden tételt kategóriába sorol.",
+      "Fotózz le egy papírblokkot vagy tölts fel egy PDF számlát.",
     choose: "Fotó vagy PDF kiválasztása",
     sample: "Mintablokk használata",
     sampleHint: "Válassz 5 kész blokk közül: nem kell fotó vagy API-kulcs",
@@ -1012,7 +1012,7 @@ const hu: Dict = {
     editTitle: "Tételek szerkesztése",
     editText:
       "Javíts kategóriát, vagy törölj egy nem hozzád tartozó sort. A tétel a kategóriájával együtt átkerül a Fogyasztási cikkek vagy az Értéktárgyak közé, és a garanciadátuma is követi.",
-    seeOverview: "Költések áttekintése →",
+    seeOverview: "Költések áttekintése",
     reviewTitle: "Ellenőrizd a blokkot, mielőtt hozzáadod",
     reviewText: "Még semmi sincs elmentve. Add hozzá a költéseidhez, vagy utasítsd el.",
     accept: "Blokk hozzáadása",
