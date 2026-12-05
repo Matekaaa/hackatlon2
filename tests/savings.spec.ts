@@ -5,16 +5,11 @@ import { expect, test, type Page } from "@playwright/test";
 // so the sample receipt is matched by text only.
 //
 // Hand calculation for the sample receipt (Tesco), from the fixture rows:
-//   MIZO TEJFOL 20% 330G: paid 649. The fixture lists EAN 5998200462344
-//   (MIZO TEJFÖL 20% 330 g) at Tesco from 448 and at Spar from 449, so the
-//   cheapest is Tesco 448 and the saving is 649 - 448 = 201 Ft.
-//   TS VERNARANCS and BARNA KENYER are listed at one chain only (not compared),
-//   TS TEJ is an unsure match (not counted), the dog food is not in the table.
-//   So: overpaid 201 Ft, on 1 of 5 grocery lines, 649 Ft paid on it.
-//   Yearly, one receipt: 201 x 52 = 10,452 -> about 10,500 Ft.
-//   Swaps on lines with no same-product saving: orange 500 (399 /kg vs 899) +
-//   bread 300 = 800 Ft, so with swaps 201 + 800 = 1,001 Ft.
-
+//   Only MIZO TEJFOL 20% 330G (paid 649) is listed by a chain other than
+//   Tesco: the fixture has EAN 5998200462344 at Spar from 449. The other
+//   matched lines are listed at Tesco only, and TS TEJ is an unsure match.
+//   So the best alternative is Spar: 649 - 449 = 200 Ft, on 1 of 3 priced lines.
+//   Yearly, one receipt: 200 x 52 = 10,400 Ft.
 
 function watch(page: Page) {
   const errors: string[] = [];
@@ -29,58 +24,41 @@ test.beforeEach(async ({ page, request }) => {
   await page.evaluate(() => localStorage.clear());
 });
 
-test("the sample receipt shows the overpaid figure, yearly figure, coverage and a reason per line", async ({ page }) => {
+test("the sample receipt names one best retailer for the whole basket", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/scan?sample=1");
-  await expect(page.getByTestId("savings-big")).toContainText(/201/);
-  await expect(page.getByTestId("savings-big")).toContainText("You overpaid");
-  await expect(page.getByTestId("savings-yearly")).toContainText(/10[\s  ]?500/);
+  await expect(page.getByTestId("savings-big")).toContainText("Spar");
+  await expect(page.getByTestId("savings-big")).toContainText(/200/);
+  await expect(page.getByTestId("savings-basis")).toContainText("1 of your 3 priced products");
+  await expect(page.getByTestId("savings-yearly")).toContainText(/10[\s\u00a0\u202f]?400/);
   await expect(page.getByTestId("savings-yearly")).toContainText("once a week");
-  await expect(page.getByTestId("savings-coverage")).toContainText("Checked 1 of 5 grocery lines");
-  await expect(page.getByTestId("savings-coverage")).toContainText("1 not in Árfigyelő");
-  await expect(page.getByTestId("savings-coverage")).toContainText("1 match is unsure and not counted");
-  const lines = page.getByTestId("savings-line");
-  await expect(lines).toHaveCount(5);
-  await expect(lines.nth(1)).toContainText("Same product at Tesco");
-  await expect(lines.nth(0)).toContainText("Only listed at Tesco");
-  await expect(lines.nth(2)).toContainText("Unsure match, not counted");
   await expect(page.getByTestId("savings")).toContainText("Árfigyelő, GVH, data from 2026-12-01");
+  // One answer for the basket: no per-item reasons, no swap toggle, no coverage text.
+  await expect(page.getByTestId("savings-line")).toHaveCount(0);
+  await expect(page.getByTestId("savings-swaps")).toHaveCount(0);
+  await expect(page.getByTestId("savings-coverage")).toHaveCount(0);
   expect(errors).toEqual([]);
-});
-
-test("the swap toggle changes the number and turns back off", async ({ page }) => {
-  await page.goto("/scan?sample=1");
-  const big = page.getByTestId("savings-big");
-  await expect(big).toContainText(/201/);
-  await page.getByTestId("savings-swaps").check();
-  await expect(big).toContainText("could have saved");
-  await expect(big).toContainText(/1[\s  ]?001/);
-  await page.getByTestId("savings-swaps").uncheck();
-  await expect(big).toContainText("You overpaid");
-  await expect(big).toContainText(/201/);
 });
 
 test("an added receipt fills the ledger and keeps its report after a reload", async ({ page }) => {
   const errors = watch(page);
   await page.goto("/scan?sample=1");
-  await expect(page.getByTestId("savings-big")).toContainText(/201/);
+  await expect(page.getByTestId("savings-big")).toContainText(/200/);
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByText("Receipt added")).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0]);
-  expect(saved.priceCheck.overpaid).toBe(201);
-  expect(saved.priceCheck.compared).toBe(1);
+  expect(saved.priceCheck.overpaid).toBe(200);
+  expect(saved.priceCheck.chain).toBe("Spar");
   expect(saved.savings.state).toBe("ok");
 
   await page.goto("/receipts");
   const overpaid = page.locator("p", { hasText: /^Overpaid$/ }).locator("xpath=..");
-  await expect(overpaid).toContainText(/201/);
+  await expect(overpaid).toContainText(/200/);
   await expect(page.getByText("Per year")).toBeVisible();
 
   await page.goto(`/receipts/${encodeURIComponent(saved.id)}`);
   await page.reload();
-  await expect(page.getByTestId("savings-big")).toContainText(/201/);
-  // The receipt page lists a reason per grocery line.
-  await expect(page.getByTestId("savings").getByTestId("savings-line")).toHaveCount(5);
+  await expect(page.getByTestId("savings-big")).toContainText(/200/);
   expect(errors).toEqual([]);
 });
 
@@ -106,7 +84,7 @@ test("a receipt with nothing in Árfigyelő is a calm empty state and not counte
     [matched, id],
   );
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
-  await expect(page.getByTestId("savings-empty")).toContainText("Nothing on this receipt is in Árfigyelő");
+  await expect(page.getByTestId("savings-empty")).toContainText("No other retailer lists the products");
   await page.goto("/receipts");
   const overpaid = page.locator("p", { hasText: /^Overpaid$/ }).locator("xpath=..");
   await expect(overpaid).toContainText("Not checked yet");
@@ -142,7 +120,6 @@ test("the panel is in Hungarian when the language is Hungarian", async ({ page }
   await page.getByRole("button", { name: /Magyar/ }).click();
   await page.goto("/scan?sample=1");
   await expect(page.getByTestId("savings")).toContainText("Megtakarítás-ellenőrzés");
-  await expect(page.getByTestId("savings-big")).toContainText("Ennyivel fizetett többet");
-  await expect(page.getByTestId("savings-big")).toContainText(/201/);
-  await expect(page.getByTestId("savings-coverage")).toContainText("élelmiszertételből 1-et ellenőriztünk");
+  await expect(page.getByTestId("savings-big")).toContainText("ennyit spórolt volna");
+  await expect(page.getByTestId("savings-big")).toContainText(/200/);
 });

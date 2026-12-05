@@ -312,52 +312,28 @@ const en = {
   },
   savings: {
     title: "Savings check",
-    overpaid: (amount: string) => `You overpaid ${amount}`,
-    withSwaps: (amount: string) => `You could have saved ${amount}`,
-    percentBase: (n: number, of: number, paid: string, pct: number) =>
-      `${pct}% on the ${n} of ${of} grocery ${s(of, "line", "lines")} we could check (${paid} paid).`,
-    cheaperAt: (chains: string) => `Cheaper at ${chains} today.`,
+    headline: (chain: string, amount: string) => `Shopping at ${chain} would have saved you ${amount}`,
+    basis: (pct: number, paid: string, cost: string, lines: number, of: number) =>
+      `Based on the ${lines} of your ${of} priced ${s(of, "product", "products")} it lists: about ${cost} there instead of ${paid} (${pct}% less).`,
     yearlyOwn: (amount: string, n: number) =>
       `About ${amount} a year at this rate, from your ${n} checked receipts.`,
     yearlyWeekly: (amount: string) =>
       `About ${amount} a year if you shop like this once a week.`,
-    swapToggle: "Include cheaper swaps",
-    swapHint: (amount: string) =>
-      `Swaps are different products in the same category, not like for like. Best swap on lines with no same-product saving: ${amount}.`,
-    coverage: (compared: number, grocery: number, notListed: number, unsure: number) =>
-      `Checked ${compared} of ${grocery} grocery ${s(grocery, "line", "lines")}.` +
-      (notListed ? ` ${notListed} not in Árfigyelő (it tracks 161 basic categories, not beer, wine, snacks or soft drinks).` : "") +
-      (unsure ? ` ${unsure} ${s(unsure, "match is", "matches are")} unsure and not counted.` : ""),
     thin: (chain: string) =>
-      `Árfigyelő lists few ${chain} products, so some may be missing. That does not mean ${chain} does not sell them.`,
+      `Árfigyelő lists few ${chain} products, so a cheaper basket may be missing from this comparison.`,
     stale: (data: string, receipt: string) =>
       `Compared with prices from ${data}; your receipt is from ${receipt}.`,
     source: (date: string | null) => `Prices: Árfigyelő, GVH${date ? `, data from ${date}` : ""}. Shown as "from" prices.`,
     empty: {
-      nothing:
-        "Nothing on this receipt is in Árfigyelő's list, so there is no saving to show. Árfigyelő covers basic groceries and drugstore items.",
+      nothing: "No other retailer lists the products on this receipt in Árfigyelő, so there is no basket to compare.",
       unsureOnly: "Confirm the matches to see savings.",
-      allCheapest: "Good shop: nothing on this receipt is cheaper elsewhere today.",
+      allCheapest: "Good shop: no other retailer would have made this basket cheaper today.",
       noMatches: "No grocery lines were looked up on this receipt, so there is nothing to compare.",
       foreignCurrency: "Árfigyelő prices are in HUF only, so this receipt cannot be checked.",
       noData: "Árfigyelő prices are not loaded on this server, so no savings check was made.",
       failed: "The savings check failed. The receipt can still be added.",
     },
     checking: "Comparing prices…",
-    reason: {
-      cheaper: (chain: string, price: string, paid: string, byUnit: boolean) =>
-        `Same product at ${chain} from ${price}${byUnit ? " per unit" : ""} (you paid ${paid})`,
-      cheapestAlready: "Cheapest already",
-      goodPrice: "Good price: less than any listed price",
-      onlyAt: (chain: string) => `Only listed at ${chain}`,
-      notListed: "Not in Árfigyelő (it tracks 161 basic categories)",
-      unsure: "Unsure match, not counted",
-      noPrice: "No usable price in Árfigyelő",
-      swap: (name: string, chain: string, unitPrice: string, unit: string) =>
-        `Swap: ${name} (${chain}), from ${unitPrice} per ${unit}`,
-      swapSave: (amount: string) => `saves ${amount}`,
-      swaps: (n: number) => `${n} cheaper ${s(n, "swap", "swaps")}`,
-    },
     yearlyLabel: "Per year",
     yearlyNone: "Not enough checked receipts yet",
     yearlyHint: (n: number) => `From the last 12 months, ${n} checked ${s(n, "receipt", "receipts")}, or one receipt times 52.`,
@@ -667,52 +643,28 @@ const hu: Dict = {
   },
   savings: {
     title: "Megtakarítás-ellenőrzés",
-    overpaid: (amount) => `Ennyivel fizetett többet: ${amount}`,
-    withSwaps: (amount) => `Ennyit spórolhatott volna: ${amount}`,
-    percentBase: (n, of, paid, pct) =>
-      `${pct}% azon a ${n} élelmiszertételen (a ${of}-ből), amelyet ellenőrizni tudtunk (${paid} kifizetve).`,
-    cheaperAt: (chains) => `Ma olcsóbb itt: ${chains}.`,
+    headline: (chain, amount) => `Ha ${chain} üzletben vásárolt volna, ennyit spórolt volna: ${amount}`,
+    basis: (pct, paid, cost, lines, of) =>
+      `Az Ön ${of} árazható termékéből az ott listázott ${lines} alapján: kb. ${cost} ott ${paid} helyett (${pct}%-kal kevesebb).`,
     yearlyOwn: (amount, n) =>
       `Ezzel az ütemmel évente kb. ${amount}, az Ön ${n} ellenőrzött blokkja alapján.`,
     yearlyWeekly: (amount) =>
       `Évente kb. ${amount}, ha Ön hetente így vásárol.`,
-    swapToggle: "Olcsóbb helyettesítők beszámítása",
-    swapHint: (amount) =>
-      `A helyettesítők ugyanabba a kategóriába tartozó, de más termékek, nem azonos minőség. A legjobb helyettesítő a megtakarítás nélküli tételeken: ${amount}.`,
-    coverage: (compared, grocery, notListed, unsure) =>
-      `${grocery} élelmiszertételből ${compared}-et ellenőriztünk.` +
-      (notListed ? ` ${notListed} nincs az Árfigyelőben (161 alapvető kategóriát követ, sört, bort, snacket és üdítőt nem).` : "") +
-      (unsure ? ` ${unsure} egyezés bizonytalan, ezeket nem számoltuk.` : ""),
     thin: (chain) =>
-      `Az Árfigyelő kevés terméket listáz innen: ${chain}, ezért néhány hiányozhat. Ez nem jelenti, hogy ott nem árulják őket.`,
+      `Az Árfigyelő kevés terméket listáz innen: ${chain}, ezért az összehasonlításból hiányozhat egy olcsóbb kosár.`,
     stale: (data, receipt) =>
       `Az árakat a következő napi adatokkal vetettük össze: ${data}. Az Ön blokkjának dátuma: ${receipt}.`,
     source: (date) => `Árak: Árfigyelő, GVH${date ? `, ${date}-i adatok` : ""}. „Tól” árakként jelennek meg.`,
     empty: {
-      nothing:
-        "Ezen a blokkon semmi sincs az Árfigyelő listájában, ezért nincs mit megtakarítani. Az Árfigyelő alapvető élelmiszereket és drogériai termékeket követ.",
+      nothing: "Egyetlen másik kereskedő sem listázza az Árfigyelőben a blokk termékeit, ezért nincs mit összehasonlítani.",
       unsureOnly: "Erősítse meg az egyezéseket a megtakarítás megtekintéséhez.",
-      allCheapest: "Jó vásárlás: ezen a blokkon ma semmi sem olcsóbb máshol.",
+      allCheapest: "Jó vásárlás: ma egyetlen másik kereskedőnél sem lett volna olcsóbb ez a kosár.",
       noMatches: "Ezen a blokkon nem kerestünk élelmiszertételt, így nincs mit összehasonlítani.",
       foreignCurrency: "Az Árfigyelő árai csak forintban vannak, ezért ez a blokk nem ellenőrizhető.",
       noData: "Az Árfigyelő árai nincsenek betöltve ezen a szerveren, így a megtakarítás-ellenőrzés elmaradt.",
       failed: "A megtakarítás-ellenőrzés nem sikerült. A blokk így is hozzáadható.",
     },
     checking: "Árak összehasonlítása…",
-    reason: {
-      cheaper: (chain, price, paid, byUnit) =>
-        `Ugyanez a termék: ${chain}, ${byUnit ? "egységár, " : ""}kezdőár: ${price} (kifizetve: ${paid})`,
-      cheapestAlready: "Már a legolcsóbb",
-      goodPrice: "Jó ár: kevesebb, mint bármelyik listázott ár",
-      onlyAt: (chain) => `Csak itt listázott: ${chain}`,
-      notListed: "Nincs az Árfigyelőben (161 alapvető kategóriát követ)",
-      unsure: "Bizonytalan egyezés, nem számoltuk",
-      noPrice: "Nincs használható ár az Árfigyelőben",
-      swap: (name, chain, unitPrice, unit) =>
-        `Helyettesítő: ${name} (${chain}), kezdőár: ${unitPrice} / ${unit}`,
-      swapSave: (amount) => `${amount} megtakarítás`,
-      swaps: (n) => `${n} olcsóbb helyettesítő`,
-    },
     yearlyLabel: "Évente",
     yearlyNone: "Még kevés az ellenőrzött blokk",
     yearlyHint: (n) => `Az elmúlt 12 hónap ${n} ellenőrzött blokkjából, vagy egy blokk 52-szerese.`,
