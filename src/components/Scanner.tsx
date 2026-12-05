@@ -14,7 +14,8 @@ import { fmtOn } from "@/lib/format";
 import { categoriesIn, getCategory, groups, type GroupId } from "@/lib/categories";
 import { allItems, toHuf } from "@/lib/spending";
 import { addReceipt, useReceipts } from "@/lib/store";
-import { removeDraftLine, setDraftCategory } from "@/lib/draft";
+import { removeDraftLine, setDraftCategory, setDraftMatch } from "@/lib/draft";
+import { matchSig } from "@/lib/match/pick";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
@@ -218,7 +219,7 @@ export default function Scanner() {
         continue;
       }
       if (e.savings || savingsFresh(e.result)) continue;
-      const sig = `${key}|${e.result.lines.map((l) => l.rawName).join("|")}|${e.result.webPrices?.length ?? 0}`;
+      const sig = `${key}|${e.result.lines.map((l) => l.rawName).join("|")}|${e.result.webPrices?.length ?? 0}|${matchSig(e.result.lines)}`;
       if (asked.current.has(sig)) continue;
       asked.current.add(sig);
       fetchSavings(e.result).then((res) =>
@@ -605,7 +606,9 @@ function ReviewEditor({
                   >
                     {l.rawName}
                   </span>
-                  {l.match && <MatchLine match={l.match} />}
+                  {l.match && (
+                    <MatchLine match={l.match} onPick={(ean) => onChange(setDraftMatch(receipt, i, ean))} />
+                  )}
                 </span>
                 <span className="text-right whitespace-nowrap tabular-nums">
                   {fmt(l.lineTotal, receipt.currency)}
