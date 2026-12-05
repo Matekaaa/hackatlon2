@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Receipt Saver",
+  title: "AfterBuy",
   description:
     "Photograph your receipt. See what it should have cost, and be ready for any warranty, return or insurance claim.",
 };

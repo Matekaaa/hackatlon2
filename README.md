@@ -1,4 +1,4 @@
-# Receipt Saver
+# AfterBuy
 
 Photograph your receipt. See what it should have cost, and be ready for any warranty, return or insurance claim.
 
