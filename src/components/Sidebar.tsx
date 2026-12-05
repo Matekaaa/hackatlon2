@@ -15,6 +15,7 @@ import WarrantyNav from "./WarrantyNav";
 import { useStars } from "./useStars";
 import { useReceiptStars } from "./useReceiptStars";
 import { useT } from "./useT";
+import { useRecalls } from "./useRecalls";
 import { categoryText, groupText } from "@/lib/i18n";
 
 function NavLink({
@@ -89,6 +90,7 @@ export default function Sidebar() {
   const starredItems = items.filter(isStarred).length;
   const starredReceipts = receipts.filter(receiptStars.isStarred).length;
   const starredCount = starredItems + starredReceipts;
+  const recallCount = useRecalls().hits.length;
 
   return (
     <>
@@ -152,6 +154,16 @@ export default function Sidebar() {
                 className="shrink-0 rounded-full bg-amber-100 px-2 text-xs whitespace-nowrap text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"
               >
                 {capCount(starredCount)}
+              </span>
+            )}
+          </NavLink>
+
+          <NavLink href="/recalls" onClick={close}>
+            <span>🚨</span>
+            <span className="flex-1">{t.nav.recalls}</span>
+            {recallCount > 0 && (
+              <span className="shrink-0 rounded-full bg-red-600 px-2 text-xs whitespace-nowrap text-white">
+                {capCount(recallCount)}
               </span>
             )}
           </NavLink>

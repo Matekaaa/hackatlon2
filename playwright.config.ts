@@ -25,6 +25,9 @@ export default defineConfig({
       // A slice of the real Árfigyelő file of 2026-12-05 (tests/fixtures/arfigyelo-e2e.xlsx),
       // loaded before the server starts, so matching runs without the real file.
       ARFIGYELO_DB_PATH: "data/e2e-arfigyelo.db",
+      // Product recalls: no download in tests, only the built-in alert (src/lib/recalls/snapshot.ts).
+      RECALLS_OFFLINE: "1",
+      RECALLS_CACHE_PATH: "data/e2e-recalls.json",
     },
   },
 });

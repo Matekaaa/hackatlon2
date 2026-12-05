@@ -127,6 +127,26 @@ export const samples: Sample[] = [
       hu: "Múlt havi: szemüveg és lázmérő (megtartott tárgyak a drogériában), 18 éves whisky, hétköznapi bor, használt hajszárító",
     },
   },
+  {
+    id: "rossmann",
+    image: "/samples/rossmann.png",
+    raw: withTotal({
+      store: "Rossmann Allee",
+      date: "2026-11-29",
+      currency: "HUF",
+      lines: [
+        line("NIVEA ANTI WRINKLE NAPPALI KREM 50ML", "Nivea Anti Wrinkle day cream pure & natural 50 ml", "Nivea Anti Wrinkle nappali arckrém pure & natural 50 ml", 2899, "drugstore", { kind: "consumable", imItem: 0 }),
+        line("ISANA TUSFURDO 300ML", "Isana shower gel 300 ml", "Isana tusfürdő 300 ml", 499, "drugstore", { kind: "consumable", imItem: 0 }),
+        line("COLGATE FOGKEFE MEDIUM", "Colgate toothbrush, medium", "Colgate fogkefe, közepes", 1290, "drugstore", { kind: "consumable", imItem: 0 }),
+        line("ROSSMANN PAPIRZSEBKENDO 10X10", "Rossmann paper tissues 10 x 10", "Rossmann papírzsebkendő 10 x 10", 449, "drugstore", { kind: "consumable", imItem: 0 }),
+        line("PHILIPS LED IZZO E27 8W", "Philips LED bulb E27 8 W", "Philips LED izzó E27 8 W", 1990, "home", { kind: "consumable", imItem: 0 }),
+      ],
+    }),
+    note: {
+      en: "Last week: a face cream that the EU has since recalled (recall alert demo)",
+      hu: "Múlt heti: egy arckrém, amelyet azóta visszahívtak az EU-ban (visszahívás demó)",
+    },
+  },
 ];
 
 export const getSample = (id: string) => samples.find((s) => s.id === id);

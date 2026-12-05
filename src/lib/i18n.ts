@@ -20,6 +20,7 @@ const en = {
     warranties: "Warranties",
     receipts: "Receipts",
     allReceipts: "All receipts",
+    recalls: "Recalls",
     settings: "Settings",
     login: "Log in",
     openMenu: "Open menu",
@@ -653,6 +654,43 @@ const en = {
     disclaimer:
       "General guidance on Hungarian consumer rules, not legal advice. Public holidays can push deadlines back a day or two.",
   },
+  recalls: {
+    title: "Product recalls",
+    intro:
+      "Your products are compared with the EU Safety Gate alerts on dangerous products, by brand, model number and barcode. No AI is used, and the list is downloaded once a day.",
+    cardTitle: (n: number) =>
+      n === 1 ? "1 of your products was recalled" : `${n} of your products were recalled`,
+    cardText: "Stop using it and check the official notice.",
+    details: "See details →",
+    none: (n: number) => `No recall found among your ${n} ${s(n, "product", "products")}.`,
+    empty: "Add a receipt first: your products will be checked here.",
+    checking: "Checking…",
+    checkNow: "Check now",
+    failed: "The check failed. Try again later.",
+    source: "Source: EU Safety Gate",
+    status: (alerts: number, weeks: number, when: string) =>
+      weeks
+        ? `${alerts} alerts from the last ${weeks} weekly reports, downloaded ${when}.`
+        : "The live list could not be downloaded yet; only built-in alerts are checked.",
+    bought: (store: string, date: string) => `Bought at ${store} on ${date}`,
+    alertFor: "Alert",
+    model: "Model",
+    barcode: "Barcode",
+    batch: "Batch",
+    risk: "Risk",
+    danger: "What is wrong",
+    measures: "Measures",
+    official: "Official notice ↗",
+    reason: {
+      barcode: "Same barcode",
+      model: "Same brand and model number",
+      name: "Same brand and product name",
+    } as Record<"barcode" | "model" | "name", string>,
+    unsure: "Matched by text: check the model and batch on your product.",
+    dismiss: "Not mine, hide",
+    hidden: (n: number) => `${n} hidden`,
+    showHidden: "Show again",
+  },
   login: {
     title: "Log in",
     notBuilt: "Accounts are not built yet. The demo runs as a single user.",
@@ -673,6 +711,7 @@ const hu: Dict = {
     warranties: "Garanciák",
     receipts: "Blokkok",
     allReceipts: "Összes blokk",
+    recalls: "Visszahívások",
     settings: "Beállítások",
     login: "Bejelentkezés",
     openMenu: "Menü megnyitása",
@@ -1293,6 +1332,42 @@ const hu: Dict = {
       "Sablonlevél (nincs GEMINI_API_KEY, vagy a Gemini nem volt elérhető). Az alkalmazás szabályai töltötték ki, a leírásod pedig úgy került bele, ahogy beírtad, ezért a levél nyelvén írd.",
     disclaimer:
       "Általános tájékoztatás a magyar fogyasztóvédelmi szabályokról, nem jogi tanácsadás. Az ünnepnapok egy-két nappal kitolhatják a határidőket.",
+  },
+  recalls: {
+    title: "Termékvisszahívások",
+    intro:
+      "A termékeidet összevetjük az EU Safety Gate veszélyes termékekről szóló riasztásaival márka, típusszám és vonalkód alapján. Nincs benne AI, a listát naponta egyszer töltjük le.",
+    cardTitle: (n: number) => `${n} termékedet visszahívták`,
+    cardText: "Ne használd tovább, és nézd meg a hivatalos bejelentést.",
+    details: "Részletek →",
+    none: (n: number) => `A ${n} termékedből egyiket sem hívták vissza.`,
+    empty: "Előbb adj hozzá egy blokkot: a termékeidet itt ellenőrizzük.",
+    checking: "Ellenőrzés…",
+    checkNow: "Ellenőrzés most",
+    failed: "Az ellenőrzés nem sikerült. Próbáld újra később.",
+    source: "Forrás: EU Safety Gate",
+    status: (alerts: number, weeks: number, when: string) =>
+      weeks
+        ? `${alerts} riasztás az utolsó ${weeks} heti jelentésből, letöltve: ${when}.`
+        : "Az élő listát még nem sikerült letölteni, csak a beépített riasztásokat nézzük.",
+    bought: (store: string, date: string) => `Vásárolva: ${store}, ${date}`,
+    alertFor: "Riasztás",
+    model: "Típus",
+    barcode: "Vonalkód",
+    batch: "Gyártási tétel",
+    risk: "Kockázat",
+    danger: "Mi a baj vele",
+    measures: "Intézkedés",
+    official: "Hivatalos bejelentés ↗",
+    reason: {
+      barcode: "Azonos vonalkód",
+      model: "Azonos márka és típusszám",
+      name: "Azonos márka és terméknév",
+    },
+    unsure: "Szöveg alapján egyezik: nézd meg a típust és a gyártási tételt a termékeden.",
+    dismiss: "Nem az enyém, elrejtés",
+    hidden: (n: number) => `${n} elrejtve`,
+    showHidden: "Mutasd újra",
   },
   login: {
     title: "Bejelentkezés",
