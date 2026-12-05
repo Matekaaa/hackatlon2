@@ -28,6 +28,8 @@ export const PAGE_SPECS = {
   // editor), so pages stay very small. One per page by default.
   scanQueue: { key: "s", options: [1, 2, 3], fallback: 1 },
   scanAdded: { key: "a", options: [1, 2, 3], fallback: 1 },
+  // E-receipt emails found in Gmail.
+  gmail: { key: "g", options: [5, 7, 10], fallback: 5 },
   // The receipts ledger: icon, badges and a menu on every row.
   receipts: { key: "", options: [5, 10, 20], fallback: 10 },
 } satisfies Record<string, PageSpec>;

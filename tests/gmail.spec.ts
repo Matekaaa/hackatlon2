@@ -53,7 +53,11 @@ function receipt(store: string, name: string, total: number, category: string) {
   };
 }
 
-async function fakeGoogle(page: Page, sent: { type: string; name: string; text: string }[]) {
+async function fakeGoogle(
+  page: Page,
+  sent: { type: string; name: string; text: string }[],
+  more = 0, // extra order emails m3, m4, …
+) {
   await page.route("https://accounts.google.com/gsi/client", (r) =>
     r.fulfill({
       contentType: "text/javascript",
@@ -69,10 +73,27 @@ async function fakeGoogle(page: Page, sent: { type: string; name: string; text: 
     const path = url.pathname.replace("/gmail/v1/users/me", "");
     if (path === "/messages") {
       expect(url.searchParams.get("q")).toContain("számla");
-      return r.fulfill({ json: { messages: [{ id: "m1" }, { id: "m2" }] } });
+      const ids = ["m1", "m2", ...Array.from({ length: more }, (_, i) => `m${i + 3}`)];
+      return r.fulfill({ json: { messages: ids.map((id) => ({ id })) } });
     }
     if (path === "/messages/m1/attachments/a1") return r.fulfill({ json: { data: b64u(PDF), size: PDF.length } });
     const id = path.split("/")[2];
+    const base = messages.m2 as { payload: { headers: { name: string; value: string }[] } };
+    if (!messages[id]) {
+      const n = Number(id.slice(1));
+      messages[id] = {
+        ...base,
+        id,
+        internalDate: String(Date.parse("2026-11-28T18:00:00Z") - n * 60_000),
+        payload: {
+          ...base.payload,
+          headers: [
+            { name: "Subject", value: `Order number ${n}` },
+            { name: "From", value: "Book Store <orders@books.example>" },
+          ],
+        },
+      };
+    }
     return r.fulfill({ json: messages[id] });
   });
   // The reader: record what the page sent, answer like Gemini would.
@@ -106,8 +127,8 @@ test("order emails are found in Gmail and read like uploads", async ({ page }) =
 
   await expect(panel).toContainText("2 emails found");
   await expect(panel).toContainText("Számla a rendelésedhez");
-  await expect(panel).toContainText("Tech Shop · 📎 PDF");
-  await expect(panel).toContainText("Book Store · ✉️ email text");
+  await expect(panel).toContainText("Tech Shop · PDF");
+  await expect(panel).toContainText("Book Store · email text");
   // Nothing is ticked at first.
   await expect(panel.getByRole("checkbox", { checked: true })).toHaveCount(0);
   await expect(panel.getByRole("button", { name: "Read selected" })).toBeDisabled();
@@ -129,6 +150,35 @@ test("order emails are found in Gmail and read like uploads", async ({ page }) =
   await page.getByRole("button", { name: /Import from Gmail/ }).click();
   await expect(panel).toContainText("imported before");
   await expect(panel.getByRole("button", { name: "Read selected" })).toBeDisabled();
+});
+
+test("the email list pages 5, 7 or 10 at a time and nothing is ticked", async ({ page }) => {
+  await fakeGoogle(page, [], 10); // 12 emails
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Import from Gmail/ }).click();
+  const panel = page.getByRole("region", { name: "Import e-receipts from Gmail" });
+  await panel.getByRole("button", { name: "Connect Gmail (read-only)" }).click();
+  await expect(panel).toContainText("12 emails found");
+  const boxes = panel.getByRole("checkbox");
+  await expect(boxes).toHaveCount(5);
+  await expect(panel.getByRole("checkbox", { checked: true })).toHaveCount(0);
+
+  // A tick on page 1 is kept on page 2.
+  await boxes.first().check();
+  await panel.getByRole("navigation").getByRole("button", { name: /2/ }).click();
+  await expect(page).toHaveURL(/gpage=2/);
+  await expect(boxes).toHaveCount(5);
+  await expect(panel.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "Read 1 selected" })).toBeVisible();
+
+  // The page sizes are 5, 7 and 10.
+  const per = panel.getByRole("combobox");
+  await expect(per.locator("option")).toHaveText(["5", "7", "10"]);
+  await per.selectOption("10");
+  await expect(page).toHaveURL(/gper=10/);
+  await expect(boxes).toHaveCount(10);
+  await panel.getByRole("navigation").getByRole("button", { name: /2/ }).click();
+  await expect(boxes).toHaveCount(2);
 });
 
 test("the reader accepts the text of an email", async ({ request }) => {

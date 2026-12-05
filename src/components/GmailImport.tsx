@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useT } from "./useT";
+import Pagination from "./Pagination";
+import { usePagination } from "./usePagination";
+import { PAGE_SPECS } from "@/lib/pagination";
 import { fmtDate } from "@/lib/i18n";
 import {
   GmailError,
@@ -49,6 +52,7 @@ export default function GmailImport({
   // Reopening the panel in the same tab reuses the token and searches again.
   const [step, setStep] = useState<Step>(() => (token ? { s: "searching" } : { s: "idle" }));
   const [chosen, setChosen] = useState<string[]>([]);
+  const pg = usePagination(step.s === "list" ? step.emails.length : 0, PAGE_SPECS.gmail, "gmail-list");
   const [done, setDone] = useState<Set<string>>(() => importedIds());
 
   useEffect(() => {
@@ -180,8 +184,8 @@ export default function GmailImport({
           ) : (
             <>
               <p className="mt-4 text-sm font-medium">{g.found(step.emails.length, max)}</p>
-              <ul className="mt-2 divide-y divide-sep/70">
-                {step.emails.map((e) => {
+              <ul id="gmail-list" className="mt-2 scroll-mt-20 divide-y divide-sep/70">
+                {pg.slice(step.emails).map((e) => {
                   const on = chosen.includes(e.id);
                   return (
                     <li key={e.id}>
@@ -212,6 +216,7 @@ export default function GmailImport({
                   );
                 })}
               </ul>
+              <Pagination p={pg} bare />
             </>
           )}
           <div className="mt-4 flex flex-wrap items-center gap-3">
