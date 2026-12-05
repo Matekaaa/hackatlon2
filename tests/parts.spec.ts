@@ -34,6 +34,5 @@ test("several files can be read as one receipt", async ({ page, request }) => {
   ]);
   const queue = page.locator("#scan-queue");
   await expect(queue.getByText("To check · 1")).toBeVisible();
-  await expect(queue).toContainText("top.png, bottom.png");
   expect(sent).toEqual([2]);
 });

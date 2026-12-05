@@ -24,7 +24,7 @@ export default function ItemList({
   // Shown on a Warranties page: the "!" for guarantees running out always
   // shows here; elsewhere only if the setting allows it.
   warrantyPage?: boolean;
-  // Picking items (for the calendar): a click selects or unselects the row
+  // Picking items (for the calendar or the insurance PDF): a click selects or unselects the row
   // instead of opening it.
   select?: { selected: string[]; toggle: (key: string) => void };
   // On a receipt page: lines of that receipt that cost less at the savings
@@ -50,7 +50,24 @@ export default function ItemList({
         const picked = select?.selected.includes(key) ?? false;
         const body = (
           <>
-            <span className="font-medium">{itemName(l, lang)}</span>
+            {select ? (
+              <span className="flex items-center gap-2">
+                {/* A tick box, so it is clear the row is being picked. */}
+                <span
+                  aria-hidden
+                  className={`grid h-4 w-4 shrink-0 place-items-center rounded border-2 text-[10px] leading-none font-bold ${
+                    picked
+                      ? "border-emerald-600 bg-emerald-600 text-white"
+                      : "border-stone-400 bg-white dark:border-stone-500 dark:bg-transparent"
+                  }`}
+                >
+                  {picked ? "✓" : ""}
+                </span>
+                <span className="font-medium">{itemName(l, lang)}</span>
+              </span>
+            ) : (
+              <span className="font-medium">{itemName(l, lang)}</span>
+            )}
             <span className="flex shrink-0 items-center gap-2">
               {soon && (
                 <span
