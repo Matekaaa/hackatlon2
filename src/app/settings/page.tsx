@@ -7,6 +7,7 @@ import T from "@/components/T";
 import PriceDropNotify from "@/components/PriceDropNotify";
 import ThemePicker from "@/components/ThemePicker";
 import ThresholdSetting from "@/components/ThresholdSetting";
+import RecallMarkSetting from "@/components/RecallMarkSetting";
 import WarrantyAlertSetting from "@/components/WarrantyAlertSetting";
 
 const card =
@@ -76,6 +77,10 @@ export default function SettingsPage() {
           <T k="settings.alertText" />
         </p>
         <WarrantyAlertSetting />
+        <p className="mt-4 text-sm text-label-2 dark:text-label-3">
+          <T k="recalls.markText" />
+        </p>
+        <RecallMarkSetting />
       </section>
 
       <section className={card}>

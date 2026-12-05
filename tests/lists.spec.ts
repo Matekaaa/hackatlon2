@@ -297,13 +297,14 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
   await expect(page.getByRole("button", { name: "Close filters" })).toBeVisible();
   const menu = page.getByRole("menu");
 
-  // "Expiring soon" and "Price watched" first, then 4 consumable and 7
+  // "Expiring soon", "Price watched" and "Recalled" first, then 4 consumable and 7
   // valuable categories, with a line above each group, running the full
   // width of the menu.
   const items = menu.getByRole("menuitemcheckbox");
-  await expect(items).toHaveCount(13);
+  await expect(items).toHaveCount(14);
   await expect(items.nth(0)).toContainText("Warranty expiring soon");
   await expect(items.nth(1)).toContainText("Price watched");
+  await expect(items.nth(2)).toContainText("Recalled");
   const lines = menu.getByRole("separator");
   await expect(lines).toHaveCount(2);
   const m = (await menu.boundingBox())!;
@@ -320,7 +321,7 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
   const order = await menu.locator("li").evaluateAll((ls) =>
     ls.map((l) => (l.getAttribute("role") === "separator" ? "|" : "x")).join(""),
   );
-  expect(order).toBe("xx|xxxx|xxxxxxx");
+  expect(order).toBe("xxx|xxxx|xxxxxxx");
 
   // Pick two categories (OR), the menu stays open and the choice shows as chips.
   await menu.getByRole("menuitemcheckbox", { name: /Fashion/ }).click();
