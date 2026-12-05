@@ -37,13 +37,13 @@ export default function CollectibleSetting() {
           onChange={(e) => setDraft(e.target.value)}
           onBlur={(e) => save(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && save(e.currentTarget.value)}
-          className="w-36 rounded-lg border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-950"
+          className="w-36 rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-3 py-2"
         />
         <span className="text-sm">{currency}</span>
       </label>
       <button
         onClick={() => setCollectibleMinFt(DEFAULT_COLLECTIBLE_MIN_FT)}
-        className="text-sm text-stone-500 underline hover:text-stone-800 dark:hover:text-stone-200"
+        className="text-sm text-label-2 underline hover:text-label"
       >
         {t.settings.reset(fmt(DEFAULT_COLLECTIBLE_MIN_FT))}
       </button>

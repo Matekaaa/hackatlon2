@@ -86,7 +86,7 @@ export default function MatchLine({
           ? t.match.confirmed
           : loose
             ? t.match.loose
-            : `${unsure ? `⚠ ${t.match.unsure}, ` : ""}${t.match.confidence(pct)}`}
+            : `${unsure ? `${t.match.unsure}, ` : ""}${t.match.confidence(pct)}`}
       </span>
       {ask && repeat && onPick && <span className="text-label-3">{t.match.sameAsAbove}</span>}
       {change}

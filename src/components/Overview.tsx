@@ -10,10 +10,10 @@ import { useReceipts } from "@/lib/store";
 import { useStars } from "./useStars";
 import RecallCard from "./RecallCard";
 import PriceDropCard from "./PriceDropCard";
+import CountUp from "./CountUp";
+import Icon from "./Icon";
 
-const card =
-  "rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900";
-
+// The home page, calm and editorial: one big number, then where it went.
 export default function Overview() {
   const receipts = useReceipts();
   const { isStarred } = useStars();
@@ -23,111 +23,118 @@ export default function Overview() {
   const items = allItems(receipts);
   const byCategory = spendingByCategory(items, rates);
   const totalHuf = byCategory.reduce((s, x) => s + x.totalHuf, 0);
+  const top = Math.max(1, ...byCategory.map((x) => x.totalHuf));
   const starred = items.filter(isStarred);
   const starredHuf = starred.reduce((s, i) => s + toHuf(i, rates), 0);
 
   if (receipts.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-4 py-10">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          {t.overview.heroTitle}
-        </h1>
-        <p className="max-w-2xl text-lg text-stone-600 dark:text-stone-400">
-          {t.overview.heroText}
-        </p>
-        <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-16 md:gap-24">
+        <section className="flex flex-col items-center gap-5 pt-6 text-center md:pt-16">
+          <h1 className="max-w-3xl text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.02em] text-balance sm:text-[3.5rem] md:text-[4rem]">
+            {t.overview.heroTitle}
+          </h1>
+          <p className="max-w-xl text-[1.1875rem] leading-snug text-pretty text-label-2 sm:text-[1.3125rem]">
+            {t.overview.heroText}
+          </p>
           <Link
             href="/scan"
-            className="rounded-full bg-emerald-600 px-6 py-3 font-medium text-white hover:bg-emerald-700"
+            className="pressable mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-tint px-6 text-[1.0625rem] text-white hover:brightness-110 dark:text-black"
           >
-            📷 {t.overview.scan}
+            {t.overview.scan}
           </Link>
-        </div>
+        </section>
+
+        <ul className="grid gap-3 md:grid-cols-3">
+          {t.overview.pillars.map((p, i) => (
+            <li
+              key={p.href}
+              style={{ animationDelay: `${120 + i * 70}ms` }}
+              className="rise flex flex-col rounded-[18px] bg-cell p-7 shadow-card"
+            >
+              <h2 className="text-[1.3125rem] leading-tight font-semibold tracking-[-0.01em] text-balance">{p.title}</h2>
+              <p className="mt-3 flex-1 text-subhead text-label-2">{p.text}</p>
+              <Link href={p.href} className="group mt-5 inline-flex items-center gap-0.5 text-subhead text-tint">
+                <span className="group-hover:underline">{p.cta}</span>
+                <Icon name="chevronRight" size={14} strokeWidth={2.25} />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-12">
+      <section className="flex flex-col gap-1">
+        <p className="text-subhead text-label-2">{t.overview.totalSpent}</p>
+        <CountUp
+          value={totalHuf}
+          format={(n) => fmt(n)}
+          className="text-[3rem] leading-none font-semibold tracking-[-0.03em] sm:text-[4rem]"
+        />
+        <p className="mt-2 text-subhead text-label-2">
+          {t.overview.itemsFromReceipts(items.length, receipts.length)}
+        </p>
+      </section>
+
       <RecallCard />
       <PriceDropCard />
-      <section className={card}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-sm text-stone-500">{t.overview.totalSpent}</p>
-            <p className="text-4xl font-bold tracking-tight">{fmt(totalHuf)}</p>
-            <p className="mt-1 text-sm text-stone-500">
-              {t.overview.itemsFromReceipts(items.length, receipts.length)}
-            </p>
-          </div>
-          <Link
-            href="/scan"
-            className="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
-          >
-            📷 {t.overview.scan}
-          </Link>
-        </div>
 
-        {/* Main groups */}
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {groups.map((g) => {
-            const rows = byCategory.filter((x) => groupOf(x.category) === g.id);
-            const sum = rows.reduce((s, x) => s + x.totalHuf, 0);
-            const n = rows.reduce((s, x) => s + x.count, 0);
-            return (
-              <Link
-                key={g.id}
-                href={`/library?f=${g.id}`}
-                className="rounded-xl border border-stone-200 p-4 transition hover:border-emerald-500 dark:border-stone-700"
-              >
-                <p className="text-sm text-stone-500">
-                  {g.emoji} {groupText(g, lang).name}
-                </p>
-                <p className="text-2xl font-bold">{fmt(sum)}</p>
-                <p className="text-xs text-stone-500">
-                  {t.itemsShort(n)}
-                  {totalHuf > 0 && ` · ${Math.round((sum / totalHuf) * 100)}%`}
-                </p>
-              </Link>
-            );
-          })}
-        </div>
+      <section aria-label={t.overview.groups} className="grid gap-3 sm:grid-cols-2">
+        {groups.map((g, i) => {
+          const rows = byCategory.filter((x) => groupOf(x.category) === g.id);
+          const sum = rows.reduce((s, x) => s + x.totalHuf, 0);
+          const n = rows.reduce((s, x) => s + x.count, 0);
+          return (
+            <Link
+              key={g.id}
+              href={`/library?f=${g.id}`}
+              style={{ animationDelay: `${80 + i * 60}ms` }}
+              className="rise pressable group rounded-[18px] bg-cell p-6 shadow-card"
+            >
+              <span className="flex items-center justify-between text-subhead text-label-2">
+                {groupText(g, lang).name}
+                <Icon name="chevronRight" size={16} strokeWidth={2.25} className="text-label-3 transition-transform group-hover:translate-x-0.5" />
+              </span>
+              <span className="mt-2 block text-[2rem] leading-tight font-semibold tracking-[-0.02em] tabular-nums">{fmt(sum)}</span>
+              <span className="mt-1 block text-footnote text-label-2">
+                {t.itemsShort(n)}
+                {totalHuf > 0 && ` · ${Math.round((sum / totalHuf) * 100)}%`}
+              </span>
+            </Link>
+          );
+        })}
+      </section>
 
-        {/* Stacked bar */}
-        <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
-          {byCategory.map(({ category, totalHuf: amount }) => (
-            <div
-              key={category.slug}
-              title={`${categoryText(category, lang).name}: ${fmt(amount)}`}
-              style={{
-                width: `${(amount / totalHuf) * 100}%`,
-                backgroundColor: category.color,
-              }}
-            />
-          ))}
-        </div>
-
-        <ul className="mt-5 divide-y divide-stone-100 dark:divide-stone-800">
-          {byCategory.map(({ category, totalHuf: amount, count }) => (
-            <li key={category.slug}>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-title-2">{t.overview.byCategory}</h2>
+        <ul className="overflow-hidden rounded-[18px] bg-cell shadow-card">
+          {byCategory.map(({ category, totalHuf: amount, count }, i) => (
+            <li key={category.slug} className="group/c">
               <Link
                 href={`/categories/${category.slug}`}
-                className="flex items-center gap-3 py-2.5 hover:opacity-80"
+                className="block px-6 transition-colors hover:bg-fill/50"
               >
-                <span
-                  className="h-3 w-3 shrink-0 rounded-full"
-                  style={{ backgroundColor: category.color }}
-                />
-                <span className="flex-1">
-                  {category.emoji} {categoryText(category, lang).name}
-                  <span className="ml-2 text-xs text-stone-500">
-                    {t.itemsShort(count)}
+                <span className="block border-b border-sep/70 py-4 group-last/c:border-b-0">
+                  <span className="flex items-baseline gap-3">
+                    <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-3">
+                      <span className="text-body sm:min-w-0 sm:flex-1 sm:truncate">{categoryText(category, lang).name}</span>
+                      <span className="text-footnote text-label-2 tabular-nums">
+                        {t.itemsShort(count)} · {Math.round((amount / totalHuf) * 100)}%
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right text-body font-medium tabular-nums sm:w-28">{fmt(amount)}</span>
+                  </span>
+                  {/* Share of the biggest category: one quiet bar, drawn in once. */}
+                  <span aria-hidden className="mt-2.5 block h-1 overflow-hidden rounded-full bg-fill">
+                    <span
+                      style={{ width: `${(amount / top) * 100}%`, animationDelay: `${150 + i * 45}ms` }}
+                      className="bar-grow block h-full rounded-full bg-label/80"
+                    />
                   </span>
                 </span>
-                <span className="text-sm text-stone-500">
-                  {Math.round((amount / totalHuf) * 100)}%
-                </span>
-                <span className="w-28 text-right font-medium">{fmt(amount)}</span>
               </Link>
             </li>
           ))}
@@ -136,17 +143,18 @@ export default function Overview() {
 
       <Link
         href="/library?f=starred"
-        className="group rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-white shadow-md transition hover:shadow-lg"
+        className="pressable group flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[18px] bg-cell p-6 shadow-card"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-bold">⭐ {t.nav.starred}</h2>
-          <span className="text-2xl font-bold">{fmt(starredHuf)}</span>
-        </div>
-        <p className="mt-1 text-emerald-50">
-          {t.overview.starredText(starred.length)}
-        </p>
-        <span className="mt-3 inline-block text-sm font-medium underline-offset-4 group-hover:underline">
-          {t.overview.open}
+        <span className="min-w-56 flex-1">
+          <span className="flex items-center gap-2 text-headline">
+            <Icon name="star" size={18} filled />
+            {t.nav.starred}
+          </span>
+          <span className="mt-1 block text-subhead text-label-2">{t.overview.starredText(starred.length)}</span>
+        </span>
+        <span className="ml-auto flex items-center gap-4">
+          <span className="text-title-2 tabular-nums">{fmt(starredHuf)}</span>
+          <Icon name="chevronRight" size={18} strokeWidth={2.25} className="text-label-3 transition-transform group-hover:translate-x-0.5" />
         </span>
       </Link>
     </div>

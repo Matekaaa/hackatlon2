@@ -16,19 +16,19 @@ export default function CurrencySettings() {
   const n = Number(amount) || 0;
 
   const select =
-    "rounded-lg border border-stone-300 bg-white px-2 py-2 dark:border-stone-700 dark:bg-stone-950";
+    "rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 px-2 py-2";
 
   return (
     <div className="mt-4 flex flex-col gap-5">
-      <div className="inline-flex w-fit rounded-full border border-stone-200 p-1 dark:border-stone-700">
+      <div className="inline-flex w-fit rounded-full bg-fill p-1">
         {CURRENCIES.map((c) => (
           <button
             key={c}
             onClick={() => setCurrency(c)}
             className={`rounded-full px-4 py-1.5 text-sm transition ${
               currency === c
-                ? "bg-emerald-600 text-white"
-                : "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
+                ? "bg-cell text-label shadow-[0_1px_3px_#0000001f]"
+                : "text-label hover:bg-fill-2"
             }`}
           >
             {c}
@@ -36,7 +36,7 @@ export default function CurrencySettings() {
         ))}
       </div>
 
-      <div className="rounded-xl bg-stone-50 p-4 dark:bg-stone-950">
+      <div className="rounded-xl bg-fill p-4">
         <h3 className="text-sm font-semibold">{t.settings.converter}</h3>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input
@@ -78,7 +78,7 @@ export default function CurrencySettings() {
             {rates ? formatMoney(convert(n, from, to, rates), to) : "…"}
           </span>
         </div>
-        <p className="mt-3 text-xs text-stone-500">
+        <p className="mt-3 text-xs text-label-2">
           {!rates
             ? t.settings.loadingRates
             : rates.source === "live"

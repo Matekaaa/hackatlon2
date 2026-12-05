@@ -13,13 +13,13 @@ test.beforeEach(async ({ page, request }) => {
 test("ticked items download as an insurance PDF", async ({ page }) => {
   await page.goto("/library");
   const valuables = page.locator("#library-valuable");
-  await page.getByRole("button", { name: "📄 Insurance PDF…" }).click();
+  await page.getByRole("button", { name: "Insurance PDF…" }).click();
 
   // Rows tick instead of opening the item page; nothing is ticked yet.
   await expect(valuables.getByTestId("item-link")).toHaveCount(0);
   const count = page.getByTestId("insurance-count");
   await expect(count).toHaveText("0 selected");
-  const download = page.getByRole("button", { name: "📄 Download PDF" });
+  const download = page.getByRole("button", { name: "Download PDF" });
   await expect(download).toBeDisabled();
 
   const rows = valuables.locator('button[aria-pressed]:not([aria-label])');

@@ -5,13 +5,13 @@ import { useRecalls } from "./useRecalls";
 import { useT } from "./useT";
 
 const card =
-  "rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900";
+  "rounded-[18px] bg-cell shadow-card p-5";
 
 function Row({ label, value }: { label: string; value: string }) {
   if (!value) return null;
   return (
     <div className="grid gap-1 sm:grid-cols-[9rem_1fr]">
-      <dt className="text-stone-500">{label}</dt>
+      <dt className="text-label-2">{label}</dt>
       <dd>{value}</dd>
     </div>
   );
@@ -27,31 +27,31 @@ export default function RecallsView() {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight">🚨 {t.recalls.title}</h1>
-        <p className="mt-2 max-w-2xl text-stone-600 dark:text-stone-400">{t.recalls.intro}</p>
+        <h1 className="text-large-title">{t.recalls.title}</h1>
+        <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">{t.recalls.intro}</p>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3 text-sm text-stone-500">
+      <div className="flex flex-wrap items-center gap-3 text-sm text-label-2">
         {r.info && <span>{t.recalls.status(r.info.alerts, r.info.weeks, when)}</span>}
         <span>{t.recalls.source}</span>
         {r.itemCount > 0 && (
           <button
             onClick={r.refresh}
             disabled={r.checking}
-            className="rounded-full border border-stone-300 px-3 py-1 font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-50 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+            className="pressable rounded-full bg-fill px-3 py-1 font-medium text-label hover:bg-fill-2 disabled:opacity-50"
           >
             {r.checking ? t.recalls.checking : `↻ ${t.recalls.checkNow}`}
           </button>
         )}
       </div>
 
-      {r.error && <p className="text-red-600">{t.recalls.failed}</p>}
+      {r.error && <p className="text-danger">{t.recalls.failed}</p>}
 
       {r.itemCount === 0 ? (
         <p className={card}>{t.recalls.empty}</p>
       ) : r.hits.length === 0 && r.info ? (
-        <p className={`${card} text-emerald-700 dark:text-emerald-400`}>
-          ✅ {t.recalls.none(r.itemCount)}
+        <p className={`${card} text-tint`}>
+          {t.recalls.none(r.itemCount)}
         </p>
       ) : null}
 
@@ -62,7 +62,7 @@ export default function RecallsView() {
           <article
             key={`${h.key}|${a.id}`}
             data-testid="recall-hit"
-            className="rounded-2xl border-2 border-red-500 bg-white p-5 dark:bg-stone-900"
+            className="rounded-[18px] bg-cell p-5 shadow-card"
           >
             <div className="flex flex-wrap items-start gap-4">
               {a.image && (
@@ -71,15 +71,15 @@ export default function RecallsView() {
                   src={a.image}
                   alt=""
                   onError={(e) => (e.currentTarget.style.display = "none")}
-                  className="h-24 w-24 shrink-0 rounded-lg border border-stone-200 object-contain dark:border-stone-700"
+                  className="h-24 w-24 shrink-0 rounded-lg border border-sep object-contain"
                 />
               )}
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-bold">{itemName(h.item, lang)}</h2>
-                <p className="text-sm text-stone-500">
+                <h2 className="text-xl font-semibold">{itemName(h.item, lang)}</h2>
+                <p className="text-sm text-label-2">
                   {t.recalls.bought(h.item.store ?? "", fmtDate(h.item.date ?? "", lang))}
                 </p>
-                <p className="mt-2 inline-block rounded-full bg-red-100 px-3 py-0.5 text-sm font-medium text-red-900 dark:bg-red-900/40 dark:text-red-100">
+                <p className="mt-2 inline-block rounded-full bg-danger-soft px-3 py-0.5 text-sm font-medium text-danger">
                   {text.level} · {t.recalls.reason[h.reason]}
                 </p>
               </div>
@@ -99,7 +99,7 @@ export default function RecallsView() {
             </dl>
 
             {h.reason !== "barcode" && (
-              <p className="mt-3 text-sm text-amber-700 dark:text-amber-400">{t.recalls.unsure}</p>
+              <p className="mt-3 text-sm text-amber-700">{t.recalls.unsure}</p>
             )}
 
             <div className="mt-4 flex flex-wrap gap-3">
@@ -107,13 +107,13 @@ export default function RecallsView() {
                 href={a.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full bg-red-600 px-5 py-2 text-sm font-medium text-white hover:bg-red-700"
+                className="pressable rounded-full bg-danger px-5 py-2 text-sm font-medium text-white hover:brightness-110"
               >
                 {t.recalls.official}
               </a>
               <button
                 onClick={() => r.dismiss(h)}
-                className="rounded-full border border-stone-300 px-5 py-2 text-sm font-medium hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
+                className="pressable rounded-full bg-fill px-5 py-2 text-sm font-medium hover:bg-fill-2"
               >
                 {t.recalls.dismiss}
               </button>
@@ -123,7 +123,7 @@ export default function RecallsView() {
       })}
 
       {r.hidden > 0 && (
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-label-2">
           {t.recalls.hidden(r.hidden)} ·{" "}
           <button onClick={r.showHidden} className="underline">
             {t.recalls.showHidden}

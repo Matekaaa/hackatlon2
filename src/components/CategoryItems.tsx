@@ -31,13 +31,13 @@ export default function CategoryItems({ slug }: { slug: string }) {
 
   if (items.length === 0) {
     return (
-      <section className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center dark:border-stone-700 dark:bg-stone-900">
-        <p className="text-stone-600 dark:text-stone-400">
+      <section className="rounded-[18px] bg-cell p-10 text-center text-label-2 shadow-card">
+        <p className="text-label-2 dark:text-label-3">
           {t.category.noItems(name)}
         </p>
         <Link
           href="/scan"
-          className="mt-4 inline-block rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+          className="mt-4 inline-block rounded-full pressable bg-tint px-5 py-2 text-sm font-medium text-white hover:brightness-110 dark:text-black"
         >
           {t.nav.scan}
         </Link>
@@ -48,13 +48,13 @@ export default function CategoryItems({ slug }: { slug: string }) {
   return (
     <section
       id="category-items"
-      className="scroll-mt-20 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+      className="scroll-mt-20 rounded-[18px] bg-cell shadow-card p-5"
     >
       <div className="flex items-baseline justify-between">
         <h2 className="font-semibold">
           {t.items(items.length)}
         </h2>
-        <span className="text-xl font-bold">{fmt(totalHuf)}</span>
+        <span className="text-xl font-semibold">{fmt(totalHuf)}</span>
       </div>
       <div className="mt-3 flex justify-end">
         <SortControl />

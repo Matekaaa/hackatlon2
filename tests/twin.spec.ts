@@ -126,7 +126,8 @@ test("new sample: glasses are a twin on a Warranties page, the used item gets 1 
   await page.goto("/warranties/valuables-other");
   await expect(page.locator("#warranty-active")).toContainText("Prescription glasses");
   await expect(page.locator("#warranty-active")).toContainText("Microlife digital thermometer");
-  await expect(page.locator("aside a[href='/warranties/valuables-other']").first()).toBeAttached();
+  await page.goto("/warranties");
+  await expect(page.locator("main a[href='/warranties/valuables-other']")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

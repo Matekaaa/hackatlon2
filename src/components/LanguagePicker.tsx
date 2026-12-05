@@ -16,7 +16,7 @@ export default function LanguagePicker() {
     <div
       role="group"
       aria-label={t.settings.language}
-      className="mt-3 inline-flex rounded-full border border-stone-200 p-1 dark:border-stone-700"
+      className="mt-3 inline-flex rounded-full bg-fill p-1"
     >
       {options.map((o) => (
         <button
@@ -26,8 +26,8 @@ export default function LanguagePicker() {
           lang={o.value}
           className={`rounded-full px-4 py-1.5 text-sm transition ${
             lang === o.value
-              ? "bg-emerald-600 text-white"
-              : "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
+              ? "bg-cell text-label shadow-[0_1px_3px_#0000001f]"
+              : "text-label hover:bg-fill-2"
           }`}
         >
           {o.label}
