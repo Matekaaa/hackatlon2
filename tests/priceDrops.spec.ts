@@ -40,6 +40,10 @@ test("sample receipts show a price drop card with what to do", async ({ page }) 
 
   await page.getByTestId("price-drop").filter({ hasText: "Balea" }).getByRole("button", { name: "Hide" }).click();
   await expect(page.getByTestId("price-drop")).toHaveCount(1);
+  // Hiding can be undone.
+  await page.getByTestId("show-hidden-drops").click();
+  await expect(page.getByTestId("price-drop")).toHaveCount(2);
+  await expect(page.getByTestId("show-hidden-drops")).toHaveCount(0);
 });
 
 test("a real Árfigyelő price below what was paid at the same chain is a drop", async ({ page }) => {

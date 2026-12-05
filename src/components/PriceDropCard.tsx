@@ -12,11 +12,23 @@ import { useT } from "./useT";
 // Home page card: products bought in the last 30 days that are cheaper now,
 // with what to do about it (withdraw online, or ask the shop for the difference).
 export default function PriceDropCard() {
-  const { hits, dataDate, dismiss } = usePriceDrops();
+  const { hits, dataDate, dismiss, hiddenCount, restoreHidden } = usePriceDrops();
   const { fmt } = useMoney();
   const { t, lang } = useT();
   const notifyOn = useDropNotify();
-  if (!hits.length) return null;
+  if (!hits.length && !hiddenCount) return null;
+  const showHidden = hiddenCount > 0 && (
+    <button
+      type="button"
+      data-testid="show-hidden-drops"
+      onClick={restoreHidden}
+      className="text-xs font-medium underline-offset-4 hover:underline"
+    >
+      {t.priceDrops.showHidden(hiddenCount)}
+    </button>
+  );
+  // Everything is hidden: no card, only the way back.
+  if (!hits.length) return <p className="text-stone-600 dark:text-stone-300">{showHidden}</p>;
   const real = hits.some((h) => h.source === "arfigyelo");
   return (
     <section
@@ -105,6 +117,7 @@ export default function PriceDropCard() {
           {t.priceDrops.source(fmtDate(dataDate, lang))}
         </p>
       )}
+      {showHidden && <p className="mt-3">{showHidden}</p>}
     </section>
   );
 }
