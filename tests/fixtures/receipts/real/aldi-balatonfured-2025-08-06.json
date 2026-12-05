@@ -13,7 +13,8 @@
       "unitPrice": 699,
       "lineTotal": 699,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -22,7 +23,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Pink Gin 0,7l",
@@ -31,7 +33,8 @@
       "unitPrice": 4299,
       "lineTotal": 4299,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -40,7 +43,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Pink Gin 0,7l",
@@ -49,7 +53,8 @@
       "unitPrice": 4299,
       "lineTotal": 4299,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -58,7 +63,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Hell Lim.Ed 0,25l",
@@ -67,7 +73,8 @@
       "unitPrice": 299,
       "lineTotal": 299,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -76,7 +83,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "FrittmOlivia 0,75",
@@ -85,7 +93,8 @@
       "unitPrice": 1599,
       "lineTotal": 1599,
       "category": "groceries",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "Visszavált.díj 1db",
@@ -94,7 +103,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     }
   ],
   "note": "Transcribed by hand from the photo and checked against the Árfigyelő file of 2026-12-05. expectedEan: one EAN, or a list when the receipt cannot tell variants apart; \"NONE\" = a product Árfigyelő does not list (the right answer is no match); null = not a product (deposit, bag, discount)."

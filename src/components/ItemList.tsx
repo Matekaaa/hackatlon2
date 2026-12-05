@@ -9,12 +9,13 @@ import { categoryText, fmtDate, itemName } from "@/lib/i18n";
 import { getCategory } from "@/lib/categories";
 import { chainName } from "@/lib/chains";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
-import { deleteLine, setLineExtraWarranty, setLineMatch, useWarrantyAlertsEverywhere } from "@/lib/store";
+import { deleteLine, setLineExtraWarranty, setLineKind, setLineMatch, useWarrantyAlertsEverywhere } from "@/lib/store";
 import { useStars } from "./useStars";
 import { guaranteeDetail, guaranteeLabel, warrantyStage } from "@/lib/warranty";
 import GuaranteeBadge from "./GuaranteeBadge";
 import GuaranteeBar from "./GuaranteeBar";
 import { AddToCalendar } from "./AddToCalendar";
+import TwinCard, { KindControl, useKindWhy, useLineKind } from "./TwinCard";
 
 // Each row shows only the star, name and price. Clicking it opens the rest:
 // receipt text, category, store and date, guarantee, and a link to the
@@ -48,6 +49,8 @@ export default function ItemList({
   const [open, setOpen] = useState<string[]>([]);
   const [confirming, setConfirming] = useState<string | null>(null);
   const alertsEverywhere = useWarrantyAlertsEverywhere();
+  const kindOf = useLineKind();
+  const whyOf = useKindWhy();
   const showAlerts = warrantyPage || alertsEverywhere;
   // The clock is only read when some item has a guarantee date.
   const today = items.some((l) => l.guaranteeEnds) ? todayIso() : "";
@@ -65,6 +68,10 @@ export default function ItemList({
           showAlerts && warrantyStage(l.date, l.guaranteeEnds, today) === "soon";
         const reason = starred ? autoReason(l) : null;
         const ended = l.guaranteeEnds != null && l.guaranteeEnds < today;
+        // F6/F7: kept items and collectibles get a digital twin card, which
+        // shows the store, dates and guarantees itself.
+        const kind = expanded && l.date ? kindOf(l, { date: l.date, currency: l.currency ?? "HUF" }) : null;
+        const twin = kind != null && kind.kind !== "consumable" && l.receiptId != null;
         const cmp =
           l.index != null && l.receiptId === currentReceiptId ? cheaper?.[l.index] : undefined;
         // Each fact on its own row. Some are only for wider screens.
@@ -74,7 +81,7 @@ export default function ItemList({
               {c.emoji} {categoryText(c, lang).name}
             </Link>
           ) : null,
-          l.store ? (
+          l.store && !twin ? (
             <span key="s" title={chainName(l.store) !== l.store ? l.store : undefined}>
               {chainName(l.store)}, {l.date ? fmtDate(l.date, lang) : ""}
             </span>
@@ -84,6 +91,8 @@ export default function ItemList({
               {reason === "soon" ? t.item.autoStarredSoon : t.item.autoStarred}
             </span>
           ) : null,
+          // The badge keeps showing the strongest cover; the twin card
+          // below lists each guarantee with its own end date.
           l.guaranteeEnds ? (
             ended ? (
               <span key="g" className="text-red-600 dark:text-red-400">
@@ -205,6 +214,15 @@ export default function ItemList({
                   {l.rawName}
                   {l.quantity !== 1 && ` × ${l.quantity}`}
                 </div>
+                {kind && kind.why !== "not_product" && l.receiptId != null && (
+                  <KindControl
+                    value={kind.kind}
+                    name={itemName(l, lang)}
+                    why={whyOf(kind, l.guarantee)}
+                    onChange={(k) => setLineKind(l.receiptId!, l.index!, k)}
+                  />
+                )}
+                {twin && <TwinCard item={l} kind={kind} currentReceiptId={currentReceiptId} />}
                 {rows}
                 {l.match && (
                   <MatchLine
@@ -216,7 +234,7 @@ export default function ItemList({
                     }
                   />
                 )}
-                {l.guaranteeEnds && l.date && (
+                {l.guaranteeEnds && l.date && !twin && (
                   <GuaranteeBar from={l.date} to={l.guaranteeEnds} today={today} />
                 )}
                 {l.guaranteeEnds && !ended && (

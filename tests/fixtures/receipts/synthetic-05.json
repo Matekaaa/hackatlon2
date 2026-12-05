@@ -15,7 +15,8 @@
       "lineTotal": 415,
       "category": "groceries",
       "expectedEan": "5999139400636",
-      "expectedName": "S-Budget szeletelt sonka sertéshúsból 200 g"
+      "expectedName": "S-Budget szeletelt sonka sertéshúsból 200 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "GILLETTE MACH 3 TURBO 8DB",
@@ -26,7 +27,8 @@
       "lineTotal": 9589,
       "category": "groceries",
       "expectedEan": "7702018416400",
-      "expectedName": "Gillette Mach 3 Turbo borotvabetét - 8 db"
+      "expectedName": "Gillette Mach 3 Turbo borotvabetét - 8 db",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "LIPTON CLASS ZOLD TEA 0,026KG",
@@ -37,7 +39,8 @@
       "lineTotal": 899,
       "category": "groceries",
       "expectedEan": "5063270105399",
-      "expectedName": "Lipton Classic zöld tea 20 filter 26 g"
+      "expectedName": "Lipton Classic zöld tea 20 filter 26 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "LENOR OBLITO SPRING 0,798L",
@@ -48,7 +51,8 @@
       "lineTotal": 849,
       "category": "groceries",
       "expectedEan": "8700216724463",
-      "expectedName": "LENOR ÖBLÍTŐ SPRING AWAKENING 38 MOSÁS 798 ml"
+      "expectedName": "LENOR ÖBLÍTŐ SPRING AWAKENING 38 MOSÁS 798 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "DOVE NOURISHING SCRTS 0,4L",
@@ -59,7 +63,8 @@
       "lineTotal": 1790,
       "category": "groceries",
       "expectedEan": "8710908778230",
-      "expectedName": "Dove Nourishing Secrets Restoring Ritual testápoló minden bőrtípusra 400 ml"
+      "expectedName": "Dove Nourishing Secrets Restoring Ritual testápoló minden bőrtípusra 400 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "SP NATUR PUR BIO ORSO 0,5KG",
@@ -70,7 +75,8 @@
       "lineTotal": 699,
       "category": "groceries",
       "expectedEan": "9100000156729",
-      "expectedName": "SPAR Natur*pur Bio Orsó durum száraztészta 500 g"
+      "expectedName": "SPAR Natur*pur Bio Orsó durum száraztészta 500 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KEDVEZMENY",
@@ -80,7 +86,8 @@
       "unitPrice": -200,
       "lineTotal": -200,
       "category": "groceries",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "COLGATE TOTAL JUNIOR 0,05L",
@@ -91,7 +98,8 @@
       "lineTotal": 1556,
       "category": "groceries",
       "expectedEan": "8718951433120",
-      "expectedName": "Colgate Total Junior gyerek fogkrém 7-12 éves gyermekeknek 50 ml"
+      "expectedName": "Colgate Total Junior gyerek fogkrém 7-12 éves gyermekeknek 50 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "BABA TUSFURDO MALNA 0,75L",
@@ -102,7 +110,8 @@
       "lineTotal": 1649,
       "category": "groceries",
       "expectedEan": "8720181209567",
-      "expectedName": "Baba tusfürdő málna és rózsafa illattal 750 ml"
+      "expectedName": "Baba tusfürdő málna és rózsafa illattal 750 ml",
+      "expectedKind": "consumable"
     }
   ]
 }

@@ -1,3 +1,4 @@
+import CollectibleSetting from "@/components/CollectibleSetting";
 import CurrencySettings from "@/components/CurrencySettings";
 import DataSettings from "@/components/DataSettings";
 import LanguagePicker from "@/components/LanguagePicker";
@@ -44,6 +45,16 @@ export default function SettingsPage() {
           <T k="settings.alertText" />
         </p>
         <WarrantyAlertSetting />
+      </section>
+
+      <section className={card}>
+        <h2 className="font-semibold">
+          <T k="settings.collectTitle" />
+        </h2>
+        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+          <T k="settings.collectText" />
+        </p>
+        <CollectibleSetting />
       </section>
 
       <section className={card}>

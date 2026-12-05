@@ -15,7 +15,8 @@
       "lineTotal": 1939,
       "category": "groceries",
       "expectedEan": "9000101236453",
-      "expectedName": "got2b SZÁRAZSAMP MINI FRESH IT UP 100ML"
+      "expectedName": "got2b SZÁRAZSAMP MINI FRESH IT UP 100ML",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "CSEMEGEUBORKA 5 8 CM 0,35KG",
@@ -26,7 +27,8 @@
       "lineTotal": 679,
       "category": "groceries",
       "expectedEan": "5051007141727",
-      "expectedName": "Csemegeuborka 5-8 cm"
+      "expectedName": "Csemegeuborka 5-8 cm",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "WILKINSON SWORD XTREME 4DB",
@@ -37,7 +39,8 @@
       "lineTotal": 1199,
       "category": "groceries",
       "expectedEan": "4027800383900",
-      "expectedName": "Wilkinson Sword Xtreme hárompengés borotva 4 db"
+      "expectedName": "Wilkinson Sword Xtreme hárompengés borotva 4 db",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KEDVEZMENY",
@@ -47,7 +50,8 @@
       "unitPrice": -200,
       "lineTotal": -200,
       "category": "groceries",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "TD SPRI WLWSH BLACK 2L",
@@ -58,7 +62,8 @@
       "lineTotal": 1858,
       "category": "groceries",
       "expectedEan": "5051007178341",
-      "expectedName": "TD SPRINGFORCE WOOLWASH BLACK 25 WASHES 2 l"
+      "expectedName": "TD SPRINGFORCE WOOLWASH BLACK 25 WASHES 2 l",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KEDVEZMENY",
@@ -68,7 +73,8 @@
       "unitPrice": -200,
       "lineTotal": -200,
       "category": "groceries",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "L OREAL PARIS ELSEVE 0,25L",
@@ -79,7 +85,8 @@
       "lineTotal": 2678,
       "category": "groceries",
       "expectedEan": "3600524230593",
-      "expectedName": "L'Oréal Paris Elseve Glycolic Gloss sampon az azonnali fényességért 250 ml"
+      "expectedName": "L'Oréal Paris Elseve Glycolic Gloss sampon az azonnali fényességért 250 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "LECKER GOUDA BA. PARAD 1KG",
@@ -90,7 +97,8 @@
       "lineTotal": 7990,
       "category": "groceries",
       "expectedEan": "2854860000000",
-      "expectedName": "LECKER GOUDA BA. PARADICSOM. OLIVAS IZESITESU"
+      "expectedName": "LECKER GOUDA BA. PARADICSOM. OLIVAS IZESITESU",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "MAGYAR SAJT EDAMI 1KG",
@@ -101,7 +109,8 @@
       "lineTotal": 3690,
       "category": "groceries",
       "expectedEan": "2855770000000",
-      "expectedName": "MAGYAR SAJT EDAMI"
+      "expectedName": "MAGYAR SAJT EDAMI",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "IVANYI KUKO CSIRKESZAR 1KG",
@@ -112,7 +121,8 @@
       "lineTotal": 1397,
       "category": "groceries",
       "expectedEan": "2851460000000",
-      "expectedName": "IVÁNYI KUKORICÁS CSIRKESZÁRNY Ft/kg QQ"
+      "expectedName": "IVÁNYI KUKORICÁS CSIRKESZÁRNY Ft/kg QQ",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "TS TEA HARSFA ES MEZ 0,04KG",
@@ -123,7 +133,8 @@
       "lineTotal": 475,
       "category": "groceries",
       "expectedEan": "5051007179966",
-      "expectedName": "TESCO TEA HÁRSFA ÉS MÉZ ÍZESÍTÉS 20 FILTER 40 g"
+      "expectedName": "TESCO TEA HÁRSFA ÉS MÉZ ÍZESÍTÉS 20 FILTER 40 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KEDVEZMENY",
@@ -133,7 +144,8 @@
       "unitPrice": -200,
       "lineTotal": -200,
       "category": "groceries",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "CAREFREE COTTON FEEL 76DB",
@@ -144,7 +156,8 @@
       "lineTotal": 1189,
       "category": "groceries",
       "expectedEan": "3574660464337",
-      "expectedName": "Carefree Cotton Feel Normal tisztasági betét friss illattal 76 db"
+      "expectedName": "Carefree Cotton Feel Normal tisztasági betét friss illattal 76 db",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "ZEWA SOFTIS ENRGZNG 90DB",
@@ -155,7 +168,8 @@
       "lineTotal": 779,
       "category": "groceries",
       "expectedEan": "7322540246735",
-      "expectedName": "Zewa Softis Energizing Moments illatosított papír zsebkendő 4 rétegű 10 x 9 db"
+      "expectedName": "Zewa Softis Energizing Moments illatosított papír zsebkendő 4 rétegű 10 x 9 db",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "PICK PCKLN VIRSLI SERT 0,28KG",
@@ -166,7 +180,8 @@
       "lineTotal": 1349,
       "category": "groceries",
       "expectedEan": "5998003159663",
-      "expectedName": "Pick Pickolino virsli sertéshúsból 2 x 140 g (280 g)"
+      "expectedName": "Pick Pickolino virsli sertéshúsból 2 x 140 g (280 g)",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "ZIAJA BORVE TESTAPOLO 0,4L",
@@ -177,7 +192,8 @@
       "lineTotal": 1989,
       "category": "groceries",
       "expectedEan": "5901887025252",
-      "expectedName": "Ziaja bőrvédő testápoló nagyon száraz, vízhiányos bőrre argán olajjal 400 ml"
+      "expectedName": "Ziaja bőrvédő testápoló nagyon száraz, vízhiányos bőrre argán olajjal 400 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "UNIVER SPENOT BURG PUL 0,163KG",
@@ -188,7 +204,8 @@
       "lineTotal": 399,
       "category": "groceries",
       "expectedEan": "5997010314508",
-      "expectedName": "Univer spenót-burgonya pulykahússal bébiétel, 6 hónapos kortól 163 g"
+      "expectedName": "Univer spenót-burgonya pulykahússal bébiétel, 6 hónapos kortól 163 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KEDVEZMENY",
@@ -198,7 +215,8 @@
       "unitPrice": -200,
       "lineTotal": -200,
       "category": "groceries",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     }
   ]
 }

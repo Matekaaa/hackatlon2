@@ -11,8 +11,14 @@ export type Category = {
   tagline: string;
   hint: string; // tells Gemini what belongs here
   examples: string[];
-  durable: boolean; // gets a guarantee date (see src/lib/warranty.ts)
-  mandatoryWarranty: boolean; // on the 10/2024 IM list of durable goods
+  // Default kind of its lines when Gemini gave none (old receipts); a line's
+  // own `kind` decides (src/lib/classify.ts), so glasses in Drugstore can be
+  // kept items and art in Collectibles is durable.
+  durable: boolean;
+  // Fallback only, for receipts saved before the IM list item was read
+  // (`imItem`, src/lib/imList.ts): a rough per-category guess, labelled
+  // "estimated from the category" in the app.
+  mandatoryWarranty: boolean;
 };
 
 export const categories: Category[] = [

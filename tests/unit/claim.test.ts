@@ -127,3 +127,20 @@ test("letter is English by default and Hungarian on request, with blanks", async
   assert.match(hu.body, /jótállási jegy nincs a birtokomban/);
   assert.match(hu.body, /\[Az Ön neve\]/);
 });
+
+test("withdrawal, swap and presumption count from the delivery date when set", () => {
+  // Ordered online Fri 4 Dec 2026, delivered Thu 10 Dec 2026.
+  const online: ClaimItem = { ...tv, deliveredOn: "2026-12-10" };
+  const fault: ClaimAnswers = { description: "", cause: "fault", channel: "online", wish: "replace", repairs: 0 };
+  const a = assessClaim(online, fault, "2026-12-14");
+  // 3 working days from Thu 10 Dec: Tue 15 Dec. From the purchase it would be Wed 9 Dec.
+  assert.equal(a.route, "swap");
+  assert.ok(a.deadlines.some((d) => d.kind === "swap" && d.date === "2026-12-15"));
+  assert.ok(a.deadlines.some((d) => d.kind === "withdrawal" && d.date === "2026-12-24"));
+  const mind: ClaimAnswers = { ...fault, cause: "changed_mind", unused: true };
+  // 20 Dec is 16 days after purchase but 10 days after delivery: still in time.
+  assert.equal(assessClaim(online, mind, "2026-12-20").route, "withdrawal");
+  assert.equal(assessClaim({ ...online, deliveredOn: null }, mind, "2026-12-20").route, "store_policy");
+  const legal = assessClaim({ ...cable, deliveredOn: "2026-12-10" }, { ...fault, channel: "store" }, "2027-12-08");
+  assert.ok(legal.deadlines.some((d) => d.kind === "presumption" && d.date === "2027-12-10"));
+});

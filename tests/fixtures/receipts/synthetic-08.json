@@ -15,7 +15,8 @@
       "lineTotal": 329,
       "category": "groceries",
       "expectedEan": "penny-54347",
-      "expectedName": "Trendy mos.szer.konc.citr.0,5l"
+      "expectedName": "Trendy mos.szer.konc.citr.0,5l",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "AMODENT WHIT FGKRM 0,1L",
@@ -26,7 +27,8 @@
       "lineTotal": 499,
       "category": "groceries",
       "expectedEan": "8934839134525",
-      "expectedName": "Amodent Whitening Fogkrém 100ml"
+      "expectedName": "Amodent Whitening Fogkrém 100ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KARAT PAROS SZARAZKOLB 0,3KG",
@@ -37,7 +39,8 @@
       "lineTotal": 1349,
       "category": "groceries",
       "expectedEan": "penny-100516",
-      "expectedName": "Karát páros szárazkolbász**"
+      "expectedName": "Karát páros szárazkolbász**",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KEDVEZMENY",
@@ -47,7 +50,8 @@
       "unitPrice": -200,
       "lineTotal": -200,
       "category": "groceries",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "SISSY PALACKOS TEJ 2,8 1L",
@@ -58,7 +62,8 @@
       "lineTotal": 349,
       "category": "groceries",
       "expectedEan": "penny-21797",
-      "expectedName": "Sissy palackos tej 2,8% 1l"
+      "expectedName": "Sissy palackos tej 2,8% 1l",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "OLD SPICE WHITEWATER 0,4L",
@@ -69,7 +74,8 @@
       "lineTotal": 1315,
       "category": "groceries",
       "expectedEan": "8700216856812",
-      "expectedName": "Old Spice Whitewater Férfi 3 az 1-ben Sampon és Tusfürdő, 400 ml"
+      "expectedName": "Old Spice Whitewater Férfi 3 az 1-ben Sampon és Tusfürdő, 400 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "ZOTT JOGO PANNA COTTA 0,15KG",
@@ -80,7 +86,8 @@
       "lineTotal": 149,
       "category": "groceries",
       "expectedEan": "4014500511658",
-      "expectedName": "Zott Jogobella Panna Cotta élőflórás joghurt 150 g"
+      "expectedName": "Zott Jogobella Panna Cotta élőflórás joghurt 150 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "UJHAZI TYUK BELSOSEG 1KG",
@@ -91,7 +98,8 @@
       "lineTotal": 839,
       "category": "groceries",
       "expectedEan": "penny-197",
-      "expectedName": "Újházi tyúk belsőség nélkül kg"
+      "expectedName": "Újházi tyúk belsőség nélkül kg",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "NIVEA MEN DEOSPRAY BLA 0,15L",
@@ -102,7 +110,8 @@
       "lineTotal": 1065,
       "category": "groceries",
       "expectedEan": "4005808729951",
-      "expectedName": "Nivea men deospray black 150ml"
+      "expectedName": "Nivea men deospray black 150ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "BABA FOLYEKONY SZAP 0,5L",
@@ -113,7 +122,8 @@
       "lineTotal": 859,
       "category": "groceries",
       "expectedEan": "8720181740343",
-      "expectedName": "Baba folyékony szappan utántöltő Antibakteriális 500 ml"
+      "expectedName": "Baba folyékony szappan utántöltő Antibakteriális 500 ml",
+      "expectedKind": "consumable"
     }
   ]
 }

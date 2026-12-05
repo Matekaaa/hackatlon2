@@ -15,7 +15,8 @@
       "lineTotal": 671,
       "category": "drugstore",
       "expectedEan": "7322540926279",
-      "expectedName": "Zewa Softis Soft & Sensitive illatmentes dobozos papír zsebkendő 4 rétegű 80 db"
+      "expectedName": "Zewa Softis Soft & Sensitive illatmentes dobozos papír zsebkendő 4 rétegű 80 db",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "DEL REXONA ROLL ON COT 0,05L",
@@ -26,7 +27,8 @@
       "lineTotal": 329,
       "category": "drugstore",
       "expectedEan": "0000059099307",
-      "expectedName": "DEL REXONA ROLL-ON COTTON DRY NOI 50ML"
+      "expectedName": "DEL REXONA ROLL-ON COTTON DRY NOI 50ML",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "NICKY FASH PAPIR 6X10 60DB",
@@ -37,7 +39,8 @@
       "lineTotal": 249,
       "category": "drugstore",
       "expectedEan": "8004260006125",
-      "expectedName": "Nicky Fashion papírzsebkendő 6x10 - 60 db"
+      "expectedName": "Nicky Fashion papírzsebkendő 6x10 - 60 db",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "REXONA THERMOCOOL FROZ 0,15L",
@@ -48,7 +51,8 @@
       "lineTotal": 1326,
       "category": "drugstore",
       "expectedEan": "8720181819834",
-      "expectedName": "Rexona Thermocool Frozen Acai & Jasmine izzadásgátló dezodor 150 ml"
+      "expectedName": "Rexona Thermocool Frozen Acai & Jasmine izzadásgátló dezodor 150 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "DOVE ADVNCD CARE GO 0,2L",
@@ -59,7 +63,8 @@
       "lineTotal": 1500,
       "category": "drugstore",
       "expectedEan": "8720181565854",
-      "expectedName": "Dove Advanced Care Go Fresh Dragon Fruit & Coconut Cream Scent izzadásgátló 200 ml"
+      "expectedName": "Dove Advanced Care Go Fresh Dragon Fruit & Coconut Cream Scent izzadásgátló 200 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "SIGNAL MICROGRANULES 0,075L",
@@ -70,7 +75,8 @@
       "lineTotal": 559,
       "category": "drugstore",
       "expectedEan": "5900300045709",
-      "expectedName": "Signal Microgranules fogkrém 75 ml"
+      "expectedName": "Signal Microgranules fogkrém 75 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "TOPFER BIO 1 KECSKETEJ 0,4KG",
@@ -81,7 +87,8 @@
       "lineTotal": 1949,
       "category": "drugstore",
       "expectedEan": "4006303009357",
-      "expectedName": "Töpfer Bio 1 Kecsketej alapú anyatej-helyettesítő tápszer újszülött kortól - 500 g"
+      "expectedName": "Töpfer Bio 1 Kecsketej alapú anyatej-helyettesítő tápszer újszülött kortól - 500 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "FANNIZERO MAGIC MIX 0,5KG",
@@ -92,7 +99,8 @@
       "lineTotal": 5999,
       "category": "drugstore",
       "expectedEan": "5999862232009",
-      "expectedName": "Fannizero Magic Mix lisztkeverék - 500 g"
+      "expectedName": "Fannizero Magic Mix lisztkeverék - 500 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "ALWAYS INTIM BETET U.M 16DB",
@@ -103,7 +111,8 @@
       "lineTotal": 2302,
       "category": "drugstore",
       "expectedEan": "4015400214038",
-      "expectedName": "ALWAYS INTIM BETET U.MAXI 16DB"
+      "expectedName": "ALWAYS INTIM BETET U.MAXI 16DB",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "JAR SENSITIVE TEA TREE 1,35L",
@@ -114,7 +123,8 @@
       "lineTotal": 1661,
       "category": "drugstore",
       "expectedEan": "8001090621887",
-      "expectedName": "Jar Sensitive Tea Tree & Mint Folyékony Mosogatószer, Kézkímélő 1350 ML"
+      "expectedName": "Jar Sensitive Tea Tree & Mint Folyékony Mosogatószer, Kézkímélő 1350 ML",
+      "expectedKind": "consumable"
     }
   ]
 }

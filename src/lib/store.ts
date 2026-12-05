@@ -5,7 +5,9 @@ import { useSyncExternalStore } from "react";
 import type { Currency } from "./currency";
 import type { Lang } from "./i18n";
 import { currentSlug } from "./categories";
-import { receiptId, type ParsedReceipt } from "./receipt";
+import { lineKey, receiptId, type ParsedReceipt } from "./receipt";
+import type { Kind } from "./classify";
+import { DEFAULT_COLLECTIBLE_MIN_FT } from "./classify";
 import type { PriceCheck, SavingsReport } from "./savings/types";
 import { guaranteeFor } from "./warranty";
 import { removeDraftLine } from "./draft";
@@ -54,29 +56,79 @@ export const useReceipts = receiptStore.use;
 export function addReceipt(r: ParsedReceipt): SavedReceipt {
   const id = receiptId(r);
   // Scanning the same receipt twice replaces it instead of counting it twice,
-  // but keeps any category the user corrected on the old copy.
+  // but keeps what the user set on the old copy: a corrected category or
+  // kind, "used", delivery dates, product photos and free extra years.
+  // Lines are paired by their printed text (see lineKey).
   const all = receiptStore.get();
   const old = all.find((x) => x.id === id);
-  const lines = r.lines.map((l) => {
-    const prev = old?.lines.find((o) => o.edited && o.rawName === l.rawName);
+  const oldByKey = new Map(old?.lines.map((o, j) => [lineKey(old.lines, j), o]));
+  const deliveredOn = r.deliveredOn ?? old?.deliveredOn ?? null;
+  const lines = r.lines.map((l, i) => {
+    const o = oldByKey.get(lineKey(r.lines, i));
+    if (!o && !deliveredOn) return l;
+    const next = { ...l };
+    if (o?.edited) Object.assign(next, { category: o.category, edited: true });
+    if (o?.kindEdited) Object.assign(next, { kind: o.kind, kindEdited: true });
+    if (o?.usedEdited) Object.assign(next, { used: o.used, usedEdited: true });
+    if (o?.deliveredOn && !next.deliveredOn) next.deliveredOn = o.deliveredOn;
+    if (o?.photo) next.photo = o.photo;
     // A free extra typed in by hand survives a rescan too, unless the new
     // scan found a paid one for this product (never count both).
-    const manual = old?.lines.find(
-      (o) => o.rawName === l.rawName && o.extraWarranty?.source === "manual",
-    )?.extraWarranty;
-    const next = prev ? { ...l, category: prev.category, edited: true } : l;
-    const keepManual = manual && !next.extraWarranty;
-    return prev || keepManual
-      ? withGuarantee(
-          { ...next, extraWarranty: keepManual ? manual : next.extraWarranty },
-          r,
-        )
-      : l;
+    if (o?.extraWarranty?.source === "manual" && !next.extraWarranty)
+      next.extraWarranty = o.extraWarranty;
+    return withGuarantee(next, { ...r, deliveredOn });
   });
-  const saved = { ...r, lines, id, savedAt: new Date().toISOString() };
+  const saved = { ...r, deliveredOn, lines, id, savedAt: new Date().toISOString() };
   receiptStore.set([saved, ...all.filter((x) => x.id !== id)]);
   return saved;
 }
+
+// Change one saved receipt in the browser and send the new copy to the
+// server, so the receipt page and later rescans see it.
+function updateReceipt(receiptId: string, fn: (r: SavedReceipt) => SavedReceipt) {
+  const all = receiptStore.get();
+  const r = all.find((x) => x.id === receiptId);
+  if (!r) return;
+  const next = fn(r);
+  receiptStore.set(all.map((x) => (x.id === receiptId ? next : x)));
+  fetch(`/api/receipts/${encodeURIComponent(receiptId)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(next),
+  }).catch(() => {});
+}
+
+const updateLine = (
+  receiptId: string,
+  index: number,
+  fn: (l: SavedReceipt["lines"][number]) => SavedReceipt["lines"][number],
+) =>
+  updateReceipt(receiptId, (r) => ({
+    ...r,
+    lines: r.lines.map((l, i) => (i === index ? withGuarantee(fn(l), r) : l)),
+  }));
+
+// F6 one-tap fix on a saved item: used up, kept (twin) or collectible.
+export const setLineKind = (receiptId: string, index: number, kind: Kind) =>
+  updateLine(receiptId, index, (l) => ({ ...l, kind, kindEdited: true }));
+
+// F7: the user marks an item as used (1-year legal guarantee, no warranty).
+export const setLineUsed = (receiptId: string, index: number, used: boolean) =>
+  updateLine(receiptId, index, (l) => ({ ...l, used, usedEdited: true }));
+
+// F7: a product photo was saved or removed on the server.
+export const setLinePhoto = (
+  receiptId: string,
+  index: number,
+  photo: { savedAt: string } | null,
+) => updateLine(receiptId, index, (l) => ({ ...l, photo }));
+
+// F7: the delivery date of an online order; guarantees count from it.
+export const setReceiptDelivered = (receiptId: string, date: string | null) =>
+  updateReceipt(receiptId, (r) => {
+    const next = { ...r, deliveredOn: date || null };
+    return { ...next, lines: next.lines.map((l) => withGuarantee(l, next)) };
+  });
 
 // F5: store the savings report and price check on a saved receipt, in the
 // browser copy and the server copy.
@@ -120,9 +172,9 @@ export function setLineMatch(receiptId: string, index: number, ean: string | nul
 // Recompute a line's guarantee after the user changed something on it.
 function withGuarantee<L extends SavedReceipt["lines"][number]>(
   l: L,
-  r: { date: string; currency: string },
+  r: { date: string; currency: string; deliveredOn?: string | null },
 ): L {
-  const g = guaranteeFor(l, r.date, r.currency);
+  const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn);
   return { ...l, guaranteeEnds: g?.ends ?? null, guaranteeType: g?.type ?? null, guaranteeYears: g?.years ?? null };
 }
 
@@ -310,6 +362,12 @@ export const setReceiptAutoStar = receiptAutoStarStore.set;
 const warrantyAlertStore = makeStore<boolean>("warrantyAlertsEverywhere", true);
 export const useWarrantyAlertsEverywhere = warrantyAlertStore.use;
 export const setWarrantyAlertsEverywhere = warrantyAlertStore.set;
+
+// ---- Collectibles (F6) ----
+// A drink from this price per bottle (stored in HUF) is a collectible.
+const collectibleStore = makeStore<number>("collectibleMinFt", DEFAULT_COLLECTIBLE_MIN_FT);
+export const useCollectibleMinFt = collectibleStore.use;
+export const setCollectibleMinFt = collectibleStore.set;
 
 // ---- Currency ----
 const currencyStore = makeStore<Currency>("currency", "HUF");

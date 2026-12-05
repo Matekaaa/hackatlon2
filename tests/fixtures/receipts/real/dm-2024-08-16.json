@@ -13,7 +13,8 @@
       "unitPrice": 3799,
       "lineTotal": 3799,
       "category": "drugstore",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "H&S SAMPON 800ML",
@@ -28,7 +29,8 @@
         "8700216156196",
         "8700216306782",
         "8700216658317"
-      ]
+      ],
+      "expectedKind": "consumable"
     },
     {
       "rawName": "SCHOLL SZEMÖLCS FAGY",
@@ -37,7 +39,8 @@
       "unitPrice": 6199,
       "lineTotal": 6199,
       "category": "drugstore",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "MR.MUSCLE LEFOLYÓT.G",
@@ -46,7 +49,8 @@
       "unitPrice": 1299,
       "lineTotal": 1299,
       "category": "drugstore",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "PAPIRTASKA NAGY",
@@ -55,7 +59,8 @@
       "unitPrice": 129,
       "lineTotal": 129,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     }
   ],
   "note": "Transcribed by hand from the photo and checked against the Árfigyelő file of 2026-12-05. expectedEan: one EAN, or a list when the receipt cannot tell variants apart; \"NONE\" = a product Árfigyelő does not list (the right answer is no match); null = not a product (deposit, bag, discount)."

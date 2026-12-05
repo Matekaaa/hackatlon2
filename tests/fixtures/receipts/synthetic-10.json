@@ -19,7 +19,8 @@
         "5999545544344",
         "5999545544375"
       ],
-      "expectedName": "Hidegen sajtolt, természetes alapú, aromaterápiás növényi szappan 110g"
+      "expectedName": "Hidegen sajtolt, természetes alapú, aromaterápiás növényi szappan 110g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "MILUMIL HA 3 PROSYNEO 0,4KG",
@@ -30,7 +31,8 @@
       "lineTotal": 6269,
       "category": "groceries",
       "expectedEan": "5900852050091",
-      "expectedName": "Milumil HA 3 Prosyneo Junior anyatej-kiegészítő tápszer hidrolizált fehérjével 12.hó+ 400 g"
+      "expectedName": "Milumil HA 3 Prosyneo Junior anyatej-kiegészítő tápszer hidrolizált fehérjével 12.hó+ 400 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "JADE UNIVERSAL FOLYEKO 4L",
@@ -41,7 +43,8 @@
       "lineTotal": 3199,
       "category": "groceries",
       "expectedEan": "5998147323401",
-      "expectedName": "Jade Universal folyékony mosószer 4 L"
+      "expectedName": "Jade Universal folyékony mosószer 4 L",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KEDVEZMENY",
@@ -51,7 +54,8 @@
       "unitPrice": -200,
       "lineTotal": -200,
       "category": "groceries",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "DOVE ADVA CARE GO FRES 0,05L",
@@ -62,7 +66,8 @@
       "lineTotal": 1269,
       "category": "groceries",
       "expectedEan": "59099628",
-      "expectedName": "Dove Advanced Care Go Fresh Pear Scent izzadásgátló stift 50 ml"
+      "expectedName": "Dove Advanced Care Go Fresh Pear Scent izzadásgátló stift 50 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "BABATI PARASZTKOLBASZ 1KG",
@@ -73,7 +78,8 @@
       "lineTotal": 4990,
       "category": "groceries",
       "expectedEan": "2110440000008",
-      "expectedName": "Babati parasztkolbász csemege Ft/kg"
+      "expectedName": "Babati parasztkolbász csemege Ft/kg",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KEDVEZMENY",
@@ -83,7 +89,8 @@
       "unitPrice": -200,
       "lineTotal": -200,
       "category": "groceries",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     },
     {
       "rawName": "COSMIA FOLYEKONY SZAPP 0,5L",
@@ -94,7 +101,8 @@
       "lineTotal": 549,
       "category": "groceries",
       "expectedEan": "3596710521654",
-      "expectedName": "Cosmia folyékony szappan utántöltő tej és méz 500 ml"
+      "expectedName": "Cosmia folyékony szappan utántöltő tej és méz 500 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "HOCHLAND CREME FRISS 0,2KG",
@@ -105,7 +113,8 @@
       "lineTotal": 629,
       "category": "groceries",
       "expectedEan": "5902899145228",
-      "expectedName": "Hochland Créme friss krémsajt zöldfűszeres 200 g"
+      "expectedName": "Hochland Créme friss krémsajt zöldfűszeres 200 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KARAVAN DARABOLT CHEDD 0,2KG",
@@ -116,7 +125,8 @@
       "lineTotal": 1399,
       "category": "groceries",
       "expectedEan": "5998201450784",
-      "expectedName": "Karaván darabolt cheddar sajt védőgázas csomagolásban 200 g"
+      "expectedName": "Karaván darabolt cheddar sajt védőgázas csomagolásban 200 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "LACALUT AKTIV GUM PROT 0,75L",
@@ -127,7 +137,8 @@
       "lineTotal": 2019,
       "category": "groceries",
       "expectedEan": "4016369623435",
-      "expectedName": "Lacalut aktiv gum protection & gentle white fogkrém 75 ml"
+      "expectedName": "Lacalut aktiv gum protection & gentle white fogkrém 75 ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "TENTO DOBOZOS PAPIR 60DB",
@@ -138,7 +149,8 @@
       "lineTotal": 449,
       "category": "groceries",
       "expectedEan": "8581010005619",
-      "expectedName": "Tento dobozos papír zsebkendő 3 rétegű 58 db"
+      "expectedName": "Tento dobozos papír zsebkendő 3 rétegű 58 db",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "GYULAI CSIPOS VASTAGKO 0,35KG",
@@ -149,7 +161,8 @@
       "lineTotal": 2399,
       "category": "groceries",
       "expectedEan": "5998001653378",
-      "expectedName": "Gyulai csípős vastagkolbász 350 g"
+      "expectedName": "Gyulai csípős vastagkolbász 350 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "BETETDIJ 0,5L PALACK",
@@ -159,7 +172,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     }
   ]
 }

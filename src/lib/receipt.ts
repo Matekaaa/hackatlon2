@@ -1,13 +1,15 @@
 // Shared receipt types, the JSON schema Gemini must follow, and the
 // post-processing that is done in code (sum check, category rules, dates).
 
-import { categories, categorySlugs, currentSlug } from "./categories";
+import { categories, categorySlugs, currentSlug } from "./categories.ts";
 import {
   guaranteeFor,
   paidWarrantyYears,
   type ExtraWarranty,
   type GuaranteeType,
-} from "./warranty";
+} from "./warranty.ts";
+import { lineKind, type Kind } from "./classify.ts";
+import { imList } from "./imList.ts";
 import type { LineMatch, MatchInfo } from "./match/types";
 import type { PriceCheck, SavingsReport, WebPrice } from "./savings/types";
 
@@ -21,6 +23,14 @@ export type RawLine = {
   lineTotal: number;
   category: string; // slug from src/lib/categories.ts
   warrantyYears?: number; // > 0 only on a paid extended-warranty line
+  // F6: what Gemini read about the product (all optional: older receipts
+  // and samples may not have them; src/lib/classify.ts falls back).
+  kind?: Kind; // by product type, not price; the user's fix when kindEdited
+  drink?: boolean; // wine, champagne, spirits or other alcoholic drink
+  vintage?: number | null; // year on the label
+  ageYears?: number | null; // age statement ("18 éves")
+  imItem?: number; // 10/2024 IM list item (src/lib/imList.ts), 0 = not on it
+  used?: boolean; // used, refurbished or B-stock
 };
 
 export type RawReceipt = {
@@ -39,6 +49,10 @@ export type ReceiptLine = RawLine & {
   extraWarranty?: ExtraWarranty | null; // paid on the receipt or added by hand
   coversLine?: number; // on a paid warranty line: index of the product it covers
   edited?: boolean; // the user changed the category
+  kindEdited?: boolean; // the user fixed the kind (one-tap control)
+  usedEdited?: boolean; // the user set "used item"
+  deliveredOn?: string | null; // this line's delivery date (rare; see ParsedReceipt)
+  photo?: { savedAt: string } | null; // product photo on the server (F7)
   match?: LineMatch | null; // Árfigyelő product (PRD F3); missing on older receipts
 };
 
@@ -48,6 +62,9 @@ export type ParsedReceipt = Omit<RawReceipt, "lines"> & {
   sumMatches: boolean;
   source: "gemini" | "mock";
   model?: string;
+  // Delivery date of an online order: guarantees count from it (F7); the
+  // F11 return tracker will reuse it.
+  deliveredOn?: string | null;
   // Set once at least one line was compared with Árfigyelő prices (PRD F5).
   // The receipts ledger sums `overpaid` over checked ones.
   priceCheck?: PriceCheck | null;
@@ -92,6 +109,32 @@ export const receiptJsonSchema = {
             description: "Amount for this line; negative for discounts",
           },
           category: { type: "string", enum: categorySlugs },
+          kind: {
+            type: "string",
+            enum: ["consumable", "durable", "collectible"],
+            description:
+              "By product type, not price. consumable = used up (food, drinks, toiletries, cleaning, medicine, pet food, fuel); durable = kept and used over time (including glasses, thermometers, blood-pressure monitors, leashes, pet beds, art, coins); collectible = a drink that keeps or gains value",
+          },
+          drink: {
+            type: "boolean",
+            description: "True for wine, champagne, spirits or any other alcoholic drink",
+          },
+          vintage: {
+            type: "number",
+            description: "Vintage year printed on the line (e.g. 2015), else 0",
+          },
+          ageYears: {
+            type: "number",
+            description: "Age statement in years ('18 éves', '12 YO'), else 0. 'XO' or 'VSOP' is not an age.",
+          },
+          imItem: {
+            type: "number",
+            description: "Number of the item on the mandatory warranty list (see the prompt) this product belongs to, 0 if none",
+          },
+          used: {
+            type: "boolean",
+            description: "True only if the receipt says the item is used, refurbished or B-stock ('használt', 'felújított', 'refurbished', 'B-termék')",
+          },
           warrantyYears: {
             type: "number",
             description:
@@ -121,6 +164,17 @@ and unabbreviated, keeping brand names as they are (e.g. "TS TEJ 2,8% 1L" ->
 Do not include subtotal, VAT, payment or change lines.
 Set category by product type, not price:
 ${categories.map((c) => `- ${c.slug}: ${c.hint}`).join("\n")}
+Set kind by product type, not price: consumable = used up (food, drinks,
+toiletries, cleaning, medicine, pet food, fuel); durable = kept and used over
+time (including glasses, thermometers, blood-pressure monitors, leashes, pet
+beds, art, coins); collectible = a drink that keeps or gains value.
+Set drink = true for wine, champagne, spirits and other alcoholic drinks; copy a
+vintage year ("2015") into vintage and an age statement ("18 éves", "12 YO") into
+ageYears ("XO" is not an age). Set used = true only if the receipt says so
+("használt", "felújított", "refurbished", "B-termék").
+Set imItem to the number of the item on this Hungarian mandatory warranty list
+(10/2024 IM rendelet) that the product belongs to, or 0 if it is on none:
+${imList.map((x) => `${x.n}. ${x.hu}`).join("\n")}
 A paid extended warranty ("garancia", "kiterjesztett jótállás") is its own line:
 category "other", warrantyYears = extra years (months / 12). Every other line has warrantyYears 0.
 Use numbers without currency symbols or thousands separators.`;
@@ -129,6 +183,29 @@ Use numbers without currency symbols or thousands separators.`;
 // scanning the same receipt again replaces it.
 export const receiptId = (r: { store: string; date: string; total: number }) =>
   `${r.store}|${r.date}|${r.total}`;
+
+// Stable key of a line for its product photo: the printed text plus which
+// occurrence of that text it is on the receipt ("HDMI KABEL 2M#0"). Not the
+// array index, which shifts when an earlier line is deleted. The text is the
+// same after a rescan of the same receipt, so photos survive it, and old
+// receipts need no migration. Two identical lines are the same product, so
+// if the first is deleted, its photo passing to the second is harmless.
+export function lineKey(lines: { rawName: string }[], index: number) {
+  const name = lines[index]?.rawName ?? "";
+  let n = 0;
+  for (let i = 0; i < index; i++) if (lines[i].rawName === name) n++;
+  return `${name}#${n}`;
+}
+
+// Where a line's product photo lives (GET / PUT / DELETE).
+export function photoUrl(receiptId: string, lines: { rawName: string }[], index: number) {
+  const bytes = new TextEncoder().encode(lineKey(lines, index));
+  const b64 = btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+  return `/api/receipts/${encodeURIComponent(receiptId)}/lines/${b64}/photo`;
+}
 
 export function finishReceipt(
   raw: RawReceipt,
@@ -148,9 +225,9 @@ export function finishReceipt(
           : "other";
     return { ...l, category, warrantyYears: years, guaranteeEnds: null };
   });
-  attachPaidWarranties(lines);
+  attachPaidWarranties(lines, raw);
   for (const l of lines) {
-    const g = guaranteeFor(l, raw.date, raw.currency);
+    const g = guaranteeFor(l, raw.date, raw.currency, undefined, (raw as ParsedReceipt).deliveredOn);
     l.guaranteeEnds = g?.ends ?? null;
     l.guaranteeType = g?.type ?? null;
     l.guaranteeYears = g?.years ?? null;
@@ -168,11 +245,12 @@ export function finishReceipt(
 
 // A paid warranty line covers the durable product printed just above it
 // (that is how tills print it); failing that, the dearest durable product.
-function attachPaidWarranties(lines: ReceiptLine[]) {
+function attachPaidWarranties(lines: ReceiptLine[], r: { date: string; currency: string }) {
   const isProduct = (l: ReceiptLine) =>
     !l.warrantyYears &&
     l.lineTotal > 0 &&
-    !!categories.find((c) => c.slug === l.category)?.durable;
+    l.coversLine == null &&
+    lineKind(l, r).kind === "durable";
   lines.forEach((w, i) => {
     if (!w.warrantyYears) return;
     let target = -1;
@@ -205,17 +283,17 @@ export const sampleReceipt: RawReceipt = {
   currency: "HUF",
   total: 782956,
   lines: [
-    { rawName: "TS VERNARANCS 1KG", productName: "Tesco blood orange 1 kg", productNameHu: "Tesco vérnarancs 1 kg", quantity: 1, unitPrice: 899, lineTotal: 899, category: "groceries" },
-    { rawName: "MIZO TEJFOL 20% 330G", productName: "Mizo sour cream 20% 330 g", productNameHu: "Mizo tejföl 20% 330 g", quantity: 1, unitPrice: 649, lineTotal: 649, category: "groceries" },
-    { rawName: "TS TEJ 2,8% 1L", productName: "Tesco milk 2.8% 1 l", productNameHu: "Tesco tej 2,8% 1 l", quantity: 1, unitPrice: 389, lineTotal: 389, category: "groceries" },
-    { rawName: "BARNA KENYER 500G", productName: "Brown bread 500 g", productNameHu: "Barna kenyér 500 g", quantity: 1, unitPrice: 599, lineTotal: 599, category: "groceries" },
-    { rawName: "LENOVO IDEAPAD 5 15", productName: "Lenovo IdeaPad 5 15\" laptop", productNameHu: "Lenovo IdeaPad 5 15\" laptop", quantity: 1, unitPrice: 279990, lineTotal: 279990, category: "tech" },
-    { rawName: "TOKAJI ASZU 5P 2015 0,5L", productName: "Tokaji Aszú 5 puttonyos 2015, 0.5 l", productNameHu: "Tokaji Aszú 5 puttonyos 2015, 0,5 l", quantity: 1, unitPrice: 34990, lineTotal: 34990, category: "collectibles" },
-    { rawName: "JBL TUNE FEJHALLGATO", productName: "JBL Tune headphones", productNameHu: "JBL Tune fejhallgató", quantity: 1, unitPrice: 24990, lineTotal: 24990, category: "tech" },
-    { rawName: "SAMSUNG 65 QLED TV", productName: "Samsung 65\" QLED TV", productNameHu: "Samsung 65\" QLED tévé", quantity: 1, unitPrice: 329990, lineTotal: 329990, category: "tech" },
-    { rawName: "GARANCIA +3 EV", productName: "Extended warranty +3 years", productNameHu: "Kiterjesztett garancia +3 év", quantity: 1, unitPrice: 39990, lineTotal: 39990, category: "other", warrantyYears: 3 },
-    { rawName: "NIKE AIR MAX 90 42", productName: "Nike Air Max 90, size 42", productNameHu: "Nike Air Max 90, 42-es méret", quantity: 1, unitPrice: 54990, lineTotal: 54990, category: "fashion" },
-    { rawName: "LEGO CITY 60380", productName: "LEGO City 60380", productNameHu: "LEGO City 60380", quantity: 1, unitPrice: 12990, lineTotal: 12990, category: "entertainment" },
-    { rawName: "PEDIGREE ADULT 2KG", productName: "Pedigree adult dog food 2 kg", productNameHu: "Pedigree felnőtt kutyatáp 2 kg", quantity: 1, unitPrice: 2490, lineTotal: 2490, category: "pets" },
+    { rawName: "TS VERNARANCS 1KG", productName: "Tesco blood orange 1 kg", productNameHu: "Tesco vérnarancs 1 kg", quantity: 1, unitPrice: 899, lineTotal: 899, category: "groceries", kind: "consumable", imItem: 0 },
+    { rawName: "MIZO TEJFOL 20% 330G", productName: "Mizo sour cream 20% 330 g", productNameHu: "Mizo tejföl 20% 330 g", quantity: 1, unitPrice: 649, lineTotal: 649, category: "groceries", kind: "consumable", imItem: 0 },
+    { rawName: "TS TEJ 2,8% 1L", productName: "Tesco milk 2.8% 1 l", productNameHu: "Tesco tej 2,8% 1 l", quantity: 1, unitPrice: 389, lineTotal: 389, category: "groceries", kind: "consumable", imItem: 0 },
+    { rawName: "BARNA KENYER 500G", productName: "Brown bread 500 g", productNameHu: "Barna kenyér 500 g", quantity: 1, unitPrice: 599, lineTotal: 599, category: "groceries", kind: "consumable", imItem: 0 },
+    { rawName: "LENOVO IDEAPAD 5 15", productName: "Lenovo IdeaPad 5 15\" laptop", productNameHu: "Lenovo IdeaPad 5 15\" laptop", quantity: 1, unitPrice: 279990, lineTotal: 279990, category: "tech", kind: "durable", imItem: 16 },
+    { rawName: "TOKAJI ASZU 5P 2015 0,5L", productName: "Tokaji Aszú 5 puttonyos 2015, 0.5 l", productNameHu: "Tokaji Aszú 5 puttonyos 2015, 0,5 l", quantity: 1, unitPrice: 34990, lineTotal: 34990, category: "collectibles", kind: "collectible", drink: true, vintage: 2015, imItem: 0 },
+    { rawName: "JBL TUNE FEJHALLGATO", productName: "JBL Tune headphones", productNameHu: "JBL Tune fejhallgató", quantity: 1, unitPrice: 24990, lineTotal: 24990, category: "tech", kind: "durable", imItem: 15 },
+    { rawName: "SAMSUNG 65 QLED TV", productName: "Samsung 65\" QLED TV", productNameHu: "Samsung 65\" QLED tévé", quantity: 1, unitPrice: 329990, lineTotal: 329990, category: "tech", kind: "durable", imItem: 15 },
+    { rawName: "GARANCIA +3 EV", productName: "Extended warranty +3 years", productNameHu: "Kiterjesztett garancia +3 év", quantity: 1, unitPrice: 39990, lineTotal: 39990, category: "other", warrantyYears: 3, kind: "consumable", imItem: 0 },
+    { rawName: "NIKE AIR MAX 90 42", productName: "Nike Air Max 90, size 42", productNameHu: "Nike Air Max 90, 42-es méret", quantity: 1, unitPrice: 54990, lineTotal: 54990, category: "fashion", kind: "durable", imItem: 0 },
+    { rawName: "LEGO CITY 60380", productName: "LEGO City 60380", productNameHu: "LEGO City 60380", quantity: 1, unitPrice: 12990, lineTotal: 12990, category: "entertainment", kind: "durable", imItem: 0 },
+    { rawName: "PEDIGREE ADULT 2KG", productName: "Pedigree adult dog food 2 kg", productNameHu: "Pedigree felnőtt kutyatáp 2 kg", quantity: 1, unitPrice: 2490, lineTotal: 2490, category: "pets", kind: "consumable", imItem: 0 },
   ],
 };

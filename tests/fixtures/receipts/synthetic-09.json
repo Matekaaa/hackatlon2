@@ -15,7 +15,8 @@
       "lineTotal": 205,
       "category": "groceries",
       "expectedEan": "lidl-0002117",
-      "expectedName": "Belbake Búzarétesliszt BFF-55,  1kg"
+      "expectedName": "Belbake Búzarétesliszt BFF-55,  1kg",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "CIEN SZPPN FOLYEKONY 1L",
@@ -26,7 +27,8 @@
       "lineTotal": 389,
       "category": "groceries",
       "expectedEan": "lidl-0166335",
-      "expectedName": "Cien Szappan folyékony SK3, 1l"
+      "expectedName": "Cien Szappan folyékony SK3, 1l",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "CIEN FERFI TUSFURDO 0,4L",
@@ -37,7 +39,8 @@
       "lineTotal": 295,
       "category": "groceries",
       "expectedEan": "lidl-0210659",
-      "expectedName": "Cien Férfi tusfürdő és sampon 3in1 , 400ml"
+      "expectedName": "Cien Férfi tusfürdő és sampon 3in1 , 400ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "FRISS SERTES DARA 7% 1KG",
@@ -48,7 +51,8 @@
       "lineTotal": 2499,
       "category": "groceries",
       "expectedEan": "lidl-0215982",
-      "expectedName": "Friss sertés darálthus  7% zsírtartalommal, 1000g"
+      "expectedName": "Friss sertés darálthus  7% zsírtartalommal, 1000g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "SEGAFREDO ZANET INTER 0,25KG",
@@ -59,7 +63,8 @@
       "lineTotal": 1899,
       "category": "groceries",
       "expectedEan": "8003410344315",
-      "expectedName": "Segafredo Zanetti Intermezzo őrölt pörkölt kávé 250 g"
+      "expectedName": "Segafredo Zanetti Intermezzo őrölt pörkölt kávé 250 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "PILOS TRAPPISTA SAJT 0,2KG",
@@ -70,7 +75,8 @@
       "lineTotal": 639,
       "category": "groceries",
       "expectedEan": "lidl-6413215",
-      "expectedName": "Pilos Trappista sajt szeletelt, natúr , 200g"
+      "expectedName": "Pilos Trappista sajt szeletelt, natúr , 200g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "KORTE LUCAS KG 1KG",
@@ -81,7 +87,8 @@
       "lineTotal": 549,
       "category": "groceries",
       "expectedEan": "lidl-0081293",
-      "expectedName": "Körte Lucas kg"
+      "expectedName": "Körte Lucas kg",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "MILBONA NATUR JOGHURT, 0,5KG",
@@ -92,7 +99,8 @@
       "lineTotal": 229,
       "category": "groceries",
       "expectedEan": "lidl-0028833",
-      "expectedName": "Milbona Natúr joghurt, 2féle ,, 500g"
+      "expectedName": "Milbona Natúr joghurt, 2féle ,, 500g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "PILOS FRISS TEJ 1,5%, 1L",
@@ -103,7 +111,8 @@
       "lineTotal": 279,
       "category": "groceries",
       "expectedEan": "lidl-0001586",
-      "expectedName": "Pilos Friss Tej 1,5%,  1l,"
+      "expectedName": "Pilos Friss Tej 1,5%,  1l,",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "SZARVASI MOZZARELLA 0,1KG",
@@ -114,7 +123,8 @@
       "lineTotal": 469,
       "category": "groceries",
       "expectedEan": "5998208925995",
-      "expectedName": "Szarvasi Mozzarella mini 100 g"
+      "expectedName": "Szarvasi Mozzarella mini 100 g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "W5 VIZKO SPRAY, 0,75L",
@@ -125,7 +135,8 @@
       "lineTotal": 1398,
       "category": "groceries",
       "expectedEan": "lidl-0136990",
-      "expectedName": "W5 Vízkőoldó-spray, 750ml"
+      "expectedName": "W5 Vízkőoldó-spray, 750ml",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "PIKOK PURE PULYKAMELLS 0,1KG",
@@ -136,7 +147,8 @@
       "lineTotal": 499,
       "category": "groceries",
       "expectedEan": "lidl-6406160",
-      "expectedName": "Pikok Pure Pulykamellsonka, szeletelt, adalékmentes,  100g"
+      "expectedName": "Pikok Pure Pulykamellsonka, szeletelt, adalékmentes,  100g",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "HUSFARM FRISS TYUK 1 1KG",
@@ -147,7 +159,8 @@
       "lineTotal": 839,
       "category": "groceries",
       "expectedEan": "lidl-0008303",
-      "expectedName": "Húsfarm friss tyúk  1-1,5kg"
+      "expectedName": "Húsfarm friss tyúk  1-1,5kg",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "BETETDIJ 0,5L PALACK",
@@ -157,7 +170,8 @@
       "unitPrice": 50,
       "lineTotal": 50,
       "category": "other",
-      "expectedEan": null
+      "expectedEan": null,
+      "expectedKind": "consumable"
     }
   ]
 }

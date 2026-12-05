@@ -51,6 +51,16 @@ function open() {
     file BLOB,
     file_type TEXT
   )`);
+  // F7: product photos, one per receipt line, keyed by the line's stable key
+  // (lineKey in src/lib/receipt.ts), not its index, which shifts on delete.
+  db.exec(`CREATE TABLE IF NOT EXISTS item_photos (
+    receipt_id TEXT NOT NULL,
+    line_key TEXT NOT NULL,
+    data BLOB NOT NULL,
+    type TEXT NOT NULL,
+    saved_at TEXT NOT NULL,
+    PRIMARY KEY (receipt_id, line_key)
+  )`);
   return db;
 }
 
@@ -115,10 +125,42 @@ export function updateReceiptData(id: string, r: ParsedReceipt) {
     .run(JSON.stringify(r), r.total, id);
 }
 
+// Deleting a receipt also deletes its product photos (privacy).
 export function deleteReceipt(id: string) {
   open().prepare("DELETE FROM receipts WHERE id = ?").run(id);
+  open().prepare("DELETE FROM item_photos WHERE receipt_id = ?").run(id);
 }
 
 export function deleteAllReceipts() {
   open().exec("DELETE FROM receipts");
+  open().exec("DELETE FROM item_photos");
+}
+
+// ---- Product photos (F7) ----
+export function saveItemPhoto(
+  receiptId: string,
+  lineKey: string,
+  photo: { data: Buffer; type: string },
+) {
+  const savedAt = new Date().toISOString();
+  open()
+    .prepare(
+      `INSERT OR REPLACE INTO item_photos (receipt_id, line_key, data, type, saved_at)
+       VALUES (?, ?, ?, ?, ?)`,
+    )
+    .run(receiptId, lineKey, photo.data, photo.type, savedAt);
+  return savedAt;
+}
+
+export function getItemPhoto(receiptId: string, lineKey: string) {
+  const row = open()
+    .prepare("SELECT data, type FROM item_photos WHERE receipt_id = ? AND line_key = ?")
+    .get(receiptId, lineKey) as { data: Uint8Array; type: string } | undefined;
+  return row ? { data: row.data, type: row.type } : null;
+}
+
+export function deleteItemPhoto(receiptId: string, lineKey: string) {
+  open()
+    .prepare("DELETE FROM item_photos WHERE receipt_id = ? AND line_key = ?")
+    .run(receiptId, lineKey);
 }

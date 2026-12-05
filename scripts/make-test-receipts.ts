@@ -4,6 +4,8 @@
 // Run: node scripts/make-test-receipts.ts [--images]
 // Writes tests/fixtures/receipts/synthetic-NN.json (+ .png with --images).
 // Receipts 08-10 are the held-out set: do not tune on their misses.
+// With --sample <id>, renders only that app sample (src/lib/samples.ts) to
+// public/samples/<id>.png in the same style, and touches nothing else.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -57,7 +59,17 @@ type Row = {
   pack_size: number | null; pack_unit: string | null; min_price: number | null;
 };
 
+async function renderSample(id: string) {
+  const { getSample } = await import("../src/lib/samples.ts");
+  const s = getSample(id);
+  if (!s) throw new Error(`No sample "${id}" in src/lib/samples.ts`);
+  const file = path.join(process.cwd(), "public", s.image.replace(/\.png$/, ".json"));
+  await renderImages([{ file, html: receiptHtml(s.raw as never, true) }]);
+}
+
 function main() {
+  const si = process.argv.indexOf("--sample");
+  if (si >= 0) return renderSample(process.argv[si + 1]);
   const db = openProducts();
   if (!db) throw new Error(`No table at ${arfigyeloDbPath()}. Run npm run data:arfigyelo first.`);
   const chains = (db.prepare("SELECT chain, COUNT(*) n FROM products GROUP BY chain ORDER BY n DESC").all() as { chain: string; n: number }[])
@@ -101,13 +113,14 @@ function main() {
         // several EANs for one name) cannot be told apart: all count.
         expectedEan: sameName(r),
         expectedName: r.name,
+        expectedKind: "consumable", // F6: groceries and drugstore products are used up
       });
       if (rnd() < 0.12) {
-        lines.push({ rawName: "KEDVEZMENY", productName: "", productNameHu: "", quantity: 1, unitPrice: -200, lineTotal: -200, category: cat, expectedEan: null });
+        lines.push({ rawName: "KEDVEZMENY", productName: "", productNameHu: "", quantity: 1, unitPrice: -200, lineTotal: -200, category: cat, expectedEan: null, expectedKind: "consumable" });
       }
     }
     if (!drug && rnd() < 0.6) {
-      lines.push({ rawName: "BETETDIJ 0,5L PALACK", productName: "", productNameHu: "", quantity: 1, unitPrice: 50, lineTotal: 50, category: "other", expectedEan: null });
+      lines.push({ rawName: "BETETDIJ 0,5L PALACK", productName: "", productNameHu: "", quantity: 1, unitPrice: 50, lineTotal: 50, category: "other", expectedEan: null, expectedKind: "consumable" });
     }
     const total = lines.reduce((s, l) => s + (l.lineTotal as number), 0);
     const id = String(k).padStart(2, "0");
@@ -128,7 +141,7 @@ function main() {
   if (images) return renderImages(made);
 }
 
-function receiptHtml(r: { store: string; date: string; total: number; lines: Record<string, unknown>[] }) {
+function receiptHtml(r: { store: string; date: string; total: number; lines: Record<string, unknown>[] }, sample = false) {
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const rows = r.lines
     .map((l) => {
@@ -141,7 +154,7 @@ function receiptHtml(r: { store: string; date: string; total: number; lines: Rec
 body{margin:0;background:#fff}#r{width:300px;padding:18px;font:13px/1.35 "DejaVu Sans Mono",monospace;color:#222}
 .c{text-align:center}.l{display:flex;justify-content:space-between;gap:8px}.q{padding-left:12px}
 hr{border:0;border-top:1px dashed #555}</style><div id="r">
-<div class="c"><b>${esc(r.store.toUpperCase())}</b><br>NYUGTA</div><hr>${rows}<hr>
+<div class="c"><b>${esc(r.store.toUpperCase())}</b><br>${sample ? "MINTA NYUGTA – NEM VALÓS<br>SAMPLE RECEIPT" : "NYUGTA"}</div><hr>${rows}<hr>
 <div class="l"><b>OSSZESEN</b><b>${r.total} Ft</b></div><div class="c">${r.date}</div></div>`;
 }
 

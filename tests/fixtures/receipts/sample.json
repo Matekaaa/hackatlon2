@@ -14,7 +14,8 @@
       "unitPrice": 899,
       "lineTotal": 899,
       "category": "groceries",
-      "expectedEan": "0000024992404"
+      "expectedEan": "0000024992404",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "MIZO TEJFOL 20% 330G",
@@ -24,7 +25,8 @@
       "unitPrice": 649,
       "lineTotal": 649,
       "category": "groceries",
-      "expectedEan": "5998200462344"
+      "expectedEan": "5998200462344",
+      "expectedKind": "consumable"
     },
     {
       "rawName": "TS TEJ 2,8% 1L",
@@ -37,7 +39,8 @@
       "expectedEan": [
         "5051007146272",
         "5051007118187"
-      ]
+      ],
+      "expectedKind": "consumable"
     },
     {
       "rawName": "BARNA KENYER 500G",
@@ -50,7 +53,8 @@
       "expectedEan": [
         "5998779562940",
         "5907176522891"
-      ]
+      ],
+      "expectedKind": "consumable"
     },
     {
       "rawName": "PEDIGREE ADULT 2KG",
@@ -60,7 +64,8 @@
       "unitPrice": 2490,
       "lineTotal": 2490,
       "category": "pets",
-      "expectedEan": "NONE"
+      "expectedEan": "NONE",
+      "expectedKind": "consumable"
     }
   ],
   "total": 5026
