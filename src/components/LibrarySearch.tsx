@@ -3,6 +3,11 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import ItemList from "./ItemList";
+import SortControl, { useSort } from "./SortControl";
+import { sortItems, type Sort } from "@/lib/sorting";
+import { categoriesIn, getCategory } from "@/lib/categories";
+import { convert, FALLBACK_RATES, type Rates } from "@/lib/currency";
+import { categoryText } from "@/lib/i18n";
 import Pagination from "./Pagination";
 import { usePagination } from "./usePagination";
 import { GROUP_PAGE_SPECS, PAGE_SPECS, paramNames } from "@/lib/pagination";
@@ -31,7 +36,12 @@ const filters = [
   { id: "receipts" },
   { id: "starred" },
 ] as const;
+// The "More filters" menu: filters like Starred first, then one entry per
+// category. Categories always stay at the bottom of the menu, below a line,
+// consumables then valuables with a line between them. Add new non-category
+// filters to moreFilters, never below the categories.
 const moreFilters = ["expiring"] as const;
+const CAT = "cat:"; // ?f=cat:groceries
 
 // Matching receipts page on their own, like each item group.
 const RECEIPT_SPEC = { ...PAGE_SPECS.receipts, key: "b" };
@@ -47,13 +57,17 @@ export default function LibrarySearch() {
   const asked = params.get("f") ?? "";
   const f =
     filters.some((x) => x.id === asked) ||
-    (moreFilters as readonly string[]).includes(asked)
+    (moreFilters as readonly string[]).includes(asked) ||
+    (asked.startsWith(CAT) && getCategory(asked.slice(CAT.length)) != null)
       ? asked
       : "all";
+  const catSlug = f.startsWith(CAT) ? f.slice(CAT.length) : null;
 
   const receipts = useReceipts();
   const { isStarred } = useStars();
   const { t, lang } = useT();
+  const { rates } = useMoney();
+  const sort = useSort();
   const filterLabel = (id: (typeof filters)[number]["id"]) =>
     id === "all"
       ? t.library.all
@@ -78,8 +92,8 @@ export default function LibrarySearch() {
 
   // Read the clock only when there are items to compare.
   const today = receipts.length > 0 ? todayIso() : "";
-  const items = allItems(receipts)
-    .filter(
+  const items = sortItems(
+    allItems(receipts).filter(
       (i) =>
         f !== "receipts" &&
         matchesQuery(i, q) &&
@@ -88,9 +102,14 @@ export default function LibrarySearch() {
             ? isStarred(i)
             : f === "expiring"
               ? warrantyStage(i.date, i.guaranteeEnds, today) === "soon"
-              : itemGroup(i) === f)),
-    )
-    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+              : catSlug
+                ? i.category === catSlug
+                : itemGroup(i) === f)),
+    ),
+    sort,
+    lang,
+    rates,
+  );
   // Each group pages on its own (see GROUP_PAGE_SPECS).
   const sections = groups
     .map((g) => ({ ...g, items: items.filter((i) => itemGroup(i) === g.id) }))
@@ -105,9 +124,9 @@ export default function LibrarySearch() {
               chainName(r.store).toLowerCase().includes(q.trim().toLowerCase()) ||
               allItems([r]).some((i) => matchesQuery(i, q)),
           )
-          .sort((a, b) => b.date.localeCompare(a.date) || b.savedAt.localeCompare(a.savedAt))
+          .sort(receiptOrder(sort, lang, rates))
       : [];
-  const more = (moreFilters as readonly string[]).includes(f) ? f : "";
+  const more = (moreFilters as readonly string[]).includes(f) || catSlug ? f : "";
 
   return (
     <>
@@ -142,7 +161,7 @@ export default function LibrarySearch() {
             value={more}
             onChange={(e) => update({ f: e.target.value || "all" })}
             aria-label={t.library.more}
-            className={`rounded-full border-0 py-1 pr-7 pl-3 text-sm ${
+            className={`max-w-52 truncate rounded-full border-0 py-1 pr-7 pl-3 text-sm ${
               more
                 ? "bg-emerald-600 text-white"
                 : "bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
@@ -150,7 +169,21 @@ export default function LibrarySearch() {
           >
             <option value="">{t.library.more}</option>
             <option value="expiring">⚠️ {t.library.expiring}</option>
+            {/* Categories: always last, below a line; a line between groups. */}
+            {groups.map((g) => [
+              <option key={`line-${g.id}`} disabled value={`line-${g.id}`}>
+                ──────────
+              </option>,
+              ...categoriesIn(g.id).map((c) => (
+                <option key={c.slug} value={`${CAT}${c.slug}`}>
+                  {c.emoji} {categoryText(c, lang).name}
+                </option>
+              )),
+            ])}
           </select>
+        </div>
+        <div className="flex justify-end">
+          <SortControl />
         </div>
       </div>
 
@@ -263,4 +296,21 @@ function LibraryReceipts({ receipts }: { receipts: SavedReceipt[] }) {
       <Pagination p={pager} />
     </section>
   );
+}
+
+// Receipts follow the item sort: name and store by chain name, price by
+// total, date by purchase date (then when they were added).
+function receiptOrder(sort: Sort, lang: "en" | "hu", rates: Rates | null) {
+  const collator = new Intl.Collator(lang, { sensitivity: "base" });
+  const sign = sort.dir === "asc" ? 1 : -1;
+  const huf = (r: SavedReceipt) => convert(r.total, r.currency, "HUF", rates ?? FALLBACK_RATES);
+  const newest = (a: SavedReceipt, b: SavedReceipt) =>
+    b.date.localeCompare(a.date) || b.savedAt.localeCompare(a.savedAt);
+  return (a: SavedReceipt, b: SavedReceipt) =>
+    sign *
+      (sort.key === "price"
+        ? huf(a) - huf(b)
+        : sort.key === "date"
+          ? -newest(a, b)
+          : collator.compare(chainName(a.store), chainName(b.store))) || newest(a, b);
 }

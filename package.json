@@ -11,7 +11,9 @@
     "data:arfigyelo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning scripts/load-arfigyelo.ts",
     "eval:match": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning scripts/eval-match.ts",
     "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --test tests/unit/*.test.ts",
-    "test:receipts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning scripts/make-test-receipts.ts --images"
+    "test:receipts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning scripts/make-test-receipts.ts --images",
+    "predev": "npm run -s data:arfigyelo -- --if-stale --soft",
+    "prestart": "npm run -s data:arfigyelo -- --if-stale --soft"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

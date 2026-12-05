@@ -72,7 +72,7 @@ async function matchFull(r: Fixture, base: string) {
   const got = (matched.lines as Line[] & { match?: unknown }[]).filter((l) => l.lineTotal > 0 && matchable(l as Line));
   let k = 0;
   return r.lines.map((l) => {
-    if (!l.expectedEan) return { got: null, top10: [] as string[] };
+    if (!l.expectedEan || l.expectedEan === "TODO") return { got: null, top10: [] as string[] };
     const m = got[k++] as unknown as { match?: { ean: string | null; confidence: number; candidates: { ean: string }[] } };
     return { got: m?.match ?? null, top10: m?.match?.candidates.map((c) => c.ean) ?? [] };
   });
@@ -85,12 +85,13 @@ async function main() {
   const sets = load();
   const summary: string[] = [];
   for (const [name, receipts] of Object.entries(sets)) {
-    let n = 0, top1 = 0, inTop10 = 0, sure = 0, sureRight = 0;
+    let n = 0, top1 = 0, inTop10 = 0, sure = 0, sureRight = 0, todo = 0;
     const misses: string[] = [];
     for (const r of receipts) {
       const res = full ? await matchFull(r, full) : await matchOnly(r);
       r.lines.forEach((l, i) => {
-        if (!l.expectedEan) return;
+        if (l.expectedEan === "TODO") todo++;
+        if (!l.expectedEan || l.expectedEan === "TODO") return;
         n++;
         const { got, top10 } = res[i];
         const ok = got?.ean === l.expectedEan;
@@ -101,7 +102,7 @@ async function main() {
       });
     }
     const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "n/a");
-    const line = `${name}: ${receipts.length} receipts, ${n} lines. Top-1 ${top1}/${n} (${pct(top1, n)}), right EAN in top 10 ${pct(inTop10, n)}, sure (>=0.7) ${sure} of which right ${pct(sureRight, sure)}`;
+    const line = `${name}: ${receipts.length} receipts, ${n} lines. Top-1 ${top1}/${n} (${pct(top1, n)}), right EAN in top 10 ${pct(inTop10, n)}, sure (>=0.7) ${sure} of which right ${pct(sureRight, sure)}${todo ? `; ${todo} lines still need their EAN looked up` : ""}`;
     console.log(line);
     if (misses.length && !name.includes("held out")) console.log(misses.join("\n"));
     if (misses.length && name.includes("held out")) console.log(`  (${misses.length} misses hidden: held-out set)`);

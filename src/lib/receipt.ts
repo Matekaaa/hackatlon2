@@ -57,7 +57,7 @@ export type ParsedReceipt = Omit<RawReceipt, "lines"> & {
 export const receiptJsonSchema = {
   type: "object",
   properties: {
-    store: { type: "string", description: "Store or chain name" },
+    store: { type: "string", description: "Chain brand if the receipt shows one anywhere (e.g. SPAR from www.spar.hu, even when a franchise company is printed on top), else the store name" },
     date: { type: "string", description: "Purchase date as YYYY-MM-DD" },
     currency: { type: "string", description: "ISO code, usually HUF" },
     total: { type: "number", description: "Grand total paid" },
@@ -189,11 +189,11 @@ function attachPaidWarranties(lines: ReceiptLine[]) {
   });
 }
 
-// The sample receipt in public/sample-receipt.png, as Gemini should read it.
-// Used when no GEMINI_API_KEY is set, and labelled as a mock on screen.
-// Bought two years before the demo, so its guarantees show every stage:
-// the 2-year ones run out within weeks (red !), the laptop's 3-year mandatory
-// warranty is past half (amber), and the TV's 3 + 2 paid years are green.
+// The first sample receipt (public/sample-receipt.png), as Gemini should read
+// it; the others are in src/lib/samples.ts. Bought three years before the
+// demo: the 2-year guarantees have expired, the laptop's 3-year mandatory
+// warranty runs out within weeks (red !), and the TV's 3 + 3 paid years are
+// green.
 export const sampleReceipt: RawReceipt = {
   store: "Tesco Hipermarket Budaörs",
   date: "2023-12-20",
@@ -208,7 +208,7 @@ export const sampleReceipt: RawReceipt = {
     { rawName: "TOKAJI ASZU 5P 2015 0,5L", productName: "Tokaji Aszú 5 puttonyos 2015, 0.5 l", productNameHu: "Tokaji Aszú 5 puttonyos 2015, 0,5 l", quantity: 1, unitPrice: 34990, lineTotal: 34990, category: "collectibles" },
     { rawName: "JBL TUNE FEJHALLGATO", productName: "JBL Tune headphones", productNameHu: "JBL Tune fejhallgató", quantity: 1, unitPrice: 24990, lineTotal: 24990, category: "tech" },
     { rawName: "SAMSUNG 65 QLED TV", productName: "Samsung 65\" QLED TV", productNameHu: "Samsung 65\" QLED tévé", quantity: 1, unitPrice: 329990, lineTotal: 329990, category: "tech" },
-    { rawName: "GARANCIA +2 EV", productName: "Extended warranty +2 years", productNameHu: "Kiterjesztett garancia +2 év", quantity: 1, unitPrice: 39990, lineTotal: 39990, category: "other", warrantyYears: 3 },
+    { rawName: "GARANCIA +3 EV", productName: "Extended warranty +3 years", productNameHu: "Kiterjesztett garancia +3 év", quantity: 1, unitPrice: 39990, lineTotal: 39990, category: "other", warrantyYears: 3 },
     { rawName: "NIKE AIR MAX 90 42", productName: "Nike Air Max 90, size 42", productNameHu: "Nike Air Max 90, 42-es méret", quantity: 1, unitPrice: 54990, lineTotal: 54990, category: "fashion" },
     { rawName: "LEGO CITY 60380", productName: "LEGO City 60380", productNameHu: "LEGO City 60380", quantity: 1, unitPrice: 12990, lineTotal: 12990, category: "entertainment" },
     { rawName: "PEDIGREE ADULT 2KG", productName: "Pedigree adult dog food 2 kg", productNameHu: "Pedigree felnőtt kutyatáp 2 kg", quantity: 1, unitPrice: 2490, lineTotal: 2490, category: "pets" },

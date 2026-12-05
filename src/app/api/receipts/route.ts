@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { deleteAllReceipts, listReceipts, saveReceipt } from "@/lib/db";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
+import { getSample } from "@/lib/samples";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -11,7 +12,7 @@ export function GET() {
 }
 
 // "Add receipt" on the review screen: the reviewed receipt (JSON, in the
-// "receipt" field) plus its original "file", or "sample=1" for the sample.
+// "receipt" field) plus its original "file", or "sample=<id>" for a sample.
 export async function POST(request: Request) {
   const form = await request.formData();
   let r: ParsedReceipt;
@@ -26,9 +27,13 @@ export async function POST(request: Request) {
 
   let file: { data: Buffer; type: string } | null = null;
   const upload = form.get("file");
-  if (form.get("sample") === "1") {
+  // A sample's image comes from public/ (only known sample ids; "1" is the
+  // first sample, from older links).
+  const sampleId = String(form.get("sample") ?? "");
+  const sample = getSample(sampleId === "1" ? "tesco" : sampleId);
+  if (sample) {
     file = {
-      data: await readFile(path.join(process.cwd(), "public", "sample-receipt.png")),
+      data: await readFile(path.join(process.cwd(), "public", sample.image)),
       type: "image/png",
     };
   } else if (upload instanceof File && upload.size <= MAX_BYTES) {

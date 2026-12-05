@@ -16,6 +16,7 @@ import { addReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory } from "@/lib/draft";
 import type { ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
+import { getSample, sampleResult, samples } from "@/lib/samples";
 
 // Most files read in one batch, so a huge selection can't flood the AI quota
 // or the page.
@@ -25,7 +26,7 @@ const MAX_BATCH = 10;
 type Entry = {
   key: string;
   file: File | null;
-  sample: boolean;
+  sample: string | null; // sample id (src/lib/samples.ts)
   preview: string | null;
   status: "reading" | "error" | "review" | "accepted";
   result?: ParsedReceipt;
@@ -44,6 +45,7 @@ export default function Scanner() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [tooMany, setTooMany] = useState<number | null>(null);
   const [rejected, setRejected] = useState(false);
+  const [picking, setPicking] = useState(false);
   const started = useRef(false);
   // Receipts are read one after another, to stay inside the AI rate limit.
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -52,18 +54,35 @@ export default function Scanner() {
   const patch = (key: string, p: Partial<Entry>) =>
     setEntries((es) => es.map((e) => (e.key === key ? { ...e, ...p } : e)));
 
-  function enqueue(from: { file: File | null; sample: boolean }) {
+  // Samples skip Gemini: their stored answer goes straight to review.
+  function addSamples(ids: string[]) {
+    const picked = ids.map(getSample).filter((x) => x != null);
+    const added = picked.map((x) => ({
+      key: String(nextKey++),
+      file: null,
+      sample: x.id,
+      preview: x.image,
+      status: "review" as const,
+      result: sampleResult(x),
+      matching: "running" as const,
+    }));
+    setEntries((es) => [...es, ...added]);
+    // Samples skip the reader, not the Árfigyelő lookup.
+    for (const e of added) void lookUp(e.key, e.result);
+    setRejected(false);
+    setPicking(false);
+  }
+
+  function enqueue(file: File) {
     const key = String(nextKey++);
-    const preview = from.sample
-      ? "/sample-receipt.png"
-      : from.file?.type.startsWith("image/")
-        ? URL.createObjectURL(from.file)
-        : null;
-    setEntries((es) => [...es, { key, ...from, preview, status: "reading" }]);
+    const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
+    setEntries((es) => [
+      ...es,
+      { key, file, sample: null, preview, status: "reading" },
+    ]);
     setRejected(false);
     const body = new FormData();
-    if (from.sample) body.set("sample", "1");
-    else if (from.file) body.set("file", from.file);
+    body.set("file", file);
     queue.current = queue.current.then(async () => {
       try {
         const res = await fetch("/api/receipt", { method: "POST", body });
@@ -121,7 +140,7 @@ export default function Scanner() {
 
   function sendFiles(files: File[]) {
     setTooMany(files.length > MAX_BATCH ? files.length : null);
-    for (const file of files.slice(0, MAX_BATCH)) enqueue({ file, sample: false });
+    for (const file of files.slice(0, MAX_BATCH)) enqueue(file);
   }
 
   async function accept(e: Entry) {
@@ -131,7 +150,7 @@ export default function Scanner() {
     // The server copy keeps the original file for the receipt page.
     const fd = new FormData();
     fd.set("receipt", JSON.stringify(e.result));
-    if (e.sample) fd.set("sample", "1");
+    if (e.sample) fd.set("sample", e.sample);
     else if (e.file) fd.set("file", e.file);
     try {
       const res = await fetch("/api/receipts", { method: "POST", body: fd });
@@ -151,7 +170,7 @@ export default function Scanner() {
   useEffect(() => {
     if (autoSample && !started.current) {
       started.current = true;
-      enqueue({ file: null, sample: true });
+      addSamples([samples[0].id]);
     }
   });
 
@@ -180,7 +199,8 @@ export default function Scanner() {
           />
         </label>
         <button
-          onClick={() => enqueue({ file: null, sample: true })}
+          onClick={() => setPicking(true)}
+          aria-expanded={picking}
           className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
         >
           <span className="text-4xl">🧾</span>
@@ -190,6 +210,8 @@ export default function Scanner() {
           </span>
         </button>
       </div>
+
+      {picking && <SamplePicker onAdd={addSamples} onClose={() => setPicking(false)} />}
 
       {tooMany != null && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
@@ -594,5 +616,101 @@ function MatchStatus({
     >
       🔎 {text}
     </p>
+  );
+}
+
+// Pick any of the sample receipts to check, or close with ×.
+function SamplePicker({
+  onAdd,
+  onClose,
+}: {
+  onAdd: (ids: string[]) => void;
+  onClose: () => void;
+}) {
+  const { t, lang } = useT();
+  const { fmt } = useMoney();
+  const [chosen, setChosen] = useState<string[]>([]);
+  const toggle = (id: string) =>
+    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+
+  return (
+    <section
+      aria-label={t.scan.pickTitle}
+      className="relative rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+    >
+      <button
+        onClick={onClose}
+        aria-label={t.scan.pickClose}
+        title={t.scan.pickClose}
+        className="absolute top-3 right-3 grid h-8 w-8 place-items-center rounded-full text-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+      >
+        ×
+      </button>
+      <h2 className="pr-10 text-lg font-semibold">{t.scan.pickTitle}</h2>
+      <p className="mt-1 pr-10 text-sm text-stone-500">{t.scan.pickText}</p>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        {samples.map((x) => {
+          const on = chosen.includes(x.id);
+          return (
+            <li key={x.id}>
+              <button
+                onClick={() => toggle(x.id)}
+                aria-pressed={on}
+                className={`flex h-full w-full items-start gap-3 rounded-xl border-2 p-3 text-left transition ${
+                  on
+                    ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"
+                    : "border-stone-200 hover:border-stone-300 dark:border-stone-700 dark:hover:border-stone-600"
+                }`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={x.image}
+                  alt=""
+                  className="h-20 w-16 shrink-0 rounded border border-stone-200 object-cover object-top dark:border-stone-700"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="font-medium">{x.raw.store}</span>
+                    <span
+                      aria-hidden
+                      className={`grid h-5 w-5 shrink-0 place-items-center rounded border text-xs ${
+                        on
+                          ? "border-emerald-600 bg-emerald-600 text-white"
+                          : "border-stone-300 dark:border-stone-600"
+                      }`}
+                    >
+                      {on ? "✓" : ""}
+                    </span>
+                  </span>
+                  <span className="block text-xs text-stone-500">
+                    {fmtDate(x.raw.date, lang)} · {fmt(x.raw.total, x.raw.currency)}
+                  </span>
+                  <span className="mt-1 block text-xs text-stone-600 dark:text-stone-400">
+                    {x.note[lang]}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button
+          onClick={() => onAdd(chosen)}
+          disabled={chosen.length === 0}
+          className="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
+        >
+          {t.scan.pickAdd(chosen.length)}
+        </button>
+        <button
+          onClick={() =>
+            setChosen(chosen.length === samples.length ? [] : samples.map((x) => x.id))
+          }
+          className="text-sm text-emerald-700 hover:underline dark:text-emerald-400"
+        >
+          {chosen.length === samples.length ? t.scan.pickNone : t.scan.pickAll}
+        </button>
+      </div>
+    </section>
   );
 }

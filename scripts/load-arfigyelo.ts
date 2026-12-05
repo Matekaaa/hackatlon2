@@ -2,8 +2,11 @@
 // sources"). Run: npm run data:arfigyelo [-- <local .xlsx>] [--date YYYY-MM-DD]
 // Without a path it downloads the daily file. Re-running replaces the data.
 // Set ARFIGYELO_DB_PATH to write somewhere else.
+// --if-stale: do nothing when the table was loaded less than a day ago.
+// --soft: on failure, warn and exit 0 (used before `npm run dev`/`start`,
+//   so a missing network never stops the app; the old table, if any, stays).
 
-import { mkdirSync, rmSync, statSync, writeFileSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, statSync, writeFileSync, renameSync } from "node:fs";
 import path from "node:path";
 import { readSheet } from "read-excel-file/node";
 import { normalize } from "../src/lib/match/normalize.ts";
@@ -21,6 +24,9 @@ const URL_DAILY =
 const args = process.argv.slice(2);
 const dateArg = args.includes("--date") ? args[args.indexOf("--date") + 1] : null;
 const fileArg = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--date") ?? null;
+const ifStale = args.includes("--if-stale");
+const soft = args.includes("--soft");
+const DAY_MS = 24 * 60 * 60 * 1000;
 const out =
   process.env.ARFIGYELO_DB_PATH || path.join(process.cwd(), "data", "arfigyelo.db");
 
@@ -82,7 +88,27 @@ async function getFile(): Promise<{ file: string; date: string }> {
   return { file: tmp, date };
 }
 
+// When the table was last loaded, from its meta table; null if none.
+function loadedAt(): Date | null {
+  if (!existsSync(out)) return null;
+  try {
+    const db = new DatabaseSync(out);
+    const row = db.prepare("SELECT value FROM meta WHERE key = 'loaded_at'").get() as { value: string } | undefined;
+    db.close();
+    return row ? new Date(row.value) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
+  if (ifStale && !fileArg) {
+    const at = loadedAt();
+    if (at && Date.now() - at.getTime() < DAY_MS) {
+      console.log(`Árfigyelő table is fresh (loaded ${at.toISOString()}).`);
+      return;
+    }
+  }
   const { file, date } = await getFile();
   const rows = (await readSheet(file)) as unknown[][];
   // The header is the first row that names an EAN column.
@@ -163,6 +189,11 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error(e instanceof Error ? e.message : e);
+  const msg = e instanceof Error ? e.message : String(e);
+  if (soft) {
+    console.warn(`Árfigyelő refresh skipped: ${msg}. ${loadedAt() ? "Keeping the table already loaded." : "Matching stays off until it loads."}`);
+    process.exit(0);
+  }
+  console.error(msg);
   process.exit(1);
 });
