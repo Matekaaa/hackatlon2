@@ -3,16 +3,14 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import ItemList from "./ItemList";
 import Pagination from "./Pagination";
 import { usePagination } from "./usePagination";
-import { GROUP_PAGE_SPECS, PAGE_SPECS, inSlot } from "@/lib/pagination";
+import { PAGE_SPECS, inSlot } from "@/lib/pagination";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
-import { categoryText, fmtDate, groupText, itemName, type Dict } from "@/lib/i18n";
+import { fmtDate, itemName, type Dict } from "@/lib/i18n";
 import { fmtOn } from "@/lib/format";
-import { categoriesIn, getCategory, groupOfKind, groups, type GroupId } from "@/lib/categories";
-import { allItems, toHuf } from "@/lib/spending";
+import { getCategory, groupOfKind } from "@/lib/categories";
 import { addReceipt, setReceiptMatches, setReceiptSavings, postReceipt, useReceipts } from "@/lib/store";
 import { removeDraftLine, setDraftCategory, setDraftKind, setDraftMatch } from "@/lib/draft";
 import { matchSig, repeatOfEarlier } from "@/lib/match/pick";
@@ -189,6 +187,9 @@ export default function Scanner() {
     const replaced = savedReceipts.some((r) => r.id === receiptId(e.result!));
     const saved = addReceipt(e.result);
     patch(e.key, { status: "accepted", savedId: saved.id, dbSaved: true, replaced });
+    // Back to the top on every screen size: the review was long, and the
+    // next receipt to check (or the one just added) starts up there.
+    requestAnimationFrame(() => window.scrollTo({ top: 0 }));
     // The server copy keeps the original file for the receipt page; a failed
     // save is retried (src/lib/sync.ts).
     const form = () => {
@@ -434,29 +435,40 @@ export default function Scanner() {
       {added.length > 0 && (
         <section id="scan-added" className="flex scroll-mt-20 flex-col gap-5">
           <h2 className="px-1 text-title-2">{t.scan.addedTitle(added.length)}</h2>
-          {pa.slice(added).map((e, k) => (
-            <AddedReceipt key={e.key} entry={e} slot={k} />
+          {pa.slice(added).map((e) => (
+            <AddedReceipt key={e.key} entry={e} />
           ))}
           <div className="rounded-[18px] bg-cell px-5 py-3 empty:hidden">
             <Pagination p={pa} bare />
           </div>
           {/* Open the receipt shown above; the overview only on wider screens
-              (phones have its tab one tap away). Plain buttons, not tinted. */}
+              (phones have its tab one tap away). Opening the receipt is the
+              likelier next step, so on wider screens it is the tinted one on
+              the left and the overview a plain one at the far right. Phones
+              keep the single plain button. */}
           {(() => {
             const shown = pa.slice(added)[0];
             const done = pending.length === 0 && !reading;
             if (!shown?.savedId && !done) return null;
             const btn =
-              "pressable flex min-h-12 items-center justify-center rounded-full bg-fill px-6 text-headline hover:bg-fill-2";
+              "pressable flex min-h-12 items-center justify-center rounded-full px-6 text-headline";
             return (
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 {shown?.savedId && (
-                  <Link href={`/receipts/${encodeURIComponent(shown.savedId)}`} className={btn}>
+                  <Link
+                    href={`/receipts/${encodeURIComponent(shown.savedId)}`}
+                    data-testid="open-added-receipt"
+                    className={`${btn} bg-fill hover:bg-fill-2 sm:bg-tint sm:text-white sm:hover:bg-tint sm:hover:brightness-110 sm:dark:text-black`}
+                  >
                     {t.scan.openReceipt}
                   </Link>
                 )}
                 {done && (
-                  <Link href="/" className={`${btn} hidden sm:flex`}>
+                  <Link
+                    href="/"
+                    data-testid="see-overview"
+                    className={`${btn} hidden bg-fill hover:bg-fill-2 sm:ml-auto sm:flex`}
+                  >
                     {t.scan.seeOverview}
                   </Link>
                 )}
@@ -630,17 +642,10 @@ function ReceiptCard({ entry, children }: { entry: Entry; children: React.ReactN
 
 // An added receipt: confirmation, link, and its items by group. Lines come
 // from the saved copy, so category corrections show at once.
-function AddedReceipt({ entry, slot }: { entry: Entry; slot: number }) {
+function AddedReceipt({ entry }: { entry: Entry }) {
   const { t } = useT();
   const receipts = useReceipts();
   const saved = receipts.find((r) => r.id === entry.savedId);
-  const items = saved ? allItems([saved]) : [];
-  const sections = groups
-    .map((g) => ({
-      g,
-      lines: categoriesIn(g.id).flatMap((c) => items.filter((i) => i.category === c.slug)),
-    }))
-    .filter((x) => x.lines.length > 0);
 
   return (
     <ReceiptCard entry={entry}>
@@ -662,17 +667,6 @@ function AddedReceipt({ entry, slot }: { entry: Entry; slot: number }) {
           }
         />
       )}
-      <div className="flex flex-col gap-4">
-        {sections.map(({ g, lines }) => (
-          <ScanGroup
-            key={g.id}
-            group={g.id}
-            slot={slot}
-            items={lines}
-            receiptId={entry.savedId}
-          />
-        ))}
-      </div>
     </ReceiptCard>
   );
 }
@@ -714,39 +708,19 @@ function ReviewEditor({
         <div
           role="alert"
           data-testid="duplicate-warning"
-          className="flex flex-col gap-3 rounded-[18px] bg-warn-soft p-4 text-subhead"
+          className="rounded-[18px] bg-warn-soft p-4 text-subhead"
         >
+          {/* Only the warning itself: replacing or rejecting is the bar below. */}
           <p className="flex gap-2.5">
-            <Icon name="alert" size={18} className="mt-0.5 text-warn" />
-            <span>
-              <b className="font-semibold text-warn">
-                {duplicate.savedAt
-                  ? t.scan.dupSaved(fmtOn(duplicate.savedAt, lang))
-                  : t.scan.dupBatch}
-              </b>{" "}
-              {duplicate.savedAt ? t.scan.dupText : t.scan.dupBatchText}
-            </span>
+            <Icon name="alert" size={18} className="mt-0.5 shrink-0 text-warn" />
+            <b className="font-semibold text-warn">
+              {duplicate.savedAt
+                ? t.scan.dupSaved(fmtOn(duplicate.savedAt, lang))
+                : t.scan.dupBatch}
+            </b>
           </p>
-          <div className="flex flex-wrap gap-2 pl-7">
-            {duplicate.savedAt && (
-              <button
-                onClick={onAccept}
-                disabled={receipt.lines.length === 0}
-                className="pressable min-h-10 rounded-full bg-warn-fill px-4 font-semibold text-black disabled:opacity-40"
-              >
-                {t.scan.dupReplace}
-              </button>
-            )}
-            <button
-              onClick={onSkip}
-              className="pressable min-h-10 rounded-full bg-fill px-4 font-semibold hover:bg-fill-2"
-            >
-              {t.scan.dupSkip}
-            </button>
-          </div>
         </div>
       )}
-
 
       {/* Review and edit the lines: one group that folds away on phones,
           so the savings and the two answers fit on screen. */}
@@ -764,10 +738,6 @@ function ReviewEditor({
           <Icon name="chevronRight" size={20} strokeWidth={2.25} className="mt-1.5 shrink-0 text-tint transition-transform group-open/review:rotate-90" />
         </summary>
       <div className="mt-4 flex flex-col gap-2">
-        <div className="px-1">
-          <h3 className="text-headline">{t.scan.editTitle}</h3>
-          <p className="mt-0.5 text-footnote text-label-2">{t.scan.editText}</p>
-        </div>
         {receipt.lines.length === 0 ? (
           <p className="rounded-[18px] bg-cell p-4 text-subhead text-label-2">{t.scan.noLines}</p>
         ) : (
@@ -841,7 +811,8 @@ function ReviewEditor({
       {/* The two answers stay in reach while the lines scroll. */}
       <div className="material-bar sticky bottom-0 z-10 -mx-4 flex gap-3 border-t border-sep px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:rounded-[18px] sm:border sm:p-3">
         <button
-          onClick={onReject}
+          onClick={duplicate ? onSkip : onReject}
+          data-testid="review-reject"
           className="pressable min-h-12 rounded-full px-5 text-headline text-danger hover:bg-danger-soft"
         >
           {t.scan.reject}
@@ -849,61 +820,12 @@ function ReviewEditor({
         <button
           onClick={onAccept}
           disabled={receipt.lines.length === 0}
-          className="pressable min-h-12 flex-1 rounded-full bg-tint px-6 text-headline text-white hover:brightness-110 disabled:opacity-40 dark:text-black"
+          className={`pressable min-h-12 flex-1 rounded-full px-6 text-headline hover:brightness-110 disabled:opacity-40 ${
+            duplicate?.savedAt ? "bg-warn-fill text-black" : "bg-tint text-white dark:text-black"
+          }`}
         >
           {duplicate?.savedAt ? t.scan.dupReplace : t.scan.accept}
         </button>
-      </div>
-    </div>
-  );
-}
-
-// One group of the added receipt: its full total, the current page of its
-// lines under their category headings, and the group's own pager.
-function ScanGroup({
-  group,
-  slot,
-  items,
-  receiptId,
-}: {
-  group: GroupId;
-  slot: number;
-  items: ReturnType<typeof allItems>;
-  receiptId?: string;
-}) {
-  const { fmt, rates } = useMoney();
-  const { lang } = useT();
-  const g = groups.find((x) => x.id === group)!;
-  const anchor = `scan-${group}-${slot}`;
-  const pager = usePagination(items.length, inSlot(GROUP_PAGE_SPECS[group], slot), anchor);
-  const onPage = pager.slice(items);
-  const cats = categoriesIn(group)
-    .map((c) => ({ c, lines: onPage.filter((i) => i.category === c.slug) }))
-    .filter((x) => x.lines.length > 0);
-
-  return (
-    <div id={anchor} className="flex scroll-mt-20 flex-col gap-3">
-      <div className="flex items-baseline justify-between px-1">
-        <h2 className="text-headline">{groupText(g, lang).name}</h2>
-        <span className="text-headline tabular-nums">
-          {fmt(items.reduce((s, i) => s + toHuf(i, rates), 0))}
-        </span>
-      </div>
-      {cats.map(({ c, lines }) => (
-        <div key={c.slug} className="rounded-[18px] bg-cell p-4">
-          <h3>
-            <Link href={`/categories/${c.slug}`} className="inline-flex items-center gap-2.5 text-headline hover:underline">
-              <CategoryTile slug={c.slug} color={c.color} size={26} />
-              {categoryText(c, lang).name}
-            </Link>
-          </h3>
-          <div className="mt-2">
-            <ItemList items={lines} currentReceiptId={receiptId} />
-          </div>
-        </div>
-      ))}
-      <div className="rounded-[18px] bg-cell px-5 py-3 empty:hidden">
-        <Pagination p={pager} bare />
       </div>
     </div>
   );

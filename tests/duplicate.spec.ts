@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// Idea #14: adding the same receipt again shows a warning with Replace / Skip.
+// Idea #14: adding the same receipt again shows a warning; the bar below
+// replaces it (a yellow button) or skips it (Reject).
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
   await page.goto("/");
@@ -14,11 +15,16 @@ test("a receipt uploaded before can be replaced or skipped", async ({ page }) =>
   await page.goto("/scan?sample=1");
   const warn = page.getByTestId("duplicate-warning");
   await expect(warn).toContainText("You already uploaded this receipt on");
-  await warn.getByRole("button", { name: "Skip" }).click();
+  // Only the warning: no extra sentence or buttons of its own.
+  await expect(warn.getByRole("button")).toHaveCount(0);
+  await expect(warn).not.toContainText("category fixes are kept");
+  await expect(page.getByRole("button", { name: "↻ Replace" })).toHaveClass(/bg-warn-fill/);
+  await page.getByTestId("review-reject").click();
   await expect(page.getByText("Duplicate skipped. Nothing was saved.")).toBeVisible();
 
   await page.goto("/scan?sample=1");
-  await page.getByTestId("duplicate-warning").getByRole("button", { name: "↻ Replace" }).click();
+  await expect(page.getByTestId("duplicate-warning")).toBeVisible();
+  await page.getByRole("button", { name: "↻ Replace" }).click();
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   await expect(page.getByText("Receipt replaced.")).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!).length)).toBe(1);

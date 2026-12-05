@@ -42,11 +42,11 @@ const ITEM_PAGE = /\/categories\/[^/]+\/[^/?]+$/;
 async function open(page: Page, name: string | RegExp) {
   if (ITEM_PAGE.test(new URL(page.url()).pathname)) {
     await page.goBack();
-    // Leaving the scan page clears its added receipts: go to the receipt instead.
-    if (new URL(page.url()).pathname === "/scan") {
-      const id = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
-      await page.goto(`/receipts/${encodeURIComponent(id)}`);
-    }
+  }
+  // The scan page no longer lists an added receipt's items: use its page.
+  if (new URL(page.url()).pathname === "/scan") {
+    const id = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
+    await page.goto(`/receipts/${encodeURIComponent(id)}`);
   }
   await page.getByTestId("item-link").filter({ hasText: name }).first().click();
   await expect(page).toHaveURL(ITEM_PAGE);
