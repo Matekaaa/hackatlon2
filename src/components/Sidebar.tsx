@@ -133,9 +133,18 @@ export default function Sidebar() {
           </ul>
 
           {groups.map((g, gi) => (
-            <section key={g.id} className="mt-10">
-              <h2 className="text-[0.8125rem] text-label-2">{groupText(g, lang).name}</h2>
-              <ul className="mt-2 flex flex-col gap-1">
+            <section key={g.id} className="mt-8">
+              <ul className="flex flex-col">
+                <SheetItem
+                  open={open}
+                  index={links.length + gi * 4}
+                  href={`/library?f=${g.id}`}
+                  active={false}
+                >
+                  {groupText(g, lang).name}
+                </SheetItem>
+              </ul>
+              <ul className="mt-1 flex flex-col">
                 {categoriesIn(g.id).map((c, ci) => (
                   <SheetItem
                     key={c.slug}
@@ -143,6 +152,7 @@ export default function Sidebar() {
                     index={links.length + gi * 4 + ci}
                     href={`/categories/${c.slug}`}
                     active={pathname.startsWith(`/categories/${c.slug}`)}
+                    small
                   >
                     {categoryText(c, lang).name}
                   </SheetItem>
@@ -172,6 +182,7 @@ function SheetItem({
   href,
   active,
   dot,
+  small = false,
   children,
 }: {
   open: boolean;
@@ -179,6 +190,8 @@ function SheetItem({
   href: string;
   active: boolean;
   dot?: boolean;
+  // Categories under a group: 30% smaller than the main links.
+  small?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -191,7 +204,9 @@ function SheetItem({
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`flex items-center gap-2 py-1.5 text-[1.75rem] leading-tight font-semibold tracking-[-0.015em] ${
+        className={`flex items-center gap-2 font-semibold tracking-[-0.015em] ${
+          small ? "py-1 text-[1.225rem] leading-snug" : "py-1.5 text-[1.75rem] leading-tight"
+        } ${
           active ? "text-label" : "text-label/80 hover:text-label"
         }`}
       >
