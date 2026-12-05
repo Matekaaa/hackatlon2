@@ -13,6 +13,7 @@ import {
 } from "@/lib/store";
 import WarrantyNav from "./WarrantyNav";
 import { useStars } from "./useStars";
+import { useReceiptStars } from "./useReceiptStars";
 import { useT } from "./useT";
 import { categoryText, groupText } from "@/lib/i18n";
 
@@ -84,7 +85,10 @@ export default function Sidebar() {
   const items = allItems(receipts);
   const counts = Object.groupBy(items, (i) => i.category);
   const { isStarred } = useStars();
-  const starredCount = items.filter(isStarred).length;
+  const receiptStars = useReceiptStars();
+  const starredItems = items.filter(isStarred).length;
+  const starredReceipts = receipts.filter(receiptStars.isStarred).length;
+  const starredCount = starredItems + starredReceipts;
 
   return (
     <>
@@ -142,7 +146,7 @@ export default function Sidebar() {
             <span className="flex-1">{t.nav.starred}</span>
             {starredCount > 0 && (
               <span
-                title={t.items(starredCount)}
+                title={`${t.items(starredItems)} · ${t.library.receiptsCount(starredReceipts)}`}
                 className="shrink-0 rounded-full bg-amber-100 px-2 text-xs whitespace-nowrap text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"
               >
                 {capCount(starredCount)}
