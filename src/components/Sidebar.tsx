@@ -12,37 +12,76 @@ import {
   useReceipts,
 } from "@/lib/store";
 import WarrantyNav from "./WarrantyNav";
+import Icon, { CategoryTile, Tile, type IconName } from "./Icon";
 import { useStars } from "./useStars";
 import { useReceiptStars } from "./useReceiptStars";
 import { useT } from "./useT";
 import { useRecalls } from "./useRecalls";
 import { categoryText, groupText } from "@/lib/i18n";
 
+// Settings-style navigation row: a coloured tile, the label, a quiet count.
+export function navRowClass(active: boolean) {
+  return `pressable flex min-h-11 items-center gap-3 rounded-[10px] px-2 py-1.5 text-[15px] tracking-[-0.015em] ${
+    active ? "bg-tint text-white dark:text-black" : "text-label hover:bg-fill"
+  }`;
+}
+
+export function NavCount({
+  n,
+  title,
+  tone = "plain",
+  active,
+}: {
+  n: number;
+  title?: string;
+  tone?: "plain" | "alert" | "star";
+  active?: boolean;
+}) {
+  if (tone !== "plain" && n === 0) return null;
+  if (tone === "plain")
+    return (
+      <span
+        title={title}
+        className={`shrink-0 text-[15px] whitespace-nowrap tabular-nums ${
+          active ? "text-white/80 dark:text-black/70" : n ? "text-label-2" : "text-label-3"
+        }`}
+      >
+        {capCount(n)}
+      </span>
+    );
+  return (
+    <span
+      title={title}
+      className={`grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 text-xs font-semibold whitespace-nowrap text-white tabular-nums ${
+        tone === "alert" ? "bg-red-500" : "bg-amber-500"
+      }`}
+    >
+      {capCount(n)}
+    </span>
+  );
+}
+
 function NavLink({
   href,
+  icon,
+  color,
   children,
   onClick,
-  highlight,
+  count,
 }: {
   href: string;
+  icon: IconName;
+  color: string;
   children: React.ReactNode;
   onClick?: () => void;
-  highlight?: boolean;
+  count?: React.ReactNode;
 }) {
   const active = usePathname() === href;
   return (
-    <Link
-      href={href}
-      onClick={onClick}
-      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
-        active
-          ? "bg-emerald-100 font-medium text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100"
-          : highlight
-            ? "font-medium text-emerald-700 hover:bg-stone-100 dark:text-emerald-400 dark:hover:bg-stone-800"
-            : "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
-      }`}
-    >
-      {children}
+    <Link href={href} onClick={onClick} aria-current={active ? "page" : undefined} className={navRowClass(active)}>
+      <Tile icon={icon} color={color} />
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      {count}
     </Link>
   );
 }
@@ -58,19 +97,19 @@ function Section({
 }) {
   const collapsed = useCollapsedSections().includes(id);
   return (
-    <div className="mt-4 flex flex-col gap-1">
+    <div className="mt-5 flex flex-col gap-0.5">
       <button
         onClick={() => toggleSection(id)}
         aria-expanded={!collapsed}
-        className="flex items-center justify-between rounded-lg px-3 py-1 text-xs font-semibold tracking-wide text-stone-500 uppercase hover:bg-stone-100 dark:hover:bg-stone-800"
+        className="flex items-center justify-between rounded-md px-2 py-1 text-footnote font-semibold text-label-2 hover:text-label"
       >
         <span>{title}</span>
-        <span
-          aria-hidden
-          className={`transition-transform ${collapsed ? "-rotate-90" : ""}`}
-        >
-          ▾
-        </span>
+        <Icon
+          name="chevronDown"
+          size={16}
+          strokeWidth={2.25}
+          className={`text-label-3 transition-transform duration-200 ${collapsed ? "-rotate-90" : ""}`}
+        />
       </button>
       {!collapsed && children}
     </div>
@@ -94,78 +133,82 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Mobile top bar */}
-      {/* Menu button on the left, where the menu slides in from; app name on the right. */}
-      <div className="sticky top-0 z-30 flex items-center gap-2 border-b border-stone-200 bg-white px-4 py-3 md:hidden dark:border-stone-800 dark:bg-stone-900">
+      {/* Mobile bar: menu on the left, where the menu slides in from. */}
+      <div className="material-bar sticky top-0 z-30 grid grid-cols-[44px_1fr_44px] items-center border-b border-sep px-2 pt-[env(safe-area-inset-top)] md:hidden">
         <button
           onClick={() => setOpen(true)}
           aria-label={t.nav.openMenu}
-          className="rounded-lg px-2 py-1 text-xl hover:bg-stone-100 dark:hover:bg-stone-800"
+          aria-expanded={open}
+          className="pressable grid h-11 w-11 place-items-center rounded-full text-tint"
         >
-          ☰
+          <Icon name="menu" size={22} strokeWidth={2} />
         </button>
-        <Link href="/" className="ml-auto font-semibold">
-          🧾 AfterBuy
+        <Link href="/" className="justify-self-center text-headline">
+          AfterBuy
         </Link>
       </div>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-40 bg-black/40 md:hidden"
-          onClick={close}
-        />
-      )}
+      <div
+        aria-hidden
+        onClick={close}
+        className={`fixed inset-0 z-40 bg-black/30 transition-opacity duration-300 md:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-stone-200 bg-white transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0 dark:border-stone-800 dark:bg-stone-900 ${
-          open ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 flex w-[17.5rem] flex-col border-r border-sep bg-ground transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none md:sticky md:top-0 md:h-screen md:translate-x-0 ${
+          open ? "translate-x-0 shadow-2xl md:shadow-none" : "-translate-x-full"
         }`}
       >
         {/* On mobile the close button sits where the menu button was. */}
-        <div className="flex items-center gap-2 px-4 py-4">
+        <div className="flex items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 md:px-4 md:pt-5">
           <button
             onClick={close}
             aria-label={t.nav.closeMenu}
-            className="rounded-lg px-2 py-1 text-xl hover:bg-stone-100 md:hidden dark:hover:bg-stone-800"
+            className="pressable grid h-11 w-11 place-items-center rounded-full text-tint md:hidden"
           >
-            ✕
+            <Icon name="close" size={22} strokeWidth={2} />
           </button>
-          <Link href="/" onClick={close} className="text-lg font-semibold">
-            🧾 AfterBuy
+          <Link href="/" onClick={close} className="flex items-center gap-2.5 text-title-2">
+            <Tile icon="receipt" color="var(--tint)" size={30} className="hidden md:grid" />
+            AfterBuy
           </Link>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3">
-          <NavLink href="/" onClick={close}>
-            🏠 {t.nav.home}
+        <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-3 pb-4">
+          <NavLink href="/" icon="home" color="#34c759" onClick={close}>
+            {t.nav.home}
           </NavLink>
-          <NavLink href="/scan" onClick={close}>
-            📷 {t.nav.scan}
+          <NavLink href="/scan" icon="camera" color="#007aff" onClick={close}>
+            {t.nav.scan}
           </NavLink>
-          <NavLink href="/library" onClick={close}>
-            🔍 {t.nav.library}
+          <NavLink href="/library" icon="search" color="#5856d6" onClick={close}>
+            {t.nav.library}
           </NavLink>
-          <NavLink href="/library?f=starred" onClick={close} highlight>
-            <span>⭐</span>
-            <span className="flex-1">{t.nav.starred}</span>
-            {starredCount > 0 && (
-              <span
+          <NavLink
+            href="/library?f=starred"
+            icon="star"
+            color="#ff9500"
+            onClick={close}
+            count={
+              <NavCount
+                n={starredCount}
+                tone="star"
                 title={`${t.items(starredItems)} · ${t.library.receiptsCount(starredReceipts)}`}
-                className="shrink-0 rounded-full bg-amber-100 px-2 text-xs whitespace-nowrap text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"
-              >
-                {capCount(starredCount)}
-              </span>
-            )}
+              />
+            }
+          >
+            {t.nav.starred}
           </NavLink>
-
-          <NavLink href="/recalls" onClick={close}>
-            <span>🚨</span>
-            <span className="flex-1">{t.nav.recalls}</span>
-            {recallCount > 0 && (
-              <span className="shrink-0 rounded-full bg-red-600 px-2 text-xs whitespace-nowrap text-white">
-                {capCount(recallCount)}
-              </span>
-            )}
+          <NavLink
+            href="/recalls"
+            icon="alert"
+            color="#ff3b30"
+            onClick={close}
+            count={<NavCount n={recallCount} tone="alert" />}
+          >
+            {t.nav.recalls}
           </NavLink>
 
           <Section id="warranties" title={t.nav.warranties}>
@@ -175,55 +218,68 @@ export default function Sidebar() {
           {groups.map((g) => (
             <Section key={g.id} id={g.id} title={groupText(g, lang).name}>
               {categoriesIn(g.id).map((c) => (
-                <NavLink
+                <CategoryLink
                   key={c.slug}
-                  href={`/categories/${c.slug}`}
+                  slug={c.slug}
+                  color={c.color}
+                  name={categoryText(c, lang).name}
+                  n={counts[c.slug]?.length ?? 0}
+                  title={t.items(counts[c.slug]?.length ?? 0)}
                   onClick={close}
-                >
-                  <span>{c.emoji}</span>
-                  <span className="flex-1">{categoryText(c, lang).name}</span>
-                  <span
-                    title={t.items(counts[c.slug]?.length ?? 0)}
-                    className={`shrink-0 rounded-full px-2 text-xs whitespace-nowrap ${
-                      counts[c.slug]
-                        ? "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
-                        : "text-stone-400 dark:text-stone-600"
-                    }`}
-                  >
-                    {capCount(counts[c.slug]?.length ?? 0)}
-                  </span>
-                </NavLink>
+                />
               ))}
             </Section>
           ))}
 
           <Section id="receipts" title={t.nav.receipts}>
-            <NavLink href="/receipts" onClick={close}>
-              <span>🧾</span>
-              <span className="flex-1">{t.nav.allReceipts}</span>
-              <span
-                title={t.ledger.count(receiptCount)}
-                className={`shrink-0 rounded-full px-2 text-xs whitespace-nowrap ${
-                  receiptCount
-                    ? "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
-                    : "text-stone-400 dark:text-stone-600"
-                }`}
-              >
-                {capCount(receiptCount)}
-              </span>
+            <NavLink
+              href="/receipts"
+              icon="receipt"
+              color="#8e8e93"
+              onClick={close}
+              count={<NavCount n={receiptCount} title={t.ledger.count(receiptCount)} />}
+            >
+              {t.nav.allReceipts}
             </NavLink>
           </Section>
         </nav>
 
-        <div className="flex flex-col gap-1 border-t border-stone-200 px-3 py-3 dark:border-stone-800">
-          <NavLink href="/settings" onClick={close}>
-            ⚙️ {t.nav.settings}
+        <div className="flex flex-col gap-0.5 border-t border-sep px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <NavLink href="/settings" icon="gear" color="#8e8e93" onClick={close}>
+            {t.nav.settings}
           </NavLink>
-          <NavLink href="/login" onClick={close}>
-            👤 {t.nav.login}
+          <NavLink href="/login" icon="person" color="#007aff" onClick={close}>
+            {t.nav.login}
           </NavLink>
         </div>
       </aside>
     </>
+  );
+}
+
+export function CategoryLink({
+  slug,
+  color,
+  name,
+  n,
+  title,
+  href = `/categories/${slug}`,
+  onClick,
+}: {
+  slug: string;
+  color: string;
+  name: string;
+  n: number;
+  title: string;
+  href?: string;
+  onClick?: () => void;
+}) {
+  const active = usePathname() === href;
+  return (
+    <Link href={href} onClick={onClick} aria-current={active ? "page" : undefined} className={navRowClass(active)}>
+      <CategoryTile slug={slug} color={color} />
+      <span className="min-w-0 flex-1 truncate">{name}</span>
+      <NavCount n={n} title={title} active={active} />
+    </Link>
   );
 }

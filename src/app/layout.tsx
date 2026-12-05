@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
 import HtmlLang from "@/components/HtmlLang";
 import Sidebar from "@/components/Sidebar";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin", "latin-ext"],
-});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -26,16 +21,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+      <body className="min-h-full bg-ground text-label">
         <HtmlLang />
         <div className="md:flex">
           <Sidebar />
-          <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 md:px-8">
+          <main className="mx-auto w-full max-w-4xl min-w-0 flex-1 px-4 pt-6 pb-16 md:px-8 md:pt-10">
             {children}
           </main>
         </div>

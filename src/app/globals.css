@@ -3,11 +3,222 @@
 /* Dark mode follows the "dark" class on <html>, set from Settings. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/*
+ * AfterBuy, "Wallet Passes" world (see DESIGN.md).
+ * Semantic roles first; they switch with the theme. The stone, emerald,
+ * amber and red scales are retuned to the iOS system greys, green, orange
+ * and red, so screens not yet moved to the roles still sit in the world.
+ */
+:root {
+  --ground: #f2f2f7; /* grouped background */
+  --cell: #ffffff; /* grouped cell */
+  --cell-press: #e5e5ea;
+  --label: #000000;
+  --label-2: #3c3c43cc; /* secondary, 80%: 7.9:1 on white */
+  --label-3: #3c3c4399; /* tertiary, 60%: 4.6:1 on white */
+  --sep: #3c3c4333; /* hairline separator */
+  --fill: #7676801f; /* segmented track, input fill */
+  --fill-2: #78788029;
+  --bar: #f9f9f9cc; /* translucent bar material */
+  --tint: #248a3d; /* AfterBuy green, accessible on white */
+  --tint-fill: #34c759;
+  --tint-soft: #34c75924;
+  --warn: #c93400;
+  --warn-fill: #ff9500;
+  --warn-soft: #ff95001f;
+  --danger: #d70015;
+  --danger-soft: #ff3b301a;
+  --shadow-pass: 0 1px 2px #0000001a, 0 8px 24px -6px #00000038;
 }
 
 html.dark {
   color-scheme: dark;
+  --ground: #000000;
+  --cell: #1c1c1e;
+  --cell-press: #2c2c2e;
+  --label: #ffffff;
+  --label-2: #ebebf5cc;
+  --label-3: #ebebf599;
+  --sep: #54545899;
+  --fill: #7676803d;
+  --fill-2: #7878805c;
+  --bar: #1e1e1ecc;
+  --tint: #30d158;
+  --tint-fill: #30d158;
+  --tint-soft: #30d15829;
+  --warn: #ffb340;
+  --warn-fill: #ff9f0a;
+  --warn-soft: #ff9f0a29;
+  --danger: #ff6961;
+  --danger-soft: #ff453a29;
+  --shadow-pass: 0 1px 2px #00000080, 0 8px 24px -6px #000000b3;
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", var(--font-geist-mono), Menlo, monospace;
+
+  --color-ground: var(--ground);
+  --color-cell: var(--cell);
+  --color-cell-press: var(--cell-press);
+  --color-label: var(--label);
+  --color-label-2: var(--label-2);
+  --color-label-3: var(--label-3);
+  --color-sep: var(--sep);
+  --color-fill: var(--fill);
+  --color-fill-2: var(--fill-2);
+  --color-bar: var(--bar);
+  --color-tint: var(--tint);
+  --color-tint-fill: var(--tint-fill);
+  --color-tint-soft: var(--tint-soft);
+  --color-warn: var(--warn);
+  --color-warn-fill: var(--warn-fill);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --shadow-pass: var(--shadow-pass);
+}
+
+@theme {
+  /* iOS system greys (light ladder up to 600, dark surfaces from 700). */
+  --color-stone-50: #f2f2f7;
+  --color-stone-100: #e5e5ea;
+  --color-stone-200: #d1d1d6;
+  --color-stone-300: #c7c7cc;
+  --color-stone-400: #aeaeb2;
+  --color-stone-500: #6e6e73;
+  --color-stone-600: #545458;
+  --color-stone-700: #3a3a3c;
+  --color-stone-800: #2c2c2e;
+  --color-stone-900: #1c1c1e;
+  --color-stone-950: #000000;
+
+  /* iOS green; 600 and up are dark enough for white text and for text on white. */
+  --color-emerald-50: #ebf9ef;
+  --color-emerald-100: #d4f3dc;
+  --color-emerald-200: #a8e6b8;
+  --color-emerald-300: #6fd389;
+  --color-emerald-400: #30d158;
+  --color-emerald-500: #34c759;
+  --color-emerald-600: #248a3d;
+  --color-emerald-700: #1f7a35;
+  --color-emerald-800: #1a6b2e;
+  --color-emerald-900: #0f4a1f;
+  --color-emerald-950: #072b12;
+
+  /* iOS orange. */
+  --color-amber-50: #fff5e6;
+  --color-amber-100: #ffe7c4;
+  --color-amber-200: #ffd08a;
+  --color-amber-300: #ffb340;
+  --color-amber-400: #ff9f0a;
+  --color-amber-500: #ff9500;
+  --color-amber-600: #c93400;
+  --color-amber-700: #a62c00;
+  --color-amber-800: #7a2400;
+  --color-amber-900: #5c1c00;
+  --color-amber-950: #331000;
+
+  /* iOS red. */
+  --color-red-50: #fff0ef;
+  --color-red-100: #ffdedc;
+  --color-red-200: #ffbcb8;
+  --color-red-300: #ff8d86;
+  --color-red-400: #ff6961;
+  --color-red-500: #ff3b30;
+  --color-red-600: #d70015;
+  --color-red-700: #b00012;
+  --color-red-800: #8a000e;
+  --color-red-900: #5e000a;
+  --color-red-950: #330005;
+}
+
+/* Browser surfaces carry the world too. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: var(--tint-soft);
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--tint-fill) 60%, transparent);
+  outline-offset: 2px;
+}
+input,
+textarea {
+  caret-color: var(--tint);
+}
+a {
+  text-underline-offset: 0.18em;
+}
+* {
+  scrollbar-color: var(--fill-2) transparent;
+}
+
+/* Type ramp after the iOS text styles, with size-specific tracking. */
+@utility text-large-title {
+  font-size: 2.125rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+@utility text-title-2 {
+  font-size: 1.375rem;
+  line-height: 1.27;
+  font-weight: 700;
+  letter-spacing: -0.016em;
+}
+@utility text-headline {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.024em;
+}
+@utility text-body {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  letter-spacing: -0.024em;
+}
+@utility text-subhead {
+  font-size: 0.9375rem;
+  line-height: 1.33;
+  letter-spacing: -0.015em;
+}
+@utility text-footnote {
+  font-size: 0.8125rem;
+  line-height: 1.38;
+  letter-spacing: -0.005em;
+}
+@utility text-caption {
+  font-size: 0.75rem;
+  line-height: 1.33;
+}
+
+/* Translucent bar material; solid when transparency is reduced. */
+@utility material-bar {
+  background: var(--bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .material-bar {
+    background: var(--cell);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Press feedback lives on pointer-down. */
+@utility pressable {
+  transition: transform 120ms cubic-bezier(0.2, 0, 0, 1), background-color 120ms;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
 }

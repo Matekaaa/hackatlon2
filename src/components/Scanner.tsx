@@ -21,6 +21,8 @@ import CategorySelect from "./CategorySelect";
 import { guaranteeFor } from "@/lib/warranty";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
+import Icon, { CategoryTile, Tile } from "./Icon";
+import { storeTint } from "@/lib/storeTint";
 import GmailImport from "./GmailImport";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
 import { fetchSavings, fetchWebPrices, savingsFresh } from "@/lib/savings/client";
@@ -272,15 +274,13 @@ export default function Scanner() {
   const reading = entries.some((e) => e.status === "reading");
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       {/* On phones, receipts being scanned come first, above the buttons,
           so they show without scrolling. */}
-      <div className={`flex flex-col gap-6 ${entries.length > 0 ? "max-sm:order-last" : ""}`}>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900">
-          <span className="text-4xl">📷</span>
-          <span className="font-medium">{t.scan.chooseMany}</span>
-          <span className="text-xs text-stone-500">{t.scan.chooseHint(MAX_BATCH)}</span>
+      <div className={`flex flex-col gap-3 ${entries.length > 0 ? "max-sm:order-last" : ""}`}>
+        <label className="pressable flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-tint px-5 text-headline text-white hover:brightness-110 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-tint-fill/60 dark:text-black">
+          <Icon name="camera" size={22} strokeWidth={2} />
+          {t.scan.chooseMany}
           <input
             type="file"
             multiple
@@ -292,89 +292,80 @@ export default function Scanner() {
             }}
           />
         </label>
-        <label
-          data-testid="scan-parts"
-          className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
-        >
-          <span className="text-4xl">🗂️</span>
-          <span className="font-medium">{t.scan.parts}</span>
-          <span className="text-xs text-stone-500">{t.scan.partsHint(MAX_PARTS)}</span>
-          <input
-            type="file"
-            multiple
-            accept="image/*,application/pdf"
-            className="sr-only"
-            onChange={(e) => {
-              sendParts(Array.from(e.target.files ?? []));
-              e.target.value = "";
-            }}
-          />
-        </label>
-        <button
-          onClick={() => {
-            setPicking(true);
-            setGmail(false);
-          }}
-          aria-expanded={picking}
-          className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
-        >
-          <span className="text-4xl">🧾</span>
-          <span className="font-medium">{t.scan.sample}</span>
-          <span className="text-xs text-stone-500">
-            {t.scan.sampleHint}
-          </span>
-        </button>
-        <button
-          onClick={() => {
-            setGmail(true);
-            setPicking(false);
-          }}
-          aria-expanded={gmail}
-          className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center hover:border-emerald-500 dark:border-stone-700 dark:bg-stone-900"
-        >
-          <span className="text-4xl">📧</span>
-          <span className="font-medium">{t.gmail.card}</span>
-          <span className="text-xs text-stone-500">{t.gmail.cardHint}</span>
-        </button>
-      </div>
+        <p className="px-4 text-center text-footnote text-label-2">{t.scan.chooseHint(MAX_BATCH)}</p>
 
-      {picking && <SamplePicker onAdd={addSamples} onClose={() => setPicking(false)} />}
-      {gmail && (
-        <GmailImport onFiles={sendFiles} onClose={() => setGmail(false)} />
-      )}
+        <Group className="mt-2">
+          <Row as="label" data-testid="scan-parts" tile={<Tile icon="photo" color="#5856d6" />} title={t.scan.parts} hint={t.scan.partsHint(MAX_PARTS)}>
+            <input
+              type="file"
+              multiple
+              accept="image/*,application/pdf"
+              className="sr-only"
+              onChange={(e) => {
+                sendParts(Array.from(e.target.files ?? []));
+                e.target.value = "";
+              }}
+            />
+          </Row>
+          <Row
+            onClick={() => {
+              setPicking(true);
+              setGmail(false);
+            }}
+            expanded={picking}
+            tile={<Tile icon="receipt" color="#ff9500" />}
+            title={t.scan.sample}
+            hint={t.scan.sampleHint}
+          />
+          <Row
+            onClick={() => {
+              setGmail(true);
+              setPicking(false);
+            }}
+            expanded={gmail}
+            tile={<Tile icon="mail" color="#ff3b30" />}
+            title={t.gmail.card}
+            hint={t.gmail.cardHint}
+          />
+        </Group>
+
+        {picking && <SamplePicker onAdd={addSamples} onClose={() => setPicking(false)} />}
+        {gmail && <GmailImport onFiles={sendFiles} onClose={() => setGmail(false)} />}
       </div>
 
       {tooMany != null && (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-          {t.scan.tooMany(tooMany[0], tooMany[1])}
-        </p>
+        <Notice tone="warn">{t.scan.tooMany(tooMany[0], tooMany[1])}</Notice>
       )}
       {rejected && (
-        <p className="rounded-lg bg-stone-100 p-3 text-sm text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+        <Notice>
           {rejected === "skipped" ? t.scan.skipped : t.scan.rejected}
           {pending.length === 0 && added.length > 0 && ` ${t.scan.allChecked}`}
-        </p>
+        </Notice>
       )}
 
       {pending.length > 0 && (
-        <section id="scan-queue" className="flex scroll-mt-20 flex-col gap-4">
-          <h2 className="text-lg font-semibold">{t.scan.pendingTitle(pending.length)}</h2>
+        <section id="scan-queue" className="flex scroll-mt-20 flex-col gap-5">
+          <h2 className="px-1 text-title-2">{t.scan.pendingTitle(pending.length)}</h2>
           {pq.slice(pending).map((e, k) => (
             <ReceiptCard key={e.key} entry={e}>
               {e.status === "reading" ? (
-                <p className="animate-pulse text-stone-600 dark:text-stone-400">
+                <p role="status" className="flex items-center gap-2.5 px-1 text-subhead text-label-2">
+                  <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-fill-2 border-t-tint motion-reduce:animate-none" />
                   {t.scan.reading}
                 </p>
               ) : e.status === "error" ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
-                  <span>
-                    {e.file && <b className="font-medium">{e.file.name}: </b>}
-                    {t.errors[e.error!.code as keyof Dict["errors"]] ?? t.errors.generic}
-                    {e.error!.code === "read_failed" || e.error!.code === "generic"
-                      ? e.error!.detail && ` (${e.error!.detail})`
-                      : null}
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-danger-soft p-4 text-subhead text-danger">
+                  <span className="flex min-w-0 gap-2">
+                    <Icon name="alert" size={18} className="mt-0.5" />
+                    <span className="min-w-0 break-words">
+                      {e.file && <b className="font-semibold">{e.file.name}: </b>}
+                      {t.errors[e.error!.code as keyof Dict["errors"]] ?? t.errors.generic}
+                      {e.error!.code === "read_failed" || e.error!.code === "generic"
+                        ? e.error!.detail && ` (${e.error!.detail})`
+                        : null}
+                    </span>
                   </span>
-                  <button onClick={() => drop(e)} className="font-medium underline">
+                  <button onClick={() => drop(e)} className="pressable rounded-full px-3 py-1.5 font-semibold hover:bg-danger-soft">
                     {t.scan.dismiss}
                   </button>
                 </div>
@@ -396,27 +387,28 @@ export default function Scanner() {
               )}
             </ReceiptCard>
           ))}
-          <div className="rounded-2xl border border-stone-200 bg-white px-5 py-3 empty:hidden dark:border-stone-800 dark:bg-stone-900">
+          <div className="rounded-2xl bg-cell px-5 py-3 empty:hidden">
             <Pagination p={pq} bare />
           </div>
         </section>
       )}
 
       {added.length > 0 && (
-        <section id="scan-added" className="flex scroll-mt-20 flex-col gap-4">
-          <h2 className="text-lg font-semibold">✓ {t.scan.addedTitle(added.length)}</h2>
+        <section id="scan-added" className="flex scroll-mt-20 flex-col gap-5">
+          <h2 className="px-1 text-title-2">{t.scan.addedTitle(added.length)}</h2>
           {pa.slice(added).map((e, k) => (
             <AddedReceipt key={e.key} entry={e} slot={k} />
           ))}
-          <div className="rounded-2xl border border-stone-200 bg-white px-5 py-3 empty:hidden dark:border-stone-800 dark:bg-stone-900">
+          <div className="rounded-2xl bg-cell px-5 py-3 empty:hidden">
             <Pagination p={pa} bare />
           </div>
           {pending.length === 0 && !reading && (
             <Link
               href="/"
-              className="self-start rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+              className="pressable flex min-h-12 items-center justify-center gap-2 self-stretch rounded-full bg-tint px-6 text-headline text-white sm:self-start dark:text-black"
             >
               {t.scan.seeOverview}
+              <Icon name="arrowRight" size={18} strokeWidth={2} />
             </Link>
           )}
         </section>
@@ -425,56 +417,156 @@ export default function Scanner() {
   );
 }
 
-// One receipt: its photo (if any) beside a summary card and whatever follows.
+// An inset grouped list, as in iOS Settings.
+function Group({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`overflow-hidden rounded-2xl bg-cell ${className}`}>{children}</div>;
+}
+
+// One row of a group: tile, title and hint, chevron. A label when it wraps a
+// file input, a button otherwise. Separators are inset past the tile.
+function Row({
+  as = "button",
+  tile,
+  title,
+  hint,
+  onClick,
+  expanded,
+  children,
+  ...rest
+}: {
+  as?: "button" | "label";
+  tile: React.ReactNode;
+  title: string;
+  hint?: string;
+  onClick?: () => void;
+  expanded?: boolean;
+  children?: React.ReactNode;
+  "data-testid"?: string;
+}) {
+  const body = (
+    <>
+      {tile}
+      <span className="flex min-w-0 flex-1 items-center gap-3 border-b border-sep py-3 pr-4 group-last/row:border-b-0">
+        <span className="min-w-0 flex-1">
+          <span className="block text-body">{title}</span>
+          {hint && <span className="block text-footnote text-label-2">{hint}</span>}
+        </span>
+        <Icon name="chevronRight" size={16} strokeWidth={2.25} className="text-label-3" />
+      </span>
+      {children}
+    </>
+  );
+  const cls =
+    "group/row flex w-full cursor-pointer items-center gap-3.5 pl-4 text-left transition-colors hover:bg-fill active:bg-cell-press has-[:focus-visible]:bg-fill";
+  return as === "label" ? (
+    <label className={cls} {...rest}>
+      {body}
+    </label>
+  ) : (
+    <button type="button" onClick={onClick} aria-expanded={expanded} className={cls} {...rest}>
+      {body}
+    </button>
+  );
+}
+
+function Notice({ tone, children }: { tone?: "warn"; children: React.ReactNode }) {
+  return (
+    <p
+      className={`flex gap-2.5 rounded-2xl p-4 text-subhead ${
+        tone === "warn" ? "bg-warn-soft text-warn" : "bg-cell text-label-2"
+      }`}
+    >
+      {tone === "warn" && <Icon name="alert" size={18} className="mt-0.5" />}
+      <span>{children}</span>
+    </p>
+  );
+}
+
+// One receipt as a Wallet-style pass: the store's colour, the date, the
+// total, then a perforation, then whatever needs attention. The photo sits
+// beside it on wider screens and behind a thumbnail on phones.
 function ReceiptCard({ entry, children }: { entry: Entry; children: React.ReactNode }) {
   const { fmt } = useMoney();
   const { t, lang } = useT();
+  const [photo, setPhoto] = useState(false);
   const r = entry.result;
+  const names = [entry.file, ...(entry.extra ?? [])].filter((f) => f != null).map((f) => f.name).join(", ");
   return (
     // Only a photo gets the narrow left column; a PDF (no preview) uses
     // the full width. minmax(0, 1fr) lets long names shrink, not overflow.
-    <div
-      className={`grid gap-6 ${entry.preview ? "md:grid-cols-[220px_minmax(0,1fr)]" : ""}`}
-    >
+    <div className={`grid gap-6 ${entry.preview ? "md:grid-cols-[200px_minmax(0,1fr)]" : ""}`}>
       {entry.preview && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={entry.preview}
           alt={t.scan.receiptAlt}
-          className="mx-auto w-full max-w-xs rounded-lg border border-stone-200 md:sticky md:top-6 md:max-w-none md:self-start dark:border-stone-800"
+          className="hidden w-full rounded-xl shadow-pass md:sticky md:top-6 md:block md:self-start"
         />
       )}
-      <div className="flex min-w-0 flex-col gap-4">
-        {r ? (
-          <div className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-xl font-semibold">{r.store}</h3>
-              <span className="text-sm text-stone-500">{fmtDate(r.date, lang)}</span>
+      <div className="flex min-w-0 flex-col gap-5">
+        <div
+          style={{ background: storeTint(r?.store) }}
+          className="relative isolate overflow-hidden rounded-[22px] text-white shadow-pass"
+        >
+          <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-6">
+            <div className="min-w-0">
+              <h3 className="text-headline break-words">{r?.store ?? names}</h3>
+              {r && <p className="mt-0.5 text-footnote text-white/75">{fmtDate(r.date, lang)}</p>}
+              {/* One receipt from several files: say which ones. */}
+              {r && entry.extra && (
+                <p title={names} className="mt-1 truncate text-footnote text-white/75">
+                  {names}
+                </p>
+              )}
             </div>
-            <div className="mt-2 text-3xl font-bold">{fmt(r.total, r.currency)}</div>
-            {/* Only what needs attention: a total that does not match, and
-                the note that a sample is a stored answer (not read by AI). */}
-            {(!r.sumMatches || r.source !== "gemini") && (
-              <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                {!r.sumMatches && (
-                  <span className="rounded-full bg-amber-100 px-2 py-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
-                    {t.scan.sumOff(fmt(r.linesSum, r.currency))}
-                  </span>
-                )}
-                {r.source !== "gemini" && (
-                  <span className="rounded-full bg-stone-100 px-2 py-1 text-stone-700 dark:bg-stone-800 dark:text-stone-300">
-                    {t.scan.mock}
-                  </span>
-                )}
-              </div>
+            {entry.preview && (
+              <button
+                type="button"
+                onClick={() => setPhoto((p) => !p)}
+                aria-expanded={photo}
+                aria-label={t.scan.receiptAlt}
+                className="pressable -mt-1 -mr-1 shrink-0 overflow-hidden rounded-md ring-2 ring-white/40 md:hidden"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={entry.preview} alt="" className="h-14 w-11 object-cover object-top" />
+              </button>
             )}
           </div>
-        ) : (
-          entry.file && (
-            <p className="truncate text-sm text-stone-500" title={[entry.file, ...(entry.extra ?? [])].map((f) => f.name).join(", ")}>
-              {[entry.file, ...(entry.extra ?? [])].map((f) => f.name).join(", ")}
-            </p>
-          )
+          {/* The perforation: notches cut into both edges and a dashed tear line. */}
+          <div aria-hidden className="relative h-0">
+            <span className="absolute -top-2.5 -left-2.5 h-5 w-5 rounded-full bg-ground" />
+            <span className="absolute -top-2.5 -right-2.5 h-5 w-5 rounded-full bg-ground" />
+            <span className="absolute inset-x-4 top-0 border-t border-dashed border-white/35" />
+          </div>
+          <div className="px-5 pt-5 pb-5">
+            {r ? (
+              <>
+                <p className="text-[2.5rem] leading-none font-bold tracking-[-0.03em] tabular-nums">
+                  {fmt(r.total, r.currency)}
+                </p>
+                {/* Only what needs attention: a total that does not match, and
+                    the note that a sample is a stored answer (not read by AI). */}
+                {(!r.sumMatches || r.source !== "gemini") && (
+                  <div className="mt-4 flex flex-wrap gap-2 text-footnote">
+                    {!r.sumMatches && (
+                      <span className="rounded-full bg-amber-300 px-2.5 py-1 font-medium text-black">
+                        {t.scan.sumOff(fmt(r.linesSum, r.currency))}
+                      </span>
+                    )}
+                    {r.source !== "gemini" && (
+                      <span className="rounded-full bg-white/20 px-2.5 py-1">{t.scan.mock}</span>
+                    )}
+                  </div>
+                )}
+              </>
+            ) : (
+              <div aria-hidden className="h-10 w-40 animate-pulse rounded-lg bg-white/15 motion-reduce:animate-none" />
+            )}
+          </div>
+        </div>
+        {photo && entry.preview && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={entry.preview} alt={t.scan.receiptAlt} className="w-full rounded-xl shadow-pass md:hidden" />
         )}
         {children}
       </div>
@@ -498,17 +590,23 @@ function AddedReceipt({ entry, slot }: { entry: Entry; slot: number }) {
 
   return (
     <ReceiptCard entry={entry}>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
-        <span>
-          {entry.dbSaved ? t.scan.accepted : t.scan.acceptedNoDb}
-          {entry.replaced && ` ${t.scan.replaced}`}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-tint-soft p-4 text-subhead">
+        <span className="flex gap-2.5">
+          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-tint text-white dark:text-black">
+            <Icon name="check" size={15} strokeWidth={2.5} />
+          </span>
+          <span>
+            {entry.dbSaved ? t.scan.accepted : t.scan.acceptedNoDb}
+            {entry.replaced && ` ${t.scan.replaced}`}
+          </span>
         </span>
         {entry.savedId && (
           <Link
             href={`/receipts/${encodeURIComponent(entry.savedId)}`}
-            className="font-medium underline"
+            className="flex items-center gap-0.5 font-semibold text-tint hover:underline"
           >
             {t.scan.openReceipt}
+            <Icon name="chevronRight" size={16} strokeWidth={2.25} />
           </Link>
         )}
       </div>
@@ -561,40 +659,42 @@ function ReviewEditor({
   const pager = usePagination(receipt.lines.length, inSlot(PAGE_SPECS.review, slot), anchor);
   const repeats = repeatOfEarlier(receipt.lines); // F4 asks once per repeated line
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border-2 border-emerald-500 bg-white p-5 dark:bg-stone-900">
-      <div>
-        <h3 className="text-lg font-semibold">{t.scan.reviewTitle}</h3>
-        <p className="text-sm text-stone-500">{t.scan.reviewText}</p>
+    <div className="flex flex-col gap-6">
+      <div className="px-1">
+        <h3 className="text-title-2 text-balance">{t.scan.reviewTitle}</h3>
+        <p className="mt-1 text-subhead text-label-2">{t.scan.reviewText}</p>
       </div>
 
       {duplicate && (
         <div
           role="alert"
           data-testid="duplicate-warning"
-          className="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+          className="flex flex-col gap-3 rounded-2xl bg-warn-soft p-4 text-subhead"
         >
-          <p>
-            <b className="font-semibold">
-              ⚠️{" "}
-              {duplicate.savedAt
-                ? t.scan.dupSaved(fmtOn(duplicate.savedAt, lang))
-                : t.scan.dupBatch}
-            </b>{" "}
-            {duplicate.savedAt ? t.scan.dupText : t.scan.dupBatchText}
+          <p className="flex gap-2.5">
+            <Icon name="alert" size={18} className="mt-0.5 text-warn" />
+            <span>
+              <b className="font-semibold text-warn">
+                {duplicate.savedAt
+                  ? t.scan.dupSaved(fmtOn(duplicate.savedAt, lang))
+                  : t.scan.dupBatch}
+              </b>{" "}
+              {duplicate.savedAt ? t.scan.dupText : t.scan.dupBatchText}
+            </span>
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 pl-7">
             {duplicate.savedAt && (
               <button
                 onClick={onAccept}
                 disabled={receipt.lines.length === 0}
-                className="rounded-full bg-amber-600 px-4 py-1.5 font-medium text-white hover:bg-amber-700 disabled:opacity-40"
+                className="pressable min-h-10 rounded-full bg-warn-fill px-4 font-semibold text-black disabled:opacity-40"
               >
                 {t.scan.dupReplace}
               </button>
             )}
             <button
               onClick={onSkip}
-              className="rounded-full border border-amber-400 px-4 py-1.5 font-medium hover:bg-amber-100 dark:border-amber-700 dark:hover:bg-amber-900"
+              className="pressable min-h-10 rounded-full bg-fill px-4 font-semibold hover:bg-fill-2"
             >
               {t.scan.dupSkip}
             </button>
@@ -602,36 +702,35 @@ function ReviewEditor({
         </div>
       )}
 
-      <MatchStatus matching={matching} receipt={receipt} />
       <SavingsReport receipt={receipt} id={null} status={savings} />
 
-      <div>
-        <h3 className="font-semibold">✏️ {t.scan.editTitle}</h3>
-        <p className="mt-1 text-sm text-stone-500">{t.scan.editText}</p>
+      <div className="flex flex-col gap-2">
+        <div className="px-1">
+          <h3 className="text-headline">{t.scan.editTitle}</h3>
+          <p className="mt-0.5 text-footnote text-label-2">{t.scan.editText}</p>
+        </div>
         {receipt.lines.length === 0 ? (
-          <p className="mt-3 text-sm text-stone-500">{t.scan.noLines}</p>
+          <p className="rounded-2xl bg-cell p-4 text-subhead text-label-2">{t.scan.noLines}</p>
         ) : (
           <>
-          <ul id={anchor} className="mt-3 scroll-mt-20 divide-y divide-stone-100 dark:divide-stone-800">
+          <ul id={anchor} className="scroll-mt-20 overflow-hidden rounded-2xl bg-cell">
             {pager.slice(receipt.lines).map((l, k) => {
               const i = pager.start + k; // position on the whole receipt
+              const cat = getCategory(l.category);
+              const kind = kindOf(l, receipt);
               return (
-              <li
-                key={`${i}-${l.rawName}`}
-                // Phone: name and price, then category and delete below.
-                // Wider: one row with name, price, category, delete.
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto_minmax(10rem,14rem)_auto]"
-              >
-                <span className="min-w-0">
-                  <span className="block font-medium break-words">
-                    {getCategory(l.category)?.emoji} {itemName(l, lang)}
-                  </span>
-                  <span
-                    title={l.rawName}
-                    className="block truncate font-mono text-xs text-stone-500"
-                  >
-                    {l.rawName}
-                  </span>
+              <li key={`${i}-${l.rawName}`} className="group/line flex gap-3 pl-4">
+                {cat && <CategoryTile slug={cat.slug} color={cat.color} size={30} className="mt-3.5" />}
+                <div className="flex min-w-0 flex-1 flex-col gap-2.5 border-b border-sep py-3 pr-4 group-last/line:border-b-0">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+                    <span className="min-w-0 text-body font-medium break-words">{itemName(l, lang)}</span>
+                    <span className="text-body whitespace-nowrap tabular-nums">
+                      {fmt(l.lineTotal, receipt.currency)}
+                    </span>
+                    <span title={l.rawName} className="col-span-full truncate font-mono text-caption text-label-3">
+                      {l.rawName}
+                    </span>
+                  </div>
                   {l.match && (
                     <MatchLine
                       match={l.match}
@@ -640,41 +739,37 @@ function ReviewEditor({
                       onPick={(ean) => onChange(setDraftMatch(receipt, i, ean))}
                     />
                   )}
-                </span>
-                <span className="text-right whitespace-nowrap tabular-nums">
-                  {fmt(l.lineTotal, receipt.currency)}
-                </span>
-                <CategorySelect
-                  value={l.category}
-                  group={groupOfKind(kindOf(l, receipt).kind)}
-                  onChange={(slug) => onChange(setDraftCategory(receipt, i, slug))}
-                  label={t.item.categoryOf(itemName(l, lang))}
-                  disabled={l.extraWarranty?.source === "receipt"}
-                  className="w-full"
-                />
-                {(() => {
-                  const k = kindOf(l, receipt);
-                  if (k.why === "not_product") return null;
-                  return (
-                    // Its own row under the line, on phones and wider screens.
-                    <div className="order-last col-span-full">
-                      <KindControl
-                        value={k.kind}
-                        name={itemName(l, lang)}
-                        why={whyOf(k, guaranteeFor(l, receipt.date, receipt.currency, undefined, receipt.deliveredOn))}
-                        onChange={(kind) => onChange(setDraftKind(receipt, i, kind))}
-                      />
-                    </div>
-                  );
-                })()}
-                <button
-                  onClick={() => onChange(removeDraftLine(receipt, i))}
-                  aria-label={t.scan.removeLabel(itemName(l, lang))}
-                  title={t.scan.remove}
-                  className="justify-self-end rounded-md px-2 py-1 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
-                >
-                  🗑️
-                </button>
+                  {/* Phone: category and delete, then the kind below.
+                      Wider: category, kind, delete on one row. */}
+                  <div className="flex flex-wrap items-start gap-2">
+                    <CategorySelect
+                      value={l.category}
+                      group={groupOfKind(kind.kind)}
+                      onChange={(slug) => onChange(setDraftCategory(receipt, i, slug))}
+                      label={t.item.categoryOf(itemName(l, lang))}
+                      disabled={l.extraWarranty?.source === "receipt"}
+                      className="order-1 min-w-0 flex-1 sm:max-w-52"
+                    />
+                    {kind.why !== "not_product" && (
+                      <div className="order-3 basis-full sm:order-2 sm:basis-0 sm:flex-[2]">
+                        <KindControl
+                          value={kind.kind}
+                          name={itemName(l, lang)}
+                          why={whyOf(kind, guaranteeFor(l, receipt.date, receipt.currency, undefined, receipt.deliveredOn))}
+                          onChange={(next) => onChange(setDraftKind(receipt, i, next))}
+                        />
+                      </div>
+                    )}
+                    <button
+                      onClick={() => onChange(removeDraftLine(receipt, i))}
+                      aria-label={t.scan.removeLabel(itemName(l, lang))}
+                      title={t.scan.remove}
+                      className="pressable order-2 ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full text-danger hover:bg-danger-soft sm:order-3"
+                    >
+                      <Icon name="trash" size={18} />
+                    </button>
+                  </div>
+                </div>
               </li>
               );
             })}
@@ -682,21 +777,23 @@ function ReviewEditor({
           <Pagination p={pager} />
           </>
         )}
+        <MatchStatus matching={matching} receipt={receipt} />
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      {/* The two answers stay in reach while the lines scroll. */}
+      <div className="material-bar sticky bottom-0 z-10 -mx-4 flex gap-3 border-t border-sep px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:rounded-2xl sm:border sm:p-3">
+        <button
+          onClick={onReject}
+          className="pressable min-h-12 rounded-full px-5 text-headline text-danger hover:bg-danger-soft"
+        >
+          {t.scan.reject}
+        </button>
         <button
           onClick={onAccept}
           disabled={receipt.lines.length === 0}
-          className="rounded-full bg-emerald-600 px-6 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
+          className="pressable min-h-12 flex-1 rounded-full bg-tint px-6 text-headline text-white hover:brightness-110 disabled:opacity-40 dark:text-black"
         >
           {duplicate?.savedAt ? t.scan.dupReplace : t.scan.accept}
-        </button>
-        <button
-          onClick={onReject}
-          className="rounded-full border border-red-300 px-6 py-2.5 font-medium text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950"
-        >
-          {t.scan.reject}
         </button>
       </div>
     </div>
@@ -729,21 +826,17 @@ function ScanGroup({
   return (
     <div id={anchor} className="flex scroll-mt-20 flex-col gap-3">
       <div className="flex items-baseline justify-between px-1">
-        <h2 className="text-lg font-semibold">
-          {g.emoji} {groupText(g, lang).name}
-        </h2>
-        <span className="font-semibold">
+        <h2 className="text-headline">{groupText(g, lang).name}</h2>
+        <span className="text-headline tabular-nums">
           {fmt(items.reduce((s, i) => s + toHuf(i, rates), 0))}
         </span>
       </div>
       {cats.map(({ c, lines }) => (
-        <div
-          key={c.slug}
-          className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
-        >
-          <h3 className="font-semibold">
-            <Link href={`/categories/${c.slug}`} className="hover:underline">
-              {c.emoji} {categoryText(c, lang).name}
+        <div key={c.slug} className="rounded-2xl bg-cell p-4">
+          <h3>
+            <Link href={`/categories/${c.slug}`} className="inline-flex items-center gap-2.5 text-headline hover:underline">
+              <CategoryTile slug={c.slug} color={c.color} size={26} />
+              {categoryText(c, lang).name}
             </Link>
           </h3>
           <div className="mt-2">
@@ -751,14 +844,15 @@ function ScanGroup({
           </div>
         </div>
       ))}
-      <div className="rounded-2xl border border-stone-200 bg-white px-5 py-3 empty:hidden dark:border-stone-800 dark:bg-stone-900">
+      <div className="rounded-2xl bg-cell px-5 py-3 empty:hidden">
         <Pagination p={pager} bare />
       </div>
     </div>
   );
 }
 
-// The state of the Árfigyelő lookup for a receipt under review.
+// The state of the Árfigyelő lookup for a receipt under review: a footnote
+// under the items, the way iOS explains a group below it.
 function MatchStatus({
   matching,
   receipt,
@@ -786,16 +880,18 @@ function MatchStatus({
   return (
     <p
       data-testid="match-status"
-      className={`rounded-lg bg-stone-100 p-3 text-xs text-stone-700 dark:bg-stone-800 dark:text-stone-300 ${
-        matching === "running" ? "animate-pulse" : ""
+      role={matching === "running" ? "status" : undefined}
+      className={`flex gap-2 px-4 text-footnote text-label-2 ${
+        matching === "running" ? "animate-pulse motion-reduce:animate-none" : ""
       }`}
     >
-      🔎 {text}
+      <Icon name="search" size={15} className="mt-0.5" />
+      <span>{text}</span>
     </p>
   );
 }
 
-// Pick any of the sample receipts to check, or close with ×.
+// Pick any of the sample receipts to check, or close.
 function SamplePicker({
   onAdd,
   onClose,
@@ -810,59 +906,52 @@ function SamplePicker({
     setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
   return (
-    <section
-      aria-label={t.scan.pickTitle}
-      className="relative rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
-    >
-      <button
-        onClick={onClose}
-        aria-label={t.scan.pickClose}
-        title={t.scan.pickClose}
-        className="absolute top-3 right-3 grid h-8 w-8 place-items-center rounded-full text-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-stone-800 dark:hover:text-stone-200"
-      >
-        ×
-      </button>
-      <h2 className="pr-10 text-lg font-semibold">{t.scan.pickTitle}</h2>
-      <p className="mt-1 pr-10 text-sm text-stone-500">{t.scan.pickText}</p>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+    <section aria-label={t.scan.pickTitle} className="flex flex-col gap-3 pt-3">
+      <div className="flex items-start justify-between gap-3 px-1">
+        <div>
+          <h2 className="text-title-2">{t.scan.pickTitle}</h2>
+          <p className="mt-1 text-subhead text-label-2">{t.scan.pickText}</p>
+        </div>
+        <button
+          onClick={onClose}
+          aria-label={t.scan.pickClose}
+          title={t.scan.pickClose}
+          className="pressable grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fill text-label-2 hover:bg-fill-2"
+        >
+          <Icon name="close" size={16} strokeWidth={2.5} />
+        </button>
+      </div>
+      <ul className="overflow-hidden rounded-2xl bg-cell">
         {samples.map((x) => {
           const on = chosen.includes(x.id);
           return (
-            <li key={x.id}>
+            <li key={x.id} className="group/s">
               <button
                 onClick={() => toggle(x.id)}
                 aria-pressed={on}
-                className={`flex h-full w-full items-start gap-3 rounded-xl border-2 p-3 text-left transition ${
-                  on
-                    ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"
-                    : "border-stone-200 hover:border-stone-300 dark:border-stone-700 dark:hover:border-stone-600"
-                }`}
+                className="flex w-full items-center gap-3.5 pl-4 text-left transition-colors hover:bg-fill active:bg-cell-press"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={x.image}
                   alt=""
-                  className="h-20 w-16 shrink-0 rounded border border-stone-200 object-cover object-top dark:border-stone-700"
+                  className="h-14 w-11 shrink-0 rounded-md object-cover object-top ring-1 ring-sep"
                 />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-start justify-between gap-2">
-                    <span className="font-medium">{x.raw.store}</span>
-                    <span
-                      aria-hidden
-                      className={`grid h-5 w-5 shrink-0 place-items-center rounded border text-xs ${
-                        on
-                          ? "border-emerald-600 bg-emerald-600 text-white"
-                          : "border-stone-300 dark:border-stone-600"
-                      }`}
-                    >
-                      {on ? "✓" : ""}
+                <span className="flex min-w-0 flex-1 items-center gap-3 border-b border-sep py-3 pr-4 group-last/s:border-b-0">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-medium">{x.raw.store}</span>
+                    <span className="block text-footnote text-label-2 tabular-nums">
+                      {fmtDate(x.raw.date, lang)} · {fmt(x.raw.total, x.raw.currency)}
                     </span>
+                    <span className="mt-0.5 block text-footnote text-label-2">{x.note[lang]}</span>
                   </span>
-                  <span className="block text-xs text-stone-500">
-                    {fmtDate(x.raw.date, lang)} · {fmt(x.raw.total, x.raw.currency)}
-                  </span>
-                  <span className="mt-1 block text-xs text-stone-600 dark:text-stone-400">
-                    {x.note[lang]}
+                  <span
+                    aria-hidden
+                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors ${
+                      on ? "bg-tint text-white dark:text-black" : "ring-[1.5px] ring-label-3 ring-inset"
+                    }`}
+                  >
+                    {on && <Icon name="check" size={15} strokeWidth={2.75} />}
                   </span>
                 </span>
               </button>
@@ -870,11 +959,11 @@ function SamplePicker({
           );
         })}
       </ul>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={() => onAdd(chosen)}
           disabled={chosen.length === 0}
-          className="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
+          className="pressable min-h-11 rounded-full bg-tint px-5 text-headline text-white disabled:opacity-40 dark:text-black"
         >
           {t.scan.pickAdd(chosen.length)}
         </button>
@@ -882,7 +971,7 @@ function SamplePicker({
           onClick={() =>
             setChosen(chosen.length === samples.length ? [] : samples.map((x) => x.id))
           }
-          className="text-sm text-emerald-700 hover:underline dark:text-emerald-400"
+          className="min-h-11 px-3 text-headline text-tint hover:underline"
         >
           {chosen.length === samples.length ? t.scan.pickNone : t.scan.pickAll}
         </button>

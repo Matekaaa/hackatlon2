@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { allItems, warrantyByCategory } from "@/lib/spending";
-import { capCount } from "@/lib/format";
 import { useReceipts } from "@/lib/store";
 import { categoryText } from "@/lib/i18n";
 import { useT } from "./useT";
+import { CategoryLink, navRowClass } from "./Sidebar";
+import { Tile } from "./Icon";
 
 // "Warranties" in the sidebar: just the categories (Active/Expired are split
 // on the category page). Products are searched on the library page instead.
@@ -24,50 +25,35 @@ export default function WarrantyNav({
     <Link
       href="/warranties/help"
       onClick={onNavigate}
-      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${
-        pathname === "/warranties/help"
-          ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100"
-          : "text-emerald-700 hover:bg-stone-100 dark:text-emerald-400 dark:hover:bg-stone-800"
-      }`}
+      aria-current={pathname === "/warranties/help" ? "page" : undefined}
+      className={navRowClass(pathname === "/warranties/help")}
     >
-      <span>🛠️</span>
-      <span className="flex-1">{t.claim.navHelp}</span>
+      <Tile icon="shield" color="#00c7be" />
+      <span className="min-w-0 flex-1 truncate">{t.claim.navHelp}</span>
     </Link>
   );
 
   if (groups.length === 0) {
     return (
-      <p className="px-3 py-2 text-sm text-stone-500">{t.warranty.navNone}</p>
+      <p className="px-2 py-2 text-footnote text-label-3">{t.warranty.navNone}</p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-0.5">
       {help}
-      {groups.map(({ category: c, items, active }) => {
-        const href = `/warranties/${c.slug}`;
-        return (
-          <Link
-            key={c.slug}
-            href={href}
-            onClick={onNavigate}
-            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
-              pathname === href
-                ? "bg-emerald-100 font-medium text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100"
-                : "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
-            }`}
-          >
-            <span>{c.emoji}</span>
-            <span className="flex-1">{categoryText(c, lang).name}</span>
-            <span
-              title={t.warranty.navCountTitle(active, items.length - active)}
-              className="shrink-0 rounded-full bg-stone-100 px-2 text-xs whitespace-nowrap text-stone-600 dark:bg-stone-800 dark:text-stone-300"
-            >
-              {capCount(items.length)}
-            </span>
-          </Link>
-        );
-      })}
+      {groups.map(({ category: c, items, active }) => (
+        <CategoryLink
+          key={c.slug}
+          slug={c.slug}
+          color={c.color}
+          href={`/warranties/${c.slug}`}
+          name={categoryText(c, lang).name}
+          n={items.length}
+          title={t.warranty.navCountTitle(active, items.length - active)}
+          onClick={onNavigate}
+        />
+      ))}
     </div>
   );
 }
