@@ -1,0 +1,60 @@
+import { expect, test } from "@playwright/test";
+
+// Price drop watcher. Demo: the MediaMarkt and dm samples have built-in "now"
+// prices (src/lib/priceDrops/drops.ts). Real path: the fixture Árfigyelő table
+// lists EAN 5998200462344 (Mizo tejföl) at Spar from 449 Ft.
+test.beforeEach(async ({ page, request }) => {
+  await request.delete("/api/receipts");
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+});
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+test("sample receipts show a price drop card with what to do", async ({ page }) => {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+  const pick = page.getByRole("region", { name: "Choose sample receipts" });
+  await pick.getByRole("button", { name: /MediaMarkt/ }).click();
+  await pick.getByRole("button", { name: /dm Westend/ }).click();
+  await page.getByRole("button", { name: "Add 2 to check" }).click();
+  await page.getByRole("button", { name: /Add receipt/ }).first().click();
+  await page.getByRole("button", { name: /Add receipt/ }).first().click();
+
+  await page.goto("/");
+  const card = page.getByTestId("price-drop-card");
+  await expect(card).toContainText("2 things you bought got cheaper");
+  const coffee = page.getByTestId("price-drop").filter({ hasText: "Philips EP2231" });
+  await expect(coffee).toContainText(/20[\s  ]?000/);
+  await expect(coffee).toContainText("Even cheaper at eMAG");
+  await expect(coffee).toContainText("Ask MediaMarkt to refund the difference");
+  await expect(coffee).toContainText("Demo price (sample receipt)");
+  // Over the auto-star amount, so it is watched for notifications too.
+  await expect(coffee).toContainText("⭐ watched");
+
+  await page.getByTestId("price-drop").filter({ hasText: "Balea" }).getByRole("button", { name: "Hide" }).click();
+  await expect(page.getByTestId("price-drop")).toHaveCount(1);
+});
+
+test("a real Árfigyelő price below what was paid at the same chain is a drop", async ({ page }) => {
+  await page.evaluate((date) => {
+    const line = {
+      rawName: "MIZO TEJFOL 20% 330G", productName: "Mizo sour cream 20% 330 g", productNameHu: "Mizo tejföl 20% 330 g",
+      quantity: 2, unitPrice: 549, lineTotal: 1098, category: "groceries", guaranteeEnds: null,
+      match: { ean: "5998200462344", confidence: 0.95, method: "fuzzy", storeTracked: true, candidates: [] },
+    };
+    const r = {
+      id: `SPAR Budapest|${date}|1098`, savedAt: new Date().toISOString(), store: "SPAR Budapest", date,
+      currency: "HUF", total: 1098, lines: [line], linesSum: 1098, sumMatches: true, source: "gemini",
+    };
+    localStorage.setItem("receipts", JSON.stringify([r]));
+  }, today());
+  await page.goto("/");
+  const drop = page.getByTestId("price-drop");
+  await expect(drop).toHaveCount(1);
+  await expect(drop).toContainText("now 449 Ft at Spar");
+  await expect(drop).toContainText(/200[\s\u00a0\u202f]Ft/);
+  // Tesco lists it 1 Ft cheaper: too small to mention.
+  await expect(drop).not.toContainText("Even cheaper");
+  await expect(page.getByTestId("price-drop-card")).toContainText("Prices: Árfigyelő");
+});

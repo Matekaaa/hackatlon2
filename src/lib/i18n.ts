@@ -693,6 +693,39 @@ const en = {
     hidden: (n: number) => `${n} hidden`,
     showHidden: "Show again",
   },
+  priceDrops: {
+    cardTitle: (n: number) =>
+      n === 1 ? "1 thing you bought got cheaper" : `${n} things you bought got cheaper`,
+    cardText: "Bought in the last 30 days and sold for less now. You may get the difference back.",
+    paidNow: (paid: string, now: string, chain: string) => `You paid ${paid}, now ${now} at ${chain}`,
+    saving: (amount: string, pct: number) => `−${amount} (−${pct}%)`,
+    elsewhere: (chain: string, price: string) => `Even cheaper at ${chain}: ${price}`,
+    returnOnline: (days: number) =>
+      `Online order: you can still withdraw for ${days} more ${s(days, "day", "days")} without giving a reason, then buy it again for less.`,
+    askStore: (chain: string) =>
+      `Ask ${chain} to refund the difference: show this receipt and the current price. Many shops have a price guarantee.`,
+    demo: "Demo price (sample receipt)",
+    source: (date: string) => `Same product, same chain. Prices: Árfigyelő, ${date}.`,
+    dismiss: "Hide",
+    openReceipt: "Receipt →",
+    followed: "⭐ watched",
+    notifyTitle: (name: string, saving: string) => `📉 Cheaper now: ${name} ${saving}`,
+    notifyAsk: "🔔 Notify me",
+    watch: "👁 Watch price",
+    watching: "👁 Watching price ✓",
+    watchStarred: "⭐ Starred: price watched",
+    settingsTitle: "Price drop alerts",
+    settingsText:
+      "Starred items and the ones you set to “Watch price” are checked against today's prices (Árfigyelő), even after 30 days. When one gets cheaper than you paid, you get a notification.",
+    notifyLabel: "Send a notification when a watched item gets cheaper",
+    notifyBlocked: "Notifications are blocked for this site. Allow them in the browser's site settings.",
+    notifyUnsupported: "This browser cannot show notifications.",
+    notifyLimit:
+      "Notifications come while AfterBuy is open in a tab or installed as an app. Alerts with the app fully closed would need a server, which the demo does not have yet.",
+    notifyTest: "Send a test",
+    testTitle: "📉 AfterBuy price alerts are on",
+    testBody: "You'll get a message like this when a watched item gets cheaper.",
+  },
   login: {
     title: "Log in",
     notBuilt: "Accounts are not built yet. The demo runs as a single user.",
@@ -1372,6 +1405,38 @@ const hu: Dict = {
     dismiss: "Nem az enyém, elrejtés",
     hidden: (n: number) => `${n} elrejtve`,
     showHidden: "Mutasd újra",
+  },
+  priceDrops: {
+    cardTitle: (n: number) => `${n} megvett termékednek csökkent az ára`,
+    cardText: "Az elmúlt 30 napban vetted, és most olcsóbban árulják. Lehet, hogy visszakaphatod a különbözetet.",
+    paidNow: (paid: string, now: string, chain: string) => `Fizettél: ${paid}, most: ${now} (${chain})`,
+    saving: (amount: string, pct: number) => `−${amount} (−${pct}%)`,
+    elsewhere: (chain: string, price: string) => `Még olcsóbb itt: ${chain}, ${price}`,
+    returnOnline: (days: number) =>
+      `Online rendelés: még ${days} napig indoklás nélkül elállhatsz a vásárlástól, aztán megveheted újra olcsóbban.`,
+    askStore: (chain: string) =>
+      `Kérd a különbözet visszatérítését itt: ${chain}. Vidd a blokkot, és mutasd meg a mostani árat. Sok bolt ad árgaranciát.`,
+    demo: "Demó ár (minta blokk)",
+    source: (date: string) => `Ugyanaz a termék, ugyanabban a láncban. Árak: Árfigyelő, ${date}.`,
+    dismiss: "Elrejtés",
+    openReceipt: "Blokk →",
+    followed: "⭐ figyelt",
+    notifyTitle: (name: string, saving: string) => `📉 Olcsóbb lett: ${name} ${saving}`,
+    notifyAsk: "🔔 Értesítést kérek",
+    watch: "👁 Ár figyelése",
+    watching: "👁 Árát figyeljük ✓",
+    watchStarred: "⭐ Csillagozott: az árát figyeljük",
+    settingsTitle: "Árcsökkenés értesítés",
+    settingsText:
+      "A csillagozott tételeket és azokat, amelyeknél bekapcsoltad az „Ár figyelése” gombot, összevetjük a mai árakkal (Árfigyelő), 30 nap után is. Ha valamelyik olcsóbb lesz, mint amennyit fizettél, értesítést kapsz.",
+    notifyLabel: "Értesítés, ha egy figyelt tétel olcsóbb lett",
+    notifyBlocked: "Az értesítések tiltva vannak ennél az oldalnál. Engedélyezd a böngésző webhely-beállításaiban.",
+    notifyUnsupported: "Ez a böngésző nem tud értesítést mutatni.",
+    notifyLimit:
+      "Az értesítés akkor jön, ha az AfterBuy nyitva van egy fülön, vagy alkalmazásként telepítetted. Teljesen bezárt alkalmazáshoz szerver kellene, ami a demóban még nincs.",
+    notifyTest: "Próba értesítés",
+    testTitle: "📉 Az AfterBuy árértesítései bekapcsolva",
+    testBody: "Ilyen üzenetet kapsz, ha egy figyelt tétel olcsóbb lesz.",
   },
   login: {
     title: "Bejelentkezés",
