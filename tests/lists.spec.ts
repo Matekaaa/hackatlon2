@@ -547,3 +547,21 @@ test("a Valuables category page has no Hungarian guarantee rules text", async ({
   await expect(page.locator("main")).not.toContainText("mandatory warranty");
   await expect(page.locator("main")).not.toContainText("legal guarantee");
 });
+
+test("Warranties with receipts but nothing under guarantee shows its own empty card", async ({ page }) => {
+  await page.evaluate(() => {
+    const line = {
+      rawName: "MIZO TEJFOL 20% 330G", productName: "Mizo sour cream 20% 330 g", productNameHu: "Mizo tejföl 20% 330 g",
+      quantity: 1, unitPrice: 549, lineTotal: 549, category: "groceries", guaranteeEnds: null,
+    };
+    const r = {
+      id: "SPAR Budapest|2026-12-01|549", savedAt: new Date().toISOString(), store: "SPAR Budapest", date: "2026-12-01",
+      currency: "HUF", total: 549, lines: [line], linesSum: 549, sumMatches: true, source: "gemini",
+    };
+    localStorage.setItem("receipts", JSON.stringify([r]));
+  });
+  await page.goto("/warranties");
+  const card = page.getByTestId("empty-receipts");
+  await expect(card).toContainText("No items under guarantee yet");
+  await expect(card).toHaveCSS("text-align", "center");
+});

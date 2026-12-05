@@ -154,11 +154,13 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
       )}
 
       {dirty && (
-        // Stays in view while scrolling, so Save is never out of reach.
+        // Stays in view while scrolling, so Save is never out of reach, and
+        // is solid so the page underneath never shows through it.
         <div
           role="region"
           aria-label={t.item.unsaved}
-          className="sticky bottom-[calc(1rem+var(--tabbar))] z-10 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-warn-soft p-4 shadow-lg"
+          data-testid="unsaved-bar"
+          className="sticky bottom-[calc(1rem+var(--tabbar))] z-10 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-cell p-4 shadow-lg ring-1 ring-warn/60"
         >
           <span className="text-sm font-medium text-label">{t.item.unsaved}</span>
           <span className="flex gap-2">

@@ -68,7 +68,7 @@ const en = {
       `${n} ${s(n, "item", "items")} from ${r} ${s(r, "receipt", "receipts")}`,
     starredText: (n: number) =>
       `${n} starred ${s(n, "item", "items")}, across all categories, with receipts and guarantee dates kept.`,
-    open: "Open →",
+    open: "Open",
     see: "Open",
     showAllHidden: "Show all hidden",
     byCategory: "By category",
@@ -246,7 +246,7 @@ const en = {
     details: "Show details",
     hideDetails: "Hide details",
     hide: "Hide",
-    viewReceipt: "Open the saved receipt →",
+    viewReceipt: "Open the saved receipt",
     delete: "Delete item",
     deleteAsk: "Delete this item from its receipt?",
     deleteYes: "Delete",
@@ -407,6 +407,7 @@ const en = {
     file: "insurance-inventory",
   },
   warranty: {
+    noneYet: "No items under guarantee yet",
     title: (name: string) => `${name}: warranties`,
     intro:
       "Items in this category with a guarantee date: running ones first, then the ones that have expired.",
@@ -551,7 +552,7 @@ const en = {
     navHelp: "Something broke? Get help",
     bannerTitle: "Something broke, or want to return something?",
     bannerText: "Find out what you’re entitled to and get a ready-to-send letter in a minute.",
-    bannerCta: "Get help →",
+    bannerCta: "Get help",
     helpTitle: "Get help with a purchase",
     helpIntro:
       "Pick the item and answer a few quick questions. You’ll see what you’re entitled to under Hungarian consumer rules, what to do next, and a ready-to-send letter.",
@@ -948,7 +949,7 @@ const hu: Dict = {
     itemsFromReceipts: (n, r) => `${n} tétel ${r} blokkról`,
     starredText: (n) =>
       `${n} csillagozott tétel minden kategóriából, megőrzött blokkal és garanciadátummal.`,
-    open: "Megnyitás →",
+    open: "Megnyitás",
     see: "Megnyitás",
     showAllHidden: "Összes elrejtett megjelenítése",
     byCategory: "Kategóriánként",
@@ -1123,7 +1124,7 @@ const hu: Dict = {
     details: "Részletek",
     hideDetails: "Részletek elrejtése",
     hide: "Elrejtés",
-    viewReceipt: "A mentett blokk megnyitása →",
+    viewReceipt: "A mentett blokk megnyitása",
     delete: "Tétel törlése",
     deleteAsk: "Törlöd ezt a tételt a blokkjáról?",
     deleteYes: "Törlés",
@@ -1283,6 +1284,7 @@ const hu: Dict = {
     file: "biztositasi-leltar",
   },
   warranty: {
+    noneYet: "Még nincs garanciás tétel",
     title: (name) => `${name}: garanciák`,
     intro:
       "A kategória garanciadátummal rendelkező tételei: előbb az érvényesek, aztán a lejártak.",
@@ -1424,7 +1426,7 @@ const hu: Dict = {
     navHelp: "Elromlott valami? Segítség",
     bannerTitle: "Elromlott valami, vagy visszavinnél valamit?",
     bannerText: "Egy perc alatt kiderül, mi jár neked, és kapsz egy elküldhető levelet.",
-    bannerCta: "Segítség →",
+    bannerCta: "Segítség",
     helpTitle: "Segítség egy vásárláshoz",
     helpIntro:
       "Válaszd ki a terméket, és válaszolj néhány gyors kérdésre. Megmutatjuk, mi jár neked a magyar fogyasztóvédelmi szabályok szerint, mi a következő lépés, és kapsz egy elküldhető levelet.",

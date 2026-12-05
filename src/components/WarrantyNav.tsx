@@ -31,7 +31,9 @@ export default function WarrantyNav() {
         <Icon name="chevronRight" size={20} strokeWidth={2} className="text-tint transition-transform group-hover:translate-x-0.5" />
       </Link>
 
-      {groups.length === 0 ? null : (
+      {groups.length === 0 ? (
+        <EmptyActions title={t.warranty.noneYet} />
+      ) : (
         <ul className="overflow-hidden rounded-[18px] bg-cell shadow-card">
           {groups.map(({ category: c, items, active }) => (
             <li key={c.slug} className="group/w">
