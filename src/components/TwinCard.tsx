@@ -86,9 +86,11 @@ export function KindControl({
           </button>
         ))}
       </div>
-      <p data-testid="kind-why" className="text-footnote text-label-2">
-        {why}
-      </p>
+      {why && (
+        <p data-testid="kind-why" className="text-footnote text-label-2">
+          {why}
+        </p>
+      )}
     </div>
   );
 }
@@ -99,6 +101,7 @@ export default function TwinCard({
   currentReceiptId,
   onUsed,
   onDelivered,
+  extra,
 }: {
   item: Item;
   kind: KindResult;
@@ -107,6 +110,8 @@ export default function TwinCard({
   // without them the change is saved at once.
   onUsed?: (used: boolean) => void;
   onDelivered?: (date: string | null) => void;
+  // Paid or free extra warranty, shown small under the guarantee dates.
+  extra?: React.ReactNode;
 }) {
   const { t, lang } = useT();
   const { fmt } = useMoney();
@@ -206,13 +211,6 @@ export default function TwinCard({
       aria-label={`${t.twin.title}: ${name}`}
       className="flex min-w-0 flex-col gap-3 rounded-[10px] bg-fill outline-none focus:ring-2 focus:ring-tint/40 p-3 text-xs text-label"
     >
-      <h4 className="flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold">
-        <span className="min-w-0 break-words">{name}</span>
-        <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-900 dark:bg-violet-900/40 dark:text-violet-100">
-          {t.twin.kind[kind.kind]}
-        </span>
-      </h4>
-
       <dl className="flex flex-col gap-1">
         {fact(t.twin.price, fmt(item.lineTotal / (item.quantity || 1), item.currency), "p")}
         {item.store && fact(t.twin.store, chainName(item.store), "s")}
@@ -318,21 +316,24 @@ export default function TwinCard({
           <span className="text-label-2">{t.twin.proofText}</span>
         </div>
       ) : g ? (
-        <div data-testid="twin-guarantees" className="flex flex-col gap-1">
-          {g.warrantyEnds && <span data-testid="twin-warranty">{t.twin.warrantyUntil(fmtDate(g.warrantyEnds, lang))}</span>}
-          <span data-testid="twin-legal">{t.twin.legalUntil(fmtDate(g.legalEnds, lang))}</span>
-          {g.extraYears > 0 && <span>{t.twin.extendedUntil(fmtDate(g.ends, lang))}</span>}
-          <span className="text-label-2">
+        <div data-testid="twin-guarantees" className="flex flex-col gap-1 border-t border-sep pt-3">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-label-2">{t.twin.guaranteeTitle}</h4>
+          <dl className="flex flex-col gap-1">
+            {g.warrantyEnds && <EndRow id="twin-warranty" label={t.twin.warrantyEnds} date={g.warrantyEnds} today={today} />}
+            <EndRow id="twin-legal" label={t.twin.legalEnds} date={g.legalEnds} today={today} />
+            {g.extraYears > 0 && <EndRow id="twin-extended" label={t.twin.extendedEnds} date={g.ends} today={today} />}
+          </dl>
+          {extra && <div className="flex flex-col gap-1 text-label-2">{extra}</div>}
+          <p className="text-label-2">
             {g.imEstimated
               ? `IM: ${t.twin.imEstimated}`
               : im
                 ? t.twin.imOn(im.n, imShort(im, "hu"))
                 : t.twin.imNot}
-          </span>
-          <span className="text-label-2">
+            {" · "}
             {g.startFrom === "delivery" ? t.twin.fromDelivery(fmtDate(g.start, lang)) : t.twin.fromPurchase}
-          </span>
-          {g.used && <span className="text-amber-700">{t.twin.usedNote}</span>}
+          </p>
+          {g.used && <p className="text-amber-700 dark:text-amber-400">{t.twin.usedNote}</p>}
           <GuaranteeBar from={g.start} to={g.ends} today={today} />
         </div>
       ) : null}
@@ -344,7 +345,7 @@ export default function TwinCard({
           type="button"
           aria-pressed={!!item.used}
           onClick={() => setUsed(!item.used)}
-          className="self-start rounded-md px-1 py-0.5 hover:bg-fill-2"
+          className="-mx-1 self-start rounded-md px-1 py-0.5 hover:bg-fill-2"
         >
           {item.used ? t.twin.usedOn : t.twin.usedOff}
         </button>
@@ -359,6 +360,21 @@ export default function TwinCard({
         </Link>
       )}
     </section>
+  );
+}
+
+// One "… ends <date>" row. Only an end date that has passed is coloured.
+function EndRow({ id, label, date, today }: { id: string; label: string; date: string; today: string }) {
+  const { t, lang } = useT();
+  const ended = date < today;
+  return (
+    <div data-testid={id} className="flex min-w-0 justify-between gap-3">
+      <dt className="text-label-2">{label}</dt>{" "}
+      <dd className={`shrink-0 text-right ${ended ? "text-danger" : ""}`}>
+        {fmtDate(date, lang)}
+        {ended && ` · ${t.twin.ended}`}
+      </dd>
+    </div>
   );
 }
 

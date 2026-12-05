@@ -87,7 +87,7 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
 
   const laptop = (await open(page, /Lenovo/)).getByTestId("twin-card");
   await expect(laptop.getByTestId("twin-warranty")).toHaveText("Mandatory warranty (jótállás) ends 20 Dec 2026");
-  await expect(laptop.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 20 Dec 2025");
+  await expect(laptop.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 20 Dec 2025 · ended");
   await expect(laptop).toContainText("On the IM list: 16. információtechnikai készülék");
   await expect(laptop).toContainText("from purchase");
   expect(errors).toEqual([]);

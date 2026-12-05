@@ -55,6 +55,24 @@ export default function ItemDetails({
   const kind = kindOf(l, { date: l.date ?? today, currency: l.currency ?? "HUF" });
   const twin = kind.kind !== "consumable";
 
+  // Paid or free extra warranty. A twin shows it inside its guarantee block.
+  const extraRows = [
+    l.coversName ? (
+      <span key="w">
+        {t.item.paidFor((lang === "hu" ? l.coversNameHu : null) || l.coversName || "")}
+      </span>
+    ) : null,
+    l.extraWarranty?.source === "receipt" ? (
+      <span key="p">
+        {t.item.inclPaid(l.extraWarranty.years)}
+      </span>
+    ) : l.coversLine == null && (l.guaranteeEnds || c?.durable) ? (
+      <span key="e">
+        <FreeExtra years={l.extraWarranty?.years ?? 0} onChange={edits.extra} />
+      </span>
+    ) : null,
+  ].filter(Boolean);
+
   // Each fact on its own row. Some are only for wider screens.
   const rows = [
     l.store && !twin ? (
@@ -67,7 +85,7 @@ export default function ItemDetails({
         {reason === "soon" ? t.item.autoStarredSoon : t.item.autoStarred}
       </span>
     ) : null,
-    l.guaranteeEnds ? (
+    l.guaranteeEnds && !twin ? (
       ended ? (
         <span key="g" className="text-danger">
           {t.item.expired(guaranteeLabel(l, lang), fmtDate(l.guaranteeEnds, lang))}
@@ -80,20 +98,7 @@ export default function ItemDetails({
         </span>
       )
     ) : null,
-    l.coversName ? (
-      <span key="w" className="text-violet-700 dark:text-violet-300">
-        {t.item.paidFor((lang === "hu" ? l.coversNameHu : null) || l.coversName || "")}
-      </span>
-    ) : null,
-    l.extraWarranty?.source === "receipt" ? (
-      <span key="p" className="text-violet-700 dark:text-violet-300">
-        {t.item.inclPaid(l.extraWarranty.years)}
-      </span>
-    ) : l.coversLine == null && (l.guaranteeEnds || c?.durable) ? (
-      <span key="e">
-        <FreeExtra years={l.extraWarranty?.years ?? 0} onChange={edits.extra} />
-      </span>
-    ) : null,
+    ...(twin ? [] : extraRows),
   ].filter(Boolean);
 
   return (
@@ -106,7 +111,9 @@ export default function ItemDetails({
         <KindControl
           value={kind.kind}
           name={itemName(l, lang)}
-          why={whyOf(kind, l.guarantee)}
+          // The twin card below already names the IM list entry, so the
+          // plain "it's on the IM list" reason is not repeated here.
+          why={twin && kind.why === "type" ? "" : whyOf(kind, l.guarantee)}
           onChange={edits.kind}
         />
       )}
@@ -119,7 +126,7 @@ export default function ItemDetails({
         className="max-w-sm self-start bg-cell"
       />
       {twin && (
-        <TwinCard item={l} kind={kind} onUsed={edits.used} onDelivered={edits.delivered} />
+        <TwinCard item={l} kind={kind} onUsed={edits.used} onDelivered={edits.delivered} extra={extraRows.length ? extraRows : undefined} />
       )}
       {rows}
       {l.match && <MatchLine match={l.match} line={l} onPick={edits.match} />}
@@ -131,7 +138,8 @@ export default function ItemDetails({
           <AddToCalendar item={l} />
         </div>
       )}
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+      {/* Actions, one per line, all in the same link style. */}
+      <div className="mt-1 flex flex-col items-start gap-2 border-t border-sep pt-3">
         <Link
           href={`/receipts/${encodeURIComponent(l.receiptId!)}`}
           className="font-medium text-tint hover:underline"
@@ -140,22 +148,19 @@ export default function ItemDetails({
         </Link>
         {l.lineTotal > 0 && (l.currency ?? "HUF") === "HUF" &&
           (starred ? (
-            <span className="text-xs text-label-2">{t.priceDrops.watchStarred}</span>
+            <span className="text-label-2">{t.priceDrops.watchStarred}</span>
           ) : (
             <button
+              type="button"
               onClick={() => togglePriceWatch(key)}
               aria-pressed={watched.includes(key)}
-              className={`rounded-full border px-2 py-0.5 text-xs ${
-                watched.includes(key)
-                  ? "border-amber-400 bg-warn-soft text-label"
-                  : "border-sep hover:bg-fill-2"
-              }`}
+              className={`text-left font-medium hover:underline ${watched.includes(key) ? "text-label-2" : "text-tint"}`}
             >
               {watched.includes(key) ? t.priceDrops.watching : t.priceDrops.watch}
             </button>
           ))}
         {confirming ? (
-          <span className="flex items-center gap-2">
+          <span className="flex flex-wrap items-center gap-2">
             <span>{t.item.deleteAsk}</span>
             <button
               onClick={onDelete}
@@ -172,8 +177,9 @@ export default function ItemDetails({
           </span>
         ) : (
           <button
+            type="button"
             onClick={() => setConfirming(true)}
-            className="rounded-full px-2 py-1 text-danger hover:bg-danger-soft"
+            className="font-medium text-danger hover:underline"
           >
             {t.item.delete}
           </button>
