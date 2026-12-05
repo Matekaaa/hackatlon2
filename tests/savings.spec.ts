@@ -37,6 +37,8 @@ test("the sample receipt names one best retailer for the whole basket", async ({
   await expect(page.getByTestId("savings-yearly")).toContainText("once a week");
   await expect(page.getByTestId("savings")).toContainText("Árfigyelő, GVH, data from 2026-12-01");
   // One answer for the basket: no per-item reasons, no swap toggle, no coverage text.
+  await expect(page.getByTestId("savings-items")).toContainText("Items you can save on at Spar");
+  await expect(page.getByTestId("savings-item")).toHaveCount(4);
   await page.getByTestId("savings-how").locator("summary").click();
   await expect(page.getByTestId("savings-how")).toContainText("Equivalent product: Riska UHT tej 2,8% 1 l");
   await expect(page.getByTestId("savings-how")).not.toContainText("Web price");
