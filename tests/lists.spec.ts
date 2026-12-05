@@ -91,9 +91,22 @@ test("library groups page independently", async ({ page }) => {
 
 test("several receipts are checked one per page", async ({ page }) => {
   await page.goto("/scan");
-  const sample = page.getByRole("button", { name: /Use the sample receipt/ });
-  for (let i = 0; i < 3; i++) await sample.click();
+  const sample = page.getByRole("button", { name: /Use a sample receipt/ });
+
+  // The picker closes with × and adds nothing.
+  await sample.click();
+  await page.getByRole("button", { name: /MediaMarkt/ }).click();
+  await page.getByRole("button", { name: "Close without adding" }).click();
+  await expect(page.getByText("Choose sample receipts")).toHaveCount(0);
+  await expect(page.locator("#scan-queue")).toHaveCount(0);
+
+  // Any combination goes straight to checking, without the AI.
+  await sample.click();
+  for (const store of [/Tesco/, /MediaMarkt/, /Decathlon/])
+    await page.getByRole("button", { name: store }).click();
+  await page.getByRole("button", { name: "Add 3 to check" }).click();
   const queue = page.locator("#scan-queue");
+  await expect(queue.getByText("Reading the receipt…")).toHaveCount(0);
   await expect(queue.getByText("To check · 3")).toBeVisible();
   await expect(queue.getByText("1 of 3")).toBeVisible();
   await expect(queue.getByRole("button", { name: /Add receipt/ })).toHaveCount(1);
@@ -133,7 +146,7 @@ test("receipts ledger lists, badges and deletes a receipt", async ({ page }) => 
   await expect(row).toContainText("Tesco");
   await expect(row).toContainText("Mock");
   await expect(row).toContainText(/🛡 \d+ warranties/);
-  await expect(page.getByText(/December 2024 · 1 receipt ·/)).toBeVisible();
+  await expect(page.getByText(/December 2023 · 1 receipt ·/)).toBeVisible();
 
   await row.getByRole("button", { name: "Receipt actions" }).click();
   await row.getByRole("button", { name: /Delete receipt/ }).click();

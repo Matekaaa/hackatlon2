@@ -10,7 +10,8 @@ import { chainName } from "@/lib/chains";
 import { convert, FALLBACK_RATES } from "@/lib/currency";
 import { fmtDate } from "@/lib/i18n";
 import { PAGE_SPECS } from "@/lib/pagination";
-import { receiptId, sampleReceipt, type ParsedReceipt } from "@/lib/receipt";
+import { receiptId, type ParsedReceipt } from "@/lib/receipt";
+import { samples } from "@/lib/samples";
 import { allItems } from "@/lib/spending";
 import { deleteReceipt, useReceipts } from "@/lib/store";
 import type { StoredReceipt } from "@/lib/db";
@@ -21,7 +22,7 @@ type Row = ParsedReceipt & {
   fileType: string | null;
 };
 
-const SAMPLE_ID = receiptId(sampleReceipt);
+const SAMPLE_IDS = new Set(samples.map((x) => receiptId(x.raw)));
 const card =
   "rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900";
 
@@ -141,7 +142,7 @@ export default function ReceiptLedger() {
               {m.rows.map((x) => {
                 const items = allItems([x]);
                 const warranties = items.filter((i) => i.guaranteeEnds).length;
-                const isSample = x.id === SAMPLE_ID;
+                const isSample = SAMPLE_IDS.has(x.id);
                 const file = isSample
                   ? { icon: "🧾", label: t.ledger.file.sample }
                   : x.fileType?.startsWith("image/")
