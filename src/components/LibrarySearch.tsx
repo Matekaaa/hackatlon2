@@ -36,6 +36,7 @@ import {
 } from "@/lib/spending";
 import { usePriceWatch, useReceipts, type SavedReceipt } from "@/lib/store";
 import { useStars } from "./useStars";
+import { InsuranceBar, InsuranceIntro, InsuranceStart, keyOf } from "./InsurancePdf";
 
 // The chips, in order: "All" clears every filter; Consumables, Valuables and
 // Receipts are scope filters (OR); Starred narrows (AND). The rest are in the
@@ -64,6 +65,16 @@ export default function LibrarySearch() {
   const { t, lang } = useT();
   const { rates } = useMoney();
   const sort = useSort();
+  // Picking items for the insurance PDF (idea #42): off, or the keys ticked.
+  const [insure, setInsure] = useState<string[] | null>(null);
+  const select =
+    insure == null
+      ? undefined
+      : {
+          selected: insure,
+          toggle: (k: string) =>
+            setInsure((p) => (p == null ? p : p.includes(k) ? p.filter((x) => x !== k) : [...p, k])),
+        };
   const chipLabel = (token: string) =>
     token === "starred"
       ? `⭐ ${t.nav.starred}`
@@ -221,9 +232,13 @@ export default function LibrarySearch() {
           ))}
         </div>
         {summary && <p className="text-xs text-stone-500">{summary}</p>}
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {insure == null ? <InsuranceStart onClick={() => setInsure([])} /> : <span />}
           <SortControl />
         </div>
+        {insure != null && (
+          <InsuranceIntro picked={insure} shown={items.map(keyOf)} onChange={setInsure} />
+        )}
       </div>
 
       {sections.length === 0 && foundReceipts.length === 0 ? (
@@ -241,10 +256,17 @@ export default function LibrarySearch() {
       ) : (
         <div id="library-results" className="flex flex-col gap-6">
           {sections.map((g) => (
-            <LibraryGroup key={g.id} group={g.id} items={g.items} />
+            <LibraryGroup key={g.id} group={g.id} items={g.items} select={select} />
           ))}
-          {foundReceipts.length > 0 && <LibraryReceipts receipts={foundReceipts} />}
+          {foundReceipts.length > 0 && insure == null && <LibraryReceipts receipts={foundReceipts} />}
         </div>
+      )}
+      {insure != null && (
+        <InsuranceBar
+          picked={insure}
+          order={(list) => sortItems(list, sort, lang, rates)}
+          onCancel={() => setInsure(null)}
+        />
       )}
     </>
   );
@@ -255,9 +277,11 @@ export default function LibrarySearch() {
 function LibraryGroup({
   group,
   items,
+  select,
 }: {
   group: GroupId;
   items: ReturnType<typeof allItems>;
+  select?: { selected: string[]; toggle: (key: string) => void };
 }) {
   const { fmt, rates } = useMoney();
   const { t, lang } = useT();
@@ -282,7 +306,7 @@ function LibraryGroup({
         </span>
       </div>
       <div className="mt-2">
-        <ItemList items={pager.slice(items)} />
+        <ItemList items={pager.slice(items)} select={select} />
       </div>
       <Pagination p={pager} />
     </section>
