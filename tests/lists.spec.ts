@@ -68,12 +68,11 @@ test("page size and page typed into the address bar are clamped", async ({ page 
 
 test("library groups page independently", async ({ page }) => {
   await addSample(page);
-  await repeatSample(page, 3); // 18 + 18: over 25 together, not apart
-  await page.goto("/library");
-  await expect(page.locator("#library-consumable")).toContainText("18");
+  await page.goto("/library"); // 6 + 6: under the smallest page size
+  await expect(page.locator("#library-consumable")).toContainText("6");
   await expect(page.getByLabel("Per page")).toHaveCount(0);
 
-  await repeatSample(page, 2); // 36 + 36
+  await repeatSample(page, 6); // 36 + 36
   await page.goto("/library");
   const consumables = page.locator("#library-consumable");
   const valuables = page.locator("#library-valuable");
@@ -351,4 +350,67 @@ test("filters in the address bar: old links work, junk and floods are ignored", 
   await expect(page.getByRole("button", { name: "💎 Valuables", pressed: true })).toBeVisible();
   await expect(page.locator("#library-valuable")).toBeVisible();
   await expect(page.locator("#library-consumable")).toHaveCount(0);
+});
+
+test("receipts are starred themselves, with their own auto-star", async ({ page }) => {
+  await addSample(page); // 782,956 Ft: over the 75,000 Ft receipt limit
+  // A second, small receipt (60,000 Ft) holding one auto-starred item.
+  await page.evaluate(() => {
+    const r = JSON.parse(localStorage.getItem("receipts")!);
+    const small = {
+      ...r[0],
+      id: "Kisbolt|2026-11-01|60000",
+      store: "Kisbolt",
+      date: "2026-11-01",
+      total: 60000,
+      lines: r[0].lines.slice(0, 1),
+    };
+    localStorage.setItem("receipts", JSON.stringify([r[0], small]));
+  });
+
+  await page.goto("/library?f=receipts&f=starred");
+  const receipts = page.locator("#library-receipts");
+  await expect(receipts.getByRole("link", { name: /Tesco|Kisbolt|MediaMarkt/ })).toHaveCount(1);
+  await expect(receipts.getByText("Kisbolt")).toHaveCount(0);
+
+  // Star the small one by hand: now both are starred receipts.
+  await page.goto("/receipts");
+  await page.getByRole("button", { name: "Star receipt" }).first().click();
+  await page.goto("/library?f=receipts&f=starred");
+  await expect(receipts.getByText("Kisbolt")).toBeVisible();
+
+  // Auto-star off: only the manual star is left.
+  await page.goto("/settings");
+  await page.getByLabel(/Star receipts automatically/).uncheck();
+  await page.goto("/library?f=receipts&f=starred");
+  await expect(receipts.getByRole("link")).toHaveCount(1);
+  await expect(receipts.getByText("Kisbolt")).toBeVisible();
+});
+
+test("active and expired warranties page on their own; sidebar lists categories only", async ({
+  page,
+}) => {
+  await addSample(page);
+  const slug = await page.evaluate(() => {
+    const r = JSON.parse(localStorage.getItem("receipts")!);
+    const jbl = r[0].lines.find((l: { productName: string }) => l.productName.includes("JBL"));
+    const lines = Array.from({ length: 12 }, () => jbl);
+    const old = { ...r[0], id: "Old|2018-01-01|1", date: "2018-01-01", total: 1, lines };
+    const fresh = { ...r[0], date: new Date().toISOString().slice(0, 10), lines };
+    localStorage.setItem("receipts", JSON.stringify([fresh, old]));
+    return jbl.category as string;
+  });
+
+  await page.goto(`/warranties/${slug}`);
+  const active = page.locator("#warranty-active");
+  const expired = page.locator("#warranty-expired");
+  await expect(active.getByLabel("Per page")).toHaveCount(1);
+  await expect(expired.getByLabel("Per page")).toHaveCount(1);
+  await active.getByRole("button", { name: "Next page" }).click();
+  await expect(active.getByText("11–12 of 12")).toBeVisible();
+  await expect(expired.getByText("1–10 of 12")).toBeVisible();
+
+  const nav = page.locator("aside, nav").first();
+  await expect(nav.getByText("Active", { exact: true })).toHaveCount(0);
+  await expect(nav.getByText("Expired", { exact: true })).toHaveCount(0);
 });

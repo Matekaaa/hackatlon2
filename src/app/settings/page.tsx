@@ -28,6 +28,16 @@ export default function SettingsPage() {
 
       <section className={card}>
         <h2 className="font-semibold">
+          <T k="settings.receiptAutoTitle" />
+        </h2>
+        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+          <T k="settings.receiptAutoText" />
+        </p>
+        <ThresholdSetting kind="receipts" />
+      </section>
+
+      <section className={card}>
+        <h2 className="font-semibold">
           <T k="settings.alertTitle" />
         </h2>
         <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">

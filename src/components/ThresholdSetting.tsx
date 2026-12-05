@@ -6,16 +6,30 @@ import { useT } from "./useT";
 import { convert, FALLBACK_RATES } from "@/lib/currency";
 import {
   DEFAULT_AUTO_STAR_FT,
+  DEFAULT_RECEIPT_AUTO_STAR_FT,
   setAutoStar,
   setAutoStarThreshold,
+  setReceiptAutoStar,
+  setReceiptAutoStarThreshold,
   useAutoStar,
   useAutoStarThreshold,
+  useReceiptAutoStar,
+  useReceiptAutoStarThreshold,
 } from "@/lib/store";
 
-// Auto-starring: on/off, and the amount from which items get a star.
-export default function ThresholdSetting() {
-  const on = useAutoStar();
-  const thresholdHuf = useAutoStarThreshold();
+// Auto-starring: on/off, and the amount from which a star is added. One
+// setting for single items and one for whole receipts (own amount, own switch).
+export default function ThresholdSetting({ kind = "items" }: { kind?: "items" | "receipts" }) {
+  const receipts = kind === "receipts";
+  const itemOn = useAutoStar();
+  const itemThreshold = useAutoStarThreshold();
+  const receiptOn = useReceiptAutoStar();
+  const receiptThreshold = useReceiptAutoStarThreshold();
+  const on = receipts ? receiptOn : itemOn;
+  const thresholdHuf = receipts ? receiptThreshold : itemThreshold;
+  const setOn = receipts ? setReceiptAutoStar : setAutoStar;
+  const setThreshold = receipts ? setReceiptAutoStarThreshold : setAutoStarThreshold;
+  const defaultFt = receipts ? DEFAULT_RECEIPT_AUTO_STAR_FT : DEFAULT_AUTO_STAR_FT;
   const { fmt, currency, rates } = useMoney();
   const { t } = useT();
   const r = rates ?? FALLBACK_RATES;
@@ -25,7 +39,7 @@ export default function ThresholdSetting() {
   function save(value: string) {
     const n = Number(value.replace(/\s/g, "").replace(",", "."));
     if (Number.isFinite(n) && n > 0) {
-      setAutoStarThreshold(Math.round(convert(n, currency, "HUF", r)));
+      setThreshold(Math.round(convert(n, currency, "HUF", r)));
     }
     setDraft(null);
   }
@@ -36,10 +50,10 @@ export default function ThresholdSetting() {
         <input
           type="checkbox"
           checked={on}
-          onChange={(e) => setAutoStar(e.target.checked)}
+          onChange={(e) => setOn(e.target.checked)}
           className="h-4 w-4 accent-emerald-600"
         />
-        {t.settings.autoOn}
+        {receipts ? t.settings.receiptAutoOn : t.settings.autoOn}
       </label>
       <div
         className={`flex flex-wrap items-center gap-3 ${on ? "" : "opacity-50"}`}
@@ -61,10 +75,10 @@ export default function ThresholdSetting() {
         </label>
         <button
           disabled={!on}
-          onClick={() => setAutoStarThreshold(DEFAULT_AUTO_STAR_FT)}
+          onClick={() => setThreshold(defaultFt)}
           className="text-sm text-stone-500 underline hover:text-stone-800 dark:hover:text-stone-200"
         >
-          {t.settings.reset(fmt(DEFAULT_AUTO_STAR_FT))}
+          {t.settings.reset(fmt(defaultFt))}
         </button>
       </div>
     </div>

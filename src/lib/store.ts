@@ -197,6 +197,8 @@ export function deleteReceipt(receiptId: string) {
   const keep = (keys: string[]) => keys.filter((k) => !k.startsWith(prefix));
   starredStore.set(keep(starredStore.get()));
   unstarredStore.set(keep(unstarredStore.get()));
+  starredReceiptStore.set(without(starredReceiptStore.get(), receiptId));
+  unstarredReceiptStore.set(without(unstarredReceiptStore.get(), receiptId));
   return fetch(`/api/receipts/${encodeURIComponent(receiptId)}`, {
     method: "DELETE",
   }).then(
@@ -209,6 +211,8 @@ export function clearReceipts() {
   receiptStore.set([]);
   starredStore.set([]);
   unstarredStore.set([]);
+  starredReceiptStore.set([]);
+  unstarredReceiptStore.set([]);
   // Also empty the server database of uploaded receipts.
   fetch("/api/receipts", { method: "DELETE" }).catch(() => {});
 }
@@ -244,6 +248,35 @@ export const setAutoStarThreshold = thresholdStore.set;
 const autoStarStore = makeStore<boolean>("autoStar", true);
 export const useAutoStar = autoStarStore.use;
 export const setAutoStar = autoStarStore.set;
+
+// ---- Starred receipts ----
+// The same idea for whole receipts, kept by receipt id: `starredReceipts` are
+// stars set by hand, `unstarredReceipts` auto-starred receipts the user took
+// the star off. A receipt is starred itself; having starred items on it does
+// not make it so.
+const starredReceiptStore = makeStore<string[]>("starredReceipts", []);
+const unstarredReceiptStore = makeStore<string[]>("unstarredReceipts", []);
+export const useStarredReceipts = starredReceiptStore.use;
+export const useUnstarredReceipts = unstarredReceiptStore.use;
+export function setReceiptStar(id: string, on: boolean, auto: boolean) {
+  const manual = without(starredReceiptStore.get(), id);
+  starredReceiptStore.set(on && !auto ? [...manual, id] : manual);
+  const off = without(unstarredReceiptStore.get(), id);
+  unstarredReceiptStore.set(!on && auto ? [...off, id] : off);
+}
+
+// Receipts from this total (stored in HUF) get a star automatically, unless
+// turned off in Settings; separate from the amount for single items.
+export const DEFAULT_RECEIPT_AUTO_STAR_FT = 75_000;
+const receiptThresholdStore = makeStore<number>(
+  "receiptAutoStarThreshold",
+  DEFAULT_RECEIPT_AUTO_STAR_FT,
+);
+export const useReceiptAutoStarThreshold = receiptThresholdStore.use;
+export const setReceiptAutoStarThreshold = receiptThresholdStore.set;
+const receiptAutoStarStore = makeStore<boolean>("receiptAutoStar", true);
+export const useReceiptAutoStar = receiptAutoStarStore.use;
+export const setReceiptAutoStar = receiptAutoStarStore.set;
 
 // The "!" on items whose guarantee runs out soon: on every list, or only on
 // the Warranties pages (opened from the sidebar).

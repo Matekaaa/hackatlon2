@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Pagination from "./Pagination";
+import ReceiptStar from "./ReceiptStar";
 import { useMoney } from "./useMoney";
 import { usePagination } from "./usePagination";
 import { useT } from "./useT";
@@ -224,6 +225,7 @@ export default function ReceiptLedger() {
                           {fmt(x.total, x.currency)}
                         </span>
                       </Link>
+                      <ReceiptStar receipt={x} className="px-1" />
                       <button
                         onClick={() => {
                           setMenu(menu === x.id ? null : x.id);
