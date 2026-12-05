@@ -52,3 +52,17 @@ test("searchWords handles shorthand that spans punctuation and can keep printed 
   assert.deepEqual(searchWords("H&S SAMPON 800ML"), ["head", "shoulders", "sampon"]);
   assert.deepEqual(searchWords("TS VERNARANCS 1KG", false), ["ts", "vernarancs"]);
 });
+
+test("normalize splits words on dots but keeps decimals", () => {
+  assert.equal(normalize("A00 Csir.mellf.GMO kg"), "a00 csir mellf gmo kg");
+  assert.equal(normalize("C00 Paradicsom k.250g"), "c00 paradicsom k 250g");
+  assert.equal(normalize("ASV VIZ 1.5L"), "asv viz 1.5l");
+});
+
+test("searchWords drops a leading tax code and reads cherry tomato as koktél", () => {
+  assert.deepEqual(searchWords("C00 Paradicsom k.250g"), ["paradicsom"]);
+  assert.deepEqual(searchWords("A00 Csir.mellf.GMO kg"), ["csir", "mellf", "gmo", "kg"]);
+  assert.deepEqual(searchWords("CHERRY PARADICSOM 250G"), ["koktel", "paradicsom"]);
+  assert.deepEqual(searchWords("Cherry-paradicsom"), ["koktel", "paradicsom"]);
+  assert.deepEqual(searchWords("Axe Cherry Fizz"), ["axe", "cherry", "fizz"]);
+});

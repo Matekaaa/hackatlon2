@@ -78,8 +78,12 @@ function trigrams(s: string): Set<string> {
 
 // Share of query words that start a word of the name (or are long enough
 // and appear inside it). Receipts cut words short, so prefixes count fully.
+// Hungarian compounds are written both ways ("koktélparadicsom" and
+// "koktél paradicsom"), so a word also hits the last part of a compound and
+// a compound hits two name words written apart.
 function wordHits(words: string[], nameWords: string[]): number {
   if (words.length === 0) return 0;
+  const joined = nameWords.join("");
   let hit = 0;
   for (const w of words) {
     if (
@@ -87,8 +91,10 @@ function wordHits(words: string[], nameWords: string[]): number {
         (n) =>
           n.startsWith(w) ||
           abbreviations[n] === w || // "ts" in the name = "tesco" in the query
-          (n.length >= Math.max(3, w.length * 0.6) && w.startsWith(n)),
-      )
+          (n.length >= Math.max(3, w.length * 0.6) && w.startsWith(n)) ||
+          (w.length >= 4 && n.length > w.length && n.endsWith(w)),
+      ) ||
+      (w.length >= 8 && joined.includes(w))
     )
       hit += 1;
     else if (w.length >= 4 && nameWords.some((n) => n.includes(w))) hit += 0.7;
@@ -147,10 +153,10 @@ export function findCandidates(
   const pTri = trigrams(asPrinted.join(" "));
   const best = new Map<string, number>(); // EAN -> text similarity
   for (const r of rows) {
-    const sim = Math.max(
-      similarity(words, qTri, r.name_norm),
-      similarity(asPrinted, pTri, r.name_norm),
-    );
+    // Normalised here, not the stored name_norm, so a table loaded before a
+    // change to normalize() still compares the same way.
+    const norm = normalize(r.name);
+    const sim = Math.max(similarity(words, qTri, norm), similarity(asPrinted, pTri, norm));
     best.set(r.ean, Math.max(best.get(r.ean) ?? 0, sim));
   }
   const shortlist = [...best].sort((a, b) => b[1] - a[1]).slice(0, limit * 5);
