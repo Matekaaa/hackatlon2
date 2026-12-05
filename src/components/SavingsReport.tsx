@@ -56,6 +56,26 @@ export default function SavingsReport({
           <p data-testid="savings-basis" className="mt-1 text-xs text-stone-600 dark:text-stone-400">
             {t.savings.basis(Math.round(best.percent * 100), fmt(best.paid), fmt(best.cost), best.lines, best.of)}
           </p>
+          {(() => {
+            const cheaper = best.items.filter((it) => it.paid > it.cost).sort((a, b) => b.paid - b.cost - (a.paid - a.cost));
+            const rest = best.items.length - cheaper.length;
+            return (
+              cheaper.length > 0 && (
+                <div data-testid="savings-items" className="mt-3">
+                  <p className="text-xs font-semibold">{t.savings.saveTitle(best.chain)}</p>
+                  <ul className="mt-1 divide-y divide-emerald-100 text-sm dark:divide-emerald-900">
+                    {cheaper.map((it) => (
+                      <li key={it.index} data-testid="savings-item" className="flex justify-between gap-3 py-1">
+                        <span className="min-w-0 truncate">{it.name}</span>
+                        <span className="shrink-0 font-medium">{t.savings.saveRow(fmt(it.paid - it.cost))}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {rest > 0 && <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">{t.savings.saveDearer(rest)}</p>}
+                </div>
+              )
+            );
+          })()}
           <details data-testid="savings-how" className="mt-2 text-xs">
             <summary className="cursor-pointer font-medium">{t.savings.howTitle}</summary>
             <ul className="mt-1 divide-y divide-emerald-100 dark:divide-emerald-900">
