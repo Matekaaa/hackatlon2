@@ -65,6 +65,8 @@ export type ParsedReceipt = Omit<RawReceipt, "lines"> & {
   sumMatches: boolean;
   source: "gemini" | "mock";
   model?: string;
+  // The stored reading of a known receipt was used (src/lib/stageReceipt.ts).
+  cached?: boolean;
   // Delivery date of an online order: guarantees count from it (F7); the
   // F11 return tracker will reuse it.
   deliveredOn?: string | null;

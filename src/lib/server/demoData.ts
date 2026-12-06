@@ -8,7 +8,7 @@ import path from "node:path";
 import { matchLines } from "../match/match.ts";
 import { dataInfo, ensureProducts } from "../match/products.ts";
 import { receiptId, type ParsedReceipt } from "../receipt.ts";
-import { DEMO_SAMPLE_ID, sampleResult, samples } from "../samples.ts";
+import { DEMO_SAMPLE_ID, STAGE_SAMPLE_ID, sampleResult, samples } from "../samples.ts";
 import { tablePrices } from "../savings/prices.ts";
 import { buildReport, priceCheckOf } from "../savings/report.ts";
 import type { Settings } from "../settings.ts";
@@ -39,8 +39,8 @@ export async function seedDemo(data: DataStore, userId: string, publicDir = path
   const starred: string[] = [];
   // The big demo receipt is left out: it is added live on stage (one tap in
   // the sample picker), where an already-saved copy would show the
-  // "already uploaded" warning.
-  const seeded = samples.filter((s) => s.id !== DEMO_SAMPLE_ID);
+  // "already uploaded" warning. The stage receipt is left out for the same reason.
+  const seeded = samples.filter((s) => s.id !== DEMO_SAMPLE_ID && s.id !== STAGE_SAMPLE_ID);
   for (const s of seeded) {
     const r = await withPrices(sampleResult(s));
     const id = receiptId(r);

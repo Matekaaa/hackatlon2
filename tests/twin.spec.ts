@@ -291,7 +291,7 @@ test("“Something wrong with it?” opens the claim assistant with the item fil
   await expect(page.locator("main")).toContainText("Philips EP2231 coffee machine");
 
   // A collectible opens it with theft picked.
-  await addSample(page, /Tesco/);
+  await addSample(page, /Tesco Hipermarket/);
   const tokaji = (await open(page, /Tokaji/)).getByTestId("twin-card");
   await tokaji.getByRole("link", { name: /Stolen or damaged\?/ }).click();
   await expect(page).toHaveURL(/cause=theft/);

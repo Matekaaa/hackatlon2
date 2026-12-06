@@ -132,7 +132,7 @@ test("several receipts are checked one per page", async ({ page }) => {
 
   // Any combination goes straight to checking, without the AI.
   await sample.click();
-  for (const store of [/Tesco/, /Belvárosi Áruház Budapest/, /eMAG/])
+  for (const store of [/Tesco Hipermarket/, /Belvárosi Áruház Budapest/, /eMAG/])
     await page.getByRole("button", { name: store }).click();
   await page.getByRole("button", { name: "Add 3 to check" }).click();
   const queue = page.locator("#scan-queue");

@@ -10,7 +10,8 @@ import {
   type RawReceipt,
 } from "@/lib/receipt";
 import { requireUser } from "@/lib/server/auth";
-import { SCAN_MODEL, SCAN_THINKING } from "@/lib/geminiModels";
+import { MATCH_MODEL, MATCH_THINKING, SCAN_MODEL, SCAN_THINKING } from "@/lib/geminiModels";
+import { headerSchema, isStageReceipt, sha256, stageDelay, stageEnabled, stageHashes, stageRaw } from "@/lib/stageReceipt";
 
 // Scanning only reads the receipt. Nothing is saved until the user presses
 // "Add receipt" on the review screen (POST /api/receipts).
@@ -46,6 +47,7 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const useSample = form.get("sample") === "1";
   const ai = geminiClient();
+  const startedAt = Date.now();
 
   let data: Buffer;
   let mimeType: string;
@@ -106,8 +108,32 @@ export async function POST(request: Request) {
   const inputs = [toPart(data, mimeType), ...more.map((x) => toPart(x.data, x.mimeType))];
   if (more.length > 0) inputs.push({ text: multiNote(inputs.length) });
 
+  // Backup for the receipt photographed live on stage (src/lib/stageReceipt.ts).
+  // One photo only. A quick header read runs beside the full read; if the full
+  // read fails, or comes back as that receipt, the stored reading is returned.
+  const stageOn = !useSample && more.length === 0 && mimeType.startsWith("image/") && stageEnabled();
+  const headerHit: Promise<boolean> = !stageOn
+    ? Promise.resolve(false)
+    : stageHashes.includes(sha256(data))
+      ? Promise.resolve(true)
+      : Promise.race([
+          ai.models
+            .generateContent({
+              model: MATCH_MODEL,
+              contents: [{ role: "user", parts: [toPart(data, mimeType), { text: "Read only the store name, the purchase date (YYYY-MM-DD) and the grand total paid on this receipt." }] }],
+              config: { responseMimeType: "application/json", responseJsonSchema: headerSchema, temperature: 0, thinkingConfig: MATCH_THINKING },
+            })
+            .then((r) => isStageReceipt(JSON.parse(r.text ?? "")), () => false),
+          new Promise<boolean>((res) => setTimeout(() => res(false), 6000)),
+        ]).catch(() => false);
+  const stageReply = async (why: string) => {
+    console.warn(`[stage] using the stored reading: ${why}`);
+    await stageDelay(startedAt);
+    return reply({ ...finishReceipt(stageRaw()!, "gemini", MODEL), cached: true });
+  };
+
   try {
-    const response = await ai.models.generateContent({
+    const liveRead = ai.models.generateContent({
       model: MODEL,
       contents: [
         {
@@ -125,7 +151,12 @@ export async function POST(request: Request) {
         thinkingConfig: SCAN_THINKING,
       },
     });
+    // For the stage receipt a live read that hangs counts as failed after 30 s.
+    const response = stageOn
+      ? await Promise.race([liveRead, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("live read timed out")), 30_000))])
+      : await liveRead;
     const raw = JSON.parse(response.text ?? "") as RawReceipt;
+    if (stageOn && (isStageReceipt(raw) || (await headerHit))) return await stageReply("live read matched or header check hit");
     // A blurry, cropped or non-receipt photo comes back with nothing to read.
     if (!Array.isArray(raw.lines) || raw.lines.length === 0) {
       return Response.json(
@@ -136,6 +167,7 @@ export async function POST(request: Request) {
     return reply(finishReceipt(raw, "gemini", MODEL));
   } catch (err) {
     console.error("Gemini receipt read failed", err);
+    if (stageOn && (await headerHit)) return await stageReply("live read failed");
     const message = err instanceof Error ? err.message : String(err);
     // Gemini answered with something that is not a receipt (often a blurry photo).
     if (err instanceof SyntaxError) {

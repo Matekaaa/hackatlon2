@@ -23,6 +23,12 @@ const daysAgo = (n: number) => addDays(localToday(), -n);
 // stage it is new and adding it lights up the home page.
 export const DEMO_SAMPLE_ID = "bemutato";
 
+// The real paper receipt photographed live on stage (Tesco Rumbach, 6 Dec
+// 2026). Its stored reading is also the backup for the live scan
+// (src/lib/stageReceipt.ts). Like the demo receipt it is not pre-loaded into
+// the demo account, or the live scan would show "already uploaded".
+export const STAGE_SAMPLE_ID = "tesco-rumbach";
+
 export type Sample = {
   id: string;
   image: string; // under public/
@@ -130,6 +136,29 @@ export const samples: Sample[] = [
     note: {
       en: "The big demo receipt: everything on one order. Return countdown, 2 price drops, a recalled face cream, 1 to 5 year guarantees with a paid extra, a used item, collectibles and groceries",
       hu: "A nagy bemutató blokk: minden egy rendelésen. Visszaküldési visszaszámláló, 2 árcsökkenés, visszahívott arckrém, 1–5 éves garanciák fizetős extrával, használt termék, gyűjtői italok és élelmiszer",
+    },
+  },
+  {
+    // Read by hand from the photo (src/lib/stageReceipt.ts uses it as the
+    // backup for the live scan). 435 + 599 + 599 + 689 + 50 = 2 372 Ft.
+    id: STAGE_SAMPLE_ID,
+    image: "/samples/stage.png",
+    raw: {
+      store: "Tesco Rumbach",
+      date: "2026-12-06",
+      currency: "HUF",
+      total: 2372,
+      lines: [
+        line("PIZZA BACON 150G", "Pizza with bacon 150 g", "Bacon-ös pizza 150 g", 435, "groceries", { kind: "consumable", imItem: 0 }),
+        line("TWIX XTRA 75G", "Twix Xtra chocolate bar 75 g", "Twix Xtra csokoládészelet 75 g", 599, "groceries", { kind: "consumable", imItem: 0 }),
+        line("CHIO CHILI&LIME55G", "Chio chilli and lime crisps 55 g", "Chio chili-lime chips 55 g", 599, "groceries", { kind: "consumable", imItem: 0 }),
+        line("FUZETEA OSZ-RÓ Z 1.5", "Fuze Tea zero peach and rose iced tea 1.5 l", "Fuze Tea Zero őszibarack-rózsa jegestea 1,5 l", 689, "groceries", { kind: "consumable", imItem: 0 }),
+        line("PET VISSZAV. DÍJ", "PET bottle deposit", "PET visszaváltási díj", 50, "other", { kind: "consumable", imItem: 0 }),
+      ],
+    },
+    note: {
+      en: "The real Tesco receipt from the stage demo: snacks and a drink, paid by card",
+      hu: "A színpadi bemutató valódi Tesco blokkja: rágcsa és egy üdítő, kártyával fizetve",
     },
   },
   {
