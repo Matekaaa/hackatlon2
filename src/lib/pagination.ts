@@ -22,8 +22,8 @@ export const PAGE_SPECS = {
   // Warranty rows carry badges and dates.
   warranties: { key: "", options: [5, 10, 25], fallback: 10 },
   expiredWarranties: { key: "x", options: [5, 10, 25], fallback: 10 },
-  // Return periods running out (Warranties page): a short list, 2-3 at a time.
-  returnsSoon: { key: "rw", options: [2, 3], fallback: 3 },
+  // Return periods and guarantees running out (Warranties page): 2-3 at a time.
+  expiringSoon: { key: "rw", options: [2, 3], fallback: 3 },
   // The review editor: every row has a dropdown and a delete button.
   review: { key: "r", options: [5, 10, 20, 40], fallback: 10 },
   // A batch of scanned receipts: each one is a whole card (photo, summary,

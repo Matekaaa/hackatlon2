@@ -6,11 +6,11 @@ import { useReceipts } from "@/lib/store";
 import { categoryText } from "@/lib/i18n";
 import EmptyActions from "./EmptyActions";
 import Icon from "./Icon";
-import ReturnsSoon from "./ReturnsSoon";
+import ExpiringSoon from "./ExpiringSoon";
 import { useT } from "./useT";
 
-// The Warranties index: help with a claim first, then online orders whose
-// return period runs out soon, then every category that
+// The Warranties index: help with a claim first, then return periods and
+// guarantees (paid ones too) that run out soon, then every category that
 // holds something with a guarantee, with how many are still running.
 export default function WarrantyNav() {
   const items = allItems(useReceipts());
@@ -30,7 +30,7 @@ export default function WarrantyNav() {
         <Icon name="chevronRight" size={20} strokeWidth={2} className="text-tint transition-transform group-hover:translate-x-0.5" />
       </Link>
 
-      <ReturnsSoon items={items} />
+      <ExpiringSoon items={items} />
 
       {groups.length === 0 ? (
         <EmptyActions title={t.warranty.noneYet} />
