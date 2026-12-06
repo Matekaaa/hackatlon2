@@ -103,6 +103,8 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
           : { ...l, extraWarranty: years > 0 ? { years, source: "manual" as const } : null },
       ),
     used: (used) => lineOf((l) => ({ ...l, used, usedEdited: true })),
+    vintage: (vintage) => lineOf((l) => ({ ...l, vintage })),
+    age: (ageYears) => lineOf((l) => ({ ...l, ageYears })),
     delivered: (date) => change((d) => ({ ...d, deliveredOn: date })),
     match: (ean) =>
       change((d) => ({

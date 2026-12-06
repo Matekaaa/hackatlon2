@@ -62,8 +62,8 @@ export type KindOpts = {
 export type KindResult = {
   kind: Kind;
   why: KindWhy;
-  vintage?: number; // for "vintage"
-  ageYears?: number; // for "age"
+  vintage?: number; // collectibles: year on the label, when known
+  ageYears?: number; // collectibles: age statement, when known
 };
 
 const fold = (s: string) =>
@@ -107,6 +107,15 @@ export const isNotProduct = (l: KindLine) =>
   l.coversLine != null ||
   NOT_PRODUCT_RE.test(fold(l.rawName));
 
+// A collectible's vintage and age, whatever made it one (a price, the user),
+// so its proof card shows both when the label has them.
+function withProof(r: KindResult, l: KindLine, receipt: { date: string }): KindResult {
+  const year = Number(receipt.date.slice(0, 4)) || new Date().getFullYear();
+  const vintage = r.vintage ?? vintageOf(l, year);
+  const age = r.ageYears ?? ageOf(l);
+  return { ...r, ...(vintage != null ? { vintage } : {}), ...(age != null ? { ageYears: age } : {}) };
+}
+
 // The collectible rule for a drink. Returns null when none applies.
 function collectibleWhy(
   l: KindLine,
@@ -141,11 +150,11 @@ export function lineKind(
     ((l.category === "groceries" || oldCollectibles || l.kind === "collectible") &&
       looksLikeDrink(l));
 
-  if (l.kindEdited && l.kind)
-    return {
-      kind: l.kind !== "consumable" ? (drink ? "collectible" : "durable") : "consumable",
-      why: "user",
-    };
+  if (l.kindEdited && l.kind) {
+    if (l.kind === "consumable") return { kind: "consumable", why: "user" };
+    if (!drink) return { kind: "durable", why: "user" };
+    return withProof({ kind: "collectible", why: "user" }, l, receipt);
+  }
 
   let base: Kind;
   if (l.kind === "durable") base = "durable";
@@ -157,9 +166,9 @@ export function lineKind(
 
   if (base === "consumable" && drink) {
     const c = collectibleWhy(l, receipt, opts);
-    if (c) return c;
+    if (c) return withProof(c, l, receipt);
     // A drink saved in the old "collectibles" category without a kind.
-    if (oldCollectibles && !l.kind) return { kind: "collectible", why: "category" };
+    if (oldCollectibles && !l.kind) return withProof({ kind: "collectible", why: "category" }, l, receipt);
   }
   return { kind: base, why: "type" };
 }

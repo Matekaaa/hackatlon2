@@ -281,6 +281,7 @@ const en = {
     autoTag: "Auto-starred",
     vintage: "Vintage",
     aged: "Aged",
+    yearsUnit: "years",
     photoNow: "Photos are saved straight away.",
   },
   twin: {
@@ -1172,6 +1173,7 @@ const hu: Dict = {
     autoTag: "Automatikus csillag",
     vintage: "Évjárat",
     aged: "Érlelés",
+    yearsUnit: "év",
     photoNow: "A fotók azonnal mentődnek.",
   },
   twin: {

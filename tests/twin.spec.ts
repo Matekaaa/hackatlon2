@@ -323,3 +323,44 @@ test("the twin card is in Hungarian, and fits a 375 px screen", async ({ page })
   }
   expect(errors).toEqual([]);
 });
+
+test("a wine switched to Valuables gets the proof card, with vintage and age to fill in", async ({ page }) => {
+  const id = await addSample(page, /Belvárosi/);
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  const wine = await open(page, /Egri Bikavér/);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await wine.getByRole("group", { name: /Kind of/ }).getByRole("button", { name: "Valuable", exact: true }).click();
+  const proof = wine.getByTestId("twin-proof");
+  await expect(proof).toBeVisible();
+  await proof.getByLabel("Vintage").fill("2015");
+  await proof.getByLabel("Aged").fill("3");
+  await save(page);
+  await expect(proof).toContainText(/Vintage\s*2015/);
+  await expect(proof).toContainText(/Aged\s*3 yrs/);
+  // Read-only: no inputs.
+  await expect(proof.getByRole("spinbutton")).toHaveCount(0);
+});
+
+test("item actions: editing shows only Delete, compact the watch and claim links, detailed all of them", async ({ page }) => {
+  const id = await addSample(page, /Belvárosi/);
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  const item = await open(page, /thermometer/);
+  const del = item.getByRole("button", { name: "Delete item" });
+  const watch = item.getByRole("button", { name: /Watch price|Price watched/ });
+  const claim = item.getByRole("link", { name: /Something wrong with it\?/ });
+  // Detailed (this spec's default).
+  await expect(del).toBeVisible();
+  await expect(watch).toBeVisible();
+  await expect(claim).toBeVisible();
+  // Editing.
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(del).toBeVisible();
+  await expect(watch).toHaveCount(0);
+  await expect(claim).toHaveCount(0);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  // Compact.
+  await page.getByTestId("view-switch").click();
+  await expect(del).toHaveCount(0);
+  await expect(watch).toBeVisible();
+  await expect(claim).toBeVisible();
+});
