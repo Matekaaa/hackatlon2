@@ -442,10 +442,10 @@ export default function Scanner() {
             <Pagination p={pa} bare />
           </div>
           {/* Open the receipt shown above; the overview only on wider screens
-              (phones have its tab one tap away). Opening the receipt is the
-              likelier next step, so on wider screens it is the tinted one on
-              the left and the overview a plain one at the far right. Phones
-              keep the single plain button. */}
+              (phones have its tab one tap away). On wider screens the overview
+              is the tinted one on the left and opening the receipt a plain one
+              at the far right (the owner's call). Phones keep the single plain
+              button. */}
           {(() => {
             const shown = pa.slice(added)[0];
             const done = pending.length === 0 && !reading;
@@ -458,7 +458,7 @@ export default function Scanner() {
                   <Link
                     href={`/receipts/${encodeURIComponent(shown.savedId)}`}
                     data-testid="open-added-receipt"
-                    className={`${btn} bg-fill hover:bg-fill-2 sm:bg-tint sm:text-white sm:hover:bg-tint sm:hover:brightness-110 sm:dark:text-black`}
+                    className={`${btn} bg-fill hover:bg-fill-2 sm:ml-auto`}
                   >
                     {t.scan.openReceipt}
                   </Link>
@@ -467,7 +467,7 @@ export default function Scanner() {
                   <Link
                     href="/"
                     data-testid="see-overview"
-                    className={`${btn} hidden bg-fill hover:bg-fill-2 sm:ml-auto sm:flex`}
+                    className={`${btn} hidden sm:order-first sm:flex sm:bg-tint sm:text-white sm:hover:brightness-110 sm:dark:text-black`}
                   >
                     {t.scan.seeOverview}
                   </Link>

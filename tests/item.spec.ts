@@ -23,6 +23,11 @@ test("an item opens on its own page; changes wait for Save, and a new category m
   await expect(page).toHaveURL(/\/categories\/tech\/[^/]+$/);
   const id = new URL(page.url()).pathname.split("/").pop()!;
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Lenovo");
+  // Read-only until Edit: no kind switch, no category picker, no delete.
+  await expect(page.getByRole("group", { name: /Kind of Lenovo/ })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: /Category of Lenovo/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Delete item" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
   const kind = page.getByRole("group", { name: /Kind of Lenovo/ });
   const valuable = kind.getByRole("button", { name: "Valuable", exact: true });
   const consumable = kind.getByRole("button", { name: "Consumable", exact: true });
@@ -37,7 +42,10 @@ test("an item opens on its own page; changes wait for Save, and a new category m
   const bg = await page.getByTestId("unsaved-bar").evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).toMatch(/^rgb\(/);
 
-  // Discard: back to how it was.
+  // While there are changes, the bar is the way out (no Done button).
+  await expect(page.getByRole("button", { name: "Done", exact: true })).toHaveCount(0);
+
+  // Discard: back to how it was, still editing.
   await page.getByRole("button", { name: "Discard" }).click();
   await expect(valuable).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("You have unsaved changes.")).toHaveCount(0);
@@ -49,6 +57,8 @@ test("an item opens on its own page; changes wait for Save, and a new category m
   await expect(page).toHaveURL(new RegExp(`/categories/home/${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Lenovo");
   expect((await savedLine(page, "LENOVO")).category).toBe("home");
+  // Saving ends editing.
+  await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
 
   // The old address still finds it.
   await page.goto(`/categories/tech/${id}`);
@@ -110,7 +120,7 @@ test("leaving the scan page clears its added receipts; phones get no overview bu
   await expect(page.locator("#scan-added")).toHaveCount(0);
 });
 
-test("after adding: back at the top, no item lists, open receipt left and overview right", async ({ page }) => {
+test("after adding: back at the top, no item lists, overview left and open receipt right", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/scan?sample=1");
   const add = page.getByRole("button", { name: /Add receipt/ });
@@ -123,13 +133,14 @@ test("after adding: back at the top, no item lists, open receipt left and overvi
   const added = page.locator("#scan-added");
   await expect(added.getByRole("heading", { name: "Consumables" })).toHaveCount(0);
   await expect(added.getByRole("heading", { name: "Valuables" })).toHaveCount(0);
-  // Opposite ends: the tinted Open receipt left, the plain overview right.
+  // Opposite ends: the tinted overview left, the plain Open receipt right.
   const open = (await page.getByTestId("open-added-receipt").boundingBox())!;
   const overview = (await page.getByTestId("see-overview").boundingBox())!;
   const row = (await added.boundingBox())!;
-  expect(Math.abs(open.x - row.x)).toBeLessThan(2);
-  expect(Math.abs(overview.x + overview.width - (row.x + row.width))).toBeLessThan(2);
-  await expect(page.getByTestId("open-added-receipt")).toHaveClass(/sm:bg-tint/);
+  expect(Math.abs(overview.x - row.x)).toBeLessThan(2);
+  expect(Math.abs(open.x + open.width - (row.x + row.width))).toBeLessThan(2);
+  await expect(page.getByTestId("see-overview")).toHaveClass(/sm:bg-tint/);
+  await expect(page.getByTestId("open-added-receipt")).not.toHaveClass(/bg-tint/);
 });
 
 test("the empty home page only offers scanning, not the sample receipt", async ({ page }) => {
@@ -147,4 +158,50 @@ test("the warranty help page has no list of problem blocks", async ({ page }) =>
   await page.goto("/warranties/help");
   await expect(page.getByRole("heading", { name: /Help with a purchase/i })).toBeVisible();
   await expect(page.locator("main li").filter({ hasText: /faulty or stopped|damaged in an accident|was stolen|want to return it/ })).toHaveCount(0);
+});
+
+test("item pages open compact by default; the switch shows the details for this visit only, Settings changes the default", async ({ page }) => {
+  await page.goto("/scan?sample=1");
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
+  await page.goto("/library");
+  await page.getByTestId("item-link").filter({ hasText: /Lenovo/ }).click();
+  await expect(page).toHaveURL(/\/categories\/tech\//);
+  const url = page.url();
+  const view = page.getByTestId("view-switch");
+
+  // Compact: the essentials and the end dates, no receipt, actions or category.
+  await expect(view).toHaveAttribute("aria-checked", "false");
+  await expect(view).not.toHaveText(/\S/); // a picture only, no text
+  await expect(page.getByText("Category", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Saved receipt" })).toHaveCount(0);
+  await expect(page.getByTestId("twin-warranty")).toBeVisible();
+  // The banner's ! is explained where the date is.
+  await expect(page.getByTestId("item-banner").getByTestId("soon-mark")).toHaveText("!");
+  await expect(page.getByTestId("twin-warranty")).toContainText("Ends soon");
+
+  // Detailed, for this visit.
+  await view.click();
+  await expect(view).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("Category", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Saved receipt" })).toBeVisible();
+  // Editing always shows everything, and the switch steps aside.
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(view).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Delete item" })).toBeVisible();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+
+  // Leaving and coming back: compact again.
+  await page.goto("/library");
+  await page.goto(url);
+  await expect(page.getByTestId("view-switch")).toHaveAttribute("aria-checked", "false");
+
+  // Settings: open in detailed.
+  await page.goto("/settings");
+  const setting = page.getByTestId("view-switch");
+  await setting.click();
+  await expect(setting).toHaveAttribute("aria-checked", "true");
+  await page.goto(url);
+  await expect(page.getByTestId("view-switch")).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("Category", { exact: true })).toBeVisible();
 });

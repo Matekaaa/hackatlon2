@@ -13,7 +13,11 @@ async function addSample(page: Page) {
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  // These checks read the item page's details: open it in the detailed view.
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("itemView", JSON.stringify("detailed"));
+  });
 });
 
 test("a receipt page never links to itself", async ({ page }) => {
@@ -35,7 +39,7 @@ test("a receipt page never links to itself", async ({ page }) => {
   // An item page does not link to itself either.
   await rows.first().click();
   await expect(page).toHaveURL(/\/categories\/[^/]+\/.+/);
-  await expect(page.getByRole("button", { name: /Delete item/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
   expect(await linksHere()).not.toContain(new URL(page.url()).pathname);
 });
 
@@ -299,15 +303,16 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
   await expect(page.getByRole("button", { name: "Close filters" })).toBeVisible();
   const menu = page.getByRole("menu");
 
-  // "Expiring soon", "Price watched", "Recalled" and "Used" first, then 4 consumable and 7
+  // "Expiring soon", "Price watched", "Recalled", "Used" and "Returnable" first, then 4 consumable and 7
   // valuable categories, with a line above each group, running the full
   // width of the menu.
   const items = menu.getByRole("menuitemcheckbox");
-  await expect(items).toHaveCount(15);
+  await expect(items).toHaveCount(16);
   await expect(items.nth(0)).toContainText("Warranty expiring soon");
   await expect(items.nth(1)).toContainText("Price watched");
   await expect(items.nth(2)).toContainText("Recalled");
   await expect(items.nth(3)).toContainText("Used");
+  await expect(items.nth(4)).toContainText("Returnable");
   const lines = menu.getByRole("separator");
   await expect(lines).toHaveCount(2);
   const m = (await menu.boundingBox())!;
@@ -324,7 +329,7 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
   const order = await menu.locator("li").evaluateAll((ls) =>
     ls.map((l) => (l.getAttribute("role") === "separator" ? "|" : "x")).join(""),
   );
-  expect(order).toBe("xxxx|xxxx|xxxxxxx");
+  expect(order).toBe("xxxxx|xxxx|xxxxxxx");
 
   // Pick two categories (OR), the menu stays open and the choice shows as chips.
   await menu.getByRole("menuitemcheckbox", { name: /Fashion/ }).click();
@@ -468,11 +473,10 @@ test("items whose guarantee runs out soon can be starred automatically", async (
   await page.goto("/library");
   await expect(jbl.getByRole("button", { name: "Unstar item" })).toBeVisible();
   await jbl.getByTestId("item-link").click();
+  // An "Auto-starred" tag in the banner, with the reason on hover.
   await expect(
-    page
-      .locator("[data-testid=item-page]:visible")
-      .getByText("Starred automatically: its guarantee runs out soon"),
-  ).toBeVisible();
+    page.getByTestId("item-banner").getByText("Auto-starred", { exact: true }),
+  ).toHaveAttribute("title", "Starred automatically: its guarantee runs out soon");
 });
 
 test("a new auto-star amount stars again what was unstarred by hand", async ({ page }) => {

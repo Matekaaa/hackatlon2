@@ -8,9 +8,6 @@ export default function WarrantiesPage() {
         <h1 className="text-large-title text-balance">
           <T k="nav.warranties" />
         </h1>
-        <p className="max-w-2xl text-body text-pretty text-label-2">
-          <T k="nav.warrantiesIntro" />
-        </p>
       </header>
       <WarrantyNav />
     </div>
