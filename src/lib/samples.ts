@@ -5,7 +5,8 @@
 // that between them show every guarantee stage and both item groups.
 
 import { addDays } from "./claim.ts";
-import { finishReceipt, sampleReceipt, type RawLine, type RawReceipt } from "./receipt.ts";
+import { finishReceipt, sampleReceipt, sumLines, type RawLine, type RawReceipt } from "./receipt.ts";
+import type { ExtraWarranty } from "./warranty.ts";
 
 // The online order sample moves with the calendar, so its 14-day return
 // countdown (F11) is always running in a demo. Local date, as todayIso.
@@ -34,8 +35,8 @@ const line = (
   productNameHu: string,
   price: number,
   category: string,
-  extra: Partial<RawLine> & { deliveredOn?: string | null } = {},
-): RawLine => ({
+  extra: Partial<RawLine> & { deliveredOn?: string | null; extraWarranty?: ExtraWarranty } = {},
+): RawLine & { extraWarranty?: ExtraWarranty } => ({
   rawName,
   productName,
   productNameHu,
@@ -46,9 +47,10 @@ const line = (
   ...extra,
 });
 
+// The total paid, a paid warranty folded into its product included.
 const withTotal = <R extends Omit<RawReceipt, "total">>(r: R): R & { total: number } => ({
   ...r,
-  total: r.lines.reduce((s, l) => s + l.lineTotal, 0),
+  total: sumLines(r.lines),
 });
 
 export const samples: Sample[] = [
@@ -73,8 +75,10 @@ export const samples: Sample[] = [
       deliveredOn: daysAgo(11),
       currency: "HUF",
       lines: [
-        line("SAMSUNG 65 QLED TV", "Samsung 65\" QLED TV", "Samsung 65\" QLED tévé", 329990, "tech", { kind: "durable", imItem: 15 }),
-        line("GARANCIA +2 EV", "Extended warranty +2 years", "Kiterjesztett garancia +2 év", 29990, "other", { warrantyYears: 2, kind: "consumable", imItem: 0 }),
+        // The "GARANCIA +2 EV" line printed under the TV (29 990 Ft) is folded
+        // into the TV, so it is not an item of its own; it still counts in
+        // the total.
+        line("SAMSUNG 65 QLED TV", "Samsung 65\" QLED TV", "Samsung 65\" QLED tévé", 329990, "tech", { kind: "durable", imItem: 15, extraWarranty: { years: 2, source: "receipt", price: 29990 } }),
         line("SONY WH-1000XM5 FEJHALLGATO", "Sony WH-1000XM5 headphones", "Sony WH-1000XM5 fejhallgató", 119990, "tech", { kind: "durable", imItem: 15, deliveredOn: daysAgo(8) }),
         line("LENOVO IDEAPAD 5 15", "Lenovo IdeaPad 5 15\" laptop", "Lenovo IdeaPad 5 15\" laptop", 279990, "tech", { kind: "durable", imItem: 16, deliveredOn: daysAgo(4) }),
         line("PHILIPS EP2231 KAVEGEP", "Philips EP2231 coffee machine", "Philips EP2231 kávégép", 129990, "tech", { kind: "durable", imItem: 2 }),

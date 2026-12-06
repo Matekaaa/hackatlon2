@@ -14,6 +14,9 @@ export type Item = SavedReceipt["lines"][number] & {
   receiptId?: string;
   index?: number; // line position on its receipt
   coversName?: string; // paid warranty line: the product it covers
+  // A paid warranty with no line of its own (folded into this item, as on the
+  // big demo sample): its price still counts in spending.
+  foldedWarranty?: number;
   coversNameHu?: string; // the same, in Hungarian (if Gemini gave one)
   guarantee?: Guarantee | null; // both end dates, start, IM item (F7)
   receiptDeliveredOn?: string | null; // the receipt's delivery date
@@ -51,8 +54,9 @@ export const savedLine = <L extends { collectibleCutFt?: number }>(l: L): L =>
 // The guarantee is worked out again here, so receipts saved under older rules
 // (a flat 2 years for everything) get the current type and end date.
 export const allItems = (receipts: SavedReceipt[]): Item[] =>
-  receipts.flatMap((r) =>
-    r.lines.map((line, index) => {
+  receipts.flatMap((r) => {
+    const covered = new Set(r.lines.flatMap((l) => (l.coversLine != null ? [l.coversLine] : [])));
+    return r.lines.map((line, index) => {
       const l = savedLine(line);
       const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn, getGuaranteeOpts());
       // The kind decides the group (used up = Consumables, twin = Valuables);
@@ -72,6 +76,10 @@ export const allItems = (receipts: SavedReceipt[]): Item[] =>
         currency: r.currency,
         receiptId: r.id,
         index,
+        foldedWarranty:
+          l.extraWarranty?.source === "receipt" && !covered.has(index)
+            ? l.extraWarranty.price ?? 0
+            : 0,
         coversName:
           l.coversLine != null ? r.lines[l.coversLine]?.productName : undefined,
         coversNameHu:
@@ -80,8 +88,8 @@ export const allItems = (receipts: SavedReceipt[]): Item[] =>
               r.lines[l.coversLine]?.rawName
             : undefined,
       };
-    }),
-  );
+    });
+  });
 
 export const itemGroup = (i: Item): GroupId => {
   const c = getCategory(i.category);
@@ -110,7 +118,10 @@ export function spendingByCategory(items: Item[], rates: Rates | null) {
       const inCat = items.filter((i) => i.category === c.slug);
       return {
         category: c,
-        totalHuf: inCat.reduce((s, i) => s + toHuf(i, rates), 0),
+        totalHuf: inCat.reduce(
+          (s, i) => s + toHuf(i, rates) + convert(i.foldedWarranty ?? 0, i.currency ?? "HUF", "HUF", rates ?? FALLBACK_RATES),
+          0,
+        ),
         count: inCat.length,
       };
     })
