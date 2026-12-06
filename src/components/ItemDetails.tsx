@@ -159,7 +159,7 @@ function Banner({ item: l, kind }: { item: Item; kind: KindResult }) {
 
   if (tags.length === 0 && alerts.length === 0) return null;
   return (
-    <section data-testid="item-banner" className={card}>
+    <section data-testid="item-banner" className={`${card} !gap-2 !p-3`}>
       {tags.length > 0 && <div className="flex flex-wrap items-center gap-1.5">{tags}</div>}
       {alerts.length > 0 && (
         <div className={`flex flex-col gap-2 ${tags.length ? "border-t border-sep/70 pt-3" : ""}`}>{alerts}</div>
