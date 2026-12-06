@@ -80,6 +80,13 @@ export default function SavingsReport({
                   ? t.savings.headlineToday(best.chain, fmt(best.saving))
                   : t.savings.headline(best.chain, fmt(best.saving))}
               </p>
+              <p data-testid="savings-coverage" className="mt-1 text-footnote text-label-2">
+                {t.savings.coverage(
+                  best.lines - best.webLines,
+                  receipt.lines.filter((l) => l.lineTotal > 0).length,
+                  best.webLines,
+                )}
+              </p>
               {r.staleDays > 0 && (
                 <p data-testid="savings-stale" className="mt-1 text-footnote text-label-2">
                   {t.savings.stale(r.dataDate ?? "", r.receiptDate)}

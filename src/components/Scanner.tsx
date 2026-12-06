@@ -12,12 +12,12 @@ import { categoryText, fmtDate, itemName, type Dict } from "@/lib/i18n";
 import { fmtOn } from "@/lib/format";
 import { getCategory, groupOfKind } from "@/lib/categories";
 import { addReceipt, setReceiptMatches, setReceiptSavings, postReceipt, useReceipts } from "@/lib/store";
-import { removeDraftLine, setDraftCategory, setDraftKind, setDraftMatch } from "@/lib/draft";
+import { removeDraftLine, setDraftCategory, setDraftDate, setDraftKind, setDraftMatch } from "@/lib/draft";
 import { matchSig, repeatOfEarlier } from "@/lib/match/pick";
 import { useAutoOpen } from "./Collapsible";
 import { KindControl, useLineKind } from "./TwinCard";
 import CategorySelect from "./CategorySelect";
-import { receiptId, type ParsedReceipt } from "@/lib/receipt";
+import { oddLines, receiptId, todayBudapest, type ParsedReceipt } from "@/lib/receipt";
 import MatchLine from "./MatchLine";
 import Icon, { CategoryTile, Tile } from "./Icon";
 import CountUp from "./CountUp";
@@ -622,7 +622,7 @@ function ReceiptCard({ entry, children }: { entry: Entry; children: React.ReactN
                   <div className="mt-4 flex flex-wrap gap-2 text-footnote">
                     {!r.sumMatches && (
                       <span className="rounded-full bg-warn-soft px-2.5 py-1 font-medium text-warn">
-                        {t.scan.sumOff(fmt(r.linesSum, r.currency))}
+                        {t.scan.sumOff(fmt(r.linesSum, r.currency), fmt(r.total, r.currency), oddLines(r).length)}
                       </span>
                     )}
                     {r.source !== "gemini" && (
@@ -709,8 +709,23 @@ function ReviewEditor({
   const pager = usePagination(receipt.lines.length, inSlot(PAGE_SPECS.review, slot), anchor);
   const linesFold = useAutoOpen();
   const repeats = repeatOfEarlier(receipt.lines); // F4 asks once per repeated line
+  const odd = new Set(receipt.sumMatches ? [] : oddLines(receipt));
   return (
     <div className="flex flex-col gap-6">
+      {receipt.dateMissing && (
+        <div role="alert" data-testid="date-missing" className="rounded-[18px] bg-warn-soft p-4 text-subhead">
+          <label className="flex flex-wrap items-center gap-2.5">
+            <Icon name="alert" size={18} className="shrink-0 text-warn" />
+            <b className="flex-1 font-semibold text-warn">{t.scan.noDate}</b>
+            <input
+              type="date"
+              max={todayBudapest()}
+              onChange={(e) => e.target.value && onChange(setDraftDate(receipt, e.target.value))}
+              className="rounded-lg bg-cell px-2 py-1 text-body"
+            />
+          </label>
+        </div>
+      )}
       {duplicate && (
         <div
           role="alert"
@@ -760,7 +775,7 @@ function ReviewEditor({
                 <div className="flex min-w-0 flex-1 flex-col gap-2.5 border-b border-sep py-3 pr-4 group-last/line:border-b-0">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
                     <span className="min-w-0 text-body font-medium break-words">{itemName(l, lang)}</span>
-                    <span className="text-body whitespace-nowrap tabular-nums">
+                    <span className={`text-body whitespace-nowrap tabular-nums ${odd.has(i) ? "font-semibold text-warn" : ""}`}>
                       {fmt(l.lineTotal, receipt.currency)}
                     </span>
                     <span title={l.rawName} className="col-span-full truncate font-mono text-caption text-label-3">

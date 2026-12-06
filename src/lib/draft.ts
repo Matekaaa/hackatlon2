@@ -1,11 +1,11 @@
 // Edits to a receipt (during review, or deleting a saved item). Pure functions: each
 // returns a new receipt, with the sum check and guarantee dates recomputed.
 
-import type { ParsedReceipt, ReceiptLine } from "./receipt";
-import type { Kind } from "./classify";
-import { guaranteeFor } from "./warranty";
-import { groupOfKind, placeCategory } from "./categories";
-import { pickMatch, sameLine } from "./match/pick";
+import { sumsMatch, type ParsedReceipt, type ReceiptLine } from "./receipt.ts";
+import type { Kind } from "./classify.ts";
+import { guaranteeFor } from "./warranty.ts";
+import { groupOfKind, placeCategory } from "./categories.ts";
+import { pickMatch, sameLine } from "./match/pick.ts";
 
 function withGuarantee(l: ReceiptLine, r: ParsedReceipt): ReceiptLine {
   const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn);
@@ -23,8 +23,15 @@ function finish<R extends ParsedReceipt>(r: R, lines: ReceiptLine[]): R {
     ...r,
     lines,
     linesSum,
-    sumMatches: Math.abs(linesSum - r.total) <= Math.abs(r.total) * 0.01,
+    sumMatches: sumsMatch(linesSum, r.total, r.currency),
   };
+}
+
+// The user typed the purchase date of a receipt with none on the photo:
+// every guarantee counts from it.
+export function setDraftDate<R extends ParsedReceipt>(r: R, date: string): R {
+  const next = { ...r, date, dateMissing: undefined };
+  return { ...next, lines: next.lines.map((l) => withGuarantee(l, next)) };
 }
 
 // A line under a paid warranty keeps its category (the warranty is tied to it).

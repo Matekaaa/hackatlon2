@@ -109,7 +109,9 @@ const en = {
     steps: ["Reading the receipt", "Matching to Árfigyelő", "Checking prices"],
     seconds: (n: number) => `${n} s`,
     receiptAlt: "Receipt",
-    sumOff: (sum: string) => `Lines add up to ${sum}, not the total`,
+    sumOff: (sum: string, total: string, odd: number) =>
+      `Lines add up to ${sum}, the receipt says ${total}.${odd > 0 ? " Check the highlighted line." : ""}`,
+    noDate: "No date on the photo. Add one so warranties can be calculated.",
     mock: "Sample: stored answer, not read by AI",
     seeOverview: "See your spending overview",
     reviewTitle: "Check this receipt before adding it",
@@ -526,6 +528,8 @@ const en = {
     headlineToday: (chain: string, amount: string) => `At today’s prices, ${chain} would be ${amount} cheaper`,
     basis: (pct: number, paid: string, cost: string, lines: number, of: number) =>
       `Based on the ${lines} of your ${of} priced ${s(of, "product", "products")} it lists: about ${cost} there instead of ${paid} (${pct}% less).`,
+    coverage: (n: number, m: number, web: number) =>
+      `Checked ${n} of ${m} lines against Árfigyelő${web > 0 ? `, ${web} with web prices` : ""}`,
     yearlyOwn: (amount: string, n: number) =>
       `About ${amount} a year at this rate, from your ${n} checked receipts.`,
     yearlyWeekly: (amount: string) =>
@@ -1003,7 +1007,9 @@ const hu: Dict = {
     steps: ["A blokk beolvasása", "Párosítás az Árfigyelővel", "Árak ellenőrzése"],
     seconds: (n) => `${n} mp`,
     receiptAlt: "Blokk",
-    sumOff: (sum) => `A sorok összege ${sum}, nem egyezik a végösszeggel`,
+    sumOff: (sum, total, odd) =>
+      `A sorok összege ${sum}, a blokkon ${total} áll.${odd > 0 ? " Nézd meg a kiemelt sort." : ""}`,
+    noDate: "Nincs dátum a fotón. Add meg, hogy ki tudjuk számolni a garanciákat.",
     mock: "Minta: előre megadott válasz, nem az AI olvasta",
     seeOverview: "Költések áttekintése",
     reviewTitle: "Ellenőrizd a blokkot, mielőtt hozzáadod",
@@ -1414,6 +1420,8 @@ const hu: Dict = {
     headlineToday: (chain, amount) => `Mai árakon a ${chain} láncnál ennyivel lenne olcsóbb: ${amount}`,
     basis: (pct, paid, cost, lines, of) =>
       `A ${of} árazható termékedből ${lines} szerepel ott: kb. ${cost} lett volna ${paid} helyett (${pct}%-kal kevesebb).`,
+    coverage: (n, m, web) =>
+      `${m} tételből ${n} ellenőrizve az Árfigyelőben${web > 0 ? `, ${web} webes árral` : ""}`,
     yearlyOwn: (amount, n) =>
       `Ezzel az ütemmel évente kb. ${amount}, a ${n} ellenőrzött blokkod alapján.`,
     yearlyWeekly: (amount) =>
