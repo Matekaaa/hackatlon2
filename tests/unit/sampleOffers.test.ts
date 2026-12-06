@@ -11,7 +11,7 @@ test("every sample offer matches a line, is cheaper and links to Árukereső", (
       const l = s.raw.lines.find((x) => x.rawName === o.rawName);
       assert.ok(l, `${s.id}: no line ${o.rawName}`);
       assert.ok(o.price < l.unitPrice, `${o.rawName} is not cheaper`);
-      assert.match(o.url, /^https:\/\/www\.arukereso\.hu\//);
+      if (!o.chain) assert.match(o.url, /^https:\/\/www\.arukereso\.hu\//); // own-chain offers (stage receipt) link elsewhere
     }
   }
 });

@@ -11,7 +11,8 @@ import {
 } from "@/lib/receipt";
 import { requireUser } from "@/lib/server/auth";
 import { MATCH_MODEL, MATCH_THINKING, SCAN_MODEL, SCAN_THINKING } from "@/lib/geminiModels";
-import { headerSchema, isStageReceipt, sha256, stageDelay, stageEnabled, stageHashes, stageRaw } from "@/lib/stageReceipt";
+import { fileHashIsStage, headerSchema, readIsStage, stageBackupOn, stageDelay } from "@/lib/stageBackup";
+import { stageResult } from "@/lib/samples";
 
 // Scanning only reads the receipt. Nothing is saved until the user presses
 // "Add receipt" on the review screen (POST /api/receipts).
@@ -111,10 +112,10 @@ export async function POST(request: Request) {
   // Backup for the receipt photographed live on stage (src/lib/stageReceipt.ts).
   // One photo only. A quick header read runs beside the full read; if the full
   // read fails, or comes back as that receipt, the stored reading is returned.
-  const stageOn = !useSample && more.length === 0 && mimeType.startsWith("image/") && stageEnabled();
+  const stageOn = !useSample && more.length === 0 && mimeType.startsWith("image/") && stageBackupOn();
   const headerHit: Promise<boolean> = !stageOn
     ? Promise.resolve(false)
-    : stageHashes.includes(sha256(data))
+    : fileHashIsStage(data)
       ? Promise.resolve(true)
       : Promise.race([
           ai.models
@@ -123,13 +124,13 @@ export async function POST(request: Request) {
               contents: [{ role: "user", parts: [toPart(data, mimeType), { text: "Read only the store name, the purchase date (YYYY-MM-DD) and the grand total paid on this receipt." }] }],
               config: { responseMimeType: "application/json", responseJsonSchema: headerSchema, temperature: 0, thinkingConfig: MATCH_THINKING },
             })
-            .then((r) => isStageReceipt(JSON.parse(r.text ?? "")), () => false),
+            .then((r) => readIsStage(JSON.parse(r.text ?? "")), () => false),
           new Promise<boolean>((res) => setTimeout(() => res(false), 6000)),
         ]).catch(() => false);
   const stageReply = async (why: string) => {
     console.warn(`[stage] using the stored reading: ${why}`);
     await stageDelay(startedAt);
-    return reply({ ...finishReceipt(stageRaw()!, "gemini", MODEL), cached: true });
+    return reply(stageResult());
   };
 
   try {
@@ -156,7 +157,7 @@ export async function POST(request: Request) {
       ? await Promise.race([liveRead, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("live read timed out")), 30_000))])
       : await liveRead;
     const raw = JSON.parse(response.text ?? "") as RawReceipt;
-    if (stageOn && (isStageReceipt(raw) || (await headerHit))) return await stageReply("live read matched or header check hit");
+    if (stageOn && (readIsStage(raw) || (await headerHit))) return await stageReply("live read matched or header check hit");
     // A blurry, cropped or non-receipt photo comes back with nothing to read.
     if (!Array.isArray(raw.lines) || raw.lines.length === 0) {
       return Response.json(

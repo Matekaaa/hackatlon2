@@ -8,6 +8,7 @@ import { addDays } from "./claim.ts";
 import { finishReceipt, sampleReceipt, sumLines, type RawLine, type RawReceipt } from "./receipt.ts";
 import type { WebPrice } from "./savings/types.ts";
 import type { ExtraWarranty } from "./warranty.ts";
+import { stageOffers, stageReceipt } from "./stageReceipt.ts";
 
 // The online order sample moves with the calendar, so its 14-day return
 // countdown (F11) is always running in a demo. Local date, as todayIso.
@@ -41,7 +42,9 @@ export type Sample = {
 
 // One shop's listed price for the exact product on a line, found on the date
 // given. `url` is the Árukereső product page, which lists that shop's offer.
-export type Offer = { rawName: string; name: string; shop: string; price: number; url: string; foundOn: string };
+// `chain` names the retailer when the offer is a shop's own price (default:
+// the Árukereső comparison).
+export type Offer = { rawName: string; name: string; shop: string; chain?: string; price: number; url: string; foundOn: string };
 
 // The comparison site the offers come from: the "retailer" the savings card names.
 export const OFFERS_CHAIN = "Árukereső";
@@ -139,23 +142,12 @@ export const samples: Sample[] = [
     },
   },
   {
-    // Read by hand from the photo (src/lib/stageReceipt.ts uses it as the
-    // backup for the live scan). 435 + 599 + 599 + 689 + 50 = 2 372 Ft.
+    // The same stored reading the stage recognition loads (src/lib/stageReceipt.ts),
+    // so it can also be picked by hand. 435 + 599 + 599 + 689 + 50 = 2 372 Ft.
     id: STAGE_SAMPLE_ID,
     image: "/samples/stage.png",
-    raw: {
-      store: "Tesco Rumbach",
-      date: "2026-12-06",
-      currency: "HUF",
-      total: 2372,
-      lines: [
-        line("PIZZA BACON 150G", "Pizza with bacon 150 g", "Bacon-ös pizza 150 g", 435, "groceries", { kind: "consumable", imItem: 0 }),
-        line("TWIX XTRA 75G", "Twix Xtra chocolate bar 75 g", "Twix Xtra csokoládészelet 75 g", 599, "groceries", { kind: "consumable", imItem: 0 }),
-        line("CHIO CHILI&LIME55G", "Chio chilli and lime crisps 55 g", "Chio chili-lime chips 55 g", 599, "groceries", { kind: "consumable", imItem: 0 }),
-        line("FUZETEA OSZ-RÓ Z 1.5", "Fuze Tea zero peach and rose iced tea 1.5 l", "Fuze Tea Zero őszibarack-rózsa jegestea 1,5 l", 689, "groceries", { kind: "consumable", imItem: 0 }),
-        line("PET VISSZAV. DÍJ", "PET bottle deposit", "PET visszaváltási díj", 50, "other", { kind: "consumable", imItem: 0 }),
-      ],
-    },
+    raw: stageReceipt,
+    offers: stageOffers,
     note: {
       en: "The real Tesco receipt from the stage demo: snacks and a drink, paid by card",
       hu: "A színpadi bemutató valódi Tesco blokkja: rágcsa és egy üdítő, kártyával fizetve",
@@ -235,7 +227,7 @@ export const getSample = (id: string) => samples.find((s) => s.id === id);
 
 // The reviewed form of a sample, as if it had just been read.
 // Its offers come along as web prices, so the savings check uses them.
-export function sampleResult(s: Sample) {
+export function sampleResult(s: Pick<Sample, "raw" | "offers">) {
   const r = finishReceipt(s.raw, "mock");
   if (!s.offers?.length) return r;
   const webPrices: WebPrice[] = [];
@@ -245,8 +237,8 @@ export function sampleResult(s: Sample) {
     webPrices.push({
       index,
       rawName: o.rawName,
-      chain: OFFERS_CHAIN,
-      name: `${o.name} · ${o.shop}`,
+      chain: o.chain ?? OFFERS_CHAIN,
+      name: o.chain ? o.name : `${o.name} · ${o.shop}`,
       price: o.price,
       url: o.url,
       fetchedAt: `${o.foundOn}T12:00:00.000Z`,
@@ -255,3 +247,7 @@ export function sampleResult(s: Sample) {
   }
   return { ...r, webPrices };
 }
+
+// The stage receipt (src/lib/stageReceipt.ts), reviewed like a sample when
+// the scanner recognises its photo.
+export const stageResult = () => sampleResult({ raw: stageReceipt, offers: stageOffers });
