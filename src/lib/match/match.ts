@@ -29,7 +29,7 @@ type Line = {
   ageYears?: number | null;
 };
 
-const consumable = new Set(categories.filter((c) => !c.durable && c.slug !== "other").map((c) => c.slug));
+const consumable = new Set(categories.filter((c) => !c.durable && !c.group && c.slug !== "other").map((c) => c.slug));
 const notAProduct = /betetdij|betét|visszavalt|kedvezm|engedm|kupon|akcio -|^-/i;
 
 // Lines worth matching: consumable products with a price. The line's own

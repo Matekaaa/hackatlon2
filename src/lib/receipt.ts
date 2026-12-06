@@ -190,7 +190,7 @@ Set imItem to the number of the item on this Hungarian mandatory warranty list
 (10/2024 IM rendelet) that the product belongs to, or 0 if it is on none:
 ${imList.map((x) => `${x.n}. ${x.hu}`).join("\n")}
 A paid extended warranty ("garancia", "kiterjesztett jótállás") is its own line:
-category "other", warrantyYears = extra years (months / 12). Every other line has warrantyYears 0.
+category "services", warrantyYears = extra years (months / 12). Every other line has warrantyYears 0.
 Use numbers without currency symbols or thousands separators.`;
 
 // One id per receipt, the same in the browser and the server database:

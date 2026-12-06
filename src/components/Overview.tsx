@@ -78,6 +78,14 @@ export default function Overview() {
     );
   }
 
+  // Consumables and Valuables always; Services & fees only when there are any.
+  const groupCards = groups
+    .map((g) => {
+      const rows = byCategory.filter((x) => groupOf(x.category) === g.id);
+      return { g, sum: rows.reduce((s, x) => s + x.totalHuf, 0), n: rows.reduce((s, x) => s + x.count, 0) };
+    })
+    .filter((x) => x.g.id !== "service" || x.n > 0);
+
   return (
     <div className="flex flex-col gap-12">
       <h1 className="sr-only">{t.nav.overview}</h1>
@@ -116,11 +124,8 @@ export default function Overview() {
 
       <HomeAlerts />
 
-      <section aria-label={t.overview.groups} className="grid gap-3 sm:grid-cols-2">
-        {groups.map((g, i) => {
-          const rows = byCategory.filter((x) => groupOf(x.category) === g.id);
-          const sum = rows.reduce((s, x) => s + x.totalHuf, 0);
-          const n = rows.reduce((s, x) => s + x.count, 0);
+      <section aria-label={t.overview.groups} className={`grid gap-3 ${groupCards.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        {groupCards.map(({ g, sum, n }, i) => {
           return (
             <Link
               key={g.id}
