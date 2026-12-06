@@ -5,7 +5,7 @@ import type { ParsedReceipt, ReceiptLine } from "./receipt";
 import type { Kind } from "./classify";
 import { guaranteeFor } from "./warranty";
 import { groupOfKind, placeCategory } from "./categories";
-import { pickMatch } from "./match/pick";
+import { pickMatch, sameLine } from "./match/pick";
 
 function withGuarantee(l: ReceiptLine, r: ParsedReceipt): ReceiptLine {
   const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn);
@@ -86,11 +86,11 @@ export function removeDraftLine<R extends ParsedReceipt>(r: R, index: number): R
 // match. The savings report is dropped so it is worked out again.
 // The answer applies to every line with the same printed text.
 export function setDraftMatch<R extends ParsedReceipt>(r: R, index: number, ean: string | null): R {
-  const raw = r.lines[index]?.rawName;
+  const key = sameLine(r.lines[index]?.rawName ?? "");
   return {
     ...r,
     lines: r.lines.map((l, i) =>
-      (i === index || l.rawName === raw) && l.match ? { ...l, match: pickMatch(l.match, ean) } : l,
+      (i === index || sameLine(l.rawName) === key) && l.match ? { ...l, match: pickMatch(l.match, ean) } : l,
     ),
     savings: undefined,
     priceCheck: undefined,

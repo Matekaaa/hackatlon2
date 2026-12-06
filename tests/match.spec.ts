@@ -17,8 +17,12 @@ test("without a key every grocery line of the sample gets a fuzzy match", async 
   await expect(status).toContainText("data from 2026-12-01");
   await expect(status).toContainText("Text match only");
   // 4 groceries and the dog food; the tech, fashion and warranty lines are not matched.
-  // The unsure milk (TS TEJ) asks the user to pick one of 3 candidates (F4).
-  await expect(page.getByTestId("match-line")).toHaveCount(4);
+  // The unsure milk (TS TEJ) names no product; "Choose a product" opens its
+  // 3 candidates (F4).
+  await expect(page.getByTestId("match-line")).toHaveCount(5);
+  await expect(page.getByText("Not in the government price table").first()).toBeVisible();
+  await expect(page.getByTestId("match-picker")).toHaveCount(0);
+  await page.getByTestId("match-choose").first().click();
   await expect(page.getByTestId("match-picker")).toHaveCount(1);
   await expect(page.getByTestId("match-candidate")).toHaveCount(3);
   await expect(page.getByText(/Árfigyelő: MIZO TEJFÖL 20% 330 g/)).toBeVisible();
@@ -91,10 +95,9 @@ test("receipts saved before matching existed still open", async ({ page }) => {
 
 test("F4: one tap confirms an unsure match and keeps it when added", async ({ page }) => {
   await page.goto("/scan?sample=1&rper=40");
-  await expect(page.getByTestId("match-picker")).toHaveCount(1);
-  // The picker starts folded on every screen size.
-  await expect(page.getByTestId("match-candidate").first()).toBeHidden();
-  await page.getByTestId("match-picker").locator("summary").click();
+  // No picker until "Choose a product" is tapped.
+  await expect(page.getByTestId("match-picker")).toHaveCount(0);
+  await page.getByTestId("match-choose").first().click();
   await page.getByTestId("match-candidate").first().click();
   await expect(page.getByTestId("match-picker")).toHaveCount(0);
   await expect(page.getByText("✓ Confirmed by you")).toBeVisible();

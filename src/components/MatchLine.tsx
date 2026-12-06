@@ -4,15 +4,14 @@ import { useState } from "react";
 import { useT } from "./useT";
 import { useMoney } from "./useMoney";
 import { MATCH_THRESHOLD, type LineMatch } from "@/lib/match/types";
-import { looseMatch, needsPick } from "@/lib/match/pick";
+import { looseMatch } from "@/lib/match/pick";
 import { CATEGORY_FLOOR } from "@/lib/savings/equivalents";
 import Icon from "./Icon";
 
-// One line's Árfigyelő product, with how sure the match is. With `onPick`
-// (F4), an unsure match asks the user to tap the right one of its candidates,
-// closest first, or "None of these"; a confirmed one can be changed. It only
-// asks when the user's answer is needed: not for an obvious by-the-kilo
-// match, and only once for lines that repeat an earlier one (`repeat`).
+// One line's Árfigyelő product, with how sure the match is. An unsure match
+// is not shown; with `onPick` (F4), "Choose a product" opens its candidates,
+// closest first, or "None of these"; a confirmed one can be changed. Lines
+// that repeat an earlier one (`repeat`) take the answer given above.
 export default function MatchLine({
   match,
   line,
@@ -32,23 +31,27 @@ export default function MatchLine({
   };
 
   const loose = !match.confirmed && looseMatch(match, line);
-  const ask = needsPick(match, line);
-  if (onPick && match.candidates.length > 0 && (changing || (ask && !repeat))) {
+  // An unsure guess shows nothing rather than a wrong product: the line
+  // reads as not in the table, and the picker opens only on "Choose a
+  // product" (F4 kept, not in the way).
+  const hidden = !match.confirmed && !loose && (!match.ean || match.confidence < MATCH_THRESHOLD);
+  if (onPick && match.candidates.length > 0 && changing) {
     return <Picker match={match} onPick={pick} open={changing} />;
   }
 
-  const change = onPick && (match.confirmed || loose) && match.candidates.length > 0 && (
+  const change = onPick && match.candidates.length > 0 && (match.confirmed || loose || hidden) && (
     <button
       type="button"
+      data-testid={hidden ? "match-choose" : undefined}
       onClick={() => setChanging(true)}
       className="font-medium text-tint hover:underline"
     >
-      {t.match.change}
+      {hidden ? t.match.choose : t.match.change}
     </button>
   );
 
-  if (!match.ean) {
-    // No exact product, but the savings report can still compare it with
+  if (hidden || !match.ean) {
+    // No trusted product, but the savings report can still compare it with
     // similar products of the same Árfigyelő category (F5b).
     const similar =
       match.categoryName && (match.categoryConfidence ?? 0) >= CATEGORY_FLOOR ? match.categoryName : null;
@@ -56,13 +59,12 @@ export default function MatchLine({
       <span data-testid="match-line" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-footnote text-label-3">
         <span>
           {t.match.label}:{" "}
-          {match.confirmed ? t.match.confirmedNone : similar ? t.match.similar(similar) : t.match.none}
+          {match.confirmed ? t.match.confirmedNone : similar ? t.match.similar(similar) : t.match.notInTable}
         </span>
-        {change}
+        {!(repeat && hidden) && change}
       </span>
     );
   }
-  const unsure = !match.confirmed && !loose && match.confidence < MATCH_THRESHOLD;
   const pct = Math.round(match.confidence * 100);
   return (
     <span
@@ -77,18 +79,14 @@ export default function MatchLine({
       </span>
       <span
         data-testid="match-confidence"
-        data-unsure={unsure}
-        className={`rounded-full px-2 py-0.5 text-caption font-medium whitespace-nowrap ${
-          unsure ? "bg-warn-soft text-warn" : "bg-tint-soft text-tint"
-        }`}
+        className="rounded-full bg-tint-soft px-2 py-0.5 text-caption font-medium whitespace-nowrap text-tint"
       >
         {match.confirmed
           ? t.match.confirmed
           : loose
             ? t.match.loose
-            : `${unsure ? `${t.match.unsure}, ` : ""}${t.match.confidence(pct)}`}
+            : t.match.confidence(pct)}
       </span>
-      {ask && repeat && onPick && <span className="text-label-3">{t.match.sameAsAbove}</span>}
       {change}
     </span>
   );

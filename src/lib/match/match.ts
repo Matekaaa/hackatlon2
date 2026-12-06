@@ -7,6 +7,7 @@ import { categories } from "../categories.ts";
 import { lineKind, type Kind } from "../classify.ts";
 import { categoryVocab, dataInfo, findCandidates, isTrackedChain } from "./products.ts";
 import { gate } from "./gate.ts";
+import { sameLine } from "./pick.ts";
 import { formatPack, parsePack } from "./normalize.ts";
 import { clearHit, fuzzyPick, rerank, type RerankLine, type RerankResult } from "./rerank.ts";
 import { categoryOf } from "../savings/equivalents.ts";
@@ -60,8 +61,19 @@ export async function matchLines(
 
   const vocab = categoryVocab();
   const todo: RerankLine[] = [];
+  // A line printed twice is matched once and the answer copied, so the two
+  // can never disagree (and the AI request is shorter).
+  const firstOf = new Map<string, number>(); // sameLine key -> first line index
+  const copies: [number, number][] = []; // [line, first line]
   receipt.lines.forEach((l, i) => {
     if (!matchable(l, { date: receipt.date ?? "", currency: receipt.currency ?? "HUF" })) return;
+    const key = sameLine(l.rawName);
+    const first = firstOf.get(key);
+    if (first != null) {
+      copies.push([i, first]);
+      return;
+    }
+    firstOf.set(key, i);
     const texts = [l.rawName, l.productNameHu ?? "", l.productName].filter(Boolean);
     todo.push({
       line: i,
@@ -125,6 +137,10 @@ export async function matchLines(
       storeTracked: tracked,
       candidates: top3,
     };
+  }
+  for (const [i, first] of copies) {
+    const m = matches[first];
+    matches[i] = m && { ...m, candidates: m.candidates.map((c) => ({ ...c, chains: [...c.chains] })) };
   }
   return {
     matches,
