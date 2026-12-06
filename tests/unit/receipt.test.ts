@@ -82,3 +82,26 @@ test("no printed date: today, flagged, and fixed by setDraftDate", () => {
   assert.equal(fixed.lines[0].guaranteeEnds, "2027-03-10"); // counted from the typed date
   assert.equal(finishReceipt({ ...raw, dateFound: true }, "gemini").dateMissing, undefined);
 });
+
+test("the demo sample folds its +2 year warranty into the TV, not a separate item", async () => {
+  const { samples, sampleResult } = await import("../../src/lib/samples.ts");
+  const r = sampleResult(samples.find((s) => s.id === "bemutato")!);
+  assert.equal(r.lines.some((x) => (x.warrantyYears ?? 0) > 0 || /GARANCIA/.test(x.rawName)), false);
+  const tv = r.lines.find((x) => x.rawName === "SAMSUNG QE65QN70HAU TV")!;
+  assert.deepEqual(tv.extraWarranty, { years: 2, source: "receipt", price: 29990 });
+  assert.equal(tv.guaranteeType, "extended");
+  assert.equal(tv.guaranteeYears, 5);
+  // The printed total (with the warranty) still matches.
+  assert.equal(r.total, 1000935);
+  assert.equal(r.sumMatches, true);
+});
+
+test("a warranty that has its own line is not counted twice", () => {
+  const r = finishReceipt(
+    raw(359980, [l("SAMSUNG 65 QLED TV", 329990), { ...l("GARANCIA +2 EV", 29990), warrantyYears: 2 }].map((x) => ({ ...x, category: "tech", kind: "durable" as const }))),
+    "mock",
+  );
+  assert.equal(r.lines[0].extraWarranty?.years, 2);
+  assert.equal(r.linesSum, 359980);
+  assert.equal(r.sumMatches, true);
+});

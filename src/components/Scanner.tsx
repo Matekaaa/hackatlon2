@@ -799,10 +799,15 @@ function ReviewEditor({
                   <div className="flex items-start gap-2">
                     <div className="flex min-w-0 flex-1 flex-col gap-2">
                       {l.extraWarranty?.source === "receipt" ? (
-                        <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-fill px-2.5 py-1 text-footnote text-label-2">
-                          {cat && <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: cat.color }} />}
-                          {cat ? categoryText(cat, lang).name : l.category}
-                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-fill px-2.5 py-1 text-footnote text-label-2">
+                            {cat && <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: cat.color }} />}
+                            {cat ? categoryText(cat, lang).name : l.category}
+                          </span>
+                          <span data-testid="paid-warranty" className="inline-flex items-center self-start rounded-full bg-fill px-2.5 py-1 text-footnote text-label-2">
+                            {t.item.paidShort} +{t.guarantee.years(l.extraWarranty.years)}
+                          </span>
+                        </div>
                       ) : (
                         <button
                           type="button"
