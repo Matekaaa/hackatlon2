@@ -13,7 +13,7 @@
       "quantity": 1,
       "unitPrice": 1939,
       "lineTotal": 1939,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "9000101236453",
       "expectedName": "got2b SZÁRAZSAMP MINI FRESH IT UP 100ML",
       "expectedKind": "consumable"
@@ -37,7 +37,7 @@
       "quantity": 1,
       "unitPrice": 1199,
       "lineTotal": 1199,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "4027800383900",
       "expectedName": "Wilkinson Sword Xtreme hárompengés borotva 4 db",
       "expectedKind": "consumable"
@@ -60,7 +60,7 @@
       "quantity": 2,
       "unitPrice": 929,
       "lineTotal": 1858,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "5051007178341",
       "expectedName": "TD SPRINGFORCE WOOLWASH BLACK 25 WASHES 2 l",
       "expectedKind": "consumable"
@@ -83,7 +83,7 @@
       "quantity": 2,
       "unitPrice": 1339,
       "lineTotal": 2678,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "3600524230593",
       "expectedName": "L'Oréal Paris Elseve Glycolic Gloss sampon az azonnali fényességért 250 ml",
       "expectedKind": "consumable"
@@ -154,7 +154,7 @@
       "quantity": 1,
       "unitPrice": 1189,
       "lineTotal": 1189,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "3574660464337",
       "expectedName": "Carefree Cotton Feel Normal tisztasági betét friss illattal 76 db",
       "expectedKind": "consumable"
@@ -166,7 +166,7 @@
       "quantity": 1,
       "unitPrice": 779,
       "lineTotal": 779,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "7322540246735",
       "expectedName": "Zewa Softis Energizing Moments illatosított papír zsebkendő 4 rétegű 10 x 9 db",
       "expectedKind": "consumable"
@@ -190,7 +190,7 @@
       "quantity": 1,
       "unitPrice": 1989,
       "lineTotal": 1989,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "5901887025252",
       "expectedName": "Ziaja bőrvédő testápoló nagyon száraz, vízhiányos bőrre argán olajjal 400 ml",
       "expectedKind": "consumable"

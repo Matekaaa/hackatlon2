@@ -28,7 +28,7 @@
       "quantity": 1,
       "unitPrice": 1395,
       "lineTotal": 1395,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "aldi-524817",
       "expectedName": "Toalettpapír 4 rétegű, 10x200",
       "expectedKind": "consumable"
@@ -133,7 +133,7 @@
       "quantity": 1,
       "unitPrice": 899,
       "lineTotal": 899,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": [
         "aldi-522087001",
         "aldi-522087002",
@@ -217,7 +217,7 @@
       "quantity": 1,
       "unitPrice": 839,
       "lineTotal": 839,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": [
         "4015000940139",
         "4015000940146",

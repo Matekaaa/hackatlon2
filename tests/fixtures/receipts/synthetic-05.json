@@ -25,7 +25,7 @@
       "quantity": 1,
       "unitPrice": 9589,
       "lineTotal": 9589,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "7702018416400",
       "expectedName": "Gillette Mach 3 Turbo borotvabetét - 8 db",
       "expectedKind": "consumable"
@@ -49,7 +49,7 @@
       "quantity": 1,
       "unitPrice": 849,
       "lineTotal": 849,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8700216724463",
       "expectedName": "LENOR ÖBLÍTŐ SPRING AWAKENING 38 MOSÁS 798 ml",
       "expectedKind": "consumable"
@@ -61,7 +61,7 @@
       "quantity": 1,
       "unitPrice": 1790,
       "lineTotal": 1790,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8710908778230",
       "expectedName": "Dove Nourishing Secrets Restoring Ritual testápoló minden bőrtípusra 400 ml",
       "expectedKind": "consumable"
@@ -96,7 +96,7 @@
       "quantity": 2,
       "unitPrice": 778,
       "lineTotal": 1556,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8718951433120",
       "expectedName": "Colgate Total Junior gyerek fogkrém 7-12 éves gyermekeknek 50 ml",
       "expectedKind": "consumable"
@@ -108,7 +108,7 @@
       "quantity": 1,
       "unitPrice": 1649,
       "lineTotal": 1649,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8720181209567",
       "expectedName": "Baba tusfürdő málna és rózsafa illattal 750 ml",
       "expectedKind": "consumable"

@@ -5,7 +5,8 @@
 import { chainName } from "../chains.ts";
 import { categories } from "../categories.ts";
 import { lineKind, type Kind } from "../classify.ts";
-import { dataInfo, findCandidates, isTrackedChain } from "./products.ts";
+import { categoryVocab, dataInfo, findCandidates, isTrackedChain } from "./products.ts";
+import { gate } from "./gate.ts";
 import { formatPack, parsePack } from "./normalize.ts";
 import { clearHit, fuzzyPick, rerank, type RerankLine, type RerankResult } from "./rerank.ts";
 import { categoryOf } from "../savings/equivalents.ts";
@@ -57,6 +58,7 @@ export async function matchLines(
   const chain = chainName(receipt.store);
   const tracked = isTrackedChain(chain);
 
+  const vocab = categoryVocab();
   const todo: RerankLine[] = [];
   receipt.lines.forEach((l, i) => {
     if (!matchable(l, { date: receipt.date ?? "", currency: receipt.currency ?? "HUF" })) return;
@@ -68,7 +70,9 @@ export async function matchLines(
       quantity: l.quantity,
       unitPrice: l.unitPrice,
       pack: formatPack(parsePack(l.rawName) ?? parsePack(l.productNameHu ?? "")),
-      candidates: findCandidates(texts.slice(0, 2), tracked ? chain : null),
+      // Impossible candidates (wrong kind, size or brand) never reach the
+      // clear-hit check, the AI or the category guess.
+      candidates: gate(l, findCandidates(texts.slice(0, 2), tracked ? chain : null, 20), vocab).slice(0, 10),
     });
   });
   const tSearch = Date.now();
@@ -129,9 +133,10 @@ export async function matchLines(
 }
 
 // Candidates as stored on the line (no search internals).
-function strip<T extends { score?: number; pack?: unknown }>(c: T) {
-  const { score: _s, pack: _p, ...rest } = c;
+function strip<T extends { score?: number; pack?: unknown; packFit?: unknown }>(c: T) {
+  const { score: _s, pack: _p, packFit: _f, ...rest } = c;
   void _s;
   void _p;
+  void _f;
   return rest;
 }
