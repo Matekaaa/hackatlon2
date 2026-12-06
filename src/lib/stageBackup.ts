@@ -6,6 +6,8 @@
 import { createHash } from "node:crypto";
 import { stageReceipt, stageHashes } from "./stageReceipt.ts";
 
+// The demo override: on only when STAGE_RECEIPT_ALWAYS is "on" (or "1"/"true").
+export const stageAlways = () => /^(on|1|true)$/i.test(process.env.STAGE_RECEIPT_ALWAYS ?? "");
 export const stageBackupOn = () => process.env.STAGE_RECEIPT !== "off";
 export const fileHashIsStage = (b: Buffer) => stageHashes.includes(createHash("sha256").update(b).digest("hex"));
 

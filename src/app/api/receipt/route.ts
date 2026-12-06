@@ -11,7 +11,7 @@ import {
 } from "@/lib/receipt";
 import { requireUser } from "@/lib/server/auth";
 import { MATCH_MODEL, MATCH_THINKING, SCAN_MODEL, SCAN_THINKING } from "@/lib/geminiModels";
-import { fileHashIsStage, headerSchema, readIsStage, stageBackupOn, stageDelay } from "@/lib/stageBackup";
+import { stageAlways, fileHashIsStage, headerSchema, readIsStage, stageBackupOn, stageDelay } from "@/lib/stageBackup";
 import { stageResult } from "@/lib/samples";
 
 // Scanning only reads the receipt. Nothing is saved until the user presses
@@ -45,10 +45,19 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const user = await requireUser();
   if (user instanceof Response) return user;
+  const startedAt = Date.now();
   const form = await request.formData();
   const useSample = form.get("sample") === "1";
+  // Demo switch: with STAGE_RECEIPT_ALWAYS=on every scan (whatever the file)
+  // returns the stored stage receipt after a short pause, without calling
+  // Gemini. Unset or any other value: normal reading. The sample picker's
+  // "sample=1" request is unaffected.
+  if (stageAlways() && !useSample) {
+    console.warn("[stage] STAGE_RECEIPT_ALWAYS is on: returning the stored stage receipt");
+    await stageDelay(startedAt);
+    return reply(stageResult());
+  }
   const ai = geminiClient();
-  const startedAt = Date.now();
 
   let data: Buffer;
   let mimeType: string;
