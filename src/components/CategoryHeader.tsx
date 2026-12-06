@@ -20,7 +20,6 @@ export default function CategoryHeader({ slug }: { slug: string }) {
         › {c.name}
       </p>
       <h1 className="text-large-title">{c.name}</h1>
-      <p className="mt-2 max-w-2xl text-label-2 dark:text-label-3">{c.tagline}</p>
     </section>
   );
 }
