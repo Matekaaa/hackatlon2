@@ -213,3 +213,10 @@ test("exact web offers price non-grocery lines and add up under one retailer", (
   });
   assert.equal(plain.state, "noMatches");
 });
+
+test("a web price only counts on the line it was found for, after lines shift", () => {
+  const w = { index: 0, rawName: "TV", chain: "Árukereső", name: "TV", price: 239900, url: "https://www.arukereso.hu/x/", fetchedAt: "2026-12-06T12:00:00.000Z", exact: true };
+  // The TV line was removed: index 0 is now the headphones.
+  const r = buildReport(rec([L("PHONES", 119990, undefined)], { store: "Webshop" }), prices([]), { web: [w] });
+  assert.equal(r.best, null);
+});

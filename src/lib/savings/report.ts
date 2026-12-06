@@ -102,7 +102,12 @@ export function buildReport(
   const allow = (chain: string) =>
     chain.toLowerCase() !== own.toLowerCase() && (!filter || filter.has(chain.toLowerCase()));
   const webBy = new Map<number, WebPrice[]>();
-  for (const w of opts.web ?? []) webBy.set(w.index, [...(webBy.get(w.index) ?? []), w]);
+  for (const w of opts.web ?? []) {
+    // Line indexes shift when a line is removed: a price only counts on the
+    // line it was found for.
+    if (receipt.lines[w.index]?.rawName !== w.rawName) continue;
+    webBy.set(w.index, [...(webBy.get(w.index) ?? []), w]);
+  }
   const catCache = new Map<string, PriceRow[]>();
   let grocery = 0;
   let unsure = 0;
