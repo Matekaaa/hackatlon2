@@ -8,7 +8,7 @@ import type { DropItem, DropResult, PriceDrop } from "@/lib/priceDrops/types";
 import { itemName } from "@/lib/i18n";
 import { notify } from "@/lib/notify";
 import { lineKind } from "@/lib/classify";
-import { allItems, itemKey, todayIso } from "@/lib/spending";
+import { allItems, itemKey, savedLine, todayIso } from "@/lib/spending";
 import { useStars } from "./useStars";
 import { useT } from "./useT";
 import {
@@ -70,7 +70,7 @@ function watchedItems(
       if (
         !consumables &&
         !followed.has(key) &&
-        lineKind(l, r, getKindOpts()).kind === "consumable"
+        lineKind(savedLine(l), r, getKindOpts()).kind === "consumable"
       )
         return;
       const q = l.quantity > 0 ? l.quantity : 1;
