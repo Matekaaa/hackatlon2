@@ -81,12 +81,9 @@ export async function POST(request: Request) {
       );
     }
     if (!ai) {
+      console.warn("[receipt] GEMINI_API_KEY is not set: cannot read an uploaded receipt");
       return Response.json(
-        {
-          code: "no_key",
-          error:
-            "GEMINI_API_KEY is not set. Add it to .env.local, or try the sample receipt.",
-        },
+        { code: "no_key", error: "Receipt reading is not available right now." },
         { status: 500 },
       );
     }
@@ -154,6 +151,11 @@ export async function POST(request: Request) {
         { code: "quota", detail: "", error: "The daily Gemini quota is used up. Try again later." },
         { status: 429 },
       );
+    }
+    // A bad or missing key is a server setting: log it, never show it.
+    if (/api[ _-]?key/i.test(message)) {
+      console.warn("[receipt] Gemini rejected the API key:", message);
+      return Response.json({ code: "read_failed", detail: "", error: "Could not read the receipt." }, { status: 502 });
     }
     return Response.json(
       { code: "read_failed", detail: message, error: `Could not read the receipt: ${message}` },

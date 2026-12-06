@@ -160,9 +160,9 @@ test("several receipts are checked one per page", async ({ page }) => {
     { name: "b.png", mimeType: "image/png", buffer: Buffer.from("y") },
   ]);
   await expect(queue.getByText("To check · 2")).toBeVisible();
-  await expect(queue.getByText(/a\.png: .*GEMINI_API_KEY/)).toBeVisible();
+  await expect(queue.getByText(/a\.png: .*Receipt reading is not available/)).toBeVisible();
   await queue.getByRole("button", { name: "Dismiss" }).click();
-  await expect(queue.getByText(/b\.png: .*GEMINI_API_KEY/)).toBeVisible();
+  await expect(queue.getByText(/b\.png: .*Receipt reading is not available/)).toBeVisible();
 });
 
 test("receipts ledger lists, badges and deletes a receipt", async ({ page }) => {

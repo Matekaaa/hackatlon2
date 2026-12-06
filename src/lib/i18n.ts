@@ -99,7 +99,7 @@ const en = {
       "Take a photo of a paper receipt or upload a PDF invoice.",
     choose: "Choose a photo or PDF",
     sample: "Use a sample receipt",
-    sampleHint: "Pick from 3 ready-made receipts: no photo or API key needed",
+    sampleHint: "Pick from 3 ready-made receipts: no photo needed",
     pickTitle: "Choose sample receipts",
     pickClose: "Close without adding",
     pickAdd: (n: number) => (n === 0 ? "Add to check" : `Add ${n} to check`),
@@ -150,7 +150,7 @@ const en = {
     privacy:
       "Read-only: AfterBuy can search and read your emails, never send, change or delete them. Only the emails you pick are read by the AI. Access ends when you close this tab.",
     notSetUp:
-      "Gmail import is not set up on this server yet: GOOGLE_CLIENT_ID is missing (see the README).",
+      "Gmail import is not available on this server yet.",
     connect: "Connect Gmail (read-only)",
     connecting: "Waiting for Google sign-in…",
     searching: "Looking for order and receipt emails…",
@@ -175,7 +175,6 @@ const en = {
     checking: "Looking up the products in Árfigyelő…",
     source: (date: string | null) =>
       `Árfigyelő prices (GVH)${date ? `, data from ${date}` : ""}.`,
-    fuzzy: "Text match only, no AI check (no GEMINI_API_KEY).",
     noData: "Árfigyelő prices are not loaded on this server, so products were not looked up.",
     failed: "The Árfigyelő lookup failed. The receipt can still be added.",
     storeNotTracked: "This store is not in Árfigyelő; matched across all chains.",
@@ -199,7 +198,7 @@ const en = {
     timeout: "Reading the receipt took too long. Try again.",
     bad_type: "Upload an image or a PDF.",
     no_key:
-      "GEMINI_API_KEY is not set. Add it to .env.local, or try the sample receipt.",
+      "Receipt reading is not available on this server right now. Try the sample receipt.",
     read_failed: "Could not read the receipt.",
     unreadable: "Nothing could be read from this photo. Retake it in good light with the whole receipt in view, or upload a PDF.",
     quota: "The daily AI quota is used up, so this receipt cannot be read today. Try again tomorrow, or use the sample receipt.",
@@ -834,7 +833,7 @@ const en = {
     createAccount: "Create account",
     privacyLine: "Your receipts are stored in your own account, which only you can see.",
     privacy: "Privacy",
-    localOff: "Accounts are off on this server (no Supabase keys). You are using it as a single local user.",
+    localOff: "Accounts are off on this server. You are using it as a single local user.",
     openApp: "Open the app",
     deleted: "Your account and all its receipts were deleted.",
     errors: {
@@ -998,7 +997,7 @@ const hu: Dict = {
       "Fotózz le egy papírblokkot vagy tölts fel egy PDF számlát.",
     choose: "Fotó vagy PDF kiválasztása",
     sample: "Mintablokk használata",
-    sampleHint: "Válassz 3 kész blokk közül: nem kell fotó vagy API-kulcs",
+    sampleHint: "Válassz 3 kész blokk közül: nem kell fotó",
     pickTitle: "Mintablokkok kiválasztása",
     pickClose: "Bezárás hozzáadás nélkül",
     pickAdd: (n) => (n === 0 ? "Ellenőrzésre" : `${n} ellenőrzésre`),
@@ -1048,7 +1047,7 @@ const hu: Dict = {
     privacy:
       "Csak olvasás: az AfterBuy keresni és olvasni tudja a leveleidet, küldeni, módosítani vagy törölni soha. Az AI csak a kiválasztott leveleket olvassa el. A hozzáférés a lap bezárásával megszűnik.",
     notSetUp:
-      "A Gmail-import még nincs beállítva ezen a szerveren: hiányzik a GOOGLE_CLIENT_ID (lásd a README-t).",
+      "A Gmail-import még nem érhető el ezen a szerveren.",
     connect: "Gmail összekapcsolása (csak olvasás)",
     connecting: "Várakozás a Google bejelentkezésre…",
     searching: "Rendelési és számlás levelek keresése…",
@@ -1072,7 +1071,6 @@ const hu: Dict = {
     checking: "A termékek keresése az Árfigyelőben…",
     source: (date: string | null) =>
       `Árfigyelő árak (GVH)${date ? `, ${date}-i adatok` : ""}.`,
-    fuzzy: "Csak szöveges egyezés, AI-ellenőrzés nélkül (nincs GEMINI_API_KEY).",
     noData: "Az Árfigyelő árai nincsenek betöltve ezen a szerveren, így a termékek keresése elmaradt.",
     failed: "Az Árfigyelő-keresés nem sikerült. A blokk így is hozzáadható.",
     storeNotTracked: "Ez a bolt nem szerepel az Árfigyelőben; minden láncban kerestünk.",
@@ -1095,7 +1093,7 @@ const hu: Dict = {
     timeout: "A blokk beolvasása túl sokáig tartott. Próbáld újra.",
     bad_type: "Képet vagy PDF-et tölts fel.",
     no_key:
-      "Nincs beállítva GEMINI_API_KEY. Add hozzá a .env.local fájlhoz, vagy próbáld ki a mintablokkot.",
+      "A blokkok beolvasása most nem érhető el ezen a szerveren. Próbáld ki a mintablokkot.",
     read_failed: "Nem sikerült beolvasni a blokkot.",
     unreadable: "Ebből a fotóból nem sikerült semmit kiolvasni. Fotózd le újra jó fényben, a teljes blokkal a képen, vagy tölts fel PDF-et.",
     quota: "A napi AI-keret elfogyott, ezt a blokkot ma nem lehet beolvasni. Próbáld újra holnap, vagy használd a mintablokkot.",
@@ -1721,7 +1719,7 @@ const hu: Dict = {
     createAccount: "Fiók létrehozása",
     privacyLine: "A blokkjaidat a saját fiókodban tároljuk, csak te látod őket.",
     privacy: "Adatvédelem",
-    localOff: "Ezen a szerveren nincsenek fiókok (nincsenek Supabase-kulcsok). Egyetlen helyi felhasználóként használod.",
+    localOff: "Ezen a szerveren nincsenek fiókok. Egyetlen helyi felhasználóként használod.",
     openApp: "Az alkalmazás megnyitása",
     deleted: "A fiókodat és minden blokkodat töröltük.",
     errors: {
