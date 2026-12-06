@@ -778,7 +778,9 @@ const en = {
   },
   returnWindow: {
     soonTitle: "Warranty Expiring Soon",
-    soonNote: "Online orders you can still send back within 14 days. Soonest first.",
+    guaranteeBy: (date: string) => `Guarantee ends ${date}`,
+    paid: "Paid warranty",
+    extra: "Extra warranty",
     by: (date: string) => `Send back by ${date}`,
     barLabel: "Return period used",
     left: (days: number) =>
@@ -1673,7 +1675,9 @@ const hu: Dict = {
   },
   returnWindow: {
     soonTitle: "Hamarosan lejáró garancia",
-    soonNote: "Online rendelések, amelyeket még 14 napon belül visszaküldhetsz. A legkorábbi elöl.",
+    guaranteeBy: (date: string) => `Garancia vége: ${date}`,
+    paid: "Fizetős garancia",
+    extra: "Extra garancia",
     by: (date: string) => `Visszaküldés eddig: ${date}`,
     barLabel: "Eltelt elállási idő",
     left: (days: number) => (days === 0 ? "Ma az utolsó nap a visszaküldésre" : `Még ${days} nap a visszaküldésre`),

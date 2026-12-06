@@ -207,6 +207,30 @@ test("library finds receipts, with their own pager", async ({ page }) => {
   await expect(found.getByText("1–10 of 12")).toBeVisible();
 });
 
+test("Warranty Expiring Soon lists guarantees with under a month left, paid ones too", async ({ page }) => {
+  await addSample(page);
+  // Bought 3 years minus 10 days ago; the JBL has a paid extra year from the
+  // receipt, so its guarantee (2 + 1 years) ends in 10 days.
+  await page.evaluate(() => {
+    const r = JSON.parse(localStorage.getItem("receipts")!);
+    const d = new Date(Date.now() + 10 * 86_400_000);
+    d.setUTCFullYear(d.getUTCFullYear() - 3);
+    r[0].date = d.toISOString().slice(0, 10);
+    const jbl = r[0].lines.find((l: { productName?: string }) => /JBL Tune/.test(l.productName ?? ""));
+    jbl.extraWarranty = { years: 1, source: "receipt" };
+    localStorage.setItem("receipts", JSON.stringify(r));
+  });
+  await page.goto("/warranties");
+  const rows = page.locator("#expiring-soon").getByTestId("expiring-soon-item");
+  // The laptop's own guarantee is 3 years, so it ends in 10 days as well.
+  await expect(rows).toHaveCount(2);
+  const jbl = rows.filter({ hasText: "JBL Tune" });
+  await expect(jbl).toHaveAttribute("data-kind", "guarantee");
+  await expect(jbl).toContainText(/10 days left/);
+  await expect(jbl).toContainText("Paid warranty");
+  await expect(jbl.getByRole("progressbar")).toBeVisible();
+});
+
 test("guarantees running out soon get a time-left tag and a red bar, no !", async ({ page }) => {
   await addSample(page);
   // Bought 2 years minus 10 days ago: the 2-year guarantees end in 10 days.
