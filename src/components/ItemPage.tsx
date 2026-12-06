@@ -12,12 +12,13 @@ import { getCategory, groupOfKind, placeCategory } from "@/lib/categories";
 import { categoryText, itemName } from "@/lib/i18n";
 import { pickMatch } from "@/lib/match/pick";
 import { allItems, itemHref, parseItemParam } from "@/lib/spending";
-import { deleteLine, saveLineEdits, useReceipts, type LineEdits } from "@/lib/store";
+import { deleteLine, saveLineEdits, useItemView, useReceipts, type ItemView, type LineEdits } from "@/lib/store";
+import ViewSwitch from "./ViewSwitch";
 
-// One item on its own page. Changes are kept as a draft until Save (or
-// Discard), so switching between Consumables and Valuables does not make the
-// item jump away. A save that moves it to another category opens it at its
-// new address.
+// One item on its own page. It opens read-only; Edit shows the controls in
+// place. Changes are kept as a draft until Save (or Discard), so switching
+// between Consumables and Valuables does not make the item jump away. A save
+// that moves it to another category opens it at its new address.
 export default function ItemPage({ slug, param }: { slug: string; param: string }) {
   const { t, lang } = useT();
   const { fmt } = useMoney();
@@ -29,6 +30,11 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
   const saved = receipt && ref ? receipt.lines[ref.index] : undefined;
   const [draft, setDraft] = useState<LineEdits | null>(null);
   const [justSaved, setJustSaved] = useState(false);
+  const [editing, setEditing] = useState(false);
+  // The view from Settings; the switch here changes it for this visit only.
+  const preferred = useItemView();
+  const [viewHere, setViewHere] = useState<ItemView | null>(null);
+  const view = viewHere ?? preferred;
 
   // The receipt with the draft applied: everything shown is worked out from it.
   const working =
@@ -110,6 +116,7 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
     if (!draft || !ref) return;
     saveLineEdits(ref.receiptId, ref.index, draft);
     setDraft(null);
+    setEditing(false);
     setJustSaved(true);
     // The item's place after the save (kind and category decide it).
     const next = item!.category;
@@ -120,32 +127,52 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
   return (
     <div data-testid="item-page" className="flex flex-col gap-5 pb-24">
       {back}
-      <div className="flex items-start gap-3">
-        <button
-          onClick={() => toggle(item)}
-          aria-pressed={starred}
-          aria-label={starred ? t.item.unstarItem : t.item.starItem}
-          title={starred ? t.item.unstar : t.item.star}
-          className={`pressable mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors ${starred ? "text-label" : "text-label-3 hover:text-label"}`}
-        >
-          <Icon name="star" size={24} filled={starred} />
-        </button>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-large-title break-words">{itemName(item, lang)}</h1>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-large-title break-words">{itemName(item, lang)}</h1>
+        {/* The price, and on the same line at the right: view, star, edit. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <p className="text-lg font-semibold tabular-nums">{fmt(item.lineTotal, item.currency)}</p>
+          <div className="flex shrink-0 items-center gap-1">
+            {/* Editing always shows everything, so the switch steps aside. */}
+            {!editing && <ViewSwitch value={view} onChange={setViewHere} />}
+            <button
+              onClick={() => toggle(item)}
+              aria-pressed={starred}
+              aria-label={starred ? t.item.unstarItem : t.item.starItem}
+              title={starred ? t.item.unstar : t.item.star}
+              className={`pressable grid h-10 w-10 place-items-center rounded-full transition-colors ${starred ? "text-label" : "text-label-3 hover:text-label"}`}
+            >
+              <Icon name="star" size={24} filled={starred} />
+            </button>
+            {/* While there are unsaved changes the bar below carries the way out. */}
+            {!dirty && (
+              <button
+                type="button"
+                onClick={() => {
+                  setJustSaved(false);
+                  setEditing(!editing);
+                }}
+                className={`pressable rounded-full px-4 py-1.5 text-sm font-medium ${
+                  editing ? "bg-tint text-white hover:brightness-110 dark:text-black" : "bg-fill text-label hover:bg-fill-2"
+                }`}
+              >
+                {editing ? t.item.done : t.item.edit}
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      <section className="rounded-[18px] bg-cell shadow-card p-5">
-        <ItemDetails
-          item={item}
-          edits={edits}
-          onDelete={() => {
-            deleteLine(ref.receiptId, ref.index);
-            router.push(`/categories/${savedItem?.category ?? slug}`);
-          }}
-        />
-      </section>
+      <ItemDetails
+        item={item}
+        edits={edits}
+        editing={editing}
+        compact={!editing && view === "compact"}
+        onDelete={() => {
+          deleteLine(ref.receiptId, ref.index);
+          router.push(`/categories/${savedItem?.category ?? slug}`);
+        }}
+      />
 
       {justSaved && !dirty && (
         <p role="status" className="text-sm text-tint">

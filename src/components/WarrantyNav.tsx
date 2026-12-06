@@ -24,10 +24,7 @@ export default function WarrantyNav() {
         href="/warranties/help"
         className="pressable group flex items-center justify-between gap-4 rounded-[18px] bg-cell p-6 shadow-card"
       >
-        <span>
-          <span className="block text-title-2">{t.claim.bannerTitle}</span>
-          <span className="mt-1 block text-subhead text-label-2">{t.claim.bannerText}</span>
-        </span>
+        <span className="text-title-2">{t.claim.bannerTitle}</span>
         <Icon name="chevronRight" size={20} strokeWidth={2} className="text-tint transition-transform group-hover:translate-x-0.5" />
       </Link>
 

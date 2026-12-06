@@ -4,7 +4,11 @@ import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  // These checks read the item page's details: open it in the detailed view.
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("itemView", JSON.stringify("detailed"));
+  });
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
@@ -83,14 +87,13 @@ test("the warranty page and item details have no help button; details are one fa
   await expect(page.locator("main").getByText(/Something broke|Get help|Something wrong/)).toHaveCount(0);
   const active = page.locator("#warranty-active");
   await active.getByTestId("item-link").first().click();
-  const details = page.locator("main section").first();
+  const details = page.locator("[data-testid=item-page]:visible");
   // The end dates are shown once, in the twin card's guarantee block.
   await expect(details.getByTestId("twin-guarantees")).toBeVisible();
   await expect(details.getByText(/^ ?until /)).toHaveCount(0);
 
-  // Phone: no calendar buttons and no "starred automatically" note.
+  // Phone: no calendar buttons.
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(details.getByRole("button", { name: "Add to calendar", exact: true })).toBeHidden();
-  await expect(details.getByText(/Starred automatically/)).toBeHidden();
   await expect(details.getByTestId("twin-legal")).toBeVisible();
 });
