@@ -44,7 +44,8 @@ import { InsuranceBar, InsuranceIntro, InsuranceStart, keyOf } from "./Insurance
 // The chips, in order: "All" clears every filter; Consumables, Valuables and
 // Receipts are scope filters (OR); Starred narrows (AND). The rest are in the
 // "More filters" menu. See src/lib/libraryFilters.ts for how they combine.
-const scopeChips = ["consumable", "valuable", "receipts"] as const;
+// "service" (Services & fees) only shows when it is selected or has items.
+const scopeChips = ["consumable", "valuable", "service", "receipts"] as const;
 
 // Matching receipts page on their own, like each item group.
 const RECEIPT_SPEC = { ...PAGE_SPECS.receipts, key: "b" };
@@ -129,6 +130,7 @@ export default function LibrarySearch() {
     (!fl.recalled || isRecalled(i)) &&
     (!fl.used || !!i.used) &&
     (!fl.returnable || canReturn(i));
+  const hasService = allItems(receipts).some((i) => itemGroup(i) === "service");
   // Only "Receipts" selected: the items stay hidden, just the receipts show.
   const showItems = scopeOn || !fl.receipts;
   const items = showItems
@@ -223,7 +225,7 @@ export default function LibrarySearch() {
           >
             {t.library.all}
           </button>
-          {scopeChips.map((x) => (
+          {scopeChips.filter((x) => x !== "service" || tokens.includes(x) || hasService).map((x) => (
             <button
               key={x}
               onClick={() => toggle(x)}
