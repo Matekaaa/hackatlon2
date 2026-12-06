@@ -16,6 +16,11 @@ const localToday = () => {
 };
 const daysAgo = (n: number) => addDays(localToday(), -n);
 
+// The big demo receipt: the one-tap main option in the sample picker and
+// /scan?sample=demo. Not pre-loaded into the demo account (demoData.ts), so on
+// stage it is new and adding it lights up the home page.
+export const DEMO_SAMPLE_ID = "bemutato";
+
 export type Sample = {
   id: string;
   image: string; // under public/
