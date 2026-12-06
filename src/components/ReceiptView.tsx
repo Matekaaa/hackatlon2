@@ -92,7 +92,7 @@ export default function ReceiptView({ id: rawId }: { id: string }) {
     ? Object.fromEntries(
         best.items
           .filter((it) => it.cost < it.paid)
-          .map((it) => [it.index, { cost: it.cost, chain: best.chain, similar: it.kind !== "same" }]),
+          .map((it) => [it.index, { cost: it.cost, chain: best.chain, similar: it.kind !== "same" && !it.exact }]),
       )
     : undefined;
   const fileUrl = `/api/receipts/${encodeURIComponent(id)}/file`;

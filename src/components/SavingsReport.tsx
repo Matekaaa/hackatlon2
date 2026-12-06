@@ -125,7 +125,7 @@ export default function SavingsReport({
                   <ul className="border-t border-sep">
                     {cheaper.map((it) => {
                       const line = receipt.lines[it.index];
-                      const similar = it.kind !== "same";
+                      const similar = it.kind !== "same" && !it.exact;
                       return (
                         <li
                           key={it.index}

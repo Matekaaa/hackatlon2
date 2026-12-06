@@ -29,6 +29,9 @@ export type WebPrice = {
   url: string;
   fetchedAt: string; // ISO time
   fuzzy?: boolean; // picked by word overlap, not by the AI rerank
+  // The very same product (same model code), checked by hand: prices the line
+  // even when Árfigyelő has no match for it (built-in sample offers only).
+  exact?: boolean;
 };
 
 // How one line was priced at the suggested chain.
@@ -41,6 +44,7 @@ export type PricedItem = {
   name: string; // the product it was priced against
   url?: string;
   fetchedAt?: string;
+  exact?: boolean; // a web price for the very same product: no "≈"
 };
 
 // What the lines of this receipt that a competitor lists would cost there.

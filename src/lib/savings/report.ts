@@ -109,16 +109,20 @@ export function buildReport(
   let identified = 0; // lines with a known price somewhere, own chain included
   receipt.lines.forEach((l, index) => {
     const m = l.match;
-    if (!m) return; // not a grocery or drugstore line
+    // Exact web offers (same model, built into a sample) price lines that are
+    // not groceries too, such as a TV.
+    const exact = (webBy.get(index) ?? []).filter((w) => w.exact);
+    if (!m && exact.length === 0) return; // not a grocery or drugstore line
     grocery++;
     base.lines.push({ index, rawName: l.rawName });
-    const sure = trusted(m);
-    const catOk = !!m.categoryId && (m.categoryConfidence ?? 0) >= CATEGORY_FLOOR;
+    const sure = !!m && trusted(m);
+    const catOk = !!m?.categoryId && (m.categoryConfidence ?? 0) >= CATEGORY_FLOOR;
     const quantity = l.quantity > 0 ? l.quantity : 1;
     const byUnit = isWeighed(l);
     // What each chain would charge for this line, cheapest first pick.
-    const priced = new Map<string, { kind: PricedItem["kind"]; cost: number; name: string; url?: string; fetchedAt?: string }>();
-    if (sure || catOk) {
+    const priced = new Map<string, { kind: PricedItem["kind"]; cost: number; name: string; url?: string; fetchedAt?: string; exact?: boolean }>();
+    let counted = false; // a known price somewhere for this line
+    if (m && (sure || catOk)) {
       const sameRows = sure ? prices.rows(m.ean!) : [];
       const catId = (catOk ? m.categoryId : null) ?? sameRows[0]?.categoryId ?? null;
       let catRows: PriceRow[] = [];
@@ -128,31 +132,34 @@ export function buildReport(
       }
       const nameForBrand = sure ? (m.name ?? l.rawName) : (l.productNameHu || l.productName || l.rawName);
       const lock = brandLock(nameForBrand, m.categoryName ?? sameRows[0]?.categoryName ?? catRows[0]?.categoryName);
-      if (sameRows.length > 0 || catRows.length > 0) identified++;
+      if (sameRows.length > 0 || catRows.length > 0) counted = true;
       const qty = boughtQty([l.rawName, l.productNameHu, m.packSize], quantity, byUnit, sameRows[0]?.unit ?? catRows[0]?.unit);
       for (const [chain, p] of pricedByChain({
         sameRows, catRows, qty, quantity, weighed: byUnit,
         locked: lock.locked, brand: lock.brand, bio: isBio(nameForBrand), allow, paid: paid[index],
       })) priced.set(chain, { kind: p.kind, cost: p.cost, name: p.name });
-    } else if (m.ean) {
+    } else if (m?.ean) {
       unsure++;
     }
-    // Web prices only stand in where Árfigyelő has nothing for the line.
-    if (!sure && !catOk) {
+    // Web prices only stand in where Árfigyelő has nothing for the line;
+    // exact offers (same model) always count.
+    const web = !sure && !catOk ? (webBy.get(index) ?? []) : exact;
+    if (web.length > 0) {
       const qty = boughtQty([l.rawName, l.productNameHu], quantity, byUnit, null);
       const best = new Map<string, number>();
-      for (const w of webBy.get(index) ?? []) {
+      for (const w of web) {
         if (!allow(w.chain)) continue;
         let cost: number | null = null;
         if (qty && w.unit === qty.unit && w.packQty) cost = (w.price / w.packQty) * qty.amount;
         else if (qty && w.unit === qty.unit && w.unitPrice) cost = w.unitPrice * qty.amount;
-        else if (!qty && !byUnit) cost = w.price * quantity;
+        else if ((w.exact || !qty) && !byUnit) cost = w.price * quantity;
         if (cost == null || !(cost > 0) || cost >= (best.get(w.chain) ?? Infinity)) continue;
         best.set(w.chain, cost);
-        priced.set(w.chain, { kind: "web", cost, name: w.name, url: w.url, fetchedAt: w.fetchedAt });
+        priced.set(w.chain, { kind: "web", cost, name: w.name, url: w.url, fetchedAt: w.fetchedAt, ...(w.exact && { exact: true }) });
       }
     }
-    if (!sure && !catOk && priced.size > 0) identified++;
+    if (priced.size > 0 && (!sure && !catOk || exact.length > 0)) counted = true;
+    if (counted) identified++;
     if (priced.size === 0) return;
     for (const [chain, p] of priced) {
       const t = perChain.get(chain) ?? { paid: 0, cost: 0, lines: 0, same: 0, eq: 0, web: 0, items: [] };
@@ -162,7 +169,7 @@ export function buildReport(
       if (p.kind === "same") t.same++;
       else if (p.kind === "equivalent") t.eq++;
       else t.web++;
-      t.items.push({ index, rawName: l.rawName, paid: round(paid[index]), cost: round(p.cost), kind: p.kind, name: p.name, url: p.url, fetchedAt: p.fetchedAt });
+      t.items.push({ index, rawName: l.rawName, paid: round(paid[index]), cost: round(p.cost), kind: p.kind, name: p.name, url: p.url, fetchedAt: p.fetchedAt, ...(p.exact && { exact: true }) });
       perChain.set(chain, t);
     }
   });
