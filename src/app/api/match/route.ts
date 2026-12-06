@@ -24,6 +24,7 @@ export async function POST(request: Request) {
   await ensureProducts();
   const client = geminiClient();
   const ai = client ? { client, model: MATCH_MODEL } : null;
+  if (!ai) console.warn("[match] GEMINI_API_KEY is not set: AI check skipped, text match only");
   try {
     const res = await matchLines(r, ai);
     if (!res) {

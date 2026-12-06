@@ -19,7 +19,7 @@ test("without a key every grocery line of the sample gets a fuzzy match", async 
   await page.goto("/scan?sample=1&rper=40"); // all lines on one page
   const status = page.getByTestId("match-status");
   await expect(status).toContainText("data from 2026-12-01");
-  await expect(status).toContainText("Text match only");
+  await expect(status).not.toContainText("GEMINI_API_KEY");
   // 4 groceries and the dog food; the tech, fashion and warranty lines are not matched.
   // The unsure milk (TS TEJ) names no product; "Choose a product" opens its
   // 3 candidates (F4).

@@ -198,5 +198,5 @@ test("without a client id the panel says how to set it up", async ({ page }) => 
   await page.route("**/api/gmail", (r) => r.fulfill({ json: { clientId: null } }));
   await page.goto("/scan");
   await page.getByRole("button", { name: /Import from Gmail/ }).click();
-  await expect(page.getByText(/GOOGLE_CLIENT_ID is missing/)).toBeVisible();
+  await expect(page.getByText(/Gmail import is not available on this server/)).toBeVisible();
 });

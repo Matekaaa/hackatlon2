@@ -930,7 +930,6 @@ function MatchStatus({
           ? t.match.failed
           : [
               t.match.source(receipt.match?.dataDate ?? null),
-              receipt.match?.method === "fuzzy" ? t.match.fuzzy : null,
               tracked === false ? t.match.storeNotTracked : null,
             ]
               .filter(Boolean)

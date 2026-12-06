@@ -102,7 +102,7 @@ export async function matchLines(
       for (const l of doubtful) aiLines.add(l.line);
       method = "ai";
     } catch (err) {
-      console.error("Árfigyelő rerank failed, using text match only", err);
+      console.warn("[match] AI check failed, using text match only", err);
       picks = withCands.map(fuzzyPick);
     }
   } else {
