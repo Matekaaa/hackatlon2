@@ -8,6 +8,7 @@ import { groupOf, groups } from "@/lib/categories";
 import { allItems, spendingByCategory, toHuf } from "@/lib/spending";
 import { useHydrated, useReceipts } from "@/lib/store";
 import { useStars } from "./useStars";
+import { useOverpaid } from "./useOverpaid";
 import HomeAlerts from "./HomeAlerts";
 import CountUp from "./CountUp";
 import Icon from "./Icon";
@@ -19,6 +20,7 @@ export default function Overview() {
   const { isStarred } = useStars();
   const { fmt, rates } = useMoney();
   const { t, lang } = useT();
+  const { checked, overpaidHuf, year } = useOverpaid();
 
   const items = allItems(receipts);
   const byCategory = spendingByCategory(items, rates);
@@ -79,12 +81,33 @@ export default function Overview() {
   return (
     <div className="flex flex-col gap-12">
       <h1 className="sr-only">{t.nav.overview}</h1>
+      {checked > 0 && (
+        <Link href="/receipts" className="pressable flex flex-col gap-1 self-start">
+          <span className="text-subhead text-label-2">{t.ledger.overpaid}</span>
+          <CountUp
+            value={overpaidHuf}
+            format={(n) => fmt(n)}
+            className="text-[3rem] leading-none font-semibold tracking-[-0.03em] sm:text-[4rem]"
+          />
+          {year && (
+            <span className="mt-2 text-subhead text-tint">
+              {year.basis === "own"
+                ? t.savings.yearlyOwn(fmt(year.amount), year.receipts)
+                : t.savings.yearlyWeekly(fmt(year.amount))}
+            </span>
+          )}
+        </Link>
+      )}
       <section className="flex flex-col gap-1">
         <p className="text-subhead text-label-2">{t.overview.totalSpent}</p>
         <CountUp
           value={totalHuf}
           format={(n) => fmt(n)}
-          className="text-[3rem] leading-none font-semibold tracking-[-0.03em] sm:text-[4rem]"
+          className={
+            checked > 0
+              ? "text-[2.25rem] leading-none font-semibold tracking-[-0.03em] sm:text-[3rem]"
+              : "text-[3rem] leading-none font-semibold tracking-[-0.03em] sm:text-[4rem]"
+          }
         />
         <p className="mt-2 text-subhead text-label-2">
           {t.overview.itemsFromReceipts(items.length, receipts.length)}

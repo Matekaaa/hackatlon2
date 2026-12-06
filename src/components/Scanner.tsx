@@ -8,7 +8,7 @@ import { usePagination } from "./usePagination";
 import { PAGE_SPECS, inSlot } from "@/lib/pagination";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
-import { fmtDate, itemName, type Dict } from "@/lib/i18n";
+import { categoryText, fmtDate, itemName, type Dict } from "@/lib/i18n";
 import { fmtOn } from "@/lib/format";
 import { getCategory, groupOfKind } from "@/lib/categories";
 import { addReceipt, setReceiptMatches, setReceiptSavings, postReceipt, useReceipts } from "@/lib/store";
@@ -231,8 +231,9 @@ export default function Scanner() {
     for (const e of entries) {
       if ((e.status !== "review" && e.status !== "accepted") || e.matching !== "done" || !e.result) continue;
       const key = e.key;
-      // Savings are fresh: look up web prices once for lines Árfigyelő could not match.
-      if (!e.savings && e.result.webPrices === undefined && savingsFresh(e.result)) {
+      // Web prices for lines Árfigyelő could not match, once, in parallel with
+      // the first savings check; when they arrive the check runs again.
+      if (!e.savings && e.result.webPrices === undefined) {
         const wsig = `web|${key}|${e.result.lines.map((l) => l.rawName).join("|")}`;
         if (!asked.current.has(wsig)) {
           asked.current.add(wsig);
@@ -242,7 +243,6 @@ export default function Scanner() {
             ),
           );
         }
-        continue;
       }
       if (e.savings || savingsFresh(e.result)) continue;
       const sig = `${key}|${e.result.lines.map((l) => l.rawName).join("|")}|${e.result.webPrices?.length ?? 0}|${matchSig(e.result.lines)}`;
@@ -252,6 +252,9 @@ export default function Scanner() {
         setEntries((es) =>
           es.map((x) => {
             if (x.key !== key) return x;
+            // A check with fewer web prices that answers late keeps the newer one.
+            const newer = (x.result?.savings?.webCount ?? 0) > ((res && res !== "no_data" && res.savings.webCount) || 0);
+            if (x.result?.savings && (newer || !res || res === "no_data")) return x;
             if (res === "no_data") return { ...x, savings: "no_data" };
             if (!res) return { ...x, savings: "failed" };
             return {
@@ -278,8 +281,9 @@ export default function Scanner() {
         synced.current.add(m);
         setReceiptMatches(e.savedId, e.result);
       }
-      const sv = `s|${e.key}|${e.result.savings?.dataDate ?? ""}`;
-      if (e.result.savings && !synced.current.has(sv) && !saved.savings) {
+      const sv = `s|${e.key}|${e.result.savings?.dataDate ?? ""}|${e.result.savings?.webCount ?? 0}`;
+      const later = (e.result.savings?.webCount ?? 0) > (saved.savings?.webCount ?? 0);
+      if (e.result.savings && !synced.current.has(sv) && (!saved.savings || later)) {
         synced.current.add(sv);
         setReceiptSavings(e.savedId, { savings: e.result.savings, priceCheck: e.result.priceCheck ?? null });
       }
@@ -392,10 +396,7 @@ export default function Scanner() {
           {pq.slice(pending).map((e, k) => (
             <ReceiptCard key={e.key} entry={e}>
               {e.status === "reading" ? (
-                <p role="status" className="flex items-center gap-2.5 px-1 text-subhead text-label-2">
-                  <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-fill-2 border-t-tint motion-reduce:animate-none" />
-                  {t.scan.reading}
-                </p>
+                <ScanSteps step={0} />
               ) : e.status === "error" ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-danger-soft p-4 text-subhead text-danger">
                   <span className="flex min-w-0 gap-2">
@@ -413,6 +414,10 @@ export default function Scanner() {
                   </button>
                 </div>
               ) : (
+                <>
+                {(e.matching === "running" || (e.matching === "done" && !e.result?.savings && !e.savings)) && (
+                  <ScanSteps step={e.matching === "running" ? 1 : 2} />
+                )}
                 <ReviewEditor
                   slot={k}
                   matching={e.matching}
@@ -423,6 +428,7 @@ export default function Scanner() {
                   onReject={() => drop(e)}
                   onSkip={() => drop(e, "skipped")}
                 />
+                </>
               )}
             </ReceiptCard>
           ))}
@@ -696,6 +702,7 @@ function ReviewEditor({
   onSkip: () => void;
 }) {
   const { t, lang } = useT();
+  const [openRow, setOpenRow] = useState<number | null>(null); // the line whose kind and category are open
   const { fmt } = useMoney();
   const anchor = `review-lines-${slot}`;
   const kindOf = useLineKind();
@@ -768,24 +775,46 @@ function ReviewEditor({
                       onPick={(ean) => onChange(setDraftMatch(receipt, i, ean))}
                     />
                   )}
-                  {/* The kind switch, then the category below it; delete on the right. */}
+                  {/* One category tag; tapping it opens the kind switch and the
+                      category under it. Delete on the right. */}
                   <div className="flex items-start gap-2">
                     <div className="flex min-w-0 flex-1 flex-col gap-2">
-                      {kind.why !== "not_product" && (
-                        <KindControl
-                          value={kind.kind}
-                          name={itemName(l, lang)}
-                          onChange={(next) => onChange(setDraftKind(receipt, i, next))}
-                        />
+                      {l.extraWarranty?.source === "receipt" ? (
+                        <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-fill px-2.5 py-1 text-footnote text-label-2">
+                          {cat && <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: cat.color }} />}
+                          {cat ? categoryText(cat, lang).name : l.category}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-expanded={openRow === i}
+                          aria-label={`${t.item.categoryOf(itemName(l, lang))}: ${cat ? categoryText(cat, lang).name : l.category}`}
+                          onClick={() => setOpenRow(openRow === i ? null : i)}
+                          className="pressable inline-flex min-h-8 items-center gap-1.5 self-start rounded-full bg-fill px-2.5 py-1 text-footnote text-label hover:bg-fill-2"
+                        >
+                          {cat && <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: cat.color }} />}
+                          {cat ? categoryText(cat, lang).name : l.category}
+                          <Icon name="chevronRight" size={12} strokeWidth={2.5} className={`text-label-3 transition-transform ${openRow === i ? "rotate-90" : ""}`} />
+                        </button>
                       )}
-                      <CategorySelect
-                        value={l.category}
-                        group={groupOfKind(kind.kind)}
-                        onChange={(slug) => onChange(setDraftCategory(receipt, i, slug))}
-                        label={t.item.categoryOf(itemName(l, lang))}
-                        disabled={l.extraWarranty?.source === "receipt"}
-                        className="w-full min-w-0 sm:max-w-sm"
-                      />
+                      {openRow === i && l.extraWarranty?.source !== "receipt" && (
+                        <>
+                          {kind.why !== "not_product" && (
+                            <KindControl
+                              value={kind.kind}
+                              name={itemName(l, lang)}
+                              onChange={(next) => onChange(setDraftKind(receipt, i, next))}
+                            />
+                          )}
+                          <CategorySelect
+                            value={l.category}
+                            group={groupOfKind(kind.kind)}
+                            onChange={(slug) => onChange(setDraftCategory(receipt, i, slug))}
+                            label={t.item.categoryOf(itemName(l, lang))}
+                            className="w-full min-w-0 sm:max-w-sm"
+                          />
+                        </>
+                      )}
                     </div>
                     <button
                       onClick={() => onChange(removeDraftLine(receipt, i))}
@@ -828,6 +857,40 @@ function ReviewEditor({
         </button>
       </div>
     </div>
+  );
+}
+
+// Progress of one receipt: read (one Gemini call), matched to Árfigyelő,
+// prices checked. `step` is the one running; those before it are done.
+// After 5 s the running step shows how long it has taken.
+function ScanSteps({ step }: { step: number }) {
+  const { t } = useT();
+  // Seconds on the running step; a new step starts again from 0.
+  const [tick, setTick] = useState({ step, secs: 0 });
+  useEffect(() => {
+    const id = setInterval(
+      () => setTick((x) => (x.step === step ? { step, secs: x.secs + 1 } : { step, secs: 1 })),
+      1000,
+    );
+    return () => clearInterval(id);
+  }, [step]);
+  const secs = tick.step === step ? tick.secs : 0;
+  return (
+    <ol data-testid="scan-steps" className="flex flex-col gap-2 px-1 text-subhead text-label-2">
+      {t.scan.steps.map((label, i) => (
+        <li key={label} role={i === step ? "status" : undefined} className={`flex items-center gap-2.5 ${i > step ? "text-label-3" : ""}`}>
+          {i < step ? (
+            <Icon name="check" size={16} strokeWidth={2.5} className="text-tint" />
+          ) : i === step ? (
+            <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-fill-2 border-t-tint motion-reduce:animate-none" />
+          ) : (
+            <span aria-hidden className="h-4 w-4 rounded-full border-2 border-fill-2" />
+          )}
+          <span>{label}</span>
+          {i === step && secs >= 5 && <span className="tabular-nums text-label-3">{t.scan.seconds(secs)}</span>}
+        </li>
+      ))}
+    </ol>
   );
 }
 

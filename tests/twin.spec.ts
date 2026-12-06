@@ -72,6 +72,8 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
   const errors = watchErrors(page);
   await page.goto("/scan?sample=1&rper=40");
   const review = page.locator("#scan-queue");
+  // Each line shows one category tag; tapping it opens the kind and category.
+  await review.getByRole("button", { name: /Category of Tokaji/ }).click();
   const tokajiKind = review.getByRole("group", { name: /Kind of Tokaji/ });
   // Only two choices; the Tokaji is a Valuable, filed under Collectibles.
   await expect(tokajiKind.getByRole("button")).toHaveCount(2);
@@ -83,6 +85,7 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
     "Electronics & appliances", "Home, DIY & car", "Sports & outdoors", "Fashion",
     "Toys, games & media", "Collectibles", "Other valuables",
   ]);
+  await review.getByRole("button", { name: /Category of .*[Mm]ilk/ }).first().click();
   const milkCat = review.getByRole("combobox", { name: /Category of .*[Mm]ilk/ }).first();
   await expect(milkCat.locator("option")).toHaveText(["Groceries", "Drugstore & health", "Pets", "Other"]);
   await page.getByRole("button", { name: /Add receipt/ }).click();
@@ -145,6 +148,7 @@ test("new sample: glasses are a twin on a Warranties page, the used item gets 1 
 
 test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ page }) => {
   await reviewSample(page, /Belvárosi/);
+  await page.locator("#scan-queue").getByRole("button", { name: /Category of Duracell/ }).click();
   const kind = page.locator("#scan-queue").getByRole("group", { name: /Kind of Duracell/ });
   await expect(kind.getByRole("button", { name: "Consumable", exact: true })).toHaveAttribute("aria-pressed", "true");
   const cat = page.locator("#scan-queue").getByRole("combobox", { name: /Category of Duracell/ });

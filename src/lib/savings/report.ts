@@ -197,8 +197,13 @@ export function buildReport(
 // The PriceCheck stored on the receipt: only when a competitor could price
 // part of the basket, so a receipt with nothing checkable is never counted as
 // "0 Ft overpaid".
+// A receipt much older than the price data is compared at today's prices:
+// shown on its card, but never counted in "Overpaid" or the yearly figure.
+export const PRICECHECK_MAX_AGE_DAYS = 90;
+
 export function priceCheckOf(r: SavingsReport, now = new Date()): PriceCheck | null {
   if (!r.best) return null;
+  if (r.dataDate && days(r.dataDate, r.receiptDate) > PRICECHECK_MAX_AGE_DAYS) return null;
   return {
     overpaid: Math.max(0, r.best.saving),
     checkedAt: now.toISOString(),

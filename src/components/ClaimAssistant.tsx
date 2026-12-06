@@ -55,6 +55,8 @@ type Help = {
   check: { fits: boolean; note: string } | null;
   source: "gemini" | "template";
   model?: string;
+  // Why the template was kept, when it was.
+  reason?: "no_key" | "quota" | "error" | "placeholders";
 };
 
 function Choice<T extends string | number>({
@@ -197,11 +199,14 @@ export default function ClaimAssistant() {
     })
       .then((r) => (r.ok ? r.json() : null))
       .then((res: Help | null) => {
-        if (!res) return;
+        if (!res) {
+          setHelp((h) => (h ? { ...h, source: "template", reason: "error" } : h));
+          return;
+        }
         setHelp((h) => ({ ...res, check: res.check ?? h?.check ?? null }));
         setLetterText(`${res.letter.subject}\n\n${res.letter.body}`);
       })
-      .catch(() => {})
+      .catch(() => setHelp((h) => (h ? { ...h, source: "template", reason: "error" } : h)))
       .finally(() => setLoading(false));
   }
 
@@ -492,7 +497,13 @@ export default function ClaimAssistant() {
                     ? t.claim.writing
                     : help.source === "gemini"
                       ? t.claim.byGemini(help.model ?? "Gemini")
-                      : t.claim.byTemplate}
+                      : help.reason === "no_key"
+                        ? t.claim.byTemplateNoKey
+                        : help.reason === "quota"
+                          ? t.claim.byTemplateQuota
+                          : help.reason === "error"
+                            ? t.claim.byTemplateError
+                            : t.claim.byTemplate}
                 </p>
               </section>
             )}
