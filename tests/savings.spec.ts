@@ -37,8 +37,11 @@ test("the sample receipt names one best retailer for the whole basket", async ({
   await expect(page.getByTestId("savings-big")).toContainText("Spar");
   await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
   await expect(page.getByTestId("savings-basis")).toHaveCount(0);
-  await expect(page.getByTestId("savings-yearly")).toContainText(/65[\s\u00a0\u202f]?900/);
-  await expect(page.getByTestId("savings-yearly")).toContainText("once a week");
+  // The sample is 3 years old: compared at today's prices, and not counted
+  // in the yearly figure (over 90 days older than the price data).
+  await expect(page.getByTestId("savings-big")).toContainText("At today’s prices");
+  await expect(page.getByTestId("savings-stale")).toContainText("your receipt is from");
+  await expect(page.getByTestId("savings-yearly")).toHaveCount(0);
   await expect(page.getByTestId("savings")).toContainText("Árfigyelő, GVH, data from 2026-12-01");
   // One answer for the basket: no per-item reasons, no swap toggle, no coverage text.
   await expect(page.getByTestId("savings-items")).toContainText("Items you can save on at Spar");
@@ -59,15 +62,14 @@ test("an added receipt fills the ledger and keeps its report after a reload", as
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].priceCheck?.overpaid)).toBe(1268);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].savings?.state)).toBe("ok");
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0]);
-  expect(saved.priceCheck.overpaid).toBe(1268);
-  expect(saved.priceCheck.chain).toBe("Spar");
-  expect(saved.savings.state).toBe("ok");
+  expect(saved.savings.best.saving).toBe(1268);
+  expect(saved.savings.best.chain).toBe("Spar");
+  // 3 years older than the price data: shown on its card, not in "Overpaid".
+  expect(saved.priceCheck ?? null).toBeNull();
 
   await page.goto("/receipts");
-  const overpaid = page.locator("p", { hasText: /^Overpaid$/ }).locator("xpath=..");
-  await expect(overpaid).toContainText(/1[\s\u00a0\u202f]?268/);
   await expect(page.getByText("Per year")).toBeVisible();
 
   await page.goto(`/receipts/${encodeURIComponent(saved.id)}`);
@@ -135,7 +137,7 @@ test("the panel is in Hungarian when the language is Hungarian", async ({ page }
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Blokk hozzáadása/ }).click();
   await expect(page.getByTestId("savings")).toContainText("Megtakarítás-ellenőrzés");
-  await expect(page.getByTestId("savings-big")).toContainText("ennyit spórolhattál volna");
+  await expect(page.getByTestId("savings-big")).toContainText("ennyivel lenne olcsóbb");
   await expect(page.getByTestId("savings-big")).toContainText(/1[\s\u00a0\u202f]?268/);
 });
 

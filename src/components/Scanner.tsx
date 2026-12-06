@@ -231,8 +231,9 @@ export default function Scanner() {
     for (const e of entries) {
       if ((e.status !== "review" && e.status !== "accepted") || e.matching !== "done" || !e.result) continue;
       const key = e.key;
-      // Savings are fresh: look up web prices once for lines Árfigyelő could not match.
-      if (!e.savings && e.result.webPrices === undefined && savingsFresh(e.result)) {
+      // Web prices for lines Árfigyelő could not match, once, in parallel with
+      // the first savings check; when they arrive the check runs again.
+      if (!e.savings && e.result.webPrices === undefined) {
         const wsig = `web|${key}|${e.result.lines.map((l) => l.rawName).join("|")}`;
         if (!asked.current.has(wsig)) {
           asked.current.add(wsig);
@@ -242,7 +243,6 @@ export default function Scanner() {
             ),
           );
         }
-        continue;
       }
       if (e.savings || savingsFresh(e.result)) continue;
       const sig = `${key}|${e.result.lines.map((l) => l.rawName).join("|")}|${e.result.webPrices?.length ?? 0}|${matchSig(e.result.lines)}`;
@@ -252,6 +252,9 @@ export default function Scanner() {
         setEntries((es) =>
           es.map((x) => {
             if (x.key !== key) return x;
+            // A check with fewer web prices that answers late keeps the newer one.
+            const newer = (x.result?.savings?.webCount ?? 0) > ((res && res !== "no_data" && res.savings.webCount) || 0);
+            if (x.result?.savings && (newer || !res || res === "no_data")) return x;
             if (res === "no_data") return { ...x, savings: "no_data" };
             if (!res) return { ...x, savings: "failed" };
             return {
@@ -278,8 +281,9 @@ export default function Scanner() {
         synced.current.add(m);
         setReceiptMatches(e.savedId, e.result);
       }
-      const sv = `s|${e.key}|${e.result.savings?.dataDate ?? ""}`;
-      if (e.result.savings && !synced.current.has(sv) && !saved.savings) {
+      const sv = `s|${e.key}|${e.result.savings?.dataDate ?? ""}|${e.result.savings?.webCount ?? 0}`;
+      const later = (e.result.savings?.webCount ?? 0) > (saved.savings?.webCount ?? 0);
+      if (e.result.savings && !synced.current.has(sv) && (!saved.savings || later)) {
         synced.current.add(sv);
         setReceiptSavings(e.savedId, { savings: e.result.savings, priceCheck: e.result.priceCheck ?? null });
       }
@@ -392,10 +396,7 @@ export default function Scanner() {
           {pq.slice(pending).map((e, k) => (
             <ReceiptCard key={e.key} entry={e}>
               {e.status === "reading" ? (
-                <p role="status" className="flex items-center gap-2.5 px-1 text-subhead text-label-2">
-                  <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-fill-2 border-t-tint motion-reduce:animate-none" />
-                  {t.scan.reading}
-                </p>
+                <ScanSteps step={0} />
               ) : e.status === "error" ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-danger-soft p-4 text-subhead text-danger">
                   <span className="flex min-w-0 gap-2">
@@ -413,6 +414,10 @@ export default function Scanner() {
                   </button>
                 </div>
               ) : (
+                <>
+                {(e.matching === "running" || (e.matching === "done" && !e.result?.savings && !e.savings)) && (
+                  <ScanSteps step={e.matching === "running" ? 1 : 2} />
+                )}
                 <ReviewEditor
                   slot={k}
                   matching={e.matching}
@@ -423,6 +428,7 @@ export default function Scanner() {
                   onReject={() => drop(e)}
                   onSkip={() => drop(e, "skipped")}
                 />
+                </>
               )}
             </ReceiptCard>
           ))}
@@ -828,6 +834,40 @@ function ReviewEditor({
         </button>
       </div>
     </div>
+  );
+}
+
+// Progress of one receipt: read (one Gemini call), matched to Árfigyelő,
+// prices checked. `step` is the one running; those before it are done.
+// After 5 s the running step shows how long it has taken.
+function ScanSteps({ step }: { step: number }) {
+  const { t } = useT();
+  // Seconds on the running step; a new step starts again from 0.
+  const [tick, setTick] = useState({ step, secs: 0 });
+  useEffect(() => {
+    const id = setInterval(
+      () => setTick((x) => (x.step === step ? { step, secs: x.secs + 1 } : { step, secs: 1 })),
+      1000,
+    );
+    return () => clearInterval(id);
+  }, [step]);
+  const secs = tick.step === step ? tick.secs : 0;
+  return (
+    <ol data-testid="scan-steps" className="flex flex-col gap-2 px-1 text-subhead text-label-2">
+      {t.scan.steps.map((label, i) => (
+        <li key={label} role={i === step ? "status" : undefined} className={`flex items-center gap-2.5 ${i > step ? "text-label-3" : ""}`}>
+          {i < step ? (
+            <Icon name="check" size={16} strokeWidth={2.5} className="text-tint" />
+          ) : i === step ? (
+            <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-fill-2 border-t-tint motion-reduce:animate-none" />
+          ) : (
+            <span aria-hidden className="h-4 w-4 rounded-full border-2 border-fill-2" />
+          )}
+          <span>{label}</span>
+          {i === step && secs >= 5 && <span className="tabular-nums text-label-3">{t.scan.seconds(secs)}</span>}
+        </li>
+      ))}
+    </ol>
   );
 }
 
