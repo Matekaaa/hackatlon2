@@ -98,7 +98,7 @@ test("a recalled product gets a red R on every list, can be filtered, and the ma
   await page.goto("/library");
   const marks = page.getByTestId("recall-mark");
   await expect(marks).toHaveCount(1);
-  await expect(marks).toHaveText("R");
+  await expect(marks).toHaveText("Recalled");
   await expect(marks).toHaveAttribute(
     "title",
     "This product has been recalled",
@@ -112,13 +112,13 @@ test("a recalled product gets a red R on every list, can be filtered, and the ma
 
   // The setting hides the mark, not the filter.
   await page.goto("/settings");
-  await page.getByLabel("Show the red R on every list").uncheck();
+  await page.getByLabel("Show the Recalled tag on every list").uncheck();
   await page.goto("/library");
   await expect(page.getByTestId("item-link").first()).toBeVisible();
   await expect(page.getByTestId("recall-mark")).toHaveCount(0);
 });
 
-test("the recall mark letter follows the language", async ({ page }) => {
+test("the Recalled tag follows the language", async ({ page }) => {
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
@@ -134,7 +134,7 @@ test("the recall mark letter follows the language", async ({ page }) => {
     .getByRole("button", { name: /Magyar/ })
     .click();
   await page.goto("/library");
-  await expect(page.getByTestId("recall-mark")).toHaveText("V");
+  await expect(page.getByTestId("recall-mark")).toHaveText("Visszahívott");
 });
 
 test("the item page has a recall warning that opens the Recalls page", async ({

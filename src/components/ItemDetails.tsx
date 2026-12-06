@@ -87,9 +87,9 @@ export default function ItemDetails({
   );
 }
 
-// Every tag and alert of the item in one place: the red V (recall) and !
-// (guarantee runs out soon) as bare marks, like on the lists; Details and
-// Guarantee say what they mean. Nothing shows when there is nothing to say.
+// Every tag and alert of the item in one place: Recalled, the guarantee time
+// left (amber under a month, the same rule as the "expiring soon" filter),
+// and so on. Nothing shows when there is nothing to say.
 function Banner({ item: l, kind }: { item: Item; kind: KindResult }) {
   const { t } = useT();
   const { fmt } = useMoney();
@@ -107,8 +107,6 @@ function Banner({ item: l, kind }: { item: Item; kind: KindResult }) {
   const stage = kind.kind === "collectible" ? null : warrantyStage(l.date, ends, today);
   const delivered = l.deliveredOn || l.receiptDeliveredOn || null;
   const drop = drops.find((d) => d.key === key);
-  const soon = kind.kind !== "collectible" && warrantyStage(l.date, l.guaranteeEnds, today) === "soon";
-  const mark = "grid h-6 w-6 place-items-center rounded-full bg-danger-soft text-xs leading-none font-semibold text-danger";
 
   const daysLeft = ends ? Math.ceil((Date.parse(ends) - Date.parse(today)) / 86_400_000) : 0;
   const left =
@@ -120,13 +118,8 @@ function Banner({ item: l, kind }: { item: Item; kind: KindResult }) {
 
   const tags = [
     recalls.length > 0 && (
-      <span key="v" role="img" aria-label={t.recalls.markTitle} title={t.recalls.markTitle} data-testid="recall-mark" className={mark}>
-        {t.recalls.markLetter}
-      </span>
-    ),
-    soon && (
-      <span key="!" role="img" aria-label={t.guarantee.soonTitle} title={t.guarantee.soonTitle} data-testid="soon-mark" className={mark}>
-        !
+      <span key="v" title={t.recalls.markTitle} data-testid="recall-mark" className={`${tag} bg-danger-soft text-danger`}>
+        {t.recalls.markTag}
       </span>
     ),
     stage && (
@@ -223,7 +216,7 @@ function Details({
   const each = l.lineTotal / (l.quantity || 1);
   const name = itemName(l, lang);
   const { hits: recalls } = useItemRecalls(itemKey(l.receiptId!, l.index!));
-  // What the red V in the banner means; in every view.
+  // Where the Recalled tag in the banner leads; in every view.
   const recallRow = recalls.length > 0 && (
     <Row label={t.item.recallRow}>
       <Link href="/recalls" data-testid="item-recall" className="font-medium text-danger hover:underline">
@@ -436,7 +429,7 @@ function Guarantee({
 }
 
 // One "… ends <date>" row. An end date that has passed, or comes soon (what
-// the ! in the banner means), is red and says so.
+// under a month), is red and says so.
 function EndRow({ id, label, date, from, today }: { id: string; label: string; date: string; from?: string | null; today: string }) {
   const { t, lang } = useT();
   const ended = date < today;

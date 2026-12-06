@@ -471,7 +471,7 @@ const en = {
   settings: {
     alertTitle: "Warranty alerts",
     alertText:
-      "Items whose guarantee runs out within a month, or has used up 90% of its time, get a small ! next to the price.",
+      "Items whose guarantee runs out within a month get a small ! next to the price.",
     alertEverywhere: "Show it on every list, not only under Warranties",
     title: "Settings",
     autoTitle: "Auto-starring",
@@ -768,10 +768,10 @@ const en = {
     hidden: (n: number) => `${n} hidden`,
     showHidden: "Show again",
     itemWarning: "This product has been recalled. See details",
-    markLetter: "R",
+    markTag: "Recalled",
     markTitle: "This product has been recalled",
-    markText: "Products that match an EU Safety Gate recall get a red R next to the price (V in Hungarian).",
-    markSetting: "Show the red R on every list",
+    markText: "Products that match an EU Safety Gate recall get a red Recalled tag next to the price.",
+    markSetting: "Show the Recalled tag on every list",
   },
   returnWindow: {
     left: (days: number) =>
@@ -1363,7 +1363,7 @@ const hu: Dict = {
   settings: {
     alertTitle: "Garancia-figyelmeztetés",
     alertText:
-      "Ha egy tétel garanciája egy hónapon belül lejár, vagy az ideje 90%-a eltelt, kis ! jel kerül az ára mellé.",
+      "Ha egy tétel garanciája egy hónapon belül lejár, kis ! jel kerül az ára mellé.",
     alertEverywhere: "Minden listán jelenjen meg, ne csak a Garanciák alatt",
     title: "Beállítások",
     autoTitle: "Automatikus csillagozás",
@@ -1656,10 +1656,10 @@ const hu: Dict = {
     hidden: (n: number) => `${n} elrejtve`,
     showHidden: "Mutasd újra",
     itemWarning: "Ezt a terméket visszahívták. Részletek",
-    markLetter: "V",
+    markTag: "Visszahívott",
     markTitle: "Ezt a terméket visszahívták",
-    markText: "Az EU Safety Gate visszahívásaival egyező termékek mellett piros V (visszahívás) jelenik meg az ár mellett.",
-    markSetting: "A piros V minden listán jelenjen meg",
+    markText: "Az EU Safety Gate visszahívásaival egyező termékek mellett piros Visszahívott címke jelenik meg az ár mellett.",
+    markSetting: "A Visszahívott címke minden listán jelenjen meg",
   },
   returnWindow: {
     left: (days: number) => (days === 0 ? "Ma van az utolsó nap visszaküldeni" : `Még ${days} nap visszaküldeni`),

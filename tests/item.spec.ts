@@ -176,8 +176,9 @@ test("item pages open compact by default; the switch shows the details for this 
   await expect(page.getByText("Category", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("img", { name: "Saved receipt" })).toHaveCount(0);
   await expect(page.getByTestId("twin-warranty")).toBeVisible();
-  // The banner's ! is explained where the date is.
-  await expect(page.getByTestId("item-banner").getByTestId("soon-mark")).toHaveText("!");
+  // No "!" in the banner: the guarantee tag already says how much is left.
+  await expect(page.getByTestId("item-banner").getByTestId("soon-mark")).toHaveCount(0);
+  await expect(page.getByTestId("item-banner").getByTestId("item-guarantee-tag")).toBeVisible();
   await expect(page.getByTestId("twin-warranty")).toContainText("Ends soon");
 
   // Detailed, for this visit.

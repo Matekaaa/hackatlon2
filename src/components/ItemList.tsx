@@ -77,13 +77,11 @@ export default function ItemList({
               {l.guaranteeEnds && <ReturnChip deliveredOn={l.deliveredOn || l.receiptDeliveredOn} today={today} compact />}
               {recallMarks && saved && recalled.has(key) && (
                 <span
-                  role="img"
-                  aria-label={t.recalls.markTitle}
                   title={t.recalls.markTitle}
                   data-testid="recall-mark"
-                  className="grid h-5 w-5 place-items-center rounded-full bg-danger-soft text-xs leading-none font-semibold text-danger"
+                  className="inline-flex items-center rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-danger"
                 >
-                  {t.recalls.markLetter}
+                  {t.recalls.markTag}
                 </span>
               )}
               {soon && (
