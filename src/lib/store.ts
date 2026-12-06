@@ -115,8 +115,11 @@ function makeStore<T>(
       },
     });
   }
+  // What the server renders: the plain fallback, never the device default, so
+  // hydration matches; the client then switches to the default.
+  const serverRaw = () => JSON.stringify(fallback);
   const use = (): T =>
-    parse(useSyncExternalStore(subscribe, getRaw, () => null));
+    parse(useSyncExternalStore(subscribe, getRaw, serverRaw));
   return { use, set, get: () => parse(getRaw()) };
 }
 
