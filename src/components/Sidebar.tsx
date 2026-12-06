@@ -122,7 +122,7 @@ export default function Sidebar() {
               title={t.nav.settings}
               className="hidden h-9 w-9 place-items-center rounded-full text-label-2 transition-colors hover:text-label md:grid"
             >
-              <Icon name="gear" size={18} />
+              <Icon name="gear" size={20} />
             </Link>
             {account ? (
               <span className="hidden items-center gap-1 md:flex">
