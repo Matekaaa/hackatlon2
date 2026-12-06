@@ -364,3 +364,26 @@ test("item actions: editing shows only Delete, compact the watch and claim links
   await expect(watch).toBeVisible();
   await expect(claim).toBeVisible();
 });
+
+test("the whisky's age can be retyped or cleared and it stays a collectible", async ({ page }) => {
+  const id = await addSample(page, /Belvárosi/);
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  const whisky = await open(page, /whisky/);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const proof = whisky.getByTestId("twin-proof");
+  const age = proof.getByLabel("Aged");
+  await expect(age).toHaveValue("18");
+  // Typing digit by digit: the card stays while the age is under 10.
+  await age.fill("");
+  await age.pressSequentially("12");
+  await expect(age).toHaveValue("12");
+  await save(page);
+  await expect(proof).toContainText(/Aged\s*12 yrs/);
+  // Cleared: the "18" in the name is not read back.
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await proof.getByLabel("Aged").fill("");
+  await save(page);
+  await expect(proof).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(whisky.getByTestId("twin-proof").getByLabel("Aged")).toHaveValue("");
+});

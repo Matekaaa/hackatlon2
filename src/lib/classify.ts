@@ -80,7 +80,9 @@ const NOT_PRODUCT_RE = /betetdij|betet\b|deposit|visszavalt|\bdrs\b|kedvezm|enge
 export const looksLikeDrink = (l: KindLine) => DRINK_RE.test(texts(l));
 
 // A 4-digit year on the label, from 1900 to the purchase year.
+// 0 means the user cleared it: the label is not read again.
 export function vintageOf(l: KindLine, purchaseYear: number): number | null {
+  if (l.vintage === 0) return null;
   if (l.vintage && l.vintage >= 1900 && l.vintage <= purchaseYear) return l.vintage;
   for (const m of texts(l).matchAll(/(?<![\d.,])(19\d\d|20\d\d)(?![\d.,])/g)) {
     const y = Number(m[1]);
@@ -91,6 +93,7 @@ export function vintageOf(l: KindLine, purchaseYear: number): number | null {
 
 // An age statement: "18 éves", "12 years", "12 YO", "12yo". "XO" is not one.
 export function ageOf(l: KindLine): number | null {
+  if (l.ageYears === 0) return null; // cleared by the user
   if (l.ageYears && l.ageYears > 0) return l.ageYears;
   const m = texts(l).match(/\b(\d{1,2})\s*(?:eves|years?|yrs?|yo|y\.o\.)(?![a-z])/);
   return m ? Number(m[1]) : null;

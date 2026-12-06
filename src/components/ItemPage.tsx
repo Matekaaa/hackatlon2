@@ -14,11 +14,19 @@ import { pickMatch } from "@/lib/match/pick";
 import { allItems, itemHref, parseItemParam } from "@/lib/spending";
 import { deleteLine, saveLineEdits, useItemView, useReceipts, type ItemView, type LineEdits } from "@/lib/store";
 import ViewSwitch from "./ViewSwitch";
+import type { Kind } from "@/lib/classify";
 
 // One item on its own page. It opens read-only; Edit shows the controls in
 // place. Changes are kept as a draft until Save (or Discard), so switching
 // between Consumables and Valuables does not make the item jump away. A save
 // that moves it to another category opens it at its new address.
+// A drink edited on its proof card is pinned as a Valuable (a collectible).
+const keepCollectible = <L extends { kind?: Kind; kindEdited?: boolean }>(l: L): L => ({
+  ...l,
+  kind: l.kind && l.kind !== "consumable" ? l.kind : "durable",
+  kindEdited: true,
+});
+
 export default function ItemPage({ slug, param }: { slug: string; param: string }) {
   const { t, lang } = useT();
   const { fmt } = useMoney();
@@ -103,8 +111,10 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
           : { ...l, extraWarranty: years > 0 ? { years, source: "manual" as const } : null },
       ),
     used: (used) => lineOf((l) => ({ ...l, used, usedEdited: true })),
-    vintage: (vintage) => lineOf((l) => ({ ...l, vintage })),
-    age: (ageYears) => lineOf((l) => ({ ...l, ageYears })),
+    // Set on a collectible: it stays one whatever the new value (0 = cleared,
+    // so the label is not read again).
+    vintage: (vintage) => lineOf((l) => ({ ...keepCollectible(l), vintage: vintage ?? 0 })),
+    age: (ageYears) => lineOf((l) => ({ ...keepCollectible(l), ageYears: ageYears ?? 0 })),
     delivered: (date) => change((d) => ({ ...d, deliveredOn: date })),
     match: (ean) =>
       change((d) => ({
