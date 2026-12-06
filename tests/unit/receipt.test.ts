@@ -44,3 +44,41 @@ test("lines that really do not add up are left alone", () => {
   assert.equal(r.lines.length, 2);
   assert.equal(r.sumMatches, false);
 });
+
+// ---- Sum and date checks ----
+import { oddLines, sumsMatch, todayBudapest } from "../../src/lib/receipt.ts";
+import { setDraftDate } from "../../src/lib/draft.ts";
+
+test("sums match within 2 Ft in HUF and 0.02 elsewhere", () => {
+  assert.equal(sumsMatch(17259, 17259, "HUF"), true);
+  assert.equal(sumsMatch(17261, 17259, "HUF"), true); // cash rounding
+  assert.equal(sumsMatch(17269, 17259, "HUF"), false); // was within 1 %
+  assert.equal(sumsMatch(10.01, 10, "EUR"), true);
+  assert.equal(sumsMatch(10.05, 10, "EUR"), false);
+});
+
+test("odd lines: quantity x unit price is not the line total", () => {
+  const lines = [
+    { quantity: 2, unitPrice: 500, lineTotal: 1000 },
+    { quantity: 1, unitPrice: 499, lineTotal: 945 },
+    { quantity: 0.734, unitPrice: 1290, lineTotal: 947 }, // weighed, rounded
+    { quantity: 1, unitPrice: 0, lineTotal: -200 }, // discount
+  ];
+  assert.deepEqual(oddLines({ lines }), [1]);
+});
+
+test("no printed date: today, flagged, and fixed by setDraftDate", () => {
+  const raw: RawReceipt = {
+    store: "Shop", date: "2020-01-01", dateFound: false, currency: "HUF", total: 50000,
+    lines: [{ ...l("LAPTOP", 50000), category: "tech" }],
+  };
+  const r = finishReceipt(raw, "gemini");
+  assert.equal(r.date, todayBudapest());
+  assert.equal(r.dateMissing, true);
+  assert.equal("dateFound" in r, false);
+  const fixed = setDraftDate(r, "2025-03-10");
+  assert.equal(fixed.date, "2025-03-10");
+  assert.equal(fixed.dateMissing, undefined);
+  assert.equal(fixed.lines[0].guaranteeEnds, "2027-03-10"); // counted from the typed date
+  assert.equal(finishReceipt({ ...raw, dateFound: true }, "gemini").dateMissing, undefined);
+});

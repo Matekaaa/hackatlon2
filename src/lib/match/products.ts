@@ -19,6 +19,7 @@ import {
   type Pack,
 } from "./normalize.ts";
 import type { MatchCandidate } from "./types.ts";
+import { vocabOf } from "./gate.ts";
 
 type Statement = {
   all(...params: unknown[]): unknown[];
@@ -101,7 +102,9 @@ type Row = {
   min_unit_price: number | null;
 };
 
-export type Scored = MatchCandidate & { score: number; pack: Pack | null };
+// packFit: the closer size fit (pack column or name) to the line's pack,
+// 0 for another kind of unit, null when either side is unknown (gate.ts).
+export type Scored = MatchCandidate & { score: number; pack: Pack | null; packFit?: number | null };
 
 // Character trigrams of a normalised string, for a similarity score that
 // survives receipt truncation ("TEJF" vs "tejfol").
@@ -233,10 +236,24 @@ export function findCandidates(
       chains: [...new Set(rs.map((x) => x.chain))],
       score: Math.max(0, score), // can pass 1 with the bonuses; ranks only
       pack: p,
+      packFit: ps,
     });
   }
   out.sort((a, b) => b.score - a.score);
   return out.slice(0, limit);
+}
+
+let vocab: { file: string; words: Set<string> } | null = null;
+
+// Normalised words of every Árfigyelő category name, for the brand rule in
+// gate.ts. Built once per server instance.
+export function categoryVocab(): Set<string> {
+  const d = openProducts();
+  if (!d) return new Set();
+  if (vocab?.file === openedPath) return vocab.words;
+  const rows = d.prepare("SELECT DISTINCT category_name FROM products").all() as { category_name: string | null }[];
+  vocab = { file: openedPath, words: vocabOf(rows.map((r) => r.category_name ?? "")) };
+  return vocab.words;
 }
 
 // Is this store one of the chains in the table?

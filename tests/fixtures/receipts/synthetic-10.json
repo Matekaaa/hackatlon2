@@ -13,7 +13,7 @@
       "quantity": 1,
       "unitPrice": 689,
       "lineTotal": 689,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": [
         "5999545544320",
         "5999545544344",
@@ -41,7 +41,7 @@
       "quantity": 1,
       "unitPrice": 3199,
       "lineTotal": 3199,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "5998147323401",
       "expectedName": "Jade Universal folyékony mosószer 4 L",
       "expectedKind": "consumable"
@@ -64,7 +64,7 @@
       "quantity": 1,
       "unitPrice": 1269,
       "lineTotal": 1269,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "59099628",
       "expectedName": "Dove Advanced Care Go Fresh Pear Scent izzadásgátló stift 50 ml",
       "expectedKind": "consumable"
@@ -99,7 +99,7 @@
       "quantity": 1,
       "unitPrice": 549,
       "lineTotal": 549,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "3596710521654",
       "expectedName": "Cosmia folyékony szappan utántöltő tej és méz 500 ml",
       "expectedKind": "consumable"
@@ -135,7 +135,7 @@
       "quantity": 1,
       "unitPrice": 2019,
       "lineTotal": 2019,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "4016369623435",
       "expectedName": "Lacalut aktiv gum protection & gentle white fogkrém 75 ml",
       "expectedKind": "consumable"
@@ -147,7 +147,7 @@
       "quantity": 1,
       "unitPrice": 449,
       "lineTotal": 449,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8581010005619",
       "expectedName": "Tento dobozos papír zsebkendő 3 rétegű 58 db",
       "expectedKind": "consumable"

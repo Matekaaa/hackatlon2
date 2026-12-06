@@ -3,6 +3,7 @@
 
 import { MATCH_THRESHOLD, type LineMatch } from "./types.ts";
 import { categoryOf } from "../savings/equivalents.ts";
+import { normalize } from "./normalize.ts";
 
 type LineText = { rawName: string; quantity: number };
 
@@ -28,13 +29,18 @@ export const needsPick = (m: LineMatch | null | undefined, line?: LineText): m i
   m.candidates.length > 0 &&
   !looseMatch(m, line);
 
+// Key of a line's printed text: "COORS SÖR 0,5L" and "Coors sör 0,5l" are
+// the same line. Matching, asking and answers all go by it.
+export const sameLine = (rawName: string) => normalize(rawName);
+
 // Lines that repeat an earlier line of the same receipt (same printed text):
 // only the first one asks, and one answer applies to all of them.
 export function repeatOfEarlier(lines: { rawName: string }[]): boolean[] {
   const seen = new Set<string>();
   return lines.map((l) => {
-    const dup = seen.has(l.rawName);
-    seen.add(l.rawName);
+    const k = sameLine(l.rawName);
+    const dup = seen.has(k);
+    seen.add(k);
     return dup;
   });
 }

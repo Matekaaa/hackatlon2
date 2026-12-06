@@ -43,7 +43,7 @@ test("the sample receipt names one best retailer for the whole basket", async ({
   await expect(page.getByTestId("savings-stale")).toContainText("your receipt is from");
   await expect(page.getByTestId("savings-yearly")).toHaveCount(0);
   await expect(page.getByTestId("savings")).toContainText("Árfigyelő, GVH, data from 2026-12-01");
-  // One answer for the basket: no per-item reasons, no swap toggle, no coverage text.
+  // One answer for the basket: no per-item reasons, no swap toggle; one coverage line.
   await expect(page.getByTestId("savings-items")).toContainText("Items you can save on at Spar");
   await expect(page.getByTestId("savings-item")).toHaveCount(4);
   await page.getByTestId("savings-how").locator("summary").click();
@@ -51,7 +51,7 @@ test("the sample receipt names one best retailer for the whole basket", async ({
   await expect(page.getByTestId("savings-how")).not.toContainText("Web price");
   await expect(page.getByTestId("savings-line")).toHaveCount(0);
   await expect(page.getByTestId("savings-swaps")).toHaveCount(0);
-  await expect(page.getByTestId("savings-coverage")).toHaveCount(0);
+  await expect(page.getByTestId("savings-coverage")).toHaveText(/^Checked \d+ of \d+ lines against Árfigyelő$/);
   expect(errors).toEqual([]);
 });
 

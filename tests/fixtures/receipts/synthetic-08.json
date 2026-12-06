@@ -13,7 +13,7 @@
       "quantity": 1,
       "unitPrice": 329,
       "lineTotal": 329,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "penny-54347",
       "expectedName": "Trendy mos.szer.konc.citr.0,5l",
       "expectedKind": "consumable"
@@ -25,7 +25,7 @@
       "quantity": 1,
       "unitPrice": 499,
       "lineTotal": 499,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8934839134525",
       "expectedName": "Amodent Whitening Fogkrém 100ml",
       "expectedKind": "consumable"
@@ -72,7 +72,7 @@
       "quantity": 1,
       "unitPrice": 1315,
       "lineTotal": 1315,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8700216856812",
       "expectedName": "Old Spice Whitewater Férfi 3 az 1-ben Sampon és Tusfürdő, 400 ml",
       "expectedKind": "consumable"
@@ -108,7 +108,7 @@
       "quantity": 1,
       "unitPrice": 1065,
       "lineTotal": 1065,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "4005808729951",
       "expectedName": "Nivea men deospray black 150ml",
       "expectedKind": "consumable"
@@ -120,7 +120,7 @@
       "quantity": 1,
       "unitPrice": 859,
       "lineTotal": 859,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8720181740343",
       "expectedName": "Baba folyékony szappan utántöltő Antibakteriális 500 ml",
       "expectedKind": "consumable"

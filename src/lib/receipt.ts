@@ -36,6 +36,7 @@ export type RawLine = {
 export type RawReceipt = {
   store: string;
   date: string; // YYYY-MM-DD
+  dateFound?: boolean; // false: no date printed (the reader still gives one)
   currency: string;
   total: number;
   lines: RawLine[];
@@ -65,6 +66,8 @@ export type ParsedReceipt = Omit<RawReceipt, "lines"> & {
   // Delivery date of an online order: guarantees count from it (F7); the
   // F11 return tracker will reuse it.
   deliveredOn?: string | null;
+  // No date on the photo: `date` is today until the user sets it.
+  dateMissing?: boolean;
   // Set once at least one line was compared with Árfigyelő prices (PRD F5).
   // The receipts ledger sums `overpaid` over checked ones.
   priceCheck?: PriceCheck | null;
@@ -81,6 +84,7 @@ export const receiptJsonSchema = {
   properties: {
     store: { type: "string", description: "Chain brand if the receipt shows one anywhere (e.g. SPAR from www.spar.hu, even when a franchise company is printed on top), else the store name" },
     date: { type: "string", description: "Purchase date as YYYY-MM-DD" },
+    dateFound: { type: "boolean", description: "false when no purchase date is printed anywhere" },
     currency: { type: "string", description: "ISO code, usually HUF" },
     total: { type: "number", description: "Grand total paid" },
     lines: {
@@ -153,7 +157,7 @@ export const receiptJsonSchema = {
       },
     },
   },
-  required: ["store", "date", "currency", "total", "lines"],
+  required: ["store", "date", "dateFound", "currency", "total", "lines"],
 };
 
 export const receiptPrompt = `You read shop receipts, mostly Hungarian.
@@ -215,11 +219,35 @@ export function photoUrl(receiptId: string, lines: { rawName: string }[], index:
   return `/api/receipts/${encodeURIComponent(receiptId)}/lines/${b64}/photo`;
 }
 
+// Do the lines add up to the total? HUF within 2 Ft (cash is rounded to 0
+// or 5 Ft), other currencies within 0.02.
+export const sumsMatch = (sum: number, total: number, currency: string) =>
+  Math.abs(sum - total) <= (currency.toUpperCase() === "HUF" ? 2 : 0.02) + 1e-9;
+
+// Lines whose quantity x unit price is not their line total (a misread digit).
+export function oddLines(r: { lines: { quantity: number; unitPrice: number; lineTotal: number }[] }): number[] {
+  return r.lines.flatMap((l, i) =>
+    l.quantity > 0 && l.unitPrice > 0 &&
+    Math.abs(l.quantity * l.unitPrice - l.lineTotal) > Math.max(2, Math.abs(l.lineTotal) * 0.01)
+      ? [i]
+      : [],
+  );
+}
+
+// Today in Budapest as YYYY-MM-DD.
+export const todayBudapest = (now = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Budapest" }).format(now);
+
 export function finishReceipt(
-  raw: RawReceipt,
+  raw0: RawReceipt,
   source: ParsedReceipt["source"],
   model?: string,
 ): ParsedReceipt {
+  const { dateFound, ...rest } = raw0;
+  const missing = dateFound === false;
+  const raw: RawReceipt & { dateMissing?: boolean } = missing
+    ? { ...rest, date: todayBudapest(), dateMissing: true }
+    : rest;
   const lines: ReceiptLine[] = raw.lines.map((l) => {
     const years =
       l.lineTotal > 0
@@ -246,7 +274,7 @@ export function finishReceipt(
     ...raw,
     lines: kept,
     linesSum,
-    sumMatches: Math.abs(linesSum - raw.total) <= Math.abs(raw.total) * 0.01,
+    sumMatches: sumsMatch(linesSum, raw.total, raw.currency),
     source,
     model,
   };

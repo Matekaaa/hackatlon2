@@ -156,7 +156,7 @@
       "quantity": 1,
       "unitPrice": 459,
       "lineTotal": 459,
-      "category": "drugstore",
+      "category": "groceries",
       "expectedEan": "4070765026788",
       "expectedName": "Bio bébidesszert alma-banán-meggy müzlivel, 8. hónapos kortól, 190 g",
       "expectedKind": "consumable"

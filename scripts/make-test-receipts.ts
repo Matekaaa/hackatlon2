@@ -55,7 +55,7 @@ function receiptPack(size: number | null, unit: string | null) {
 }
 
 type Row = {
-  ean: string; name: string; chain: string; category_name: string | null;
+  ean: string; name: string; chain: string; category_id: string | null; category_name: string | null;
   pack_size: number | null; pack_unit: string | null; min_price: number | null;
 };
 
@@ -81,7 +81,7 @@ function main() {
   for (let k = 1; k <= COUNT; k++) {
     const chain = chains[(k - 1) % chains.length];
     const rows = db
-      .prepare("SELECT ean, name, chain, category_name, pack_size, pack_unit, min_price FROM products WHERE chain = ? AND min_price > 0 ORDER BY ean")
+      .prepare("SELECT ean, name, chain, category_id, category_name, pack_size, pack_unit, min_price FROM products WHERE chain = ? AND min_price > 0 ORDER BY ean")
       .all(chain) as Row[];
     if (rows.length === 0) continue;
     const n = 8 + Math.floor(rnd() * 8);
@@ -100,7 +100,10 @@ function main() {
     for (const r of chosen.values()) {
       const qty = rnd() < 0.12 ? 2 : 1;
       const price = Math.round(r.min_price!);
-      const cat = /allat|kutya|macska|kisallat/i.test(ascii(r.category_name ?? "")) ? "pets" : drug ? "drugstore" : "groceries";
+      // What the reader would say for this product: Árfigyelő ids 1-125 are
+      // food, 126-163 drugstore and household (src/lib/match/gate.ts).
+      const id = Number(r.category_id);
+      const cat = /allat|kutya|macska|kisallat/i.test(ascii(r.category_name ?? "")) ? "pets" : id > 0 ? (id <= 125 ? "groceries" : "drugstore") : drug ? "drugstore" : "groceries";
       lines.push({
         rawName: receiptName(r.name, r.pack_size, r.pack_unit),
         productName: "",

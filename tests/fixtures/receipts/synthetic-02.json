@@ -85,7 +85,7 @@
       "quantity": 1,
       "unitPrice": 1949,
       "lineTotal": 1949,
-      "category": "drugstore",
+      "category": "groceries",
       "expectedEan": "4006303009357",
       "expectedName": "Töpfer Bio 1 Kecsketej alapú anyatej-helyettesítő tápszer újszülött kortól - 500 g",
       "expectedKind": "consumable"
@@ -97,7 +97,7 @@
       "quantity": 1,
       "unitPrice": 5999,
       "lineTotal": 5999,
-      "category": "drugstore",
+      "category": "groceries",
       "expectedEan": "5999862232009",
       "expectedName": "Fannizero Magic Mix lisztkeverék - 500 g",
       "expectedKind": "consumable"

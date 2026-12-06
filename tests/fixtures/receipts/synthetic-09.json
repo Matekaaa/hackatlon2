@@ -25,7 +25,7 @@
       "quantity": 1,
       "unitPrice": 389,
       "lineTotal": 389,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "lidl-0166335",
       "expectedName": "Cien Szappan folyékony SK3, 1l",
       "expectedKind": "consumable"
@@ -37,7 +37,7 @@
       "quantity": 1,
       "unitPrice": 295,
       "lineTotal": 295,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "lidl-0210659",
       "expectedName": "Cien Férfi tusfürdő és sampon 3in1 , 400ml",
       "expectedKind": "consumable"
@@ -133,7 +133,7 @@
       "quantity": 2,
       "unitPrice": 699,
       "lineTotal": 1398,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "lidl-0136990",
       "expectedName": "W5 Vízkőoldó-spray, 750ml",
       "expectedKind": "consumable"

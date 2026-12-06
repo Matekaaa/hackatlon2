@@ -85,7 +85,7 @@
       "quantity": 2,
       "unitPrice": 575,
       "lineTotal": 1150,
-      "category": "drugstore",
+      "category": "groceries",
       "expectedEan": [
         "5997005308130",
         "5997005308154",
@@ -124,7 +124,7 @@
       "quantity": 1,
       "unitPrice": 525,
       "lineTotal": 525,
-      "category": "drugstore",
+      "category": "groceries",
       "expectedEan": "4053776007816",
       "expectedName": "BEAUTY BABY BIO MENÜ12M SPAGHETTI BOLO 250G*NEU",
       "expectedKind": "consumable"

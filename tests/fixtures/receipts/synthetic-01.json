@@ -37,7 +37,7 @@
       "quantity": 1,
       "unitPrice": 3319,
       "lineTotal": 3319,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "3596710519422",
       "expectedName": "Auchan Kedvenc Baby bugyipelenka 7-es méret 18+ kg 15 db",
       "expectedKind": "consumable"
@@ -61,7 +61,7 @@
       "quantity": 1,
       "unitPrice": 1689,
       "lineTotal": 1689,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "7322541192017",
       "expectedName": "Zewa Premium Jumbo háztartási papírtörlő 3 rétegű 1 tekercs",
       "expectedKind": "consumable"
@@ -73,7 +73,7 @@
       "quantity": 1,
       "unitPrice": 916,
       "lineTotal": 916,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8003520029157",
       "expectedName": "Palmolive Naturals Milk & Honey folyékony szappan utántöltő 500 ml",
       "expectedKind": "consumable"
@@ -96,7 +96,7 @@
       "quantity": 1,
       "unitPrice": 7499,
       "lineTotal": 7499,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8700216692090",
       "expectedName": "Ariel Folyékony Mosószer, 40 Mosáshoz, + Touch Of Lenor Fresh Air",
       "expectedKind": "consumable"
@@ -131,7 +131,7 @@
       "quantity": 1,
       "unitPrice": 2199,
       "lineTotal": 2199,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "59007722",
       "expectedName": "Rexona Whole Body Fresh Citrus dezodor stift 50 ml",
       "expectedKind": "consumable"
@@ -158,7 +158,7 @@
       "quantity": 1,
       "unitPrice": 579,
       "lineTotal": 579,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8693495034180",
       "expectedName": "Palmolive Naturals Indulging Delight Milk & Honey pipereszappan 90 g",
       "expectedKind": "consumable"
@@ -170,7 +170,7 @@
       "quantity": 1,
       "unitPrice": 2199,
       "lineTotal": 2199,
-      "category": "groceries",
+      "category": "drugstore",
       "expectedEan": "8720181808692",
       "expectedName": "AXE Fine Fragrance Collection Black Vanilla + Orange & Sandalwood Scent dezodor 150 ml",
       "expectedKind": "consumable"

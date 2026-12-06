@@ -1,6 +1,6 @@
 "use client";
 
-import { pickMatch } from "./match/pick";
+import { pickMatch, sameLine } from "./match/pick";
 import { useSyncExternalStore } from "react";
 import type { Currency } from "./currency";
 import type { Lang } from "./i18n";
@@ -444,7 +444,7 @@ export function setLineMatch(receiptId: string, index: number, ean: string | nul
     // The answer applies to every line with the same printed text.
     lines: r.lines.map((l, i) =>
       i === index ? { ...l, match: pickMatch(m, ean) }
-      : l.rawName === r.lines[index].rawName && l.match ? { ...l, match: pickMatch(l.match, ean) }
+      : sameLine(l.rawName) === sameLine(r.lines[index].rawName) && l.match ? { ...l, match: pickMatch(l.match, ean) }
       : l,
     ),
     savings: null,

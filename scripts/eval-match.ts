@@ -12,7 +12,8 @@ import { GoogleGenAI } from "@google/genai";
 import { MATCH_MODEL } from "../src/lib/geminiModels.ts";
 import { chainName } from "../src/lib/chains.ts";
 import { matchable, matchLines } from "../src/lib/match/match.ts";
-import { dataInfo, findCandidates, isTrackedChain } from "../src/lib/match/products.ts";
+import { categoryVocab, dataInfo, findCandidates, isTrackedChain } from "../src/lib/match/products.ts";
+import { gate } from "../src/lib/match/gate.ts";
 
 type Line = {
   rawName: string; productName: string; productNameHu?: string; quantity: number;
@@ -57,7 +58,7 @@ async function matchOnly(r: Fixture) {
   const tracked = isTrackedChain(chain);
   return r.lines.map((l, i) => {
     const texts = [l.rawName, l.productNameHu ?? ""].filter(Boolean);
-    const top10 = matchable(l) ? findCandidates(texts, tracked ? chain : null) : [];
+    const top10 = matchable(l) ? gate(l, findCandidates(texts, tracked ? chain : null, 20), categoryVocab()).slice(0, 10) : [];
     return { got: res.matches[i], top10: top10.map((c) => c.ean) };
   });
 }
