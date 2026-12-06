@@ -4,7 +4,7 @@
 import { sumLines, sumsMatch, type ParsedReceipt, type ReceiptLine } from "./receipt.ts";
 import type { Kind } from "./classify.ts";
 import { guaranteeFor } from "./warranty.ts";
-import { groupOfKind, placeCategory } from "./categories.ts";
+import { groupOfKind, placeLine } from "./categories.ts";
 import { pickMatch, sameLine } from "./match/pick.ts";
 
 function withGuarantee(l: ReceiptLine, r: ParsedReceipt): ReceiptLine {
@@ -59,7 +59,7 @@ export function setDraftKind(r: ParsedReceipt, index: number, kind: Kind) {
               ...l,
               kind,
               kindEdited: true,
-              category: placeCategory(l.category, groupOfKind(kind)),
+              category: placeLine(l, groupOfKind(kind)),
             },
             r,
           ),

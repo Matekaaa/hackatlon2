@@ -89,7 +89,7 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
   ]);
   await review.getByRole("button", { name: /Category of .*[Mm]ilk/ }).first().click();
   const milkCat = review.getByRole("combobox", { name: /Category of .*[Mm]ilk/ }).first();
-  await expect(milkCat.locator("option")).toHaveText(["Groceries", "Drugstore & health", "Pets", "Other"]);
+  await expect(milkCat.locator("option")).toHaveText(["Groceries", "Drugstore & health", "Pets", "Other", "Delivery, warranties & fees"]);
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 

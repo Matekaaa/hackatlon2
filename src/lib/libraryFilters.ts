@@ -17,7 +17,7 @@ import { categoriesIn, getCategory, groups } from "./categories";
 export const CAT = "cat:"; // ?f=cat:groceries
 export const MAX_FILTERS = 20; // more than this in the URL is ignored
 
-export const SCOPE_TOKENS = ["consumable", "valuable", "receipts"] as const;
+export const SCOPE_TOKENS = ["consumable", "valuable", "service", "receipts"] as const;
 export const NARROW_TOKENS = ["starred", "expiring", "watched", "recalled", "used", "returnable"] as const;
 
 // Every valid token in display order, used to keep the URL canonical.
@@ -52,7 +52,7 @@ export const toggleToken = (tokens: string[], token: string) =>
 
 export function splitFilters(tokens: string[]) {
   return {
-    groups: new Set(tokens.filter((t) => t === "consumable" || t === "valuable")),
+    groups: new Set(tokens.filter((t) => t === "consumable" || t === "valuable" || t === "service")),
     cats: new Set(tokens.filter((t) => t.startsWith(CAT)).map((t) => t.slice(CAT.length))),
     receipts: tokens.includes("receipts"),
     starred: tokens.includes("starred"),

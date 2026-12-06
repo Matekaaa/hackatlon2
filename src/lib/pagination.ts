@@ -43,6 +43,7 @@ export const PAGE_SPECS = {
 export const GROUP_PAGE_SPECS = {
   consumable: { ...PAGE_SPECS.items, key: "c" },
   valuable: { ...PAGE_SPECS.items, key: "v" },
+  service: { ...PAGE_SPECS.items, key: "sv" },
 } satisfies Record<GroupId, PageSpec>;
 
 // The same list shown more than once on a page (e.g. one per receipt card)

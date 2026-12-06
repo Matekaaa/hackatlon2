@@ -4,7 +4,7 @@ import { pickMatch, sameLine } from "./match/pick";
 import { useSyncExternalStore } from "react";
 import type { Currency } from "./currency";
 import type { Lang } from "./i18n";
-import { currentSlug, groupOfKind, placeCategory } from "./categories";
+import { currentSlug, groupOfKind, placeLine } from "./categories";
 import { lineKey, receiptId, type ParsedReceipt } from "./receipt";
 import type { Kind, KindOpts } from "./classify";
 import { FALLBACK_RATES } from "./currency";
@@ -386,7 +386,7 @@ export const setLineKind = (receiptId: string, index: number, kind: Kind) =>
     ...l,
     kind,
     kindEdited: true,
-    category: placeCategory(l.category, groupOfKind(kind)),
+    category: placeLine(l, groupOfKind(kind)),
   }));
 
 // F7: the user marks an item as used (1-year legal guarantee, no warranty).

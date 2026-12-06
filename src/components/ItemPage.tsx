@@ -7,7 +7,7 @@ import { useMoney } from "./useMoney";
 import { useStars } from "./useStars";
 import { useT } from "./useT";
 import Icon from "./Icon";
-import { groupOfKind, placeCategory } from "@/lib/categories";
+import { groupOfKind, placeLine } from "@/lib/categories";
 import { itemName } from "@/lib/i18n";
 import { pickMatch } from "@/lib/match/pick";
 import { allItems, itemHref, parseItemParam, savedLine } from "@/lib/spending";
@@ -97,7 +97,7 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
         // Moved to Valuables by hand: a drink then skips the guarantee block
         // unless Settings says otherwise.
         madeValuable: kind !== "consumable" && (!!saved.madeValuable || savedKind === "consumable"),
-        category: placeCategory(l.category, groupOfKind(kind)),
+        category: placeLine(l, groupOfKind(kind)),
       })),
     category: (category) =>
       lineOf((l) => (l.extraWarranty?.source === "receipt" ? l : { ...l, category, edited: true })),

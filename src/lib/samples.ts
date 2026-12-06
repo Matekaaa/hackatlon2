@@ -107,7 +107,7 @@ export const samples: Sample[] = [
         line("MIZO TEJFOL 20% 330G", "Mizo sour cream 20% 330 g", "Mizo tejföl 20% 330 g", 649, "groceries", { kind: "consumable", imItem: 0 }),
         line("BARNA KENYER 500G", "Brown bread 500 g", "Barna kenyér 500 g", 599, "groceries", { kind: "consumable", imItem: 0 }),
         line("DURACELL AA 4DB", "Duracell AA batteries, 4 pack", "Duracell AA elem, 4 db", 2490, "other", { kind: "consumable", imItem: 0 }),
-        line("SZALLITASI DIJ", "Delivery fee", "Szállítási díj", 1499, "other", { kind: "consumable", imItem: 0 }),
+        line("SZALLITASI DIJ", "Delivery fee", "Szállítási díj", 1499, "services", { kind: "consumable", imItem: 0 }),
       ],
     }),
     // Checked on Árukereső on 6 Dec 2026: the cheapest listed offer for the
@@ -195,7 +195,7 @@ export const samples: Sample[] = [
         line("ROCKRIDER E-ST 100 E-BIKE", "Rockrider E-ST 100 e-bike", "Rockrider E-ST 100 elektromos kerékpár", 349990, "sports", { kind: "durable", imItem: 6 }),
         line("HIGH PEAK 2 FOS SATOR", "High Peak 2-person tent", "High Peak 2 személyes sátor", 39990, "sports", { kind: "durable", imItem: 23 }),
         line("SALOMON FUTOCIPO 44", "Salomon running shoes, size 44", "Salomon futócipő, 44-es méret", 24990, "fashion", { kind: "durable", imItem: 0 }),
-        line("SZALLITASI DIJ", "Delivery fee", "Szállítási díj", 1499, "other", { kind: "consumable", imItem: 0 }),
+        line("SZALLITASI DIJ", "Delivery fee", "Szállítási díj", 1499, "services", { kind: "consumable", imItem: 0 }),
       ],
     }),
     note: {
