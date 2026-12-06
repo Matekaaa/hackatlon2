@@ -165,6 +165,16 @@ test("a receipt much older than the data is flagged", () => {
   assert.equal(fresh.staleDays, 0);
 });
 
+test("a receipt over 90 days older than the data shows a saving but feeds no price check", () => {
+  const p = prices([row("1", "Tesco", 600), row("1", "Spar", 449)]);
+  const old = buildReport(rec([L("A", 649, m("1"))], { date: "2026-09-05" }), p, { dataDate: "2026-12-05" }); // 91 days
+  assert.ok(old.best && old.best.saving > 0);
+  assert.equal(priceCheckOf(old), null);
+  const edge = buildReport(rec([L("A", 649, m("1"))], { date: "2026-09-06" }), p, { dataDate: "2026-12-05" }); // 90 days
+  assert.ok(priceCheckOf(edge));
+  assert.ok(edge.staleDays > 0); // still compared at today's prices
+});
+
 test("yearly: weekly fallback and own-receipts mode", () => {
   const w = yearly({ date: "2026-12-01", overpaid: 2550 }, [], "2026-12-05");
   assert.deepEqual(w, { amount: 132600, basis: "weekly", receipts: 1 }); // 2550 x 52 = 132,600

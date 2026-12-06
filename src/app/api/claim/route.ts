@@ -1,10 +1,12 @@
-import { geminiClient } from "@/lib/geminiKey";
+import { geminiClient, isQuotaError } from "@/lib/geminiKey";
+import { CLAIM_MODEL, CLAIM_THINKING } from "@/lib/geminiModels";
 import { assessClaim, type ClaimAnswers, type ClaimItem } from "@/lib/claim";
 import { claimLetter, type LetterLang } from "@/lib/claimLetter";
 import { requireUser } from "@/lib/server/auth";
 
-// gemini-3.5-flash is on the Gemini API free tier. Override with GEMINI_MODEL.
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+// Gemini can take several seconds. Without Fluid compute Vercel's default
+// limit is 10 s, which cuts the call off with a plain-text 504.
+export const maxDuration = 60;
 
 // POST { item, answers, lang, letterLang, today }
 //   -> { assessment, letter, check, source }.
@@ -12,7 +14,8 @@ const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 // Gemini does the language work: it checks whether the user's description
 // fits the cause they picked, and rewrites the template letter naturally.
 // Without GEMINI_API_KEY, or if Gemini fails, the template letter is returned
-// with source "template" and the page says so.
+// with source "template" and a reason ("no_key" | "quota" | "error" |
+// "placeholders"), and the page says which.
 
 type Check = { fits: boolean; note: string };
 
@@ -45,11 +48,11 @@ const prompt = (
 ) => `You help a consumer in Hungary with a problem with something they bought.
 Item: ${item.name} (receipt line "${item.rawName}"), bought ${item.date} at ${item.store}.
 The user picked the cause "${a.cause}" (fault = it stopped working or is defective by itself; accident = dropped, liquid, broken by an outside event; theft; changed_mind = nothing wrong, they want to return it).
-Their description: """${a.description}"""
+${a.description.trim() ? `Their description: """${a.description}"""` : "They gave no description."}
 The app's rules chose the route "${route}".
 
-1. Decide whether the description fits the cause they picked. If it clearly sounds like a different cause (e.g. they picked fault but wrote that they dropped it), set fits=false and write a note in ${lang === "hu" ? "Hungarian" : "English"}. If it fits or is unclear, fits=true and note="".
-2. Rewrite this draft letter into clear, polite, formal ${letterLang === "hu" ? "Hungarian (Ön form)" : "British English"}. Turn the user's description into one or two tidy sentences in ${letterLang === "hu" ? "Hungarian" : "English"}, whatever language they wrote it in. Keep every legal reference, request, date, price and [bracketed] placeholder exactly as they are. Do not add any new legal claims, rights, deadlines or facts. Plain text, no markdown.
+1. ${a.description.trim() ? "Decide" : "There is no description, so set fits=true and note=\"\". Otherwise you would decide"} whether the description fits the cause they picked. If it clearly sounds like a different cause (e.g. they picked fault but wrote that they dropped it), set fits=false and write a note in ${lang === "hu" ? "Hungarian" : "English"}. If it fits or is unclear, fits=true and note="".
+2. Rewrite this draft letter into clear, polite, formal ${letterLang === "hu" ? "Hungarian (Ön form)" : "British English"}. ${a.description.trim() ? `Turn the user's description into one or two tidy sentences in ${letterLang === "hu" ? "Hungarian" : "English"}, whatever language they wrote it in.` : "Do not invent a description of the problem."} Keep every legal reference, request, date, price and [bracketed] placeholder exactly as they are. Do not add any new legal claims, rights, deadlines or facts. Plain text, no markdown.
 
 Draft subject: ${letter.subject}
 Draft body:
@@ -73,33 +76,39 @@ export async function POST(request: Request) {
   const assessment = assessClaim(item, answers, today);
   const template = claimLetter(item, answers, assessment, today, letterLang);
   const ai = geminiClient();
-  if (!ai || !answers.description.trim()) {
-    return Response.json({ assessment, letter: template, check: null, source: "template" });
+  if (!ai) {
+    return Response.json({ assessment, letter: template, check: null, source: "template", reason: "no_key" });
   }
+  const described = answers.description.trim() !== "";
 
   try {
     const response = await ai.models.generateContent({
-      model: MODEL,
+      model: CLAIM_MODEL,
       contents: [{ role: "user", parts: [{ text: prompt(item, answers, assessment.route, template, lang, letterLang) }] }],
       config: {
         responseMimeType: "application/json",
         responseJsonSchema: schema,
         temperature: 0.2,
+        thinkingConfig: CLAIM_THINKING,
       },
     });
     const out = JSON.parse(response.text ?? "") as Check & { subject: string; body: string };
     // Keep the template if Gemini dropped any placeholder it was told to keep.
     const blanks = template.body.match(/\[[^\]]+\]/g) ?? [];
     const kept = blanks.every((x) => out.body?.includes(x));
+    const polished = kept && !!out.subject && !!out.body;
     return Response.json({
       assessment,
-      letter: kept && out.subject && out.body ? { subject: out.subject, body: out.body } : template,
-      check: { fits: out.fits !== false, note: out.fits === false ? out.note : "" },
-      source: kept ? "gemini" : "template",
-      model: MODEL,
+      letter: polished ? { subject: out.subject, body: out.body } : template,
+      check: described
+        ? { fits: out.fits !== false, note: out.fits === false ? out.note : "" }
+        : { fits: true, note: "" },
+      source: polished ? "gemini" : "template",
+      ...(polished ? { model: CLAIM_MODEL } : { reason: "placeholders" }),
     });
   } catch (err) {
     console.error("Gemini claim help failed", err);
-    return Response.json({ assessment, letter: template, check: null, source: "template" });
+    const reason = isQuotaError(err) ? "quota" : "error";
+    return Response.json({ assessment, letter: template, check: null, source: "template", reason });
   }
 }

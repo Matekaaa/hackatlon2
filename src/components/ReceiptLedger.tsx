@@ -6,6 +6,7 @@ import { useState } from "react";
 import Pagination from "./Pagination";
 import ReceiptStar from "./ReceiptStar";
 import { useMoney } from "./useMoney";
+import { useOverpaid } from "./useOverpaid";
 import { usePagination } from "./usePagination";
 import { useT } from "./useT";
 import Icon from "./Icon";
@@ -15,8 +16,7 @@ import { fmtDate } from "@/lib/i18n";
 import { PAGE_SPECS } from "@/lib/pagination";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
 import { samples } from "@/lib/samples";
-import { allItems, todayIso } from "@/lib/spending";
-import { yearly } from "@/lib/savings/report";
+import { allItems } from "@/lib/spending";
 import { deleteReceipt, useHydrated, useReceipts } from "@/lib/store";
 
 type Row = ParsedReceipt & {
@@ -46,21 +46,7 @@ export default function ReceiptLedger() {
   const r = rates ?? FALLBACK_RATES;
   const huf = (x: Row) => convert(x.total, x.currency, "HUF", r);
   const spentHuf = rows.reduce((s, x) => s + huf(x), 0);
-  const checked = rows.filter((x) => x.priceCheck);
-  const overpaidHuf = checked.reduce(
-    (s, x) => s + convert(x.priceCheck!.overpaid, x.currency, "HUF", r),
-    0,
-  );
-
-  // Yearly figure (F5): from the checked receipts, or the latest one times 52.
-  const latest = [...checked].sort((a, b) => b.date.localeCompare(a.date))[0];
-  const year = latest
-    ? yearly(
-        { date: latest.date, overpaid: latest.priceCheck!.overpaid },
-        checked.filter((x) => x !== latest).map((x) => ({ date: x.date, overpaid: x.priceCheck!.overpaid })),
-        todayIso(),
-      )
-    : null;
+  const { checked, overpaidHuf, year } = useOverpaid();
 
   const p = usePagination(rows.length, PAGE_SPECS.receipts, "receipt-ledger");
   const onPage = p.slice(rows);
@@ -97,9 +83,9 @@ export default function ReceiptLedger() {
         <Stat label={t.ledger.spent} value={fmt(spentHuf)} />
         <Stat
           label={t.ledger.overpaid}
-          value={checked.length ? fmt(overpaidHuf) : t.ledger.overpaidNone}
-          hint={t.ledger.overpaidHint(checked.length, rows.length)}
-          muted={checked.length === 0}
+          value={checked ? fmt(overpaidHuf) : t.ledger.overpaidNone}
+          hint={t.ledger.overpaidHint(checked, rows.length)}
+          muted={checked === 0}
         />
         <Stat
           label={t.savings.yearlyLabel}

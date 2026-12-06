@@ -505,6 +505,7 @@ const en = {
   savings: {
     title: "Savings check",
     headline: (chain: string, amount: string) => `Shopping at ${chain} would have saved you ${amount}`,
+    headlineToday: (chain: string, amount: string) => `At today’s prices, ${chain} would be ${amount} cheaper`,
     basis: (pct: number, paid: string, cost: string, lines: number, of: number) =>
       `Based on the ${lines} of your ${of} priced ${s(of, "product", "products")} it lists: about ${cost} there instead of ${paid} (${pct}% less).`,
     yearlyOwn: (amount: string, n: number) =>
@@ -707,7 +708,13 @@ const en = {
     byGemini: (m: string) =>
       `Wording polished by ${m}. The route, rights and deadlines come from the app’s rules, not the AI.`,
     byTemplate:
-      "Template letter (no GEMINI_API_KEY, or Gemini was unavailable). The app’s rules filled it in, and your description is copied as you typed it, so write it in the letter’s language.",
+      "Template letter. The app’s rules filled it in, and your description is copied as you typed it, so write it in the letter’s language.",
+    byTemplateNoKey:
+      "Template letter: AI writing is not set up here. Your description is copied as you typed it, so write it in the letter’s language.",
+    byTemplateQuota:
+      "Template letter: the daily Gemini quota is used up. Your description is copied as you typed it, so write it in the letter’s language.",
+    byTemplateError:
+      "Template letter: Gemini was not available just now. Your description is copied as you typed it, so write it in the letter’s language.",
     disclaimer:
       "General guidance on Hungarian consumer rules, not legal advice. Public holidays can push deadlines back a day or two.",
   },
@@ -1369,6 +1376,7 @@ const hu: Dict = {
   savings: {
     title: "Megtakarítás-ellenőrzés",
     headline: (chain, amount) => `A ${chain} láncnál ennyit spórolhattál volna: ${amount}`,
+    headlineToday: (chain, amount) => `Mai árakon a ${chain} láncnál ennyivel lenne olcsóbb: ${amount}`,
     basis: (pct, paid, cost, lines, of) =>
       `A ${of} árazható termékedből ${lines} szerepel ott: kb. ${cost} lett volna ${paid} helyett (${pct}%-kal kevesebb).`,
     yearlyOwn: (amount, n) =>
@@ -1568,7 +1576,13 @@ const hu: Dict = {
     byGemini: (m) =>
       `A megfogalmazást a ${m} csiszolta. Az útvonal, a jogok és a határidők az alkalmazás szabályaiból jönnek, nem az AI-tól.`,
     byTemplate:
-      "Sablonlevél (nincs GEMINI_API_KEY, vagy a Gemini nem volt elérhető). Az alkalmazás szabályai töltötték ki, a leírásod pedig úgy került bele, ahogy beírtad, ezért a levél nyelvén írd.",
+      "Sablonlevél. Az alkalmazás szabályai töltötték ki, a leírásod pedig úgy került bele, ahogy beírtad, ezért a levél nyelvén írd.",
+    byTemplateNoKey:
+      "Sablonlevél: itt nincs beállítva az AI. A leírásod úgy került bele, ahogy beírtad, ezért a levél nyelvén írd.",
+    byTemplateQuota:
+      "Sablonlevél: elfogyott a napi Gemini-keret. A leírásod úgy került bele, ahogy beírtad, ezért a levél nyelvén írd.",
+    byTemplateError:
+      "Sablonlevél: a Gemini most nem volt elérhető. A leírásod úgy került bele, ahogy beírtad, ezért a levél nyelvén írd.",
     disclaimer:
       "Általános tájékoztatás a magyar fogyasztóvédelmi szabályokról, nem jogi tanácsadás. Az ünnepnapok egy-két nappal kitolhatják a határidőket.",
   },

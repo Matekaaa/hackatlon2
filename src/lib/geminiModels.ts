@@ -23,3 +23,8 @@ export const SCAN_THINKING = level(process.env.GEMINI_SCAN_THINKING, "LOW");
 // a simple choice, so the fastest model with minimal thinking.
 export const MATCH_MODEL = process.env.GEMINI_MATCH_MODEL || "gemini-3.5-flash-lite";
 export const MATCH_THINKING = level(process.env.GEMINI_MATCH_THINKING, "MINIMAL");
+
+// Polishing the claim letter (/api/claim): a short rewrite, so low thinking
+// keeps it well under the route's time limit. GEMINI_MODEL still overrides it.
+export const CLAIM_MODEL = process.env.GEMINI_CLAIM_MODEL || process.env.GEMINI_MODEL || "gemini-3.5-flash";
+export const CLAIM_THINKING = level(process.env.GEMINI_CLAIM_THINKING, "LOW");

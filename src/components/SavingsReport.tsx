@@ -2,7 +2,7 @@
 
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
-import { yearly } from "@/lib/savings/report";
+import { priceCheckOf, yearly } from "@/lib/savings/report";
 import type { ParsedReceipt } from "@/lib/receipt";
 import { useReceipts } from "@/lib/store";
 import { todayIso } from "@/lib/spending";
@@ -52,7 +52,7 @@ export default function SavingsReport({
   const others = local
     .filter((x) => x.id !== id && x.priceCheck && x.currency === "HUF")
     .map((x) => ({ date: x.date, overpaid: x.priceCheck!.overpaid }));
-  const year = best
+  const year = best && priceCheckOf(r)
     ? yearly({ date: receipt.date, overpaid: best.saving }, others, todayIso())
     : null;
 
@@ -60,7 +60,7 @@ export default function SavingsReport({
   // a saving, under the card otherwise.
   const dates = (
     <>
-      {r.staleDays > 0 && <p>{t.savings.stale(r.dataDate ?? "", r.receiptDate)}</p>}
+      {!best && r.staleDays > 0 && <p>{t.savings.stale(r.dataDate ?? "", r.receiptDate)}</p>}
       <p>{t.savings.source(r.dataDate)}</p>
     </>
   );
@@ -76,8 +76,15 @@ export default function SavingsReport({
           {best ? (
             <>
               <p data-testid="savings-big" className="mt-3 text-title-2 text-balance">
-                {t.savings.headline(best.chain, fmt(best.saving))}
+                {r.staleDays > 0
+                  ? t.savings.headlineToday(best.chain, fmt(best.saving))
+                  : t.savings.headline(best.chain, fmt(best.saving))}
               </p>
+              {r.staleDays > 0 && (
+                <p data-testid="savings-stale" className="mt-1 text-footnote text-label-2">
+                  {t.savings.stale(r.dataDate ?? "", r.receiptDate)}
+                </p>
+              )}
               {year && (
                 <p data-testid="savings-yearly" className="mt-2 text-subhead font-semibold text-tint">
                   {year.basis === "own"
