@@ -69,7 +69,7 @@ test("the Returnable filter lists only online orders still inside their return p
   await expect(page.locator("[data-testid=item-link] [data-testid=return-countdown]:visible")).toHaveCount(6);
 });
 
-test("Warranties lists return periods running out, soonest first, a few at a time", async ({ page }) => {
+test("Warranties lists what runs out soon: return periods first here, a few at a time", async ({ page }) => {
   await page.goto("/warranties");
   await expect(page.getByRole("heading", { name: "Warranty Expiring Soon" })).toHaveCount(0);
 
@@ -81,21 +81,23 @@ test("Warranties lists return periods running out, soonest first, a few at a tim
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
   await page.goto("/warranties");
-  const section = page.locator("#returns-soon");
+  const section = page.locator("#expiring-soon");
   await expect(section.getByRole("heading", { name: "Warranty Expiring Soon" })).toBeVisible();
   // Between the claim help and the categories.
   const order = await page.evaluate(() => {
     const at = (el: Element | null) => (el ? el.getBoundingClientRect().top : -1);
-    return [at(document.querySelector('a[href="/warranties/help"]')), at(document.querySelector("#returns-soon")), at(document.querySelector('a[href^="/warranties/"]:not([href$="help"])'))];
+    return [at(document.querySelector('a[href="/warranties/help"]')), at(document.querySelector("#expiring-soon")), at(document.querySelector('a[href^="/warranties/"]:not([href$="help"])'))];
   });
   expect(order[0]).toBeLessThan(order[1]);
   expect(order[1]).toBeLessThan(order[2]);
-  const rows = section.getByTestId("return-soon-item");
+  const rows = section.getByTestId("expiring-soon-item");
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText("3 more days to send it back");
   await expect(rows.first()).toContainText("Send back by");
   await expect(rows.first().getByRole("progressbar")).toBeVisible();
-  await expect(section).toContainText("1–3 of 6");
+  await expect(rows.first()).toHaveAttribute("data-kind", "return");
+  // No small text under the title.
+  await expect(section.locator("p")).toHaveCount(0);
   await rows.first().click();
   await expect(page.getByTestId("item-page")).toBeVisible();
 });
