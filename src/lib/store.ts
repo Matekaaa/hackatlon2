@@ -672,6 +672,7 @@ export const useItemView = itemViewStore.use;
 export const setItemView = itemViewStore.set;
 // On (the default): the view follows the screen (phones compact, larger
 // screens detailed) and no preference is kept; turning it on clears it.
+// Both sync with the account; each device still applies its own screen size.
 const itemViewAutoStore = makeStore<boolean>("itemViewAuto", true);
 export const useItemViewAuto = itemViewAutoStore.use;
 export function setItemViewAuto(on: boolean) {

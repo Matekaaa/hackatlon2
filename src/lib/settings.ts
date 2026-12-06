@@ -4,7 +4,7 @@
 
 import { CURRENCIES } from "./currency.ts";
 
-export type SettingType = "string[]" | "number" | "boolean" | "lang" | "currency";
+export type SettingType = "string[]" | "number" | "boolean" | "lang" | "currency" | "itemView";
 
 export const SETTING_TYPES = {
   starred: "string[]",
@@ -20,6 +20,8 @@ export const SETTING_TYPES = {
   collectibleGuarantee: "boolean",
   collectibleByPrice: "boolean",
   collectibleResort: "boolean",
+  itemView: "itemView",
+  itemViewAuto: "boolean",
   currency: "currency",
   lang: "lang",
   recallDismissed: "string[]",
@@ -49,6 +51,8 @@ function valid(type: SettingType, v: unknown): boolean {
       return v === "en" || v === "hu";
     case "currency":
       return typeof v === "string" && CURRENCY_SET.has(v);
+    case "itemView":
+      return v === "compact" || v === "detailed";
   }
 }
 
