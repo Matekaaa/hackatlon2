@@ -2,9 +2,8 @@
 
 // The tags every item shows, in one look and one order (Recalled, Guarantee,
 // Return window) on lists, search and category results (`compact`) and on the
-// item page banner (detailed: the same tags with their end dates).
+// item page banner (the full words; the end dates are on the page itself).
 
-import { fmtDate } from "@/lib/i18n";
 import type { WarrantyStage } from "@/lib/warranty";
 import { guaranteeLeft } from "./guaranteeLeft";
 import { useT } from "./useT";
@@ -21,7 +20,7 @@ export function RecallTag() {
 }
 
 // "Garancia · Még 14 nap", amber under a month, red once over. Compact drops
-// the word "Garancia" on phones; detailed adds the end date.
+// the word "Garancia" on phones.
 export function GuaranteeTag({
   stage,
   ends,
@@ -35,7 +34,7 @@ export function GuaranteeTag({
   compact?: boolean;
   testId?: string;
 }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const tone =
     stage === "expired" ? "bg-danger-soft text-danger" : stage === "soon" ? "bg-warn-soft text-warn" : "bg-fill text-label";
   const prefix = `${t.twin.guaranteeTitle} · `;
@@ -43,7 +42,6 @@ export function GuaranteeTag({
     <span data-testid={testId} className={`${tagBase} ${tone}`}>
       {compact ? <span className="hidden sm:inline">{prefix}</span> : prefix}
       {guaranteeLeft(t, ends, today)}
-      {!compact && ` · ${fmtDate(ends, lang)}`}
     </span>
   );
 }
