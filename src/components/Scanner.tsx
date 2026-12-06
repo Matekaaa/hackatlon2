@@ -8,7 +8,7 @@ import { usePagination } from "./usePagination";
 import { PAGE_SPECS, inSlot } from "@/lib/pagination";
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
-import { fmtDate, itemName, type Dict } from "@/lib/i18n";
+import { categoryText, fmtDate, itemName, type Dict } from "@/lib/i18n";
 import { fmtOn } from "@/lib/format";
 import { getCategory, groupOfKind } from "@/lib/categories";
 import { addReceipt, setReceiptMatches, setReceiptSavings, postReceipt, useReceipts } from "@/lib/store";
@@ -702,6 +702,7 @@ function ReviewEditor({
   onSkip: () => void;
 }) {
   const { t, lang } = useT();
+  const [openRow, setOpenRow] = useState<number | null>(null); // the line whose kind and category are open
   const { fmt } = useMoney();
   const anchor = `review-lines-${slot}`;
   const kindOf = useLineKind();
@@ -774,24 +775,46 @@ function ReviewEditor({
                       onPick={(ean) => onChange(setDraftMatch(receipt, i, ean))}
                     />
                   )}
-                  {/* The kind switch, then the category below it; delete on the right. */}
+                  {/* One category tag; tapping it opens the kind switch and the
+                      category under it. Delete on the right. */}
                   <div className="flex items-start gap-2">
                     <div className="flex min-w-0 flex-1 flex-col gap-2">
-                      {kind.why !== "not_product" && (
-                        <KindControl
-                          value={kind.kind}
-                          name={itemName(l, lang)}
-                          onChange={(next) => onChange(setDraftKind(receipt, i, next))}
-                        />
+                      {l.extraWarranty?.source === "receipt" ? (
+                        <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-fill px-2.5 py-1 text-footnote text-label-2">
+                          {cat && <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: cat.color }} />}
+                          {cat ? categoryText(cat, lang).name : l.category}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-expanded={openRow === i}
+                          aria-label={`${t.item.categoryOf(itemName(l, lang))}: ${cat ? categoryText(cat, lang).name : l.category}`}
+                          onClick={() => setOpenRow(openRow === i ? null : i)}
+                          className="pressable inline-flex min-h-8 items-center gap-1.5 self-start rounded-full bg-fill px-2.5 py-1 text-footnote text-label hover:bg-fill-2"
+                        >
+                          {cat && <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: cat.color }} />}
+                          {cat ? categoryText(cat, lang).name : l.category}
+                          <Icon name="chevronRight" size={12} strokeWidth={2.5} className={`text-label-3 transition-transform ${openRow === i ? "rotate-90" : ""}`} />
+                        </button>
                       )}
-                      <CategorySelect
-                        value={l.category}
-                        group={groupOfKind(kind.kind)}
-                        onChange={(slug) => onChange(setDraftCategory(receipt, i, slug))}
-                        label={t.item.categoryOf(itemName(l, lang))}
-                        disabled={l.extraWarranty?.source === "receipt"}
-                        className="w-full min-w-0 sm:max-w-sm"
-                      />
+                      {openRow === i && l.extraWarranty?.source !== "receipt" && (
+                        <>
+                          {kind.why !== "not_product" && (
+                            <KindControl
+                              value={kind.kind}
+                              name={itemName(l, lang)}
+                              onChange={(next) => onChange(setDraftKind(receipt, i, next))}
+                            />
+                          )}
+                          <CategorySelect
+                            value={l.category}
+                            group={groupOfKind(kind.kind)}
+                            onChange={(slug) => onChange(setDraftCategory(receipt, i, slug))}
+                            label={t.item.categoryOf(itemName(l, lang))}
+                            className="w-full min-w-0 sm:max-w-sm"
+                          />
+                        </>
+                      )}
                     </div>
                     <button
                       onClick={() => onChange(removeDraftLine(receipt, i))}
