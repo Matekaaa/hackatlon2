@@ -24,7 +24,8 @@ import CountUp from "./CountUp";
 import GmailImport from "./GmailImport";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
 import { fetchSavings, fetchWebPrices, savingsFresh } from "@/lib/savings/client";
-import { DEMO_SAMPLE_ID, getSample, sampleResult, samples } from "@/lib/samples";
+import { DEMO_SAMPLE_ID, getSample, sampleResult, samples, stageResult } from "@/lib/samples";
+import { recogniseStage } from "@/lib/stageReceipt";
 
 const DEMO_SAMPLE = "demo"; // ?sample=demo
 import { MAX_UPLOAD_BYTES, readJson, shrinkImage } from "@/lib/upload";
@@ -108,10 +109,23 @@ export default function Scanner() {
     setRejected(null);
     queue.current = queue.current.then(async () => {
       try {
+        // The stage receipt (src/lib/stageReceipt.ts): its stored reading goes
+        // straight to review like a sample, without asking the server. A short
+        // wait keeps the "reading" step on screen for a moment.
+        const t0 = Date.now();
+        const stage = extra.length === 0 && (await recogniseStage(file));
         // Phone photos can exceed Vercel's 4.5 MB request limit: shrink first.
         // The smaller copy is also what gets saved with the receipt.
         const upload = await shrinkImage(file);
         if (upload !== file) patch(key, { file: upload });
+        if (stage) {
+          const wait = 2500 + Math.random() * 1500 - (Date.now() - t0);
+          if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+          const read = stageResult();
+          patch(key, { status: "review", result: read, matching: "running" });
+          void lookUp(key, read);
+          return;
+        }
         const others = await Promise.all(extra.map(shrinkImage));
         if ([upload, ...others].reduce((n, f) => n + f.size, 0) > MAX_UPLOAD_BYTES) {
           patch(key, { status: "error", error: { code: "too_large" } });
