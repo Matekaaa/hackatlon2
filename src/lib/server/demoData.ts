@@ -8,7 +8,7 @@ import path from "node:path";
 import { matchLines } from "../match/match.ts";
 import { dataInfo, ensureProducts } from "../match/products.ts";
 import { receiptId, type ParsedReceipt } from "../receipt.ts";
-import { sampleResult, samples } from "../samples.ts";
+import { DEMO_SAMPLE_ID, sampleResult, samples } from "../samples.ts";
 import { tablePrices } from "../savings/prices.ts";
 import { buildReport, priceCheckOf } from "../savings/report.ts";
 import type { Settings } from "../settings.ts";
@@ -37,7 +37,11 @@ async function withPrices(r: ParsedReceipt): Promise<ParsedReceipt> {
 export async function seedDemo(data: DataStore, userId: string, publicDir = path.join(process.cwd(), "public")) {
   await data.deleteAccountData(userId);
   const starred: string[] = [];
-  for (const s of samples) {
+  // The big demo receipt is left out: it is added live on stage (one tap in
+  // the sample picker), where an already-saved copy would show the
+  // "already uploaded" warning.
+  const seeded = samples.filter((s) => s.id !== DEMO_SAMPLE_ID);
+  for (const s of seeded) {
     const r = await withPrices(sampleResult(s));
     const id = receiptId(r);
     const image = await readFile(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ publicDir, s.image)).catch(() => null);
@@ -51,5 +55,5 @@ export async function seedDemo(data: DataStore, userId: string, publicDir = path
   }
   const settings: Settings = { starred };
   await data.saveSettings(userId, settings);
-  return { receipts: samples.length, starred: starred.length };
+  return { receipts: seeded.length, starred: starred.length };
 }

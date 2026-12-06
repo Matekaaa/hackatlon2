@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+
+// The big demo receipt is the one-tap main sample: a button at the top of the
+// picker, and /scan?sample=demo for the presenter. No Gemini key needed.
+test.beforeEach(async ({ page, request }) => {
+  await request.delete("/api/receipts");
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+});
+
+test("one tap in the sample picker loads the demo receipt", async ({ page }) => {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+  const demo = page.getByTestId("sample-demo");
+  await expect(demo).toBeInViewport();
+  await demo.click();
+  await expect(page.getByRole("region", { name: "Choose sample receipts" })).toHaveCount(0);
+  await expect(page.getByText("Belvárosi Áruház webshop").first()).toBeVisible();
+  await expect(page.getByText("Sample: stored answer, not read by AI")).toBeVisible();
+  await expect(page.getByTestId("duplicate-warning")).toHaveCount(0);
+});
+
+test("the demo receipt is marked in the list, nothing is preselected", async ({ page }) => {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+  const pick = page.getByRole("region", { name: "Choose sample receipts" });
+  await expect(pick.getByRole("button", { name: /Belvárosi Áruház webshop/ })).toContainText("Demo");
+  await expect(pick.getByRole("button", { name: "Add to check" })).toBeDisabled();
+});
+
+test("/scan?sample=demo loads the demo receipt straight away", async ({ page }) => {
+  await page.goto("/scan?sample=demo");
+  await expect(page.getByText("Belvárosi Áruház webshop").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /Add receipt/ })).toBeVisible();
+});

@@ -24,7 +24,9 @@ import CountUp from "./CountUp";
 import GmailImport from "./GmailImport";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
 import { fetchSavings, fetchWebPrices, savingsFresh } from "@/lib/savings/client";
-import { getSample, sampleResult, samples } from "@/lib/samples";
+import { DEMO_SAMPLE_ID, getSample, sampleResult, samples } from "@/lib/samples";
+
+const DEMO_SAMPLE = "demo"; // ?sample=demo
 import { MAX_UPLOAD_BYTES, readJson, shrinkImage } from "@/lib/upload";
 
 // Most files read in one batch, so a huge selection can't flood the AI quota
@@ -54,7 +56,9 @@ type Entry = {
 let nextKey = 0;
 
 export default function Scanner() {
-  const autoSample = useSearchParams().get("sample") === "1";
+  // ?sample=1 adds the Tesco receipt (the tests expect it); ?sample=demo the
+  // big demo receipt, a bookmark for the presenter.
+  const sampleParam = useSearchParams().get("sample");
   // Nothing is saved before "Add receipt" on that receipt.
   const [entries, setEntries] = useState<Entry[]>([]);
   const showQueue = useRef(false); // scroll to the queue once new receipts are in
@@ -299,9 +303,9 @@ export default function Scanner() {
   );
 
   useEffect(() => {
-    if (autoSample && !started.current) {
+    if ((sampleParam === "1" || sampleParam === DEMO_SAMPLE) && !started.current) {
       started.current = true;
-      addSamples(["tesco"]); // ?sample=1: the Tesco receipt, as the tests expect
+      addSamples([sampleParam === "1" ? "tesco" : DEMO_SAMPLE_ID]);
     }
   });
 
@@ -959,6 +963,7 @@ function SamplePicker({
   const { t, lang } = useT();
   const { fmt } = useMoney();
   const [chosen, setChosen] = useState<string[]>([]);
+  const demo = getSample(DEMO_SAMPLE_ID);
   const toggle = (id: string) =>
     setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
@@ -977,6 +982,27 @@ function SamplePicker({
           <Icon name="close" size={16} strokeWidth={2.5} />
         </button>
       </div>
+      {demo && (
+        <button
+          onClick={() => onAdd([demo.id])}
+          data-testid="sample-demo"
+          className="pressable flex w-full items-center gap-3.5 rounded-[18px] bg-tint p-3 pr-4 text-left text-white hover:brightness-110 dark:text-black"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={demo.image}
+            alt=""
+            width={44}
+            height={56}
+            className="h-14 w-11 shrink-0 rounded-md bg-white object-cover object-top"
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block text-headline">{t.scan.pickDemo}</span>
+            <span className="mt-0.5 block text-footnote opacity-85">{t.scan.pickDemoHint}</span>
+          </span>
+          <Icon name="chevronRight" size={16} strokeWidth={2.5} className="shrink-0 opacity-70" />
+        </button>
+      )}
       <ul className="overflow-hidden rounded-[18px] bg-cell">
         {samples.map((x) => {
           const on = chosen.includes(x.id);
@@ -998,7 +1024,14 @@ function SamplePicker({
                 />
                 <span className="flex min-w-0 flex-1 items-center gap-3 border-b border-sep py-3 pr-4 group-last/s:border-b-0">
                   <span className="min-w-0 flex-1">
-                    <span className="block text-body font-medium">{x.raw.store}</span>
+                    <span className="block text-body font-medium">
+                      {x.raw.store}
+                      {x.id === DEMO_SAMPLE_ID && (
+                        <span className="ml-2 inline-block rounded-full bg-tint-soft px-2 py-0.5 align-middle text-xs font-semibold text-tint">
+                          {t.scan.pickDemoTag}
+                        </span>
+                      )}
+                    </span>
                     <span className="block text-footnote text-label-2 tabular-nums">
                       {fmtDate(x.raw.date, lang)} · {fmt(x.raw.total, x.raw.currency)}
                     </span>
