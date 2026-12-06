@@ -662,6 +662,13 @@ const recallMarkStore = makeStore<boolean>("recallMarks", true);
 export const useRecallMarks = recallMarkStore.use;
 export const setRecallMarks = recallMarkStore.set;
 
+// How item pages open: "compact" (only the essentials) or "detailed". A
+// switch on the item page changes it for that visit only.
+export type ItemView = "compact" | "detailed";
+const itemViewStore = makeStore<ItemView>("itemView", "compact");
+export const useItemView = itemViewStore.use;
+export const setItemView = itemViewStore.set;
+
 // ---- Collectibles (F6) ----
 // A drink from this price per bottle (stored in HUF) is a collectible.
 const collectibleStore = makeStore<number>("collectibleMinFt", DEFAULT_COLLECTIBLE_MIN_FT);

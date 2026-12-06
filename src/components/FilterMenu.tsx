@@ -26,7 +26,9 @@ export default function FilterMenu({
 
   useEffect(() => {
     if (!open) return;
-    const away = (e: PointerEvent) => {
+    // On click, not pointerdown: closing a long menu shortens the page, and
+    // on pointerdown that shift moved a chip away before its click landed.
+    const away = (e: MouseEvent) => {
       if (!wrap.current?.contains(e.target as Node)) setOpen(false);
     };
     const esc = (e: KeyboardEvent) => {
@@ -35,10 +37,10 @@ export default function FilterMenu({
         button.current?.focus();
       }
     };
-    document.addEventListener("pointerdown", away);
+    document.addEventListener("click", away);
     document.addEventListener("keydown", esc);
     return () => {
-      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("click", away);
       document.removeEventListener("keydown", esc);
     };
   }, [open]);
@@ -105,6 +107,7 @@ export default function FilterMenu({
           {row("watched", `${t.library.watched}`)}
           {row("recalled", `${t.library.recalled}`)}
           {row("used", `${t.library.used}`)}
+          {row("returnable", `${t.library.returnable}`)}
           {groups.map((g) => [
             line(`line-${g.id}`),
             ...categoriesIn(g.id).map((c) =>
@@ -123,6 +126,7 @@ export function filterLabel(token: string, t: ReturnType<typeof useT>["t"], lang
   if (token === "watched") return `${t.library.watched}`;
   if (token === "recalled") return `${t.library.recalled}`;
   if (token === "used") return `${t.library.used}`;
+  if (token === "returnable") return `${t.library.returnable}`;
   if (token.startsWith(CAT)) {
     const c = getCategory(token.slice(CAT.length));
     return c ? categoryText(c, lang).name : token;

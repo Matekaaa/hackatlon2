@@ -25,7 +25,6 @@ export default function Overview() {
   const items = allItems(receipts);
   const byCategory = spendingByCategory(items, rates);
   const totalHuf = byCategory.reduce((s, x) => s + x.totalHuf, 0);
-  const top = Math.max(1, ...byCategory.map((x) => x.totalHuf));
   const starred = items.filter(isStarred);
   const starredHuf = starred.reduce((s, i) => s + toHuf(i, rates), 0);
 
@@ -162,10 +161,10 @@ export default function Overview() {
                     </span>
                     <span className="shrink-0 text-right text-body font-medium tabular-nums sm:w-28">{fmt(amount)}</span>
                   </span>
-                  {/* Share of the biggest category: one quiet bar, drawn in once. */}
+                  {/* Share of all spending, the same number as the % above: one quiet bar, drawn in once. */}
                   <span aria-hidden className="mt-2.5 block h-1 overflow-hidden rounded-full bg-fill">
                     <span
-                      style={{ width: `${(amount / top) * 100}%`, animationDelay: `${150 + i * 45}ms` }}
+                      style={{ width: `${totalHuf > 0 ? (amount / totalHuf) * 100 : 0}%`, animationDelay: `${150 + i * 45}ms` }}
                       className="bar-grow block h-full rounded-full bg-label/80"
                     />
                   </span>
