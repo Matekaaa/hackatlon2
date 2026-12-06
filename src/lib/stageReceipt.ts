@@ -15,7 +15,7 @@
 // 3. a 64-bit perceptual hash (dHash) of the picture is within a few bits of
 //    a known photo (the same photo re-saved, resized or converted).
 // The barcode needs a sharp photo with the whole barcode in it, held fairly
-// straight: tilts up to about 10 degrees are retried rotated.
+// straight: a tilt up to about 10 degrees is retried rotated.
 // `npm run stage:hashes -- photo.jpg` shows whether a photo is recognised.
 
 import type { RawReceipt } from "./receipt.ts";
@@ -184,18 +184,36 @@ export async function sha256Of(file: Blob): Promise<string | null> {
   }
 }
 
-// Long edge the photo is scaled to before looking for the barcode: thin
-// receipt bars need the detail, a phone photo is 4000 px.
-const CODE_EDGE = 3000;
+// Long edge the photo is scaled to before looking for the barcode: enough
+// detail for receipt bars, and about 4 times faster than a full 4000 px photo.
+const CODE_EDGE = 2000;
 // Tilts tried in turn (degrees); zxing reads a 1D code within about 4 degrees.
-const CODE_ANGLES = [0, 7, -7, 14, -14, 21, -21];
+const CODE_ANGLES = [0, 7, -7];
+// Give up after this long (checked between tries), so a receipt that is not
+// the stage one is never held up by more than about this.
+const CODE_BUDGET_MS = 1500;
+
+// Wasm file of the barcode reader, served from public/.
+const zxingOverrides = {
+  locateFile: (p: string, prefix: string) => (p.endsWith(".wasm") ? `/${p}` : prefix + p),
+};
+
+// Browser only: fetch and compile the barcode reader ahead of the first scan
+// (called when the scan page opens). Never throws.
+export function preloadBarcodeReader() {
+  if (typeof document === "undefined") return;
+  import("zxing-wasm/reader")
+    .then(({ prepareZXingModule }) => prepareZXingModule({ overrides: zxingOverrides, fireImmediately: true }))
+    .catch(() => {});
+}
 
 // Browser only: the 1D barcodes on the photo, [] if none could be read.
 // Stops at the first angle that reads one.
 export async function barcodesOf(file: Blob): Promise<string[]> {
   if (typeof document === "undefined") return [];
+  const started = performance.now();
   const { prepareZXingModule, readBarcodes } = await import("zxing-wasm/reader");
-  prepareZXingModule({ overrides: { locateFile: (p: string, prefix: string) => (p.endsWith(".wasm") ? `/${p}` : prefix + p) } });
+  prepareZXingModule({ overrides: zxingOverrides });
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -210,6 +228,7 @@ export async function barcodesOf(file: Blob): Promise<string[]> {
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return [];
     for (const deg of CODE_ANGLES) {
+      if (deg !== 0 && performance.now() - started > CODE_BUDGET_MS) break;
       const a = (deg * Math.PI) / 180;
       const cw = Math.round(Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)));
       const ch = Math.round(Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a)));
@@ -237,15 +256,32 @@ export async function barcodesOf(file: Blob): Promise<string[]> {
   }
 }
 
-// Browser only: is the picked photo the stage receipt? Never throws.
-// The cheap hashes first; the barcode only when they miss.
+// The longest recognition may take, whatever happens (a phone browser that
+// stalls on decoding the image or loading the reader): then it is not the
+// stage receipt and the photo is read as usual.
+const RECOGNISE_MAX_MS = 3000;
+
+// Browser only: is the picked photo the stage receipt? Never throws, never
+// takes more than RECOGNISE_MAX_MS. The cheap hashes first; the barcode only
+// when they miss.
 export async function recogniseStage(file: File): Promise<boolean> {
   if (!file.type.startsWith("image/")) return false;
-  try {
+  const check = async () => {
     const [sha, dhash] = await Promise.all([sha256Of(file), dHashOf(file)]);
     if (isStageReceipt(sha, dhash)) return true;
     return isStageReceipt(null, null, undefined, await barcodesOf(file));
+  };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      check().catch(() => false),
+      new Promise<boolean>((resolve) => {
+        timer = setTimeout(() => resolve(false), RECOGNISE_MAX_MS);
+      }),
+    ]);
   } catch {
     return false;
+  } finally {
+    clearTimeout(timer);
   }
 }

@@ -25,7 +25,7 @@ import GmailImport from "./GmailImport";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
 import { fetchSavings, fetchWebPrices, savingsFresh } from "@/lib/savings/client";
 import { DEMO_SAMPLE_ID, getSample, sampleResult, samples, stageResult } from "@/lib/samples";
-import { recogniseStage } from "@/lib/stageReceipt";
+import { preloadBarcodeReader, recogniseStage } from "@/lib/stageReceipt";
 
 const DEMO_SAMPLE = "demo"; // ?sample=demo
 import { MAX_UPLOAD_BYTES, readJson, shrinkImage } from "@/lib/upload";
@@ -110,8 +110,8 @@ export default function Scanner() {
     queue.current = queue.current.then(async () => {
       try {
         // The stage receipt (src/lib/stageReceipt.ts): its stored reading goes
-        // straight to review like a sample, without asking the server. A short
-        // wait keeps the "reading" step on screen for a moment.
+        // straight to review like a sample, without asking the server. It shows
+        // the "reading" step for at least a second.
         const t0 = Date.now();
         const stage = extra.length === 0 && (await recogniseStage(file));
         // Phone photos can exceed Vercel's 4.5 MB request limit: shrink first.
@@ -119,7 +119,7 @@ export default function Scanner() {
         const upload = await shrinkImage(file);
         if (upload !== file) patch(key, { file: upload });
         if (stage) {
-          const wait = 2500 + Math.random() * 1500 - (Date.now() - t0);
+          const wait = 1000 + Math.random() * 500 - (Date.now() - t0);
           if (wait > 0) await new Promise((r) => setTimeout(r, wait));
           const read = stageResult();
           patch(key, { status: "review", result: read, matching: "running" });
@@ -315,6 +315,10 @@ export default function Scanner() {
     () => () => setEntries((es) => es.filter((e) => e.status !== "accepted")),
     [],
   );
+
+  // The stage receipt's barcode reader (src/lib/stageReceipt.ts) loads while
+  // the user picks a photo.
+  useEffect(() => preloadBarcodeReader(), []);
 
   useEffect(() => {
     if ((sampleParam === "1" || sampleParam === DEMO_SAMPLE) && !started.current) {
