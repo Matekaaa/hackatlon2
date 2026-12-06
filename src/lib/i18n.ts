@@ -29,7 +29,6 @@ const en = {
     libraryShort: "Items",
     scanShort: "Scan",
     categories: "Categories",
-    warrantiesIntro: "Everything you bought that is still covered, by category. Something wrong with one? Get help with a claim.",
     main: "Main",
     tabs: "Sections",
     skip: "Skip to content",
@@ -221,6 +220,8 @@ const en = {
     noRecalled: "None of your items is recalled.",
     used: "Used",
     noUsed: "None of your items is marked as used.",
+    returnable: "Returnable",
+    noReturnable: "None of your online orders can be sent back now.",
     closeFilters: "Close filters",
     removeFilter: (name: string) => `Remove filter: ${name}`,
     or: "or",
@@ -424,8 +425,6 @@ const en = {
   warranty: {
     noneYet: "No items under guarantee yet",
     title: (name: string) => `${name}: warranties`,
-    intro:
-      "Items in this category with a guarantee date: running ones first, then the ones that have expired.",
     none: (name: string) => `No ${name} items with a guarantee yet.`,
     seeAll: (name: string) => `See all ${name}`,
     under: (n: number) => `${n} ${s(n, "item", "items")} under guarantee`,
@@ -566,7 +565,6 @@ const en = {
     button: "Something wrong with it? Get help",
     navHelp: "Something broke? Get help",
     bannerTitle: "Something broke, or want to return something?",
-    bannerText: "Find out what you’re entitled to and get a ready-to-send letter in a minute.",
     bannerCta: "Get help",
     helpTitle: "Get help with a purchase",
     helpIntro:
@@ -920,7 +918,6 @@ const hu: Dict = {
     libraryShort: "Tételek",
     scanShort: "Beolvasás",
     categories: "Kategóriák",
-    warrantiesIntro: "Minden, amire még garancia van, kategóriánként. Gond van valamelyikkel? Segítünk a reklamációban.",
     main: "Fő menü",
     tabs: "Részek",
     skip: "Ugrás a tartalomra",
@@ -1106,6 +1103,8 @@ const hu: Dict = {
     noRecalled: "Egyik tételedet sem hívták vissza.",
     used: "Használt",
     noUsed: "Egyik tételed sincs használtnak jelölve.",
+    returnable: "Visszaküldhető",
+    noReturnable: "Most egyik online rendelésed sem küldhető vissza.",
     closeFilters: "Szűrők bezárása",
     removeFilter: (name) => `Szűrő eltávolítása: ${name}`,
     or: "vagy",
@@ -1308,8 +1307,6 @@ const hu: Dict = {
   warranty: {
     noneYet: "Még nincs garanciás tétel",
     title: (name) => `${name}: garanciák`,
-    intro:
-      "A kategória garanciadátummal rendelkező tételei: előbb az érvényesek, aztán a lejártak.",
     none: (name) => `Még nincs szavatossággal rendelkező tétel itt: ${name}.`,
     seeAll: (name) => `${name}: minden tétel`,
     under: (n) => `${n} tétel szavatossággal`,
@@ -1447,7 +1444,6 @@ const hu: Dict = {
     button: "Valami gond van vele? Segítség",
     navHelp: "Elromlott valami? Segítség",
     bannerTitle: "Elromlott valami, vagy visszavinnél valamit?",
-    bannerText: "Egy perc alatt kiderül, mi jár neked, és kapsz egy elküldhető levelet.",
     bannerCta: "Segítség",
     helpTitle: "Segítség egy vásárláshoz",
     helpIntro:

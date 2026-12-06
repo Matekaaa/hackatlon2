@@ -46,3 +46,23 @@ test("online sample: countdown per parcel in three colours, Árukereső link on 
   await twin.scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/return-twin.png", fullPage: true });
 });
+
+test("the Returnable filter lists only online orders still inside their return period", async ({ page }) => {
+  for (const store of [/eMAG/i, /Belvárosi/]) {
+    await page.goto("/scan");
+    await page.getByRole("button", { name: /Use a sample receipt/ }).click();
+    await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: store }).click();
+    await page.getByRole("button", { name: "Add 1 to check" }).click();
+    await page.getByRole("button", { name: /Add receipt/ }).click();
+    await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
+  }
+  await page.goto("/library");
+  await page.getByRole("button", { name: "More filters" }).click();
+  await page.getByRole("menuitemcheckbox", { name: /Returnable/ }).click();
+  await expect(page).toHaveURL(/f=returnable/);
+  // The six eMAG items, nothing from the shop receipt, no receipts list.
+  const links = page.getByTestId("item-link");
+  await expect(links).toHaveCount(6);
+  await expect(links.filter({ hasText: /Philips|HDMI/ })).toHaveCount(0);
+  await expect(page.locator("[data-testid=item-link] [data-testid=return-countdown]:visible")).toHaveCount(6);
+});

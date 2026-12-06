@@ -120,7 +120,7 @@ test("leaving the scan page clears its added receipts; phones get no overview bu
   await expect(page.locator("#scan-added")).toHaveCount(0);
 });
 
-test("after adding: back at the top, no item lists, open receipt left and overview right", async ({ page }) => {
+test("after adding: back at the top, no item lists, overview left and open receipt right", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/scan?sample=1");
   const add = page.getByRole("button", { name: /Add receipt/ });
@@ -133,13 +133,14 @@ test("after adding: back at the top, no item lists, open receipt left and overvi
   const added = page.locator("#scan-added");
   await expect(added.getByRole("heading", { name: "Consumables" })).toHaveCount(0);
   await expect(added.getByRole("heading", { name: "Valuables" })).toHaveCount(0);
-  // Opposite ends: the tinted Open receipt left, the plain overview right.
+  // Opposite ends: the tinted overview left, the plain Open receipt right.
   const open = (await page.getByTestId("open-added-receipt").boundingBox())!;
   const overview = (await page.getByTestId("see-overview").boundingBox())!;
   const row = (await added.boundingBox())!;
-  expect(Math.abs(open.x - row.x)).toBeLessThan(2);
-  expect(Math.abs(overview.x + overview.width - (row.x + row.width))).toBeLessThan(2);
-  await expect(page.getByTestId("open-added-receipt")).toHaveClass(/sm:bg-tint/);
+  expect(Math.abs(overview.x - row.x)).toBeLessThan(2);
+  expect(Math.abs(open.x + open.width - (row.x + row.width))).toBeLessThan(2);
+  await expect(page.getByTestId("see-overview")).toHaveClass(/sm:bg-tint/);
+  await expect(page.getByTestId("open-added-receipt")).not.toHaveClass(/bg-tint/);
 });
 
 test("the empty home page only offers scanning, not the sample receipt", async ({ page }) => {
