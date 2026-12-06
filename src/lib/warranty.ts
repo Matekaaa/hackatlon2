@@ -33,7 +33,7 @@
 
 import { getCategory } from "./categories.ts";
 import { convert, FALLBACK_RATES, type Rates } from "./currency.ts";
-import { lineKind, type KindLine } from "./classify.ts";
+import { lineKind, type KindLine, type KindOpts } from "./classify.ts";
 import type { Lang } from "./i18n";
 
 export type GuaranteeType = "warranty" | "legal" | "extended";
@@ -83,11 +83,10 @@ export const guaranteeTypes: Record<
 export const WARRANTY_MIN_HUF = 10_000;
 export const WARRANTY_3Y_ABOVE_HUF = 250_000;
 
-// Collectible drinks show "Proof of ownership and value" instead of a
-// guarantee bar: what matters for a 2015 Tokaji is proving you own it and
-// what it cost, not a fault claim. The legal guarantee still applies by law;
-// flip this to show it.
-export const COLLECTIBLE_SHOWS_GUARANTEE = false;
+// A collectible drink has the legal guarantee like anything else. Only a
+// drink the user moved to Valuables by hand skips it, unless the advanced
+// setting "Guarantee for collectibles" is on (opts.collectibleGuarantee).
+export type GuaranteeOpts = { collectibleGuarantee?: boolean; kind?: KindOpts };
 
 export const USED_LEGAL_YEARS = 1;
 export const LEGAL_YEARS = 2;
@@ -122,6 +121,7 @@ export type GuaranteeLine = KindLine & {
   imItem?: number | null;
   used?: boolean;
   deliveredOn?: string | null;
+  madeValuable?: boolean;
 };
 
 // Which guarantees a receipt line gets, from its kind, its IM list item and
@@ -134,11 +134,13 @@ export function guaranteeFor(
   currency: string,
   rates: Rates = FALLBACK_RATES,
   deliveredOn?: string | null,
+  opts: GuaranteeOpts = {},
 ): Guarantee | null {
   const extraYears = Math.max(0, line.extraWarranty?.years ?? 0);
-  const { kind } = lineKind(line, { date, currency }, { rates });
+  const { kind } = lineKind(line, { date, currency }, { ...opts.kind, rates });
   const covered =
-    kind === "durable" || (kind === "collectible" && COLLECTIBLE_SHOWS_GUARANTEE);
+    kind === "durable" ||
+    (kind === "collectible" && (!line.madeValuable || !!opts.collectibleGuarantee));
   // Other lines only get a date when someone added extra years by hand.
   if (!covered && extraYears === 0) return null;
   const unit = line.unitPrice || line.lineTotal / (line.quantity || 1);

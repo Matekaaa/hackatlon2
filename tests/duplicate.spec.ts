@@ -5,7 +5,11 @@ import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => {
+    localStorage.clear();
+    // The defaults before Dec 2026, which these checks were written for.
+    localStorage.setItem("autoStar", "true"); localStorage.setItem("receiptAutoStar", "true"); localStorage.setItem("recallMarks", "true"); localStorage.setItem("itemViewAuto", "false");
+  });
   await page.goto("/scan?sample=1");
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();

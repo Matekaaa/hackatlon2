@@ -268,6 +268,7 @@ const en = {
     compactView: "Compact view",
     detailedView: "Detailed view",
     viewTitle: "Item pages open in",
+    viewAuto: "Pick by screen size (compact on phones, detailed elsewhere)",
     recallRow: "Recall",
     soonEnding: "Ends soon",
     detailsTitle: "Details",
@@ -281,6 +282,7 @@ const en = {
     autoTag: "Auto-starred",
     vintage: "Vintage",
     aged: "Aged",
+    yearsUnit: "years",
     photoNow: "Photos are saved straight away.",
   },
   twin: {
@@ -515,8 +517,11 @@ const en = {
     deleteAllDemo: "This is the shared demo account: use “Reset demo data” under Account instead, so other visitors keep the sample receipts.",
     collectTitle: "Collectibles",
     collectText:
-      "A wine or spirit becomes a collectible (a digital twin with proof of value) with an age statement of 10+ years, a vintage at least 5 years old, or from this price per bottle. Changing it re-sorts saved items at once.",
+      "A wine or spirit becomes a collectible (a digital twin with proof of value) with an age statement of 10+ years or a vintage at least 5 years old.",
     collectFrom: "Treat a bottle as a collectible from",
+    collectGuarantee: "Guarantee for drinks you move to Valuables",
+    collectOn: "Make bottles collectibles automatically from this price",
+    collectResort: "Re-sort saved items too when the amount changes",
   },
   savings: {
     title: "Savings check",
@@ -1159,6 +1164,7 @@ const hu: Dict = {
     compactView: "Tömör nézet",
     detailedView: "Részletes nézet",
     viewTitle: "Tételoldalak nézete",
+    viewAuto: "Képernyőméret szerint (telefonon tömör, máshol részletes)",
     recallRow: "Visszahívás",
     soonEnding: "Hamarosan lejár",
     detailsTitle: "Adatok",
@@ -1172,6 +1178,7 @@ const hu: Dict = {
     autoTag: "Automatikus csillag",
     vintage: "Évjárat",
     aged: "Érlelés",
+    yearsUnit: "év",
     photoNow: "A fotók azonnal mentődnek.",
   },
   twin: {
@@ -1403,8 +1410,11 @@ const hu: Dict = {
     deleteAllDemo: "Ez a közös demófiók: inkább a Fiók alatti „Demóadatok visszaállítása” gombot használd, hogy a többi látogatónak is megmaradjanak a mintablokkok.",
     collectTitle: "Gyűjtemény",
     collectText:
-      "Egy bor vagy szeszes ital gyűjteményi tárgy lesz (digitális iker értékigazolással), ha legalább 10 éves érlelésű, legalább 5 éves évjáratú, vagy palackonként ettől az ártól. A módosítás azonnal átsorolja a mentett tételeket.",
+      "Egy bor vagy szeszes ital gyűjteményi tárgy lesz (digitális iker értékigazolással), ha legalább 10 éves érlelésű vagy legalább 5 éves évjáratú.",
     collectFrom: "Egy palack gyűjteményi tárgy ettől az ártól:",
+    collectGuarantee: "Garancia a kézzel Értéktárgynak jelölt italoknál",
+    collectOn: "Palackok automatikus gyűjteménybe sorolása ettől az ártól",
+    collectResort: "A mentett tételeket is sorolja át, ha változik az összeg",
   },
   savings: {
     title: "Megtakarítás-ellenőrzés",

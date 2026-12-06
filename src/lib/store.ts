@@ -6,7 +6,8 @@ import type { Currency } from "./currency";
 import type { Lang } from "./i18n";
 import { currentSlug, groupOfKind, placeCategory } from "./categories";
 import { lineKey, receiptId, type ParsedReceipt } from "./receipt";
-import type { Kind } from "./classify";
+import type { Kind, KindOpts } from "./classify";
+import { FALLBACK_RATES } from "./currency";
 import { DEFAULT_COLLECTIBLE_MIN_FT } from "./classify";
 import type { PriceCheck, SavingsReport } from "./savings/types";
 import type { RecallResult } from "./recalls/types";
@@ -333,8 +334,12 @@ export function addReceipt(r: ParsedReceipt): SavedReceipt {
   const old = all.find((x) => x.id === id);
   const oldByKey = new Map(old?.lines.map((o, j) => [lineKey(old.lines, j), o]));
   const deliveredOn = r.deliveredOn ?? old?.deliveredOn ?? null;
-  const lines = r.lines.map((l, i) => {
+  // Each line keeps the collectible price it was saved under (a later change
+  // only re-sorts saved items if Settings says so); a rescan keeps the old one.
+  const cut = getCollectibleMinFt();
+  const lines = r.lines.map((line, i) => {
     const o = oldByKey.get(lineKey(r.lines, i));
+    const l = { ...line, collectibleCutFt: o?.collectibleCutFt ?? line.collectibleCutFt ?? cut };
     if (!o && !deliveredOn) return l;
     const next = { ...l };
     if (o?.edited) Object.assign(next, { category: o.category, edited: true });
@@ -462,7 +467,7 @@ function withGuarantee<L extends SavedReceipt["lines"][number]>(
   l: L,
   r: { date: string; currency: string; deliveredOn?: string | null },
 ): L {
-  const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn);
+  const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn, getGuaranteeOpts());
   return { ...l, guaranteeEnds: g?.ends ?? null, guaranteeType: g?.type ?? null, guaranteeYears: g?.years ?? null };
 }
 
@@ -613,7 +618,7 @@ export function setAutoStarThreshold(v: number) {
   if (v !== thresholdStore.get()) unstarredStore.set([]);
   thresholdStore.set(v);
 }
-const autoStarStore = makeStore<boolean>("autoStar", true);
+const autoStarStore = makeStore<boolean>("autoStar", false);
 export const useAutoStar = autoStarStore.use;
 export const setAutoStar = autoStarStore.set;
 // Also star items whose guarantee runs out soon (under a month left). Off
@@ -650,12 +655,12 @@ export function setReceiptAutoStarThreshold(v: number) {
   if (v !== receiptThresholdStore.get()) unstarredReceiptStore.set([]);
   receiptThresholdStore.set(v);
 }
-const receiptAutoStarStore = makeStore<boolean>("receiptAutoStar", true);
+const receiptAutoStarStore = makeStore<boolean>("receiptAutoStar", false);
 export const useReceiptAutoStar = receiptAutoStarStore.use;
 export const setReceiptAutoStar = receiptAutoStarStore.set;
 
 // The red "Recalled" tag on items that match a product recall: on every list, or off.
-const recallMarkStore = makeStore<boolean>("recallMarks", true);
+const recallMarkStore = makeStore<boolean>("recallMarks", false);
 export const useRecallMarks = recallMarkStore.use;
 export const setRecallMarks = recallMarkStore.set;
 
@@ -665,6 +670,15 @@ export type ItemView = "compact" | "detailed";
 const itemViewStore = makeStore<ItemView>("itemView", "compact");
 export const useItemView = itemViewStore.use;
 export const setItemView = itemViewStore.set;
+// On (the default): the view follows the screen (phones compact, larger
+// screens detailed) and no preference is kept; turning it on clears it.
+// Both sync with the account; each device still applies its own screen size.
+const itemViewAutoStore = makeStore<boolean>("itemViewAuto", true);
+export const useItemViewAuto = itemViewAutoStore.use;
+export function setItemViewAuto(on: boolean) {
+  itemViewAutoStore.set(on);
+  if (on) itemViewStore.set("compact");
+}
 
 // ---- Collectibles (F6) ----
 // A drink from this price per bottle (stored in HUF) is a collectible.
@@ -674,6 +688,36 @@ export const setCollectibleMinFt = collectibleStore.set;
 // The same, outside React (where an item's group is worked out).
 export const getCollectibleMinFt = () =>
   typeof window === "undefined" ? DEFAULT_COLLECTIBLE_MIN_FT : collectibleStore.get();
+// Whether a drink becomes a collectible by its price at all (off by default),
+// and whether a new amount re-sorts saved items too (off: only new scans).
+const collectByPriceStore = makeStore<boolean>("collectibleByPrice", false);
+export const useCollectByPrice = collectByPriceStore.use;
+export const setCollectByPrice = collectByPriceStore.set;
+const collectResortStore = makeStore<boolean>("collectibleResort", false);
+export const useCollectResort = collectResortStore.use;
+export const setCollectResort = collectResortStore.set;
+const kindOpts = (byPrice: boolean, minFt: number, resortSaved: boolean): KindOpts => ({
+  collectibleMinFt: byPrice ? minFt : Infinity,
+  resortSaved,
+  rates: FALLBACK_RATES,
+});
+// The classification settings, outside React and as a hook.
+export const getKindOpts = (): KindOpts =>
+  typeof window === "undefined"
+    ? kindOpts(false, DEFAULT_COLLECTIBLE_MIN_FT, false)
+    : kindOpts(collectByPriceStore.get(), collectibleStore.get(), collectResortStore.get());
+export function useKindOpts(): KindOpts {
+  return kindOpts(useCollectByPrice(), useCollectibleMinFt(), useCollectResort());
+}
+
+// Whether a drink moved to Valuables by hand gets the guarantee block too
+// (scanned collectibles always do). Off by default.
+const collectibleGuaranteeStore = makeStore<boolean>("collectibleGuarantee", false);
+export const useCollectibleGuarantee = collectibleGuaranteeStore.use;
+export const setCollectibleGuarantee = collectibleGuaranteeStore.set;
+export const getCollectibleGuarantee = () =>
+  typeof window === "undefined" ? false : collectibleGuaranteeStore.get();
+export const getGuaranteeOpts = () => ({ collectibleGuarantee: getCollectibleGuarantee(), kind: getKindOpts() });
 
 // ---- Currency ----
 const currencyStore = makeStore<Currency>("currency", "HUF");

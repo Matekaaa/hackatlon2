@@ -71,3 +71,8 @@ test("importing skips receipts already in the account and bad ones", async () =>
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("the item view and its screen-size switch are account settings", () => {
+  assert.deepEqual(validateSettings({ itemView: "detailed", itemViewAuto: false }), { itemView: "detailed", itemViewAuto: false });
+  assert.deepEqual(validateSettings({ itemView: "wide", itemViewAuto: "yes" }), {});
+});

@@ -51,10 +51,14 @@ export type KindLine = {
   drink?: boolean;
   vintage?: number | null;
   ageYears?: number | null;
+  collectibleCutFt?: number; // the collectible price in effect when it was saved
 };
 
 export type KindOpts = {
-  collectibleMinFt?: number; // HUF
+  // HUF; Infinity when the price rule is off in Settings.
+  collectibleMinFt?: number;
+  // Compare saved lines with today's amount, not the one they were saved under.
+  resortSaved?: boolean;
   vintageMinAge?: number;
   rates?: Rates;
 };
@@ -62,8 +66,8 @@ export type KindOpts = {
 export type KindResult = {
   kind: Kind;
   why: KindWhy;
-  vintage?: number; // for "vintage"
-  ageYears?: number; // for "age"
+  vintage?: number; // collectibles: year on the label, when known
+  ageYears?: number; // collectibles: age statement, when known
 };
 
 const fold = (s: string) =>
@@ -80,7 +84,9 @@ const NOT_PRODUCT_RE = /betetdij|betet\b|deposit|visszavalt|\bdrs\b|kedvezm|enge
 export const looksLikeDrink = (l: KindLine) => DRINK_RE.test(texts(l));
 
 // A 4-digit year on the label, from 1900 to the purchase year.
+// 0 means the user cleared it: the label is not read again.
 export function vintageOf(l: KindLine, purchaseYear: number): number | null {
+  if (l.vintage === 0) return null;
   if (l.vintage && l.vintage >= 1900 && l.vintage <= purchaseYear) return l.vintage;
   for (const m of texts(l).matchAll(/(?<![\d.,])(19\d\d|20\d\d)(?![\d.,])/g)) {
     const y = Number(m[1]);
@@ -91,6 +97,7 @@ export function vintageOf(l: KindLine, purchaseYear: number): number | null {
 
 // An age statement: "18 éves", "12 years", "12 YO", "12yo". "XO" is not one.
 export function ageOf(l: KindLine): number | null {
+  if (l.ageYears === 0) return null; // cleared by the user
   if (l.ageYears && l.ageYears > 0) return l.ageYears;
   const m = texts(l).match(/\b(\d{1,2})\s*(?:eves|years?|yrs?|yo|y\.o\.)(?![a-z])/);
   return m ? Number(m[1]) : null;
@@ -107,6 +114,15 @@ export const isNotProduct = (l: KindLine) =>
   l.coversLine != null ||
   NOT_PRODUCT_RE.test(fold(l.rawName));
 
+// A collectible's vintage and age, whatever made it one (a price, the user),
+// so its proof card shows both when the label has them.
+function withProof(r: KindResult, l: KindLine, receipt: { date: string }): KindResult {
+  const year = Number(receipt.date.slice(0, 4)) || new Date().getFullYear();
+  const vintage = r.vintage ?? vintageOf(l, year);
+  const age = r.ageYears ?? ageOf(l);
+  return { ...r, ...(vintage != null ? { vintage } : {}), ...(age != null ? { ageYears: age } : {}) };
+}
+
 // The collectible rule for a drink. Returns null when none applies.
 function collectibleWhy(
   l: KindLine,
@@ -120,7 +136,11 @@ function collectibleWhy(
   const vintage = vintageOf(l, year);
   if (vintage != null && year - vintage >= (opts.vintageMinAge ?? VINTAGE_MIN_AGE))
     return { kind: "collectible", why: "vintage", vintage };
-  const minFt = opts.collectibleMinFt ?? DEFAULT_COLLECTIBLE_MIN_FT;
+  const now = opts.collectibleMinFt ?? DEFAULT_COLLECTIBLE_MIN_FT;
+  if (!Number.isFinite(now)) return null; // price rule off
+  // A saved line keeps the amount it was saved under, unless Settings says
+  // to re-sort saved items too.
+  const minFt = opts.resortSaved || l.collectibleCutFt == null ? now : l.collectibleCutFt;
   if (unitHuf(l, receipt.currency, opts.rates ?? FALLBACK_RATES) >= minFt)
     return { kind: "collectible", why: "price" };
   return null;
@@ -141,11 +161,11 @@ export function lineKind(
     ((l.category === "groceries" || oldCollectibles || l.kind === "collectible") &&
       looksLikeDrink(l));
 
-  if (l.kindEdited && l.kind)
-    return {
-      kind: l.kind !== "consumable" ? (drink ? "collectible" : "durable") : "consumable",
-      why: "user",
-    };
+  if (l.kindEdited && l.kind) {
+    if (l.kind === "consumable") return { kind: "consumable", why: "user" };
+    if (!drink) return { kind: "durable", why: "user" };
+    return withProof({ kind: "collectible", why: "user" }, l, receipt);
+  }
 
   let base: Kind;
   if (l.kind === "durable") base = "durable";
@@ -157,9 +177,9 @@ export function lineKind(
 
   if (base === "consumable" && drink) {
     const c = collectibleWhy(l, receipt, opts);
-    if (c) return c;
+    if (c) return withProof(c, l, receipt);
     // A drink saved in the old "collectibles" category without a kind.
-    if (oldCollectibles && !l.kind) return { kind: "collectible", why: "category" };
+    if (oldCollectibles && !l.kind) return withProof({ kind: "collectible", why: "category" }, l, receipt);
   }
   return { kind: base, why: "type" };
 }

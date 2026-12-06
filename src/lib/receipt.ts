@@ -31,6 +31,8 @@ export type RawLine = {
   ageYears?: number | null; // age statement ("18 éves")
   imItem?: number; // 10/2024 IM list item (src/lib/imList.ts), 0 = not on it
   used?: boolean; // used, refurbished or B-stock
+  madeValuable?: boolean; // the user switched it from Consumables to Valuables
+  collectibleCutFt?: number; // the collectible price per bottle when it was saved
 };
 
 export type RawReceipt = {

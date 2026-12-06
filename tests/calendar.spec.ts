@@ -7,6 +7,8 @@ test.beforeEach(async ({ page, request }) => {
   // These checks read the item page's details: open it in the detailed view.
   await page.evaluate(() => {
     localStorage.clear();
+    // The defaults before Dec 2026, which these checks were written for.
+    localStorage.setItem("autoStar", "true"); localStorage.setItem("receiptAutoStar", "true"); localStorage.setItem("recallMarks", "true"); localStorage.setItem("itemViewAuto", "false");
     localStorage.setItem("itemView", JSON.stringify("detailed"));
   });
   await page.goto("/scan?sample=1");
