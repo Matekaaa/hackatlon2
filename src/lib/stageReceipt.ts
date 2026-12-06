@@ -5,17 +5,43 @@
 // Any other photo is read by Gemini as before.
 //
 // Recognition happens in the browser, without any API:
-// 1. SHA-256 of the picked file equals a known photo of the receipt, or
-// 2. a 64-bit perceptual hash (dHash) of the picture is within a few bits of
-//    a known photo: catches the same photo re-saved, resized, re-encoded or
-//    converted (e.g. HEIC to JPEG when picked from the phone gallery).
-// A NEW photo of the paper receipt (other angle, light or crop) is not
-// recognised by either: add its hashes with `npm run stage:hashes -- photo.jpg`.
+// 1. the barcode printed at the bottom of the receipt (Code 128, read with
+//    zxing-wasm; its wasm file is served from public/). Tesco prints the
+//    date, time, store, till, cashier and transaction number in it: same
+//    store, day and minute as `stagePurchase` means this receipt. Works on a
+//    NEW photo too. (The total is not in the barcode; the stored total is
+//    2 372 Ft.) Or
+// 2. SHA-256 of the picked file equals a known photo, or
+// 3. a 64-bit perceptual hash (dHash) of the picture is within a few bits of
+//    a known photo (the same photo re-saved, resized or converted).
+// The barcode needs a sharp photo with the whole barcode in it, held fairly
+// straight: tilts up to about 10 degrees are retried rotated.
+// `npm run stage:hashes -- photo.jpg` shows whether a photo is recognised.
 
 import type { RawReceipt } from "./receipt.ts";
 import type { Offer } from "./samples.ts";
 
 export const STAGE_ID = "szinpad";
+
+// What a photo must show to be this receipt: store, date and time of the
+// purchase, read from the barcode at the bottom (Tesco prints them in it).
+export const stagePurchase = { store: "4097", date: "2026-12-06", time: "11:22" };
+
+// A Tesco receipt barcode (Code 128, 28 digits), e.g. the stage receipt's
+// 0612261122154097141339900218: 061226 date (DDMMYY), 1122 time, 15,
+// 4097 store (shop 44097), 141 till, 3399 cashier, 0021 transaction, 8.
+export function parseTescoCode(text: string): { date: string; time: string; store: string } | null {
+  const m = /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\d{2}(\d{4})\d{12}$/.exec(text.trim());
+  if (!m) return null;
+  const [, dd, mm, yy, hh, mi, store] = m;
+  return { date: `20${yy}-${mm}-${dd}`, time: `${hh}:${mi}`, store };
+}
+
+// Same store, same day and same minute as the stage receipt.
+export function codeIsStage(text: string): boolean {
+  const p = parseTescoCode(text);
+  return !!p && p.store === stagePurchase.store && p.date === stagePurchase.date && p.time === stagePurchase.time;
+}
 
 export const stageReceipt: RawReceipt = {
   store: "Tesco Budapest Rumbach Sebestyén utca",
@@ -103,7 +129,9 @@ export function isStageReceipt(
   sha: string | null,
   dhash: string | null,
   known: { sha: string[]; dhash: string[] } = { sha: stageHashes, dhash: stageDHashes },
+  codes: string[] = [],
 ): boolean {
+  if (codes.some(codeIsStage)) return true;
   if (sha && known.sha.includes(sha.toLowerCase())) return true;
   if (dhash && known.dhash.some((k) => hammingHex(k, dhash) <= DHASH_MAX_DISTANCE)) return true;
   return false;
@@ -156,12 +184,67 @@ export async function sha256Of(file: Blob): Promise<string | null> {
   }
 }
 
+// Long edge the photo is scaled to before looking for the barcode: thin
+// receipt bars need the detail, a phone photo is 4000 px.
+const CODE_EDGE = 3000;
+// Tilts tried in turn (degrees); zxing reads a 1D code within about 4 degrees.
+const CODE_ANGLES = [0, 7, -7, 14, -14, 21, -21];
+
+// Browser only: the 1D barcodes on the photo, [] if none could be read.
+// Stops at the first angle that reads one.
+export async function barcodesOf(file: Blob): Promise<string[]> {
+  if (typeof document === "undefined") return [];
+  const { prepareZXingModule, readBarcodes } = await import("zxing-wasm/reader");
+  prepareZXingModule({ overrides: { locateFile: (p: string, prefix: string) => (p.endsWith(".wasm") ? `/${p}` : prefix + p) } });
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    return [];
+  }
+  try {
+    const scale = Math.min(1, CODE_EDGE / Math.max(bitmap.width, bitmap.height));
+    const w = Math.round(bitmap.width * scale);
+    const h = Math.round(bitmap.height * scale);
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return [];
+    for (const deg of CODE_ANGLES) {
+      const a = (deg * Math.PI) / 180;
+      const cw = Math.round(Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)));
+      const ch = Math.round(Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a)));
+      canvas.width = cw;
+      canvas.height = ch;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.setTransform(1, 0, 0, 1, cw / 2, ch / 2);
+      ctx.rotate(a);
+      ctx.drawImage(bitmap, -w / 2, -h / 2, w, h);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const found = await readBarcodes(ctx.getImageData(0, 0, cw, ch), {
+        formats: ["Code128", "Code39", "EAN-13", "ITF"],
+        tryHarder: true,
+        maxNumberOfSymbols: 3,
+      });
+      const texts = found.filter((r) => r.isValid && r.text).map((r) => r.text);
+      if (texts.length > 0) return texts;
+    }
+    return [];
+  } catch {
+    return [];
+  } finally {
+    bitmap.close();
+  }
+}
+
 // Browser only: is the picked photo the stage receipt? Never throws.
+// The cheap hashes first; the barcode only when they miss.
 export async function recogniseStage(file: File): Promise<boolean> {
   if (!file.type.startsWith("image/")) return false;
   try {
     const [sha, dhash] = await Promise.all([sha256Of(file), dHashOf(file)]);
-    return isStageReceipt(sha, dhash);
+    if (isStageReceipt(sha, dhash)) return true;
+    return isStageReceipt(null, null, undefined, await barcodesOf(file));
   } catch {
     return false;
   }

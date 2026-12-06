@@ -67,6 +67,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Not for static files, images, fonts, the service worker or sample images.
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|fonts/|samples/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|pdf)$).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|sw\\.js|fonts/|samples/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|pdf|wasm)$).*)",
   ],
 };

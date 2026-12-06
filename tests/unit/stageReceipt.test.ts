@@ -2,7 +2,7 @@
 // its stored reading adds up, and its offers are cheaper than what was paid.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dHashFromGrid, hammingHex, isStageReceipt, stageDHashes, stageHashes, stageOffers, stageReceipt } from "../../src/lib/stageReceipt.ts";
+import { codeIsStage, dHashFromGrid, parseTescoCode, hammingHex, isStageReceipt, stageDHashes, stageHashes, stageOffers, stageReceipt } from "../../src/lib/stageReceipt.ts";
 import { stageResult } from "../../src/lib/samples.ts";
 
 test("recognised by the known file hash or a close dHash, nothing else", () => {
@@ -36,4 +36,16 @@ test("the stored reading adds up and its offers are cheaper", () => {
   }
   assert.equal(r.webPrices?.length, stageOffers.length);
   for (const w of r.webPrices ?? []) assert.equal(r.lines[w.index].rawName, w.rawName);
+});
+
+test("the receipt barcode gives store, date and time; all three must match", () => {
+  assert.deepEqual(parseTescoCode("0612261122154097141339900218"), { date: "2026-12-06", time: "11:22", store: "4097" });
+  assert.equal(codeIsStage("0612261122154097141339900218"), true);
+  // Another till and transaction, same store and minute: still this purchase time.
+  assert.equal(codeIsStage("0612261122154097142111100458"), true);
+  assert.equal(codeIsStage("0612261123154097141339900218"), false); // 11:23
+  assert.equal(codeIsStage("0712261122154097141339900218"), false); // 7 Dec
+  assert.equal(codeIsStage("0612261122155555141339900218"), false); // other store
+  assert.equal(codeIsStage("5999884034148"), false); // a product EAN
+  assert.equal(isStageReceipt(null, null, undefined, ["0612261122154097141339900218"]), true);
 });
