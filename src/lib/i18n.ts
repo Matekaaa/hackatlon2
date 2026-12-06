@@ -15,7 +15,7 @@ const en = {
   nav: {
     home: "Home",
     scan: "Scan a receipt",
-    library: "Search items",
+    library: "Search",
     starred: "Starred",
     warranties: "Warranties",
     receipts: "Receipts",
@@ -26,7 +26,7 @@ const en = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     overview: "Overview",
-    libraryShort: "Items",
+    libraryShort: "Search",
     scanShort: "Scan",
     categories: "Categories",
     main: "Main",
@@ -201,14 +201,15 @@ const en = {
     no_key:
       "GEMINI_API_KEY is not set. Add it to .env.local, or try the sample receipt.",
     read_failed: "Could not read the receipt.",
+    unreadable: "Nothing could be read from this photo. Retake it in good light with the whole receipt in view, or upload a PDF.",
     quota: "The daily AI quota is used up, so this receipt cannot be read today. Try again tomorrow, or use the sample receipt.",
     generic: "Something went wrong.",
   },
   library: {
-    title: "Search items",
+    title: "Search",
     all: "All",
     placeholder: "Search products or stores…",
-    searchLabel: "Search your items",
+    searchLabel: "Search",
     filterLabel: "Filter",
     noStarred: "Nothing starred yet. Tap the star next to an item or a receipt.",
     noMatch: "No matching items.",
@@ -342,7 +343,7 @@ const en = {
         : `From ${checked} of ${n} receipts checked against Árfigyelő prices.`,
     month: (label: string, n: number, total: string) =>
       `${label} · ${n} ${s(n, "receipt", "receipts")} · ${total}`,
-    mock: "Mock",
+    mock: "Sample",
     mockTitle: "Stored sample answer, not read live",
     sampleTitle: "The sample receipt (not a real purchase)",
     sumOff: "Lines don’t add up",
@@ -388,7 +389,7 @@ const en = {
     cancel: "Cancel",
     selectAll: "Select all",
     selectStarred: "Select starred only",
-    selectNone: "Unselect all",
+    selectNone: "Clear selection",
     selected: (n: number) => `${n} selected`,
     addAllTitle:
       "One calendar file with the selected guarantees, each with reminders a month and a week before",
@@ -404,7 +405,7 @@ const en = {
     pickTitle: "Tick the items you want on a list for your home insurer, then download it as a PDF",
     intro: "Tick the items to put on the list for your insurer. Ticked items stay ticked when you search or filter.",
     selectShown: (n: number) => `Select all shown (${n})`,
-    selectNone: "Unselect all",
+    selectNone: "Clear selection",
     selected: (n: number) => `${n} selected`,
     cancel: "Cancel",
     download: "Download PDF",
@@ -436,9 +437,9 @@ const en = {
     expiredCount: (n: number) => `${n} expired`,
     active: "Active",
     expired: "Expired",
-    placeholder: "Search products…",
-    searchLabel: "Search products under warranty",
-    noMatch: "No matching products",
+    placeholder: "Search items…",
+    searchLabel: "Search items under warranty",
+    noMatch: "No matching items",
     countTitle: (n: number, expired: boolean) =>
       `${n} ${expired ? "expired" : "under guarantee"}`,
     navCountTitle: (active: number, expired: number) =>
@@ -453,7 +454,6 @@ const en = {
     untilLower: (d: string) => `until ${d}`,
   },
   guarantee: {
-    soonTitle: "Guarantee runs out soon",
     generic: "Guarantee",
     years: (n: number) => `${n} ${s(n, "yr", "yrs")}`,
     barExpired: "Expired",
@@ -469,10 +469,6 @@ const en = {
       "Product guarantee (termékszavatosság) against the manufacturer also lasts 2 years, from when it put the product on the market.",
   },
   settings: {
-    alertTitle: "Warranty alerts",
-    alertText:
-      "Items whose guarantee runs out within a month get a small ! next to the price.",
-    alertEverywhere: "Show it on every list, not only under Warranties",
     title: "Settings",
     autoTitle: "Auto-starring",
     autoText:
@@ -570,7 +566,7 @@ const en = {
   claim: {
     button: "Something wrong with it? Get help",
     navHelp: "Something broke? Get help",
-    bannerTitle: "Something broke, or want to return something?",
+    bannerTitle: "Did something break, or do you want to return something?",
     bannerCta: "Get help",
     helpTitle: "Get help with a purchase",
     helpIntro:
@@ -742,9 +738,9 @@ const en = {
   recalls: {
     title: "Product recalls",
     cardTitle: (n: number) =>
-      n === 1 ? "1 of your products was recalled" : `${n} of your products were recalled`,
+      n === 1 ? "1 of your items was recalled" : `${n} of your items were recalled`,
     details: "See details",
-    none: (n: number) => `No recall found among your ${n} ${s(n, "product", "products")}.`,
+    none: (n: number) => `No recall found among your ${n} ${s(n, "item", "items")}.`,
     checking: "Checking…",
     checkNow: "Check now",
     failed: "The check failed. Try again later.",
@@ -786,7 +782,7 @@ const en = {
   },
   priceDrops: {
     cardTitle: (n: number) =>
-      n === 1 ? "1 thing you bought got cheaper" : `${n} things you bought got cheaper`,
+      n === 1 ? "1 item you bought got cheaper" : `${n} items you bought got cheaper`,
     paidNow: (paid: string, now: string, chain: string) => `You paid ${paid}, now ${now} at ${chain}`,
     saving: (amount: string, pct: number) => `−${amount} (−${pct}%)`,
     elsewhere: (chain: string, price: string) => `Even cheaper at ${chain}: ${price}`,
@@ -916,7 +912,7 @@ const hu: Dict = {
   nav: {
     home: "Főoldal",
     scan: "Blokk beolvasása",
-    library: "Tételek keresése",
+    library: "Keresés",
     starred: "Csillagozott",
     warranties: "Garanciák",
     receipts: "Blokkok",
@@ -927,7 +923,7 @@ const hu: Dict = {
     openMenu: "Menü megnyitása",
     closeMenu: "Menü bezárása",
     overview: "Áttekintés",
-    libraryShort: "Tételek",
+    libraryShort: "Keresés",
     scanShort: "Beolvasás",
     categories: "Kategóriák",
     main: "Fő menü",
@@ -1052,8 +1048,8 @@ const hu: Dict = {
     connecting: "Várakozás a Google bejelentkezésre…",
     searching: "Rendelési és számlás levelek keresése…",
     importing: "A kiválasztott levelek letöltése…",
-    none: "Nem találtam rendelési vagy számlás levelet az elmúlt egy évből.",
-    found: (n: number, max: number) => `${n} levelet találtam. Legfeljebb ${max} olvasható be egyszerre.`,
+    none: "Nem találtunk rendelési vagy számlás levelet az elmúlt egy évből.",
+    found: (n: number, max: number) => `${n} levelet találtunk. Legfeljebb ${max} olvasható be egyszerre.`,
     pdf: (n: number) => (n === 1 ? "PDF" : `${n} PDF`),
     body: "Levélszöveg",
     imported: "Már importálva",
@@ -1096,16 +1092,17 @@ const hu: Dict = {
     no_key:
       "Nincs beállítva GEMINI_API_KEY. Add hozzá a .env.local fájlhoz, vagy próbáld ki a mintablokkot.",
     read_failed: "Nem sikerült beolvasni a blokkot.",
+    unreadable: "Ebből a fotóból nem sikerült semmit kiolvasni. Fotózd le újra jó fényben, a teljes blokkal a képen, vagy tölts fel PDF-et.",
     quota: "A napi AI-keret elfogyott, ezt a blokkot ma nem lehet beolvasni. Próbáld újra holnap, vagy használd a mintablokkot.",
     generic: "Valami hiba történt.",
   },
   library: {
-    title: "Tételek keresése",
+    title: "Keresés",
     all: "Összes",
     placeholder: "Termékek vagy boltok keresése…",
-    searchLabel: "Keresés a tételek között",
+    searchLabel: "Keresés",
     filterLabel: "Szűrő",
-    noStarred: "Még nincs csillagozott elem. Koppints a jelre egy tétel vagy blokk mellett.",
+    noStarred: "Még nincs csillagozott tétel. Koppints a csillagra egy tétel vagy blokk mellett.",
     noMatch: "Nincs találat.",
     receipts: "Blokkok",
     receiptsCount: (n) => `${n} blokk`,
@@ -1310,7 +1307,7 @@ const hu: Dict = {
     created: "Készült",
     count: "Tételek",
     total: "Összérték",
-    cols: { name: "Termék", store: "Bolt", date: "Vásárlás", price: "Ár", guarantee: "Garancia lejár" },
+    cols: { name: "Tétel", store: "Bolt", date: "Vásárlás", price: "Ár", guarantee: "Garancia lejár" },
     noGuarantee: "–",
     expired: (date) => `Lejárt: ${date}`,
     qty: (n) => `${n} db`,
@@ -1322,17 +1319,17 @@ const hu: Dict = {
   warranty: {
     noneYet: "Még nincs garanciás tétel",
     title: (name) => `${name}: garanciák`,
-    none: (name) => `Még nincs szavatossággal rendelkező tétel itt: ${name}.`,
+    none: (name) => `Még nincs garanciás tétel itt: ${name}.`,
     seeAll: (name) => `${name}: minden tétel`,
-    under: (n) => `${n} tétel szavatossággal`,
+    under: (n) => `${n} garanciás tétel`,
     soonest: "A leghamarabb lejárók elöl.",
     allExpired: (name) => `Itt minden szavatosság lejárt: ${name}.`,
     expiredCount: (n) => `${n} lejárt`,
     active: "Érvényes",
     expired: "Lejárt",
-    placeholder: "Termékek keresése…",
-    searchLabel: "Garanciális termékek keresése",
-    noMatch: "Nincs ilyen termék",
+    placeholder: "Tételek keresése…",
+    searchLabel: "Garanciális tételek keresése",
+    noMatch: "Nincs találat",
     countTitle: (n, expired) => `${n} ${expired ? "lejárt" : "szavatossággal"}`,
     navCountTitle: (active, expired) => `${active} szavatossággal, ${expired} lejárt`,
     expiredOn: (d) => `Lejárt: ${d}`,
@@ -1345,7 +1342,6 @@ const hu: Dict = {
     untilLower: (d) => `eddig: ${d}`,
   },
   guarantee: {
-    soonTitle: "A garancia hamarosan lejár",
     generic: "Garancia",
     years: (n) => `${n} év`,
     barExpired: "Lejárt",
@@ -1361,10 +1357,6 @@ const hu: Dict = {
       "A gyártóval szembeni termékszavatosság szintén 2 évig tart, attól számítva, hogy a gyártó forgalomba hozta a terméket.",
   },
   settings: {
-    alertTitle: "Garancia-figyelmeztetés",
-    alertText:
-      "Ha egy tétel garanciája egy hónapon belül lejár, kis ! jel kerül az ára mellé.",
-    alertEverywhere: "Minden listán jelenjen meg, ne csak a Garanciák alatt",
     title: "Beállítások",
     autoTitle: "Automatikus csillagozás",
     autoText:
@@ -1465,15 +1457,15 @@ const hu: Dict = {
     bannerCta: "Segítség",
     helpTitle: "Segítség egy vásárláshoz",
     helpIntro:
-      "Válaszd ki a terméket, és válaszolj néhány gyors kérdésre. Megmutatjuk, mi jár neked a magyar fogyasztóvédelmi szabályok szerint, mi a következő lépés, és kapsz egy elküldhető levelet.",
-    pickTitle: "Melyik termékről van szó?",
-    showAll: "Minden termék mutatása",
-    pickSearch: "Keresés a termékeid között…",
-    pickEmpty: "Még nincs garanciális terméked. Olvass be egy blokkot, és itt megjelennek.",
+      "Válaszd ki a tételt, és válaszolj néhány gyors kérdésre. Megmutatjuk, mi jár neked a magyar fogyasztóvédelmi szabályok szerint, mi a következő lépés, és kapsz egy elküldhető levelet.",
+    pickTitle: "Melyik tételről van szó?",
+    showAll: "Minden tétel mutatása",
+    pickSearch: "Keresés…",
+    pickEmpty: "Még nincs garanciális tételed. Olvass be egy blokkot, és itt megjelennek.",
     pickNoMatch: "Nincs találat.",
     pickUntil: (d) => `Garancia eddig: ${d}`,
     pickExpired: (d) => `Garancia lejárt: ${d}`,
-    pickAnother: "Másik termék választása",
+    pickAnother: "Másik tétel választása",
     letterLang: "A levél nyelve:",
     letterLangHint: "A magyar üzletek a magyar levélre gyorsabban reagálhatnak.",
     title: "Panaszsegéd",
@@ -1630,9 +1622,9 @@ const hu: Dict = {
   },
   recalls: {
     title: "Termékvisszahívások",
-    cardTitle: (n: number) => `${n} termékedet visszahívták`,
+    cardTitle: (n: number) => `${n} tételedet visszahívták`,
     details: "Részletek",
-    none: (n: number) => `A ${n} termékedből egyiket sem hívták vissza.`,
+    none: (n: number) => `A ${n} tételedből egyiket sem hívták vissza.`,
     checking: "Ellenőrzés…",
     checkNow: "Ellenőrzés most",
     failed: "Az ellenőrzés nem sikerült. Próbáld újra később.",
@@ -1662,7 +1654,7 @@ const hu: Dict = {
     markSetting: "A Visszahívott címke minden listán jelenjen meg",
   },
   returnWindow: {
-    left: (days: number) => (days === 0 ? "Ma van az utolsó nap visszaküldeni" : `Még ${days} nap visszaküldeni`),
+    left: (days: number) => (days === 0 ? "Ma az utolsó nap a visszaküldésre" : `Még ${days} nap a visszaküldésre`),
     expired: "Lejárt a 14 napos visszaküldés",
     leftShort: (days: number) => `${days} nap`,
     expiredShort: "Lejárt",
@@ -1672,7 +1664,7 @@ const hu: Dict = {
     checkPriceTitle: (name: string) => `${name} keresése az Árukeresőn (új lapon nyílik)`,
   },
   priceDrops: {
-    cardTitle: (n: number) => `${n} megvett termékednek csökkent az ára`,
+    cardTitle: (n: number) => `${n} megvásárolt tételednek csökkent az ára`,
     paidNow: (paid: string, now: string, chain: string) => `Fizettél: ${paid}, most: ${now} (${chain})`,
     saving: (amount: string, pct: number) => `−${amount} (−${pct}%)`,
     elsewhere: (chain: string, price: string) => `Még olcsóbb itt: ${chain}, ${price}`,
@@ -1684,7 +1676,7 @@ const hu: Dict = {
     source: (date: string) => `Ugyanaz a termék, ugyanabban a láncban. Árak: Árfigyelő, ${date}.`,
     dismiss: "Elrejtés",
     showHidden: (n: number) => `${n} elrejtett megjelenítése`,
-    openItem: "Termék",
+    openItem: "Tétel",
     followed: "Figyelt",
     notifyTitle: (name: string, saving: string) => `Olcsóbb lett: ${name} ${saving}`,
     notifyAsk: "Értesítést kérek",
@@ -1783,16 +1775,16 @@ const hu: Dict = {
     note: "Hackathon demó, nem jogi tanácsadás.",
     storedTitle: "Mit tárolunk",
     stored:
-      "Az Ön által hozzáadott blokkokat (üzlet, dátum, tételek, árak és az Ön módosításai), azok eredeti fotóit vagy PDF-jeit, az Ön által készített termékfotókat és a beállításait (csillagok, összegek, nyelv, elrejtett figyelmeztetések).",
+      "A blokkokat, amelyeket hozzáadsz (üzlet, dátum, tételek, árak és a módosításaid), az eredeti fotóikat vagy PDF-jeiket, a termékfotókat, amelyeket készítesz, és a beállításaidat (csillagok, összegek, nyelv, elrejtett figyelmeztetések).",
     whereTitle: "Hol",
     where:
-      "Az Ön fiókjában, a Supabase-nél (Postgres és fájltárhely), a projekt beállított régiójában. Minden fiók csak a saját adataihoz fér hozzá. Fiókok nélkül (helyi szerveren) az adott számítógép adatbázisában.",
+      "A saját fiókodban, a Supabase-nél (Postgres és fájltárhely), a projekt beállított régiójában. Minden fiók csak a saját adataihoz fér hozzá. Fiókok nélkül (helyi szerveren) az adott számítógép adatbázisában.",
     thirdTitle: "Ki látja még",
     third:
-      "A blokkfotókat a Google Gemini kapja meg a beolvasáshoz. A termékneveket csak akkor kapja meg a Firecrawl, ha a webes árak be vannak kapcsolva. Gmail-importnál az e-maileket a böngészője olvassa, és csak az Ön által kiválasztott blokkokat tároljuk.",
+      "A blokkfotókat a Google Gemini kapja meg a beolvasáshoz. A termékneveket csak akkor kapja meg a Firecrawl, ha a webes árak be vannak kapcsolva. Gmail-importnál az e-maileket a böngésződ olvassa, és csak a kiválasztott blokkokat tároljuk.",
     controlTitle: "Exportálás és törlés",
     control:
-      "Beállítások → Fiók: letöltheti minden adatát egy fájlban, vagy törölheti fiókját minden blokkal, fájllal és fotóval.",
+      "Beállítások → Fiók: letöltheted minden adatodat egy fájlban, vagy törölheted a fiókodat minden blokkal, fájllal és fotóval.",
   },
 };
 

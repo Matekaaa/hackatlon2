@@ -15,6 +15,7 @@ import { arukeresoUrl, returnWindow } from "@/lib/claim";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
 import { setLinePhoto, togglePriceWatch, usePriceWatch } from "@/lib/store";
 import { MAX_UPLOAD_BYTES, shrinkImage } from "@/lib/upload";
+import { guaranteeLeft } from "./guaranteeLeft";
 import { guaranteeLabel, warrantyStage } from "@/lib/warranty";
 import type { Kind, KindResult } from "@/lib/classify";
 import GuaranteeBar from "./GuaranteeBar";
@@ -108,13 +109,7 @@ function Banner({ item: l, kind }: { item: Item; kind: KindResult }) {
   const delivered = l.deliveredOn || l.receiptDeliveredOn || null;
   const drop = drops.find((d) => d.key === key);
 
-  const daysLeft = ends ? Math.ceil((Date.parse(ends) - Date.parse(today)) / 86_400_000) : 0;
-  const left =
-    daysLeft <= 0
-      ? t.guarantee.barExpired
-      : daysLeft < 60
-        ? t.guarantee.daysLeft(daysLeft)
-        : t.guarantee.monthsLeft(Math.round(daysLeft / 30.44));
+  const left = ends ? guaranteeLeft(t, ends, today) : "";
 
   const tags = [
     recalls.length > 0 && (

@@ -9,7 +9,6 @@ import PriceDropNotify from "@/components/PriceDropNotify";
 import ThemePicker from "@/components/ThemePicker";
 import ThresholdSetting from "@/components/ThresholdSetting";
 import RecallMarkSetting from "@/components/RecallMarkSetting";
-import WarrantyAlertSetting from "@/components/WarrantyAlertSetting";
 import ItemViewSetting from "@/components/ItemViewSetting";
 
 const card = "rounded-[18px] bg-cell shadow-card p-5";
@@ -71,12 +70,8 @@ export default function SettingsPage() {
 
         <section>
           <h2 className="font-semibold">
-            <T k="settings.alertTitle" />
+            <T k="recalls.title" />
           </h2>
-          <WarrantyAlertSetting />
-          <p className="mt-1 text-sm text-label-2 dark:text-label-3">
-            <T k="settings.alertText" />
-          </p>
           <div className="mt-4">
             <RecallMarkSetting />
           </div>

@@ -6,27 +6,24 @@ import { useT } from "./useT";
 import Icon from "./Icon";
 import { itemName } from "@/lib/i18n";
 import { itemHref, itemKey, todayIso, type Item } from "@/lib/spending";
-import { useRecallMarks, useWarrantyAlertsEverywhere } from "@/lib/store";
+import { useRecallMarks } from "@/lib/store";
 import { useRecalledKeys } from "./useRecalls";
 import { useStars } from "./useStars";
 import { warrantyStage } from "@/lib/warranty";
 import { ReturnChip } from "./ReturnCountdown";
+import { guaranteeLeft } from "./guaranteeLeft";
 
 // Each row shows the star, name and price. Clicking it opens the item's own
 // page, where everything else is shown and can be changed.
 export default function ItemList({
   items,
   currentReceiptId,
-  warrantyPage,
   select,
   cheaper,
 }: {
   items: Item[];
   // The receipt this list is shown on (for the "cheaper at" notes).
   currentReceiptId?: string;
-  // Shown on a Warranties page: the "!" for guarantees running out always
-  // shows here; elsewhere only if the setting allows it.
-  warrantyPage?: boolean;
   // Picking items (for the calendar or the insurance PDF): a click selects or unselects the row
   // instead of opening it.
   select?: { selected: string[]; toggle: (key: string) => void };
@@ -37,8 +34,6 @@ export default function ItemList({
   const { fmt } = useMoney();
   const { isStarred, toggle } = useStars();
   const { t, lang } = useT();
-  const alertsEverywhere = useWarrantyAlertsEverywhere();
-  const showAlerts = warrantyPage || alertsEverywhere;
   const recallMarks = useRecallMarks();
   const recalled = useRecalledKeys();
   // The clock is only read when some item has a guarantee date.
@@ -49,7 +44,7 @@ export default function ItemList({
         const saved = l.receiptId != null && l.index != null;
         const key = saved ? itemKey(l.receiptId!, l.index!) : `row-${i}`;
         const starred = isStarred(l);
-        const soon = showAlerts && warrantyStage(l.date, l.guaranteeEnds, today) === "soon";
+        const soon = warrantyStage(l.date, l.guaranteeEnds, today) === "soon";
         const cmp =
           l.index != null && l.receiptId === currentReceiptId ? cheaper?.[l.index] : undefined;
         const picked = select?.selected.includes(key) ?? false;
@@ -84,14 +79,12 @@ export default function ItemList({
                   {t.recalls.markTag}
                 </span>
               )}
-              {soon && (
+              {soon && l.guaranteeEnds && (
                 <span
-                  role="img"
-                  aria-label={t.guarantee.soonTitle}
-                  title={t.guarantee.soonTitle}
-                  className="grid h-5 w-5 place-items-center rounded-full bg-danger-soft text-xs leading-none font-semibold text-danger"
+                  data-testid="guarantee-left"
+                  className="inline-flex items-center rounded-full bg-warn-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-warn"
                 >
-                  !
+                  {t.twin.guaranteeTitle} · {guaranteeLeft(t, l.guaranteeEnds, today)}
                 </span>
               )}
               <span className="flex flex-col items-end leading-tight">

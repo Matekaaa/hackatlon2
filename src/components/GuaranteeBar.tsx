@@ -3,11 +3,10 @@
 import { fmtDate } from "@/lib/i18n";
 import { warrantyStage } from "@/lib/warranty";
 import { useT } from "./useT";
+import { guaranteeLeft } from "./guaranteeLeft";
 
 // How much of the guarantee has passed, from the purchase date to its end.
 // Hidden on small screens, where the end date alone is shown.
-
-const DAY = 86_400_000;
 
 export default function GuaranteeBar({
   from,
@@ -24,13 +23,7 @@ export default function GuaranteeBar({
   const now = Date.parse(today);
   if ([start, end, now].some(Number.isNaN) || end <= start) return null;
   const share = Math.min(1, Math.max(0, (now - start) / (end - start)));
-  const daysLeft = Math.ceil((end - now) / DAY);
-  const left =
-    daysLeft <= 0
-      ? t.guarantee.barExpired
-      : daysLeft < 60
-        ? t.guarantee.daysLeft(daysLeft)
-        : t.guarantee.monthsLeft(Math.round(daysLeft / 30.44));
+  const left = guaranteeLeft(t, to, today);
   const stage = warrantyStage(from, to, today);
   const color =
     stage === "soon" || stage === "expired"

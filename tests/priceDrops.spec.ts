@@ -22,7 +22,7 @@ test("sample receipts show a price drop card with what to do", async ({ page }) 
 
   await page.goto("/");
   const card = page.getByTestId("price-drop-card");
-  await expect(card).toContainText("2 things you bought got cheaper");
+  await expect(card).toContainText("2 items you bought got cheaper");
   const coffee = page.getByTestId("price-drop").filter({ hasText: "Philips EP2231" });
   await expect(coffee).toContainText(/20[\s  ]?000/);
   await expect(coffee).toContainText("Even cheaper at eMAG");

@@ -23,7 +23,7 @@ test("a recalled product shows a warning on the home page and the recalls page",
 
   await page.goto("/");
   const card = page.getByTestId("recall-card");
-  await expect(card).toContainText("1 of your products was recalled");
+  await expect(card).toContainText("1 of your items was recalled");
   await expect(card).toContainText("Nivea Anti Wrinkle day cream");
   // Laid out like the price drop card: the risk level, no risk-type label.
   await expect(card.getByTestId("recall-row")).toContainText("Serious risk");
@@ -78,7 +78,7 @@ test("other samples raise no recall", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   await page.goto("/recalls");
   await expect(
-    page.getByText(/No recall found among your \d+ products/),
+    page.getByText(/No recall found among your \d+ items/),
   ).toBeVisible();
 });
 

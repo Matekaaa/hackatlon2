@@ -654,12 +654,6 @@ const receiptAutoStarStore = makeStore<boolean>("receiptAutoStar", true);
 export const useReceiptAutoStar = receiptAutoStarStore.use;
 export const setReceiptAutoStar = receiptAutoStarStore.set;
 
-// The "!" on items whose guarantee runs out soon: on every list, or only on
-// the Warranties pages (opened from the sidebar).
-const warrantyAlertStore = makeStore<boolean>("warrantyAlertsEverywhere", true);
-export const useWarrantyAlertsEverywhere = warrantyAlertStore.use;
-export const setWarrantyAlertsEverywhere = warrantyAlertStore.set;
-
 // The red "Recalled" tag on items that match a product recall: on every list, or off.
 const recallMarkStore = makeStore<boolean>("recallMarks", true);
 export const useRecallMarks = recallMarkStore.use;
