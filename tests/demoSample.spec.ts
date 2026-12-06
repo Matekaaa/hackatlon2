@@ -33,3 +33,16 @@ test("/scan?sample=demo loads the demo receipt straight away", async ({ page }) 
   await expect(page.getByText("Belvárosi Áruház webshop").first()).toBeVisible();
   await expect(page.getByRole("button", { name: /Add receipt/ })).toBeVisible();
 });
+
+test("the demo receipt's savings use the real shop offers, with their links", async ({ page }) => {
+  await page.goto("/scan?sample=demo");
+  await page.getByRole("button", { name: /Add receipt/ }).click();
+  const card = page.getByTestId("savings");
+  // TV 329 990 -> 239 900 and headphones 119 990 -> 90 490: 119 590 Ft.
+  await expect(card.getByTestId("savings-big")).toContainText("Árukereső", { timeout: 20_000 });
+  await expect(card.getByTestId("savings-big")).toContainText(/119[\s ,.]?590/);
+  await card.getByTestId("savings-how").locator("summary").click();
+  await expect(card.getByText(/euronics\.hu/).first()).toBeVisible();
+  await expect(card.getByRole("link", { name: "arukereso.hu" }).first()).toHaveAttribute("href", /arukereso\.hu\/televizio/);
+  await page.screenshot({ path: "/tmp/demo-savings.png", fullPage: true });
+});

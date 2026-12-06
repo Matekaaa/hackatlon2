@@ -10,6 +10,9 @@ export type Lang = "en" | "hu";
 export const LANGS: Lang[] = ["en", "hu"];
 
 const s = (n: number, one: string, many: string) => (n === 1 ? one : many);
+// "A Tesco láncnál", but the sample offers come from Árukereső, a price
+// comparison site: "az Árukeresőn".
+const huAt = (chain: string) => (chain === "Árukereső" ? "az Árukeresőn" : `a ${chain} láncnál`);
 
 const en = {
   nav: {
@@ -1428,8 +1431,8 @@ const hu: Dict = {
   },
   savings: {
     title: "Megtakarítás-ellenőrzés",
-    headline: (chain, amount) => `A ${chain} láncnál ennyit spórolhattál volna: ${amount}`,
-    headlineToday: (chain, amount) => `Mai árakon a ${chain} láncnál ennyivel lenne olcsóbb: ${amount}`,
+    headline: (chain, amount) => `${huAt(chain).replace(/^a/, "A")} ennyit spórolhattál volna: ${amount}`,
+    headlineToday: (chain, amount) => `Mai árakon ${huAt(chain)} ennyivel lenne olcsóbb: ${amount}`,
     basis: (pct, paid, cost, lines, of) =>
       `A ${of} árazható termékedből ${lines} szerepel ott: kb. ${cost} lett volna ${paid} helyett (${pct}%-kal kevesebb).`,
     coverage: (n, m, web) =>

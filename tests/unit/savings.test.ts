@@ -192,3 +192,24 @@ test("yearly: weekly fallback and own-receipts mode", () => {
   const old = yearly({ date: "2026-12-01", overpaid: 1000 }, [{ date: "2025-01-01", overpaid: 9999 }], "2026-12-05");
   assert.equal(old.basis, "weekly");
 });
+
+test("exact web offers price non-grocery lines and add up under one retailer", () => {
+  const w = (index: number, rawName: string, price: number, exact = true) => ({
+    index, rawName, chain: "Árukereső", name: rawName, price, url: "https://www.arukereso.hu/x/", fetchedAt: "2026-12-06T12:00:00.000Z", exact,
+  });
+  // A TV and headphones with no Árfigyelő match, and a grocery line.
+  const r = buildReport(
+    rec([L("TV", 329990, undefined), L("PHONES", 119990, undefined), L("A", 649, m("1"))], { store: "Webshop" }),
+    prices([row("1", "Tesco", 649)]),
+    { web: [w(0, "TV", 239900), w(1, "PHONES", 90490)] },
+  );
+  assert.equal(r.state, "ok");
+  assert.equal(r.best?.chain, "Árukereső");
+  assert.equal(r.best?.saving, 329990 - 239900 + 119990 - 90490);
+  assert.equal(r.best?.webLines, 2);
+  // A plain (not exact) web price still needs a grocery line to stand in for.
+  const plain = buildReport(rec([L("TV", 329990, undefined)], { store: "Webshop" }), prices([]), {
+    web: [w(0, "TV", 239900, false)],
+  });
+  assert.equal(plain.state, "noMatches");
+});

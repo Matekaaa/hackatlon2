@@ -87,7 +87,7 @@ test("the demo sample folds its +2 year warranty into the TV, not a separate ite
   const { samples, sampleResult } = await import("../../src/lib/samples.ts");
   const r = sampleResult(samples.find((s) => s.id === "bemutato")!);
   assert.equal(r.lines.some((x) => (x.warrantyYears ?? 0) > 0 || /GARANCIA/.test(x.rawName)), false);
-  const tv = r.lines.find((x) => x.rawName === "SAMSUNG 65 QLED TV")!;
+  const tv = r.lines.find((x) => x.rawName === "SAMSUNG QE65QN70HAU TV")!;
   assert.deepEqual(tv.extraWarranty, { years: 2, source: "receipt", price: 29990 });
   assert.equal(tv.guaranteeType, "extended");
   assert.equal(tv.guaranteeYears, 5);

@@ -6,6 +6,7 @@
 
 import { addDays } from "./claim.ts";
 import { finishReceipt, sampleReceipt, sumLines, type RawLine, type RawReceipt } from "./receipt.ts";
+import type { WebPrice } from "./savings/types.ts";
 import type { ExtraWarranty } from "./warranty.ts";
 
 // The online order sample moves with the calendar, so its 14-day return
@@ -27,7 +28,18 @@ export type Sample = {
   image: string; // under public/
   raw: RawReceipt & { deliveredOn?: string | null };
   note: { en: string; hu: string };
+  // Real offers for the very same product (same model code), looked up by hand
+  // on Árukereső. They price lines the Árfigyelő table does not cover.
+  offers?: Offer[];
 };
+
+// One shop's listed price for the exact product on a line, found on the date
+// given. `url` is the Árukereső product page, which lists that shop's offer.
+export type Offer = { rawName: string; name: string; shop: string; price: number; url: string; foundOn: string };
+
+// The comparison site the offers come from: the "retailer" the savings card names.
+export const OFFERS_CHAIN = "Árukereső";
+
 
 const line = (
   rawName: string,
@@ -78,7 +90,7 @@ export const samples: Sample[] = [
         // The "GARANCIA +2 EV" line printed under the TV (29 990 Ft) is folded
         // into the TV, so it is not an item of its own; it still counts in
         // the total.
-        line("SAMSUNG 65 QLED TV", "Samsung 65\" QLED TV", "Samsung 65\" QLED tévé", 329990, "tech", { kind: "durable", imItem: 15, extraWarranty: { years: 2, source: "receipt", price: 29990 } }),
+        line("SAMSUNG QE65QN70HAU TV", "Samsung QE65QN70HAU 65\" Neo QLED TV", "Samsung QE65QN70HAU 65\" Neo QLED tévé", 329990, "tech", { kind: "durable", imItem: 15, extraWarranty: { years: 2, source: "receipt", price: 29990 } }),
         line("SONY WH-1000XM5 FEJHALLGATO", "Sony WH-1000XM5 headphones", "Sony WH-1000XM5 fejhallgató", 119990, "tech", { kind: "durable", imItem: 15, deliveredOn: daysAgo(8) }),
         line("LENOVO IDEAPAD 5 15", "Lenovo IdeaPad 5 15\" laptop", "Lenovo IdeaPad 5 15\" laptop", 279990, "tech", { kind: "durable", imItem: 16, deliveredOn: daysAgo(4) }),
         line("PHILIPS EP2231 KAVEGEP", "Philips EP2231 coffee machine", "Philips EP2231 kávégép", 129990, "tech", { kind: "durable", imItem: 2 }),
@@ -95,6 +107,26 @@ export const samples: Sample[] = [
         line("SZALLITASI DIJ", "Delivery fee", "Szállítási díj", 1499, "other", { kind: "consumable", imItem: 0 }),
       ],
     }),
+    // Checked on Árukereső on 6 Dec 2026: the cheapest listed offer for the
+    // same model. Lines with no cheaper exact offer have none (see the PR).
+    offers: [
+      {
+        rawName: "SAMSUNG QE65QN70HAU TV",
+        name: "Samsung QE65QN70HAU",
+        shop: "euronics.hu",
+        price: 239900,
+        url: "https://www.arukereso.hu/televizio-c3164/samsung/qe65qn70hau-p1334404150/",
+        foundOn: "2026-12-06",
+      },
+      {
+        rawName: "SONY WH-1000XM5 FEJHALLGATO",
+        name: "Sony WH-1000XM5 black (WH1000XM5B.CE7)",
+        shop: "Alza.hu",
+        price: 90490,
+        url: "https://www.arukereso.hu/fulhallgato-fejhallgato-c3109/sony/wh-1000xm5-black-wh1000xm5b-ce7-p917190654/",
+        foundOn: "2026-12-06",
+      },
+    ],
     note: {
       en: "The big demo receipt: everything on one order. Return countdown, 2 price drops, a recalled face cream, 1 to 5 year guarantees with a paid extra, a used item, collectibles and groceries",
       hu: "A nagy bemutató blokk: minden egy rendelésen. Visszaküldési visszaszámláló, 2 árcsökkenés, visszahívott arckrém, 1–5 éves garanciák fizetős extrával, használt termék, gyűjtői italok és élelmiszer",
@@ -173,4 +205,24 @@ export const samples: Sample[] = [
 export const getSample = (id: string) => samples.find((s) => s.id === id);
 
 // The reviewed form of a sample, as if it had just been read.
-export const sampleResult = (s: Sample) => finishReceipt(s.raw, "mock");
+// Its offers come along as web prices, so the savings check uses them.
+export function sampleResult(s: Sample) {
+  const r = finishReceipt(s.raw, "mock");
+  if (!s.offers?.length) return r;
+  const webPrices: WebPrice[] = [];
+  for (const o of s.offers) {
+    const index = r.lines.findIndex((l) => l.rawName === o.rawName);
+    if (index < 0) continue;
+    webPrices.push({
+      index,
+      rawName: o.rawName,
+      chain: OFFERS_CHAIN,
+      name: `${o.name} · ${o.shop}`,
+      price: o.price,
+      url: o.url,
+      fetchedAt: `${o.foundOn}T12:00:00.000Z`,
+      exact: true,
+    });
+  }
+  return { ...r, webPrices };
+}
