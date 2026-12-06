@@ -777,6 +777,10 @@ const en = {
     markSetting: "Show the Recalled tag on every list",
   },
   returnWindow: {
+    soonTitle: "Warranty Expiring Soon",
+    soonNote: "Online orders you can still send back within 14 days. Soonest first.",
+    by: (date: string) => `Send back by ${date}`,
+    barLabel: "Return period used",
     left: (days: number) =>
       days === 0 ? "Last day to send it back" : `${days} more ${s(days, "day", "days")} to send it back`,
     expired: "14-day return period over",
@@ -1668,6 +1672,10 @@ const hu: Dict = {
     markSetting: "A Visszahívott címke minden listán jelenjen meg",
   },
   returnWindow: {
+    soonTitle: "Hamarosan lejáró garancia",
+    soonNote: "Online rendelések, amelyeket még 14 napon belül visszaküldhetsz. A legkorábbi elöl.",
+    by: (date: string) => `Visszaküldés eddig: ${date}`,
+    barLabel: "Eltelt elállási idő",
     left: (days: number) => (days === 0 ? "Ma az utolsó nap a visszaküldésre" : `Még ${days} nap a visszaküldésre`),
     expired: "Lejárt a 14 napos visszaküldés",
     leftShort: (days: number) => `${days} nap`,
