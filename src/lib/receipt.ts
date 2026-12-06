@@ -226,6 +226,19 @@ export function photoUrl(receiptId: string, lines: { rawName: string }[], index:
 export const sumsMatch = (sum: number, total: number, currency: string) =>
   Math.abs(sum - total) <= (currency.toUpperCase() === "HUF" ? 2 : 0.02) + 1e-9;
 
+// What the lines add up to. A paid warranty folded into its product (the
+// product carries extraWarranty from the receipt and no separate line covers
+// it, as on the big demo sample) still counts towards the total paid.
+export function sumLines(lines: { lineTotal: number; coversLine?: number; extraWarranty?: ExtraWarranty | null }[]) {
+  const covered = new Set(lines.flatMap((l) => (l.coversLine != null ? [l.coversLine] : [])));
+  return lines.reduce(
+    (s, l, i) =>
+      s + l.lineTotal +
+      (l.extraWarranty?.source === "receipt" && !covered.has(i) ? l.extraWarranty.price ?? 0 : 0),
+    0,
+  );
+}
+
 // Lines whose quantity x unit price is not their line total (a misread digit).
 export function oddLines(r: { lines: { quantity: number; unitPrice: number; lineTotal: number }[] }): number[] {
   return r.lines.flatMap((l, i) =>
@@ -271,7 +284,7 @@ export function finishReceipt(
     l.guaranteeYears = g?.years ?? null;
   }
   const kept = dropCountedDiscounts(lines, raw.total);
-  const linesSum = kept.reduce((s, l) => s + l.lineTotal, 0);
+  const linesSum = sumLines(kept);
   return {
     ...raw,
     lines: kept,

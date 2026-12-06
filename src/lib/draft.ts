@@ -1,7 +1,7 @@
 // Edits to a receipt (during review, or deleting a saved item). Pure functions: each
 // returns a new receipt, with the sum check and guarantee dates recomputed.
 
-import { sumsMatch, type ParsedReceipt, type ReceiptLine } from "./receipt.ts";
+import { sumLines, sumsMatch, type ParsedReceipt, type ReceiptLine } from "./receipt.ts";
 import type { Kind } from "./classify.ts";
 import { guaranteeFor } from "./warranty.ts";
 import { groupOfKind, placeCategory } from "./categories.ts";
@@ -18,7 +18,7 @@ function withGuarantee(l: ReceiptLine, r: ParsedReceipt): ReceiptLine {
 }
 
 function finish<R extends ParsedReceipt>(r: R, lines: ReceiptLine[]): R {
-  const linesSum = lines.reduce((s, l) => s + l.lineTotal, 0);
+  const linesSum = sumLines(lines);
   return {
     ...r,
     lines,
