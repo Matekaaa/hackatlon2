@@ -45,10 +45,14 @@ test("an item opens on its own page; changes wait for Save, and a new category m
   // While there are changes, the bar is the way out (no Done button).
   await expect(page.getByRole("button", { name: "Done", exact: true })).toHaveCount(0);
 
-  // Discard: back to how it was, still editing.
+  // Discard: back to how it was, and out of editing.
   await page.getByRole("button", { name: "Discard" }).click();
-  await expect(valuable).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("You have unsaved changes.")).toHaveCount(0);
+  await expect(kind).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
+  expect(await savedLine(page, "LENOVO")).not.toMatchObject({ kindEdited: true });
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(valuable).toHaveAttribute("aria-pressed", "true");
 
   // A new category, saved: the page moves to the item's new address.
   await page.getByRole("combobox", { name: /Category of Lenovo/ }).selectOption("home");

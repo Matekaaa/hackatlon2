@@ -194,7 +194,11 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
           <span className="text-sm font-medium text-label">{t.item.unsaved}</span>
           <span className="flex gap-2">
             <button
-              onClick={() => setDraft(null)}
+              onClick={() => {
+                // Discard throws the changes away and leaves editing.
+                setDraft(null);
+                setEditing(false);
+              }}
               className="pressable rounded-full bg-fill px-4 py-1.5 text-sm hover:bg-fill-2"
             >
               {t.item.discard}
