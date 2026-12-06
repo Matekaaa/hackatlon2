@@ -170,7 +170,7 @@ body {
 }
 @media (width < 48rem) {
   body:has(#tab-bar) {
-    --tabbar: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+    --tabbar: calc(4.375rem + 1px + env(safe-area-inset-bottom));
   }
 }
 /* No double-tap zoom delay on controls; pinch zoom stays available. */

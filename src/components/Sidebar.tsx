@@ -259,16 +259,16 @@ function TabBar({ pathname }: { pathname: string }) {
             <Link
               href={tab.href}
               aria-current={tab.active ? "page" : undefined}
-              className={`pressable flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.75rem] leading-tight font-medium ${
+              className={`pressable flex min-h-[4.375rem] flex-col items-center justify-center gap-1 text-[0.8125rem] leading-tight font-medium ${
                 tab.primary ? "text-tint" : tab.active ? "text-label" : "text-label-2"
               }`}
             >
               {tab.primary ? (
-                <span aria-hidden className="grid h-9 w-12 place-items-center rounded-full bg-tint text-white dark:text-black">
-                  <Icon name={tab.icon} size={20} strokeWidth={2} />
+                <span aria-hidden className="grid h-11 w-[3.75rem] place-items-center rounded-full bg-tint text-white dark:text-black">
+                  <Icon name={tab.icon} size={25} strokeWidth={2} />
                 </span>
               ) : (
-                <Icon name={tab.icon} size={22} strokeWidth={tab.active ? 2.1 : 1.75} />
+                <Icon name={tab.icon} size={27} strokeWidth={tab.active ? 2.1 : 1.75} />
               )}
               <span>{tab.label}</span>
             </Link>

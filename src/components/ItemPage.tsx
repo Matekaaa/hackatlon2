@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ItemDetails, { type ItemEdits } from "./ItemDetails";
@@ -8,8 +7,8 @@ import { useMoney } from "./useMoney";
 import { useStars } from "./useStars";
 import { useT } from "./useT";
 import Icon from "./Icon";
-import { getCategory, groupOfKind, placeCategory } from "@/lib/categories";
-import { categoryText, itemName } from "@/lib/i18n";
+import { groupOfKind, placeCategory } from "@/lib/categories";
+import { itemName } from "@/lib/i18n";
 import { pickMatch } from "@/lib/match/pick";
 import { allItems, itemHref, parseItemParam, savedLine } from "@/lib/spending";
 import { deleteLine, getKindOpts, saveLineEdits, useReceipts, type ItemView, type LineEdits } from "@/lib/store";
@@ -71,19 +70,11 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
       router.replace(itemHref(home, rid, idx));
   }, [home, slug, dirty, rid, idx, router]);
 
-  const category = getCategory(item?.category ?? slug) ?? getCategory(slug);
-  const backName = category ? categoryText(category, lang).name : "";
-  const back = (
-    <Link href={`/categories/${category?.slug ?? slug}`} className="text-sm text-tint hover:underline">
-      {t.item.back(backName)}
-    </Link>
-  );
 
   if (!receipt || !saved || !item || !ref) {
     // Nothing in the browser yet (first render) or the item is gone.
     return (
       <div className="flex flex-col gap-4">
-        {back}
         {receipts.length > 0 && <p className="text-label-2 dark:text-label-3">{t.item.gone}</p>}
       </div>
     );
@@ -144,7 +135,6 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
   const starred = isStarred(item);
   return (
     <div data-testid="item-page" className="flex flex-col gap-5 pb-24">
-      {back}
       <div className="flex flex-col gap-1">
         <h1 className="text-large-title break-words">{itemName(item, lang)}</h1>
         {/* The price, and on the same line at the right: view, star, edit. */}

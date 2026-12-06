@@ -32,6 +32,7 @@ const en = {
     main: "Main",
     tabs: "Sections",
     skip: "Skip to content",
+    back: "Back",
   },
   items: (n: number) => `${n} ${s(n, "item", "items")}`,
   sort: {
@@ -256,7 +257,6 @@ const en = {
     deleteYes: "Delete",
     deleteNo: "Cancel",
     open: (name: string) => `Open ${name}`,
-    back: (name: string) => `← ${name}`,
     unsaved: "You have unsaved changes.",
     save: "Save changes",
     discard: "Discard",
@@ -933,6 +933,7 @@ const hu: Dict = {
     main: "Fő menü",
     tabs: "Részek",
     skip: "Ugrás a tartalomra",
+    back: "Vissza",
   },
   items: (n) => `${n} tétel`,
   sort: {
@@ -1151,7 +1152,6 @@ const hu: Dict = {
     deleteYes: "Törlés",
     deleteNo: "Mégse",
     open: (name) => `${name} megnyitása`,
-    back: (name) => `← ${name}`,
     unsaved: "Vannak mentetlen módosítások.",
     save: "Módosítások mentése",
     discard: "Elvetés",
