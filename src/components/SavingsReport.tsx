@@ -2,7 +2,7 @@
 
 import { useMoney } from "./useMoney";
 import { useT } from "./useT";
-import { priceCheckOf, yearly } from "@/lib/savings/report";
+import { priceCheckOf, regularOf, yearly } from "@/lib/savings/report";
 import type { ParsedReceipt } from "@/lib/receipt";
 import { useReceipts } from "@/lib/store";
 import { todayIso } from "@/lib/spending";
@@ -51,10 +51,15 @@ export default function SavingsReport({
   const best = r.state === "ok" ? r.best : null;
   const others = local
     .filter((x) => x.id !== id && x.priceCheck && x.currency === "HUF")
-    .map((x) => ({ date: x.date, overpaid: x.priceCheck!.overpaid }));
-  const year = best && priceCheckOf(r)
-    ? yearly({ date: receipt.date, overpaid: best.saving }, others, todayIso())
+    .map((x) => ({ date: x.date, overpaid: regularOf(x.priceCheck!) }));
+  // Yearly: consumable lines only (no one buys a TV every week).
+  const regular = r.regular?.saving ?? 0;
+  const y = best && regular > 0 && priceCheckOf(r)
+    ? yearly({ date: receipt.date, overpaid: regular }, others, todayIso())
     : null;
+  const year = y && y.amount > 0 ? y : null;
+  // Kept items cheaper elsewhere now: one-off.
+  const onTable = best && r.oneOff && r.oneOff.saving > 0 ? r.oneOff : null;
 
   // The price date and source: folded into "How we priced it" when there is
   // a saving, under the card otherwise.
@@ -96,7 +101,15 @@ export default function SavingsReport({
                 <p data-testid="savings-yearly" className="mt-2 text-subhead font-semibold text-tint">
                   {year.basis === "own"
                     ? t.savings.yearlyOwn(fmt(year.amount), year.receipts)
-                    : t.savings.yearlyWeekly(fmt(year.amount))}
+                    : r.regular && r.regular.chain !== best.chain
+                      ? t.savings.yearlyWeeklyAt(fmt(year.amount), r.regular.chain)
+                      : t.savings.yearlyWeekly(fmt(year.amount))}
+                </p>
+              )}
+              {onTable && (
+                <p data-testid="savings-ontable" className="mt-2 text-subhead">
+                  <span className="font-semibold">{t.savings.onTable(fmt(onTable.saving))}</span>{" "}
+                  <span className="text-label-2">{t.savings.onTableHint(onTable.items.length)}</span>
                 </p>
               )}
             </>

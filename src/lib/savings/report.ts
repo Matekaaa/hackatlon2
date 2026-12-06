@@ -7,10 +7,12 @@
 // the chain with the biggest basket saving. Never line by line.
 
 import { chainName } from "../chains.ts";
+import { lineKind, type KindLine } from "../classify.ts";
 import { MATCH_THRESHOLD, type LineMatch } from "../match/types.ts";
 import { boughtQty, brandLock, CATEGORY_FLOOR, isBio, pricedByChain } from "./equivalents.ts";
 import type {
   BasketOption,
+  OneOff,
   PriceCheck,
   PriceRow,
   PricedItem,
@@ -31,6 +33,9 @@ export type Prices = {
 
 type Line = {
   rawName: string;
+  category?: string;
+  unitPrice?: number;
+  kind?: KindLine["kind"];
   productNameHu?: string;
   productName?: string;
   quantity: number;
@@ -192,6 +197,30 @@ export function buildReport(
     }
   }
   base.best = best;
+
+  // The yearly figure only counts what gets bought again (consumables): no one
+  // buys a TV every week. Kept items (durables, collectibles) get a one-off
+  // "still on the table" figure instead: for each, the cheapest chain now.
+  const oneOff = (index: number) => {
+    const l = receipt.lines[index];
+    if (!l?.category) return false;
+    return lineKind({ ...l, category: l.category, unitPrice: l.unitPrice ?? l.lineTotal } as KindLine, receipt).kind !== "consumable";
+  };
+  let regular: { chain: string; saving: number } | null = null;
+  const onTable = new Map<number, OneOff["items"][number]>();
+  for (const [chain, t] of perChain) {
+    let saving = 0;
+    for (const it of t.items) {
+      if (!oneOff(it.index)) saving += it.paid - it.cost;
+      else if (it.paid > it.cost && it.paid - it.cost > (onTable.get(it.index)?.saving ?? 0)) {
+        onTable.set(it.index, { index: it.index, rawName: it.rawName, chain, paid: it.paid, cost: it.cost, saving: it.paid - it.cost, name: it.name, url: it.url });
+      }
+    }
+    if (saving > 0 && (!regular || saving > regular.saving)) regular = { chain, saving: round(saving) };
+  }
+  const items = [...onTable.values()].sort((a, b) => b.saving - a.saving);
+  base.regular = regular;
+  base.oneOff = items.length ? { saving: items.reduce((s, x) => s + x.saving, 0), items } : null;
   base.webCount = opts.web?.length ?? 0;
   base.state =
     grocery === 0
@@ -218,6 +247,8 @@ export function priceCheckOf(r: SavingsReport, now = new Date()): PriceCheck | n
   if (r.dataDate && days(r.dataDate, r.receiptDate) > PRICECHECK_MAX_AGE_DAYS) return null;
   return {
     overpaid: Math.max(0, r.best.saving),
+    regular: r.regular?.saving ?? 0,
+    oneOff: r.oneOff?.saving ?? 0,
     checkedAt: now.toISOString(),
     dataDate: r.dataDate,
     chain: r.best.chain,
@@ -225,6 +256,10 @@ export function priceCheckOf(r: SavingsReport, now = new Date()): PriceCheck | n
 }
 
 export const YEARLY_MIN_SPAN_DAYS = 28;
+
+// What a checked receipt adds to the yearly figure: its consumable lines only.
+// Older checks without the split count whole.
+export const regularOf = (p: PriceCheck) => p.regular ?? p.overpaid;
 
 // About a year of overpaying. From the user's own checked receipts of the
 // last 365 days when there are 2+ spanning at least 28 days; otherwise this
