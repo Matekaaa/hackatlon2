@@ -110,7 +110,7 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
 });
 
 test("Department store sample: the HDMI cable is a twin with the legal guarantee only", async ({ page }) => {
-  await addSample(page, /Belvárosi/);
+  await addSample(page, /Belvárosi Áruház Budapest/);
   const card = (await open(page, "HDMI cable 2 m")).getByTestId("twin-card");
   await expect(card.getByTestId("twin-legal")).toHaveText("Legal guarantee (kellékszavatosság) ends 28 Nov 2028");
   await expect(card.getByTestId("twin-warranty")).toHaveCount(0);
@@ -118,7 +118,7 @@ test("Department store sample: the HDMI cable is a twin with the legal guarantee
 
 test("new sample: glasses are a twin on a Warranties page, the used item gets 1 year, the cheap wine is used up", async ({ page }) => {
   const errors = watchErrors(page);
-  await reviewSample(page, /Belvárosi/);
+  await reviewSample(page, /Belvárosi Áruház Budapest/);
   const review = page.locator("#scan-queue");
   // No "why" line under the kind switch.
   await expect(review.getByTestId("kind-why")).toHaveCount(0);
@@ -149,7 +149,7 @@ test("new sample: glasses are a twin on a Warranties page, the used item gets 1 
 });
 
 test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ page }) => {
-  await reviewSample(page, /Belvárosi/);
+  await reviewSample(page, /Belvárosi Áruház Budapest/);
   await page.locator("#scan-queue").getByRole("button", { name: /Category of Duracell/ }).click();
   const kind = page.locator("#scan-queue").getByRole("group", { name: /Kind of Duracell/ });
   await expect(kind.getByRole("button", { name: "Consumable", exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -167,7 +167,7 @@ test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ pag
   await expect(page.locator("#warranty-active")).toContainText("Duracell");
 
   // The same receipt again: the fix survives.
-  await addSample(page, /Belvárosi/);
+  await addSample(page, /Belvárosi Áruház Budapest/);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!));
   expect(saved).toHaveLength(1);
   const duracell = saved[0].lines.find((l: { rawName: string }) => l.rawName.startsWith("DURACELL"));
@@ -191,7 +191,7 @@ test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ pag
 });
 
 test("the collectible price: off by default; on, a new amount sorts new scans, and saved ones only if asked", async ({ page }) => {
-  let id = await addSample(page, /Belvárosi/);
+  let id = await addSample(page, /Belvárosi Áruház Budapest/);
   const wineIsTwin = async () => {
     await page.goto(`/receipts/${encodeURIComponent(id)}`);
     const wine = await open(page, /Egri Bikavér/);
@@ -224,7 +224,7 @@ test("the collectible price: off by default; on, a new amount sorts new scans, a
   // A new scan uses the new amount.
   await page.request.delete("/api/receipts");
   await page.evaluate(() => localStorage.removeItem("receipts"));
-  id = await addSample(page, /Belvárosi/);
+  id = await addSample(page, /Belvárosi Áruház Budapest/);
   expect(await wineIsTwin()).toBe(true);
 
   // Off again: never by price.
@@ -234,7 +234,7 @@ test("the collectible price: off by default; on, a new amount sorts new scans, a
 });
 
 test("a delivery date moves the guarantee end dates", async ({ page }) => {
-  const id = await addSample(page, /Belvárosi/);
+  const id = await addSample(page, /Belvárosi Áruház Budapest/);
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const card = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
   await expect(card.getByTestId("twin-both")).toHaveText(/end 28 Nov 2028/);
@@ -253,7 +253,7 @@ test("a delivery date moves the guarantee end dates", async ({ page }) => {
 
 test("a product photo is saved, kept, removed, and deleted with its receipt", async ({ page }) => {
   const errors = watchErrors(page);
-  const id = await addSample(page, /Belvárosi/);
+  const id = await addSample(page, /Belvárosi Áruház Budapest/);
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   let card = (await open(page, /Prescription glasses/)).getByTestId("twin-card");
   await expect(card).not.toContainText("helps with insurance and warranty claims");
@@ -284,7 +284,7 @@ test("a product photo is saved, kept, removed, and deleted with its receipt", as
 });
 
 test("“Something wrong with it?” opens the claim assistant with the item filled in", async ({ page }) => {
-  await addSample(page, /Belvárosi/);
+  await addSample(page, /Belvárosi Áruház Budapest/);
   const card = (await open(page, /coffee machine/)).getByTestId("twin-card");
   await card.getByRole("link", { name: /Something wrong with it\?/ }).click();
   await expect(page).toHaveURL(/\/warranties\/help\?r=.+&i=1/);
@@ -327,7 +327,7 @@ test("a receipt saved before F6/F7 opens and shows an estimated guarantee", asyn
 
 test("the twin card is in Hungarian, and fits a 375 px screen", async ({ page }) => {
   const errors = watchErrors(page);
-  const id = await addSample(page, /Belvárosi/);
+  const id = await addSample(page, /Belvárosi Áruház Budapest/);
   await page.evaluate(() => localStorage.setItem("lang", JSON.stringify("hu")));
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
@@ -347,7 +347,7 @@ test("the twin card is in Hungarian, and fits a 375 px screen", async ({ page })
 });
 
 test("a wine switched to Valuables gets the proof card, with vintage and age to fill in", async ({ page }) => {
-  const id = await addSample(page, /Belvárosi/);
+  const id = await addSample(page, /Belvárosi Áruház Budapest/);
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const wine = await open(page, /Egri Bikavér/);
   await page.getByRole("button", { name: "Edit", exact: true }).click();
@@ -364,7 +364,7 @@ test("a wine switched to Valuables gets the proof card, with vintage and age to 
 });
 
 test("item actions: editing shows only Delete, compact the watch and claim links, detailed all of them", async ({ page }) => {
-  const id = await addSample(page, /Belvárosi/);
+  const id = await addSample(page, /Belvárosi Áruház Budapest/);
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const item = await open(page, /thermometer/);
   const del = item.getByRole("button", { name: "Delete item" });
@@ -388,7 +388,7 @@ test("item actions: editing shows only Delete, compact the watch and claim links
 });
 
 test("the whisky's age can be retyped or cleared and it stays a collectible", async ({ page }) => {
-  const id = await addSample(page, /Belvárosi/);
+  const id = await addSample(page, /Belvárosi Áruház Budapest/);
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const whisky = await open(page, /whisky/);
   await page.getByRole("button", { name: "Edit", exact: true }).click();
@@ -411,7 +411,7 @@ test("the whisky's age can be retyped or cleared and it stays a collectible", as
 });
 
 test("collectibles: scanned ones have a guarantee; a wine moved to Valuables by hand only with the setting on", async ({ page }) => {
-  const id = await addSample(page, /Belvárosi/);
+  const id = await addSample(page, /Belvárosi Áruház Budapest/);
   await page.goto(`/receipts/${encodeURIComponent(id)}`);
   const whisky = await open(page, /whisky/);
   await expect(whisky.getByTestId("twin-guarantees")).toBeVisible();

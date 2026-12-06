@@ -301,7 +301,7 @@ export default function Scanner() {
   useEffect(() => {
     if (autoSample && !started.current) {
       started.current = true;
-      addSamples([samples[0].id]);
+      addSamples(["tesco"]); // ?sample=1: the Tesco receipt, as the tests expect
     }
   });
 

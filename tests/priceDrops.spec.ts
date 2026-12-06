@@ -20,7 +20,7 @@ test("sample receipts show a price drop card with what to do", async ({ page }) 
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   const pick = page.getByRole("region", { name: "Choose sample receipts" });
-  await pick.getByRole("button", { name: /Belvárosi/ }).click();
+  await pick.getByRole("button", { name: /Belvárosi Áruház Budapest/ }).click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).first().click();
 
@@ -87,7 +87,7 @@ test("used-up goods are only checked for price drops when the setting is on", as
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   const pick = page.getByRole("region", { name: "Choose sample receipts" });
-  await pick.getByRole("button", { name: /Belvárosi/ }).click();
+  await pick.getByRole("button", { name: /Belvárosi Áruház Budapest/ }).click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).first().click();
 

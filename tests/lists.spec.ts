@@ -122,14 +122,14 @@ test("several receipts are checked one per page", async ({ page }) => {
 
   // The picker closes with × and adds nothing.
   await sample.click();
-  await page.getByRole("button", { name: /Belvárosi/ }).click();
+  await page.getByRole("button", { name: /Belvárosi Áruház Budapest/ }).click();
   await page.getByRole("button", { name: "Close without adding" }).click();
   await expect(page.getByText("Choose sample receipts")).toHaveCount(0);
   await expect(page.locator("#scan-queue")).toHaveCount(0);
 
   // Any combination goes straight to checking, without the AI.
   await sample.click();
-  for (const store of [/Tesco/, /Belvárosi/, /eMAG/])
+  for (const store of [/Tesco/, /Belvárosi Áruház Budapest/, /eMAG/])
     await page.getByRole("button", { name: store }).click();
   await page.getByRole("button", { name: "Add 3 to check" }).click();
   const queue = page.locator("#scan-queue");
@@ -565,7 +565,7 @@ test("Warranties with receipts but nothing under guarantee shows its own empty c
 test("the Used filter shows only items marked as used", async ({ page }) => {
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Belvárosi/ }).click();
+  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Belvárosi Áruház Budapest/ }).click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
