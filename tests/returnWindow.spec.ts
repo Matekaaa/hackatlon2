@@ -50,7 +50,7 @@ test("online sample: countdown per parcel in three colours, Árukereső link on 
 });
 
 test("the Returnable filter lists only online orders still inside their return period", async ({ page }) => {
-  for (const store of [/eMAG/i, /Belvárosi/]) {
+  for (const store of [/eMAG/i, /Belvárosi Áruház Budapest/]) {
     await page.goto("/scan");
     await page.getByRole("button", { name: /Use a sample receipt/ }).click();
     await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: store }).click();

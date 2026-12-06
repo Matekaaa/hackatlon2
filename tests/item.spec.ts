@@ -88,7 +88,7 @@ test("on a phone, adding receipts scrolls up to the To check heading", async ({ 
   await page.setViewportSize({ width: 390, height: 700 });
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Belvárosi/ }).click();
+  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Belvárosi Áruház Budapest/ }).click();
   const add = page.getByRole("button", { name: "Add 1 to check" });
   await add.scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 3000); // the page is scrolled down, at the scan buttons

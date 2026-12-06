@@ -22,6 +22,9 @@ export const DEMO_PRICES: { chain: string; rawName: string; nowEach: number; els
   { chain: "Belvárosi Áruház Budapest", rawName: "BALEA SAMPON 300ML", nowEach: 749 },
   // The online order: a big drop while its 14-day withdrawal still runs.
   { chain: "eMAG", rawName: "SONY WH-1000XM5 FEJHALLGATO", nowEach: 84990 },
+  // The big demo receipt (src/lib/samples.ts "bemutato"): both kinds of drop.
+  { chain: "Belvárosi Áruház webshop", rawName: "SONY WH-1000XM5 FEJHALLGATO", nowEach: 84990 },
+  { chain: "Belvárosi Áruház webshop", rawName: "PHILIPS EP2231 KAVEGEP", nowEach: 109990, elsewhere: { chain: "eMAG", price: 107990 } },
 ];
 
 const round = (n: number) => Math.round(n);

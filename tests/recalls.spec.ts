@@ -19,7 +19,7 @@ test("a recalled product shows a warning on the home page and the recalls page",
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Belvárosi/ })
+    .getByRole("button", { name: /Belvárosi Áruház Budapest/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
@@ -93,7 +93,7 @@ test("a recalled product gets a red R on every list, can be filtered, and the ma
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Belvárosi/ })
+    .getByRole("button", { name: /Belvárosi Áruház Budapest/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
@@ -127,7 +127,7 @@ test("the Recalled tag follows the language", async ({ page }) => {
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Belvárosi/ })
+    .getByRole("button", { name: /Belvárosi Áruház Budapest/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
@@ -148,7 +148,7 @@ test("the item page has a recall warning that opens the Recalls page", async ({
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
     .getByRole("region", { name: "Choose sample receipts" })
-    .getByRole("button", { name: /Belvárosi/ })
+    .getByRole("button", { name: /Belvárosi Áruház Budapest/ })
     .click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
@@ -168,7 +168,7 @@ test("the item page has a recall warning that opens the Recalls page", async ({
 test("hidden home warnings: a thin block per card, one block when all are hidden", async ({ page }) => {
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Belvárosi/ }).click();
+  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /Belvárosi Áruház Budapest/ }).click();
   await page.getByRole("button", { name: "Add 1 to check" }).click();
   await page.getByRole("button", { name: /Add receipt/ }).click();
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();

@@ -1,7 +1,8 @@
 // Sample receipts for trying the app without a photo or an API key. Each is
 // a stored answer (as Gemini would read its image), added straight to the
 // review step without calling Gemini, and always labelled as a sample/mock.
-// Three of them, between them every guarantee stage and both item groups.
+// Four of them: one big demo receipt with every feature first, then three
+// that between them show every guarantee stage and both item groups.
 
 import { addDays } from "./claim.ts";
 import { finishReceipt, sampleReceipt, type RawLine, type RawReceipt } from "./receipt.ts";
@@ -46,6 +47,50 @@ const withTotal = <R extends Omit<RawReceipt, "total">>(r: R): R & { total: numb
 });
 
 export const samples: Sample[] = [
+  {
+    // The one big demo receipt: every feature on a single online order, so a
+    // demo needs only this one. Dates move with the calendar, like "emag".
+    // - Return countdown (F11): three parcels, 3, 6 and 10 days left.
+    // - Price drops (src/lib/priceDrops/drops.ts): the headphones (still
+    //   inside the 14 days) and the coffee machine (cheaper elsewhere too).
+    // - Recall: the Nivea face cream (src/lib/recalls/snapshot.ts).
+    // - Guarantees: 3 years (TV, laptop above 250 000 Ft), 2 years (coffee
+    //   machine, headphones), +2 paid years on the TV, legal guarantee only
+    //   (HDMI cable, shoes), 1 year for the used hair dryer.
+    // - Collectibles: an 18-year whisky and a 2015 Tokaji Aszú.
+    // - Consumables: groceries and drugstore lines, a delivery fee.
+    // Expired guarantees need an old date, so they stay on the Tesco sample.
+    id: "bemutato",
+    image: "/samples/bemutato.png",
+    raw: withTotal({
+      store: "Belvárosi Áruház webshop",
+      date: daysAgo(12),
+      deliveredOn: daysAgo(11),
+      currency: "HUF",
+      lines: [
+        line("SAMSUNG 65 QLED TV", "Samsung 65\" QLED TV", "Samsung 65\" QLED tévé", 329990, "tech", { kind: "durable", imItem: 15 }),
+        line("GARANCIA +2 EV", "Extended warranty +2 years", "Kiterjesztett garancia +2 év", 29990, "other", { warrantyYears: 2, kind: "consumable", imItem: 0 }),
+        line("SONY WH-1000XM5 FEJHALLGATO", "Sony WH-1000XM5 headphones", "Sony WH-1000XM5 fejhallgató", 119990, "tech", { kind: "durable", imItem: 15, deliveredOn: daysAgo(8) }),
+        line("LENOVO IDEAPAD 5 15", "Lenovo IdeaPad 5 15\" laptop", "Lenovo IdeaPad 5 15\" laptop", 279990, "tech", { kind: "durable", imItem: 16, deliveredOn: daysAgo(4) }),
+        line("PHILIPS EP2231 KAVEGEP", "Philips EP2231 coffee machine", "Philips EP2231 kávégép", 129990, "tech", { kind: "durable", imItem: 2 }),
+        line("HASZNALT PHILIPS HAJSZARITO", "Philips hair dryer, used", "Philips hajszárító, használt", 12990, "tech", { kind: "durable", imItem: 20, used: true }),
+        line("HDMI KABEL 2M", "HDMI cable 2 m", "HDMI kábel 2 m", 3990, "tech", { kind: "durable", imItem: 38 }),
+        line("SALOMON FUTOCIPO 44", "Salomon running shoes, size 44", "Salomon futócipő, 44-es méret", 24990, "fashion", { kind: "durable", imItem: 0 }),
+        line("SINGLE MALT WHISKY 18 EVES 0,7L", "Single malt whisky, 18 years, 0.7 l", "Single malt whisky, 18 éves, 0,7 l", 24990, "groceries", { kind: "collectible", drink: true, ageYears: 18, imItem: 0 }),
+        line("TOKAJI ASZU 5P 2015 0,5L", "Tokaji Aszú 5 puttonyos 2015, 0.5 l", "Tokaji Aszú 5 puttonyos 2015, 0,5 l", 34990, "collectibles", { kind: "consumable", drink: true, vintage: 2015, imItem: 0 }),
+        line("NIVEA ANTI WRINKLE NAPPALI KREM 50ML", "Nivea Anti Wrinkle day cream pure & natural 50 ml", "Nivea Anti Wrinkle nappali arckrém pure & natural 50 ml", 2899, "drugstore", { kind: "consumable", imItem: 0 }),
+        line("BALEA SAMPON 300ML", "Balea shampoo 300 ml", "Balea sampon 300 ml", 899, "drugstore", { kind: "consumable", imItem: 0 }),
+        line("MIZO TEJFOL 20% 330G", "Mizo sour cream 20% 330 g", "Mizo tejföl 20% 330 g", 649, "groceries", { kind: "consumable", imItem: 0 }),
+        line("BARNA KENYER 500G", "Brown bread 500 g", "Barna kenyér 500 g", 599, "groceries", { kind: "consumable", imItem: 0 }),
+        line("DURACELL AA 4DB", "Duracell AA batteries, 4 pack", "Duracell AA elem, 4 db", 2490, "other", { kind: "consumable", imItem: 0 }),
+        line("SZALLITASI DIJ", "Delivery fee", "Szállítási díj", 1499, "other", { kind: "consumable", imItem: 0 }),
+      ],
+    }),
+    note: {
+      en: "The big demo receipt: everything on one order. Return countdown, 2 price drops, a recalled face cream, 1 to 5 year guarantees with a paid extra, a used item, collectibles and groceries",
+      hu: "A nagy bemutató blokk: minden egy rendelésen. Visszaküldési visszaszámláló, 2 árcsökkenés, visszahívott arckrém, 1–5 éves garanciák fizetős extrával, használt termék, gyűjtői italok és élelmiszer",
+    },
+  },
   {
     id: "tesco",
     image: "/sample-receipt.png",
