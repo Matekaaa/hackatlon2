@@ -84,7 +84,8 @@ export default function ItemList({
                   data-testid="guarantee-left"
                   className="inline-flex items-center rounded-full bg-warn-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-warn"
                 >
-                  {t.twin.guaranteeTitle} · {guaranteeLeft(t, l.guaranteeEnds, today)}
+                  <span className="hidden sm:inline">{t.twin.guaranteeTitle} · </span>
+                  {guaranteeLeft(t, l.guaranteeEnds, today)}
                 </span>
               )}
               <span className="flex flex-col items-end leading-tight">
