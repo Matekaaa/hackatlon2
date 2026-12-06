@@ -220,3 +220,28 @@ test("a web price only counts on the line it was found for, after lines shift", 
   const r = buildReport(rec([L("PHONES", 119990, undefined)], { store: "Webshop" }), prices([]), { web: [w] });
   assert.equal(r.best, null);
 });
+
+test("yearly counts consumables only; kept items are a one-off 'still on the table'", () => {
+  // A TV (durable) cheaper on a web shop, milk (consumable) cheaper at Spar.
+  const p = prices([row("1", "Tesco", 500), row("1", "Spar", 400)]);
+  const lines = [
+    { ...L("TV", 300000, undefined), category: "tech", kind: "durable" as const, unitPrice: 300000 },
+    { ...L("MILK", 500, m("1")), category: "groceries", kind: "consumable" as const, unitPrice: 500 },
+  ];
+  const web = [{ index: 0, rawName: "TV", chain: "Árukereső", name: "TV · shop", price: 240000, url: "https://x.hu/tv", fetchedAt: "2026-12-06T12:00:00.000Z", exact: true }];
+  const r = buildReport(rec(lines), p, { web });
+  assert.equal(r.best?.chain, "Árukereső"); // the headline still names the biggest saving
+  assert.equal(r.best?.saving, 60000);
+  assert.deepEqual(r.regular, { chain: "Spar", saving: 100 });
+  assert.equal(r.oneOff?.saving, 60000);
+  assert.equal(r.oneOff?.items[0].chain, "Árukereső");
+  const pc = priceCheckOf(r)!;
+  assert.equal(pc.overpaid, 60000);
+  assert.equal(pc.regular, 100);
+  assert.equal(pc.oneOff, 60000);
+
+  // Only kept items cheaper: no consumable saving, so no yearly figure.
+  const r2 = buildReport(rec([lines[0]]), p, { web });
+  assert.equal(r2.regular, null);
+  assert.equal(r2.oneOff?.saving, 60000);
+});

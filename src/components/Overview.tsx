@@ -20,7 +20,7 @@ export default function Overview() {
   const { isStarred } = useStars();
   const { fmt, rates } = useMoney();
   const { t, lang } = useT();
-  const { checked, overpaidHuf, year } = useOverpaid();
+  const { checked, overpaidHuf, year, onTableHuf } = useOverpaid();
 
   const items = allItems(receipts);
   const byCategory = spendingByCategory(items, rates);
@@ -102,6 +102,11 @@ export default function Overview() {
               {year.basis === "own"
                 ? t.savings.yearlyOwn(fmt(year.amount), year.receipts)
                 : t.savings.yearlyWeekly(fmt(year.amount))}
+            </span>
+          )}
+          {onTableHuf > 0 && (
+            <span data-testid="overview-ontable" className="mt-1 text-subhead text-label-2">
+              {t.savings.onTable(fmt(onTableHuf))}
             </span>
           )}
         </Link>

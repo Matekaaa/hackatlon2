@@ -537,9 +537,14 @@ const en = {
     coverage: (n: number, m: number, web: number) =>
       `Checked ${n} of ${m} lines against Árfigyelő${web > 0 ? `, ${web} with web prices` : ""}`,
     yearlyOwn: (amount: string, n: number) =>
-      `About ${amount} a year at this rate, from your ${n} checked receipts.`,
+      `About ${amount} a year on everyday items at this rate, from your ${n} checked receipts.`,
     yearlyWeekly: (amount: string) =>
-      `About ${amount} a year if you shop like this once a week.`,
+      `About ${amount} a year on everyday items if you shop like this once a week.`,
+    yearlyWeeklyAt: (amount: string, chain: string) =>
+      `Everyday items are cheaper at ${chain}: about ${amount} a year if you shop like this once a week.`,
+    onTable: (amount: string) => `Savings still on the table: ${amount}`,
+    onTableHint: (n: number) =>
+      `${n === 1 ? "This kept item is" : `These ${n} kept items are`} that much cheaper elsewhere right now. A one-off saving, not counted per year.`,
     thin: (chain: string) =>
       `Árfigyelő lists few ${chain} products, so a cheaper basket may be missing from this comparison.`,
     stale: (data: string, receipt: string) =>
@@ -570,8 +575,8 @@ const en = {
     webDate: (date: string) => `Checked ${date}`,
     checking: "Comparing prices…",
     yearlyLabel: "Per year",
-    yearlyNone: "Not enough checked receipts yet",
-    yearlyHint: (n: number) => `From the last 12 months, ${n} checked ${s(n, "receipt", "receipts")}, or one receipt times 52.`,
+    yearlyNone: "No everyday-item savings yet",
+    yearlyHint: (n: number) => `Everyday items only. From the last 12 months, ${n} checked ${s(n, "receipt", "receipts")}, or one receipt times 52.`,
   },
   claim: {
     button: "Something wrong with it? Get help",
@@ -1438,9 +1443,14 @@ const hu: Dict = {
     coverage: (n, m, web) =>
       `${m} tételből ${n} ellenőrizve az Árfigyelőben${web > 0 ? `, ${web} webes árral` : ""}`,
     yearlyOwn: (amount, n) =>
-      `Ezzel az ütemmel évente kb. ${amount}, a ${n} ellenőrzött blokkod alapján.`,
+      `Ezzel az ütemmel a napi vásárlásokon évente kb. ${amount}, a ${n} ellenőrzött blokkod alapján.`,
     yearlyWeekly: (amount) =>
-      `Évente kb. ${amount}, ha hetente így vásárolsz.`,
+      `A napi vásárlásokon évente kb. ${amount}, ha hetente így vásárolsz.`,
+    yearlyWeeklyAt: (amount, chain) =>
+      `A napi vásárlások ${huAt(chain)} olcsóbbak: évente kb. ${amount}, ha hetente így vásárolsz.`,
+    onTable: (amount) => `Még elérhető megtakarítás: ${amount}`,
+    onTableHint: (n) =>
+      `${n === 1 ? "Ez a tartós termék" : `Ez a ${n} tartós termék`} most ennyivel olcsóbb máshol. Egyszeri megtakarítás, nem számoljuk évesítve.`,
     thin: (chain) =>
       `Az Árfigyelő kevés terméket listáz innen: ${chain}, ezért az összehasonlításból hiányozhat egy olcsóbb kosár.`,
     stale: (data, receipt) =>
@@ -1470,8 +1480,8 @@ const hu: Dict = {
     webDate: (date) => `Ellenőrizve: ${date}`,
     checking: "Árak összehasonlítása…",
     yearlyLabel: "Évente",
-    yearlyNone: "Még kevés az ellenőrzött blokk",
-    yearlyHint: (n) => `Az elmúlt 12 hónap ${n} ellenőrzött blokkjából, vagy egy blokk 52-szerese.`,
+    yearlyNone: "Még nincs megtakarítás a napi vásárlásokon",
+    yearlyHint: (n) => `Csak a napi vásárlások. Az elmúlt 12 hónap ${n} ellenőrzött blokkjából, vagy egy blokk 52-szerese.`,
   },
   claim: {
     button: "Valami gond van vele? Segítség",
