@@ -11,7 +11,7 @@ import Icon from "./Icon";
 import { getCategory, groupOfKind, placeCategory } from "@/lib/categories";
 import { categoryText, itemName } from "@/lib/i18n";
 import { pickMatch } from "@/lib/match/pick";
-import { allItems, itemHref, parseItemParam } from "@/lib/spending";
+import { allItems, itemHref, parseItemParam, savedLine } from "@/lib/spending";
 import { deleteLine, getKindOpts, saveLineEdits, useReceipts, type ItemView, type LineEdits } from "@/lib/store";
 import ViewSwitch from "./ViewSwitch";
 import { useOpeningView } from "./ItemViewSetting";
@@ -96,7 +96,7 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
   const lineOf = (fn: (l: LineEdits["line"]) => LineEdits["line"]) =>
     change((d) => ({ ...d, line: fn(d.line) }));
   // What the saved item is without the user's edits (scan, price, label).
-  const savedKind = lineKind({ ...saved, kindEdited: false }, receipt, getKindOpts()).kind;
+  const savedKind = lineKind(savedLine({ ...saved, kindEdited: false }), receipt, getKindOpts()).kind;
   const edits: ItemEdits = {
     kind: (kind) =>
       lineOf((l) => ({

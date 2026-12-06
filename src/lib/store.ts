@@ -343,7 +343,7 @@ export function addReceipt(r: ParsedReceipt): SavedReceipt {
     if (!o && !deliveredOn) return l;
     const next = { ...l };
     if (o?.edited) Object.assign(next, { category: o.category, edited: true });
-    if (o?.kindEdited) Object.assign(next, { kind: o.kind, kindEdited: true });
+    if (o?.kindEdited) Object.assign(next, { kind: o.kind, kindEdited: true, madeValuable: o.madeValuable });
     if (o?.usedEdited) Object.assign(next, { used: o.used, usedEdited: true });
     if (o?.deliveredOn && !next.deliveredOn) next.deliveredOn = o.deliveredOn;
     if (o?.photo) next.photo = o.photo;

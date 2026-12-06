@@ -1,5 +1,5 @@
 import { categories, getCategory, groupOf, groupOfKind, placeCategory, type GroupId } from "./categories";
-import { lineKind } from "./classify";
+import { DEFAULT_COLLECTIBLE_MIN_FT, lineKind } from "./classify";
 import { getGuaranteeOpts, getKindOpts } from "./store";
 import { convert, FALLBACK_RATES, type Rates } from "./currency";
 import type { SavedReceipt } from "./store";
@@ -43,11 +43,17 @@ export function parseItemParam(param: string): { receiptId: string; index: numbe
   return { receiptId: raw.slice(0, at), index };
 }
 
+// A line saved before lines kept their collectible price was saved under the
+// default amount, so a new amount does not re-sort it unless asked to.
+export const savedLine = <L extends { collectibleCutFt?: number }>(l: L): L =>
+  l.collectibleCutFt == null ? { ...l, collectibleCutFt: DEFAULT_COLLECTIBLE_MIN_FT } : l;
+
 // The guarantee is worked out again here, so receipts saved under older rules
 // (a flat 2 years for everything) get the current type and end date.
 export const allItems = (receipts: SavedReceipt[]): Item[] =>
   receipts.flatMap((r) =>
-    r.lines.map((l, index) => {
+    r.lines.map((line, index) => {
+      const l = savedLine(line);
       const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn, getGuaranteeOpts());
       // The kind decides the group (used up = Consumables, twin = Valuables);
       // the category is always one of that group's.
