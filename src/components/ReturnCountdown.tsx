@@ -7,6 +7,7 @@
 
 import { returnWindow, type ReturnLevel } from "@/lib/claim";
 import { todayIso } from "@/lib/spending";
+import { fmtDate } from "@/lib/i18n";
 import { useT } from "./useT";
 
 const tones: Record<ReturnLevel, string> = {
@@ -26,7 +27,7 @@ export function ReturnChip({
   today?: string;
   compact?: boolean;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const w = returnWindow(deliveredOn, today ?? todayIso());
   if (!w) return null;
   const long = w.level === "expired" ? t.returnWindow.expired : t.returnWindow.left(w.daysLeft);
@@ -46,7 +47,10 @@ export function ReturnChip({
           <span className="hidden sm:inline">{long}</span>
         </>
       ) : (
-        long
+        <>
+          {long}
+          {w.level !== "expired" && ` · ${fmtDate(w.ends, lang)}`}
+        </>
       )}
     </span>
   );

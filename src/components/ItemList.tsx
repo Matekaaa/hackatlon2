@@ -11,7 +11,7 @@ import { useRecalledKeys } from "./useRecalls";
 import { useStars } from "./useStars";
 import { warrantyStage } from "@/lib/warranty";
 import { ReturnChip } from "./ReturnCountdown";
-import { guaranteeLeft } from "./guaranteeLeft";
+import { GuaranteeTag, RecallTag } from "./ItemTags";
 
 // Each row shows the star, name and price. Clicking it opens the item's own
 // page, where everything else is shown and can be changed.
@@ -44,7 +44,7 @@ export default function ItemList({
         const saved = l.receiptId != null && l.index != null;
         const key = saved ? itemKey(l.receiptId!, l.index!) : `row-${i}`;
         const starred = isStarred(l);
-        const soon = warrantyStage(l.date, l.guaranteeEnds, today) === "soon";
+        const stage = warrantyStage(l.date, l.guaranteeEnds, today);
         const cmp =
           l.index != null && l.receiptId === currentReceiptId ? cheaper?.[l.index] : undefined;
         const picked = select?.selected.includes(key) ?? false;
@@ -69,25 +69,11 @@ export default function ItemList({
               <span className="font-medium">{itemName(l, lang)}</span>
             )}
             <span className="flex shrink-0 items-center gap-2">
+              {recallMarks && saved && recalled.has(key) && <RecallTag />}
+              {stage && l.guaranteeEnds && stage === "soon" && (
+                <GuaranteeTag stage={stage} ends={l.guaranteeEnds} today={today} compact testId="guarantee-left" />
+              )}
               {l.guaranteeEnds && <ReturnChip deliveredOn={l.deliveredOn || l.receiptDeliveredOn} today={today} compact />}
-              {recallMarks && saved && recalled.has(key) && (
-                <span
-                  title={t.recalls.markTitle}
-                  data-testid="recall-mark"
-                  className="inline-flex items-center rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-danger"
-                >
-                  {t.recalls.markTag}
-                </span>
-              )}
-              {soon && l.guaranteeEnds && (
-                <span
-                  data-testid="guarantee-left"
-                  className="inline-flex items-center rounded-full bg-warn-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-warn"
-                >
-                  <span className="hidden sm:inline">{t.twin.guaranteeTitle} · </span>
-                  {guaranteeLeft(t, l.guaranteeEnds, today)}
-                </span>
-              )}
               <span className="flex flex-col items-end leading-tight">
                 {fmt(l.lineTotal, l.currency)}
                 {cmp && (

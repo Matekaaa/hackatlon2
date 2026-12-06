@@ -15,7 +15,7 @@ import { arukeresoUrl, returnWindow } from "@/lib/claim";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
 import { setLinePhoto, togglePriceWatch, usePriceWatch } from "@/lib/store";
 import { MAX_UPLOAD_BYTES, shrinkImage } from "@/lib/upload";
-import { guaranteeLeft } from "./guaranteeLeft";
+import { GuaranteeTag, RecallTag } from "./ItemTags";
 import { guaranteeLabel, warrantyStage } from "@/lib/warranty";
 import type { Kind, KindResult } from "@/lib/classify";
 import GuaranteeBar from "./GuaranteeBar";
@@ -109,23 +109,9 @@ function Banner({ item: l, kind }: { item: Item; kind: KindResult }) {
   const delivered = l.deliveredOn || l.receiptDeliveredOn || null;
   const drop = drops.find((d) => d.key === key);
 
-  const left = ends ? guaranteeLeft(t, ends, today) : "";
-
   const tags = [
-    recalls.length > 0 && (
-      <span key="v" title={t.recalls.markTitle} data-testid="recall-mark" className={`${tag} bg-danger-soft text-danger`}>
-        {t.recalls.markTag}
-      </span>
-    ),
-    stage && (
-      <span
-        key="g"
-        data-testid="item-guarantee-tag"
-        className={`${tag} ${stage === "expired" ? "bg-danger-soft text-danger" : stage === "soon" ? "bg-warn-soft text-warn" : "bg-fill text-label"}`}
-      >
-        {t.twin.guaranteeTitle} · {left}
-      </span>
-    ),
+    recalls.length > 0 && <RecallTag key="v" />,
+    stage && ends && <GuaranteeTag key="g" stage={stage} ends={ends} today={today} testId="item-guarantee-tag" />,
     kind.kind !== "collectible" && delivered && returnWindow(delivered, today) && (
       <ReturnChip key="r" deliveredOn={delivered} today={today} />
     ),
