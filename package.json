@@ -19,7 +19,8 @@
     "prestart": "npm run -s data:arfigyelo -- --if-stale --soft",
     "demo:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/seed-demo.ts",
     "data:move-to-account": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/move-to-account.ts",
-    "test:supabase": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/check-supabase.ts"
+    "test:supabase": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local scripts/check-supabase.ts",
+    "stage:hashes": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning scripts/stage-hashes.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
