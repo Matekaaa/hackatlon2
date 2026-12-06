@@ -270,7 +270,7 @@ export function finishReceipt(
         : 0;
     const category =
       years > 0
-        ? "other"
+        ? "services" // a paid warranty line: Services & fees
         : categorySlugs.includes(currentSlug(l.category))
           ? currentSlug(l.category)
           : "other";
