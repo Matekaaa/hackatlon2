@@ -41,6 +41,9 @@ test("the demo receipt's savings use the real shop offers, with their links", as
   // TV 329 990 -> 239 900 and headphones 119 990 -> 90 490: 119 590 Ft.
   await expect(card.getByTestId("savings-big")).toContainText("Árukereső", { timeout: 20_000 });
   await expect(card.getByTestId("savings-big")).toContainText(/119[\s ,.]?590/);
+  // The TV and headphones are a one-off, never "a year": no one buys a TV weekly.
+  await expect(card.getByTestId("savings-ontable")).toContainText(/still on the table: 119[\s ,.]?590/);
+  await expect(card.getByTestId("savings-yearly")).not.toContainText(/6[\s ,.]?218/);
   await card.getByTestId("savings-how").locator("summary").click();
   await expect(card.getByText(/euronics\.hu/).first()).toBeVisible();
   await expect(card.getByRole("link", { name: "arukereso.hu" }).first()).toHaveAttribute("href", /arukereso\.hu\/televizio/);

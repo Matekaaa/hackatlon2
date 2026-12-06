@@ -82,12 +82,26 @@ export type SavingsReport = {
   best: BasketOption | null; // the cheapest competitor for the whole basket
   tracked: boolean; // the receipt's store is an Árfigyelő chain
   thinChain: string | null; // Aldi, Lidl or Penny
+  // Consumable lines only: the chain where they cost least, and the saving.
+  // The yearly figure comes from this ("if you shop like this every week").
+  regular?: { chain: string; saving: number } | null;
+  // Kept items (durables, collectibles): one-off, never annualised.
+  oneOff?: OneOff | null;
+};
+
+// "Still on the table": kept items cheaper elsewhere now, each at its own
+// cheapest chain.
+export type OneOff = {
+  saving: number;
+  items: { index: number; rawName: string; chain: string; paid: number; cost: number; saving: number; name: string; url?: string }[];
 };
 
 // Stored on the receipt; the ledger sums `overpaid` over checked receipts.
 // `overpaid` is what the best alternative retailer would have saved.
 export type PriceCheck = {
   overpaid: number;
+  regular?: number; // consumable lines only: what the yearly figure uses
+  oneOff?: number; // kept items: "still on the table", one-off
   checkedAt: string;
   dataDate?: string | null;
   chain?: string | null;
