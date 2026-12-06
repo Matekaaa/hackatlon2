@@ -1830,12 +1830,14 @@ const huCategories: Record<string, { name: string; tagline: string; examples: st
   fashion: { name: "Divat", tagline: "Cipők, ruhák, táskák és kiegészítők.", examples: ["Sportcipő", "Kabát", "Táska", "Óra"] },
   entertainment: { name: "Játék, könyv és média", tagline: "Játékok, babafelszerelés, konzolok, könyvek és zene.", examples: ["LEGO", "Konzol", "Könyvek", "Babakocsi"] },
   collectibles: { name: "Gyűjtemény", tagline: "Évjáratos bor, érlelt whisky és más értéktárgyak.", examples: ["Évjáratos bor", "18 éves whisky", "Konyak", "Műalkotás"] },
+  services: { name: "Szállítás, garancia és díjak", tagline: "Szállítási díj, fizetős kiterjesztett garancia és egyéb díjak.", examples: ["Szállítási díj", "Kiterjesztett garancia", "Kezelési díj"] },
   "valuables-other": { name: "Egyéb értéktárgyak", tagline: "Szemüveg, állatfelszerelés és minden más, amit megtartasz.", examples: ["Szemüveg", "Lázmérő", "Kutyaágy", "Póráz"] },
 };
 
 const huGroups: Record<GroupId, { name: string; tagline: string }> = {
   consumable: { name: "Fogyasztási cikkek", tagline: "Élelmiszer és mindennapi, elhasználódó dolgok." },
   valuable: { name: "Értéktárgyak", tagline: "Amit megtartasz." },
+  service: { name: "Szolgáltatások és díjak", tagline: "Szállítás, fizetős garancia és egyéb díjak." },
 };
 
 export function categoryText(c: Category, lang: Lang) {

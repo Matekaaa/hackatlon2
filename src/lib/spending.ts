@@ -1,4 +1,4 @@
-import { categories, getCategory, groupOf, groupOfKind, placeCategory, type GroupId } from "./categories";
+import { categories, getCategory, groupOf, groupOfKind, placeLine, type GroupId } from "./categories";
 import { DEFAULT_COLLECTIBLE_MIN_FT, lineKind } from "./classify";
 import { getGuaranteeOpts, getKindOpts } from "./store";
 import { convert, FALLBACK_RATES, type Rates } from "./currency";
@@ -64,7 +64,7 @@ export const allItems = (receipts: SavedReceipt[]): Item[] =>
       const { kind } = lineKind(l, r, getKindOpts());
       return {
         ...l,
-        category: placeCategory(l.category, groupOfKind(kind)),
+        category: placeLine(l, groupOfKind(kind)),
         guarantee: g,
         receiptDeliveredOn: r.deliveredOn ?? null,
         photoUrl: photoUrl(r.id, r.lines, index),

@@ -56,57 +56,60 @@ async function repeatSample(page: Page, n: number) {
 
 test("on a phone every list starts at its smallest page size", async ({ page }) => {
   await addSample(page);
-  await repeatSample(page, 4); // 24 consumables, 24 valuables
+  await repeatSample(page, 4); // 20 consumables, 24 valuables, 4 fees
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/library");
   const consumables = page.locator("#library-consumable");
-  await expect(consumables.getByText("1–5 of 24")).toBeVisible();
+  await expect(consumables.getByText("1–5 of 20")).toBeVisible();
   await expect(consumables.getByLabel("Per page")).toHaveValue("5");
   await expect(page).not.toHaveURL(/per=/);
   // A size picked by hand still sticks.
   await consumables.getByLabel("Per page").selectOption("10");
   await expect(page).toHaveURL(/[?&]cper=10(&|$)/);
-  await expect(consumables.getByText("1–10 of 24")).toBeVisible();
+  await expect(consumables.getByText("1–10 of 20")).toBeVisible();
 });
 
 test("page size and page typed into the address bar are clamped", async ({ page }) => {
   await addSample(page);
-  await repeatSample(page, 40); // 240 consumables, 240 valuables
+  await repeatSample(page, 40); // 200 consumables, 240 valuables, 40 fees
   const consumables = page.locator("#library-consumable");
   const valuables = page.locator("#library-valuable");
 
   await page.goto("/library?cper=999999&cpage=99999");
   // An unknown size falls back to the default (10, left out of the URL);
-  // the page is clamped to the last one (240 / 10 → 24).
-  await expect(page).toHaveURL(/[?&]cpage=24(&|$)/);
+  // the page is clamped to the last one (200 / 10 → 20).
+  await expect(page).toHaveURL(/[?&]cpage=20(&|$)/);
   await expect(page).not.toHaveURL(/per=/);
-  await expect(consumables.getByText("231–240 of 240")).toBeVisible();
+  await expect(consumables.getByText("191–200 of 200")).toBeVisible();
   await expect(valuables.getByText("1–10 of 240")).toBeVisible();
 
   await consumables.getByLabel("Per page").selectOption("25");
   await expect(page).toHaveURL(/[?&]cper=25(&|$)/);
   await expect(page).not.toHaveURL(/cpage=/);
-  await expect(consumables.getByText("1–25 of 240")).toBeVisible();
+  await expect(consumables.getByText("1–25 of 200")).toBeVisible();
   await expect(valuables.getByText("1–10 of 240")).toBeVisible();
 
   await page.goto("/library?cpage=abc&cper=-5&vpage=0");
   await expect(page).not.toHaveURL(/page=|per=/);
-  await expect(consumables.getByText("1–10 of 240")).toBeVisible();
+  await expect(consumables.getByText("1–10 of 200")).toBeVisible();
 });
 
 test("library groups page independently", async ({ page }) => {
   await addSample(page);
-  await page.goto("/library"); // 6 + 6: just over the smallest page size (5)
-  await expect(page.locator("#library-consumable")).toContainText("6");
-  await expect(page.getByLabel("Per page")).toHaveCount(2);
+  // 5 consumables (no pager), 6 valuables (just over the smallest page
+  // size, 5) and the paid warranty under Services & fees.
+  await page.goto("/library");
+  await expect(page.locator("#library-consumable")).toContainText("5");
+  await expect(page.locator("#library-service")).toContainText("Extended warranty");
+  await expect(page.getByLabel("Per page")).toHaveCount(1);
 
-  await repeatSample(page, 6); // 36 + 36
+  await repeatSample(page, 6); // 30 + 36 + 6
   await page.goto("/library");
   const consumables = page.locator("#library-consumable");
   const valuables = page.locator("#library-valuable");
-  await expect(page.getByLabel("Per page")).toHaveCount(2);
+  await expect(page.getByLabel("Per page")).toHaveCount(3);
   await consumables.getByRole("button", { name: "Next page" }).click();
-  await expect(consumables.getByText("11–20 of 36")).toBeVisible();
+  await expect(consumables.getByText("11–20 of 30")).toBeVisible();
   await expect(valuables.getByText("1–10 of 36")).toBeVisible();
   await expect(page).toHaveURL(/[?&]cpage=2(&|$)/);
 
@@ -318,18 +321,18 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
   await expect(page.getByRole("button", { name: "Close filters" })).toBeVisible();
   const menu = page.getByRole("menu");
 
-  // "Expiring soon", "Price watched", "Recalled", "Used" and "Returnable" first, then 4 consumable and 7
-  // valuable categories, with a line above each group, running the full
-  // width of the menu.
+  // "Expiring soon", "Price watched", "Recalled", "Used" and "Returnable" first, then 4 consumable,
+  // 7 valuable and 1 services & fees category, with a line above each group,
+  // running the full width of the menu.
   const items = menu.getByRole("menuitemcheckbox");
-  await expect(items).toHaveCount(16);
+  await expect(items).toHaveCount(17);
   await expect(items.nth(0)).toContainText("Warranty expiring soon");
   await expect(items.nth(1)).toContainText("Price watched");
   await expect(items.nth(2)).toContainText("Recalled");
   await expect(items.nth(3)).toContainText("Used");
   await expect(items.nth(4)).toContainText("Returnable");
   const lines = menu.getByRole("separator");
-  await expect(lines).toHaveCount(2);
+  await expect(lines).toHaveCount(3);
   const m = (await menu.boundingBox())!;
   for (const box of await lines.evaluateAll((ls) =>
     ls.map((l) => {
@@ -340,11 +343,11 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
     expect(box.w).toBeGreaterThan(m.width - 4); // edge to edge (minus the 1px border)
     expect(Math.abs(box.x - m.x)).toBeLessThan(3);
   }
-  // The lines sit before the first consumable and the first valuable category.
+  // The lines sit before the first consumable, valuable and services category.
   const order = await menu.locator("li").evaluateAll((ls) =>
     ls.map((l) => (l.getAttribute("role") === "separator" ? "|" : "x")).join(""),
   );
-  expect(order).toBe("xxxxx|xxxx|xxxxxxx");
+  expect(order).toBe("xxxxx|xxxx|xxxxxxx|x");
 
   // Pick two categories (OR), the menu stays open and the choice shows as chips.
   await menu.getByRole("menuitemcheckbox", { name: /Fashion/ }).click();
@@ -367,7 +370,7 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
 
   // A group chip adds its section (OR) instead of emptying the page.
   await page.getByRole("button", { name: "Consumables" }).click();
-  await expect(page.locator("#library-consumable")).toContainText("6 items");
+  await expect(page.locator("#library-consumable")).toContainText("5 items");
   await expect(valuables).toContainText("4 items");
 
   // Clicking outside the menu (here the chip) closed it; remove a chip with its ×.
@@ -378,7 +381,7 @@ test("More filters: a multi-select menu with categories at the bottom", async ({
   // All clears everything.
   await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(page).not.toHaveURL(/f=/);
-  await expect(page.locator("#library-consumable")).toContainText("6 items");
+  await expect(page.locator("#library-consumable")).toContainText("5 items");
 
   // The menu's own button, Escape and an outside click all close it.
   await open.click();
@@ -546,12 +549,12 @@ test("with no receipts, Receipts, Items, Warranties and Recalls show the same ce
   }
 });
 
-test("on a phone with no receipts the menu's Consumables and Valuables are plain headings", async ({ page }) => {
+test("on a phone with no receipts the menu's group names are plain headings", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
   await page.getByRole("button", { name: /menu/i }).first().click();
-  await expect(page.getByTestId("sheet-heading")).toHaveCount(2);
-  await expect(page.locator("#nav-sheet").getByRole("link", { name: /^Consumables$|^Valuables$/ })).toHaveCount(0);
+  await expect(page.getByTestId("sheet-heading")).toHaveCount(3);
+  await expect(page.locator("#nav-sheet").getByRole("link", { name: /^Consumables$|^Valuables$|^Services & fees$/ })).toHaveCount(0);
   // The categories under them still open their pages.
   await expect(page.locator("#nav-sheet").getByRole("link", { name: "Groceries" })).toBeVisible();
 
