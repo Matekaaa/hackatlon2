@@ -57,7 +57,7 @@ const settingsStores = new Map<SettingKey, { get: () => unknown; raw: () => stri
 function makeStore<T>(
   key: string,
   fallback: T,
-  opts: { fix?: (v: T) => T; device?: boolean; deviceFallback?: boolean } = {},
+  opts: { fix?: (v: T) => T; device?: boolean; deviceFallback?: boolean; initial?: () => T } = {},
 ) {
   const listeners = new Set<() => void>();
   const notify = () => listeners.forEach((l) => l());
@@ -74,7 +74,7 @@ function makeStore<T>(
     return v == null && opts.deviceFallback ? localStorage.getItem(key) : v;
   };
   const parse = (raw: string | null): T => {
-    if (raw == null) return fallback;
+    if (raw == null) return opts.initial?.() ?? fallback;
     try {
       const v = JSON.parse(raw) as T;
       return opts.fix ? opts.fix(v) : v;
@@ -685,7 +685,12 @@ export const setCurrency = currencyStore.set;
 
 // ---- Language ----
 // English unless the user picks Hungarian in Settings.
-const langStore = makeStore<Lang>("lang", "en", { deviceFallback: true });
+// Until a language is picked, follow the device: Hungarian if the browser or
+// system is set to Hungarian, otherwise English.
+const langStore = makeStore<Lang>("lang", "en", {
+  deviceFallback: true,
+  initial: () => (typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("hu") ? "hu" : "en"),
+});
 export const useLang = (): Lang => (langStore.use() === "hu" ? "hu" : "en");
 export const setLang = langStore.set;
 

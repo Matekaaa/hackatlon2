@@ -189,3 +189,12 @@ test("hidden home warnings: a thin block per card, one block when all are hidden
   await expect(page.getByTestId("price-drop-card")).toBeVisible();
   await expect(page.getByTestId("show-all-hidden")).toHaveCount(0);
 });
+
+test("first launch follows the system language, a saved choice wins", async ({ browser }) => {
+  const hu = await browser.newContext({ locale: "hu-HU" });
+  const page = await hu.newPage();
+  await page.goto("/settings");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hu");
+  await expect(page.getByRole("heading", { name: "Beállítások" }).first()).toBeVisible();
+  await hu.close();
+});

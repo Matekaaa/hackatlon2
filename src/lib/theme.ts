@@ -7,7 +7,7 @@ export const themeInitScript = `(function(){try{var t=localStorage.getItem("${TH
 // Also before paint: sets <html lang> from the saved language (store key
 // "lang", JSON), so a screen reader reads Hungarian pages in Hungarian from
 // the first word. HtmlLang keeps it in step after that.
-export const langInitScript = `(function(){try{var l=JSON.parse(localStorage.getItem("lang")||"null");if(l==="hu")document.documentElement.lang="hu";}catch(e){}})();`;
+export const langInitScript = `(function(){try{var l=JSON.parse(localStorage.getItem("lang")||"null")||(/^hu/i.test(navigator.language)?"hu":null);if(l==="hu")document.documentElement.lang="hu";}catch(e){}})();`;
 
 export function applyTheme(theme: Theme) {
   localStorage.setItem(THEME_KEY, theme);
