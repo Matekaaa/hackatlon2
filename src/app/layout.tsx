@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono } from "next/font/google";
+import BackButton from "@/components/BackButton";
 import HtmlLang from "@/components/HtmlLang";
 import SessionProvider from "@/components/SessionProvider";
 import Sidebar from "@/components/Sidebar";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           tabIndex={-1}
           className="mx-auto w-full max-w-5xl min-w-0 px-5 pt-8 pb-[calc(6rem+var(--tabbar))] outline-none md:px-6 md:pt-14"
         >
+          <BackButton />
           {children}
         </main>
       </body>
