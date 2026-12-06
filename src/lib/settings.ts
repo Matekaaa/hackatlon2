@@ -16,7 +16,6 @@ export const SETTING_TYPES = {
   autoStarExpiring: "boolean",
   receiptAutoStarThreshold: "number",
   receiptAutoStar: "boolean",
-  warrantyAlertsEverywhere: "boolean",
   collectibleMinFt: "number",
   currency: "currency",
   lang: "lang",

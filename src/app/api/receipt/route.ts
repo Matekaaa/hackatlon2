@@ -129,10 +129,24 @@ export async function POST(request: Request) {
       },
     });
     const raw = JSON.parse(response.text ?? "") as RawReceipt;
+    // A blurry, cropped or non-receipt photo comes back with nothing to read.
+    if (!Array.isArray(raw.lines) || raw.lines.length === 0) {
+      return Response.json(
+        { code: "unreadable", detail: "", error: "No receipt lines could be read from this file." },
+        { status: 422 },
+      );
+    }
     return reply(finishReceipt(raw, "gemini", MODEL));
   } catch (err) {
     console.error("Gemini receipt read failed", err);
     const message = err instanceof Error ? err.message : String(err);
+    // Gemini answered with something that is not a receipt (often a blurry photo).
+    if (err instanceof SyntaxError) {
+      return Response.json(
+        { code: "unreadable", detail: "", error: "No receipt lines could be read from this file." },
+        { status: 422 },
+      );
+    }
     // Every Gemini key's free quota is used up: say so plainly instead of
     // showing the raw API error.
     if (isQuotaError(err)) {

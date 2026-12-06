@@ -57,7 +57,7 @@ const settingsStores = new Map<SettingKey, { get: () => unknown; raw: () => stri
 function makeStore<T>(
   key: string,
   fallback: T,
-  opts: { fix?: (v: T) => T; device?: boolean; deviceFallback?: boolean } = {},
+  opts: { fix?: (v: T) => T; device?: boolean; deviceFallback?: boolean; initial?: () => T } = {},
 ) {
   const listeners = new Set<() => void>();
   const notify = () => listeners.forEach((l) => l());
@@ -74,7 +74,7 @@ function makeStore<T>(
     return v == null && opts.deviceFallback ? localStorage.getItem(key) : v;
   };
   const parse = (raw: string | null): T => {
-    if (raw == null) return fallback;
+    if (raw == null) return opts.initial?.() ?? fallback;
     try {
       const v = JSON.parse(raw) as T;
       return opts.fix ? opts.fix(v) : v;
@@ -115,8 +115,11 @@ function makeStore<T>(
       },
     });
   }
+  // What the server renders: the plain fallback, never the device default, so
+  // hydration matches; the client then switches to the default.
+  const serverRaw = () => JSON.stringify(fallback);
   const use = (): T =>
-    parse(useSyncExternalStore(subscribe, getRaw, () => null));
+    parse(useSyncExternalStore(subscribe, getRaw, serverRaw));
   return { use, set, get: () => parse(getRaw()) };
 }
 
@@ -651,13 +654,7 @@ const receiptAutoStarStore = makeStore<boolean>("receiptAutoStar", true);
 export const useReceiptAutoStar = receiptAutoStarStore.use;
 export const setReceiptAutoStar = receiptAutoStarStore.set;
 
-// The "!" on items whose guarantee runs out soon: on every list, or only on
-// the Warranties pages (opened from the sidebar).
-const warrantyAlertStore = makeStore<boolean>("warrantyAlertsEverywhere", true);
-export const useWarrantyAlertsEverywhere = warrantyAlertStore.use;
-export const setWarrantyAlertsEverywhere = warrantyAlertStore.set;
-
-// The red "R" on items that match a product recall: on every list, or off.
+// The red "Recalled" tag on items that match a product recall: on every list, or off.
 const recallMarkStore = makeStore<boolean>("recallMarks", true);
 export const useRecallMarks = recallMarkStore.use;
 export const setRecallMarks = recallMarkStore.set;
@@ -685,7 +682,12 @@ export const setCurrency = currencyStore.set;
 
 // ---- Language ----
 // English unless the user picks Hungarian in Settings.
-const langStore = makeStore<Lang>("lang", "en", { deviceFallback: true });
+// Until a language is picked, follow the device: Hungarian if the browser or
+// system is set to Hungarian, otherwise English.
+const langStore = makeStore<Lang>("lang", "en", {
+  deviceFallback: true,
+  initial: () => (typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("hu") ? "hu" : "en"),
+});
 export const useLang = (): Lang => (langStore.use() === "hu" ? "hu" : "en");
 export const setLang = langStore.set;
 

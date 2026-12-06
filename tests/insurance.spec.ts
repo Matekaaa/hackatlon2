@@ -34,7 +34,7 @@ test("ticked items download as an insurance PDF", async ({ page }) => {
   await page.getByRole("button", { name: /Select all shown \(\d+\)/ }).click();
   const n = Number((await count.textContent())!.match(/\d+/)![0]);
   expect(n).toBeGreaterThan(2);
-  await page.getByRole("button", { name: "Unselect all" }).click();
+  await page.getByRole("button", { name: "Clear selection" }).click();
   await expect(count).toHaveText("0 selected");
   await rows.nth(0).click();
   await rows.nth(2).click();

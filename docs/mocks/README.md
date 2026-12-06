@@ -1,0 +1,23 @@
+# Mocked parts of the app
+
+Every part of the app that is not real data or a real live call. Agents keep
+this list current: when you add, change or remove a mock, update this file in
+the same PR. Do not add in-app disclosure text or suggest it; this list is how
+the mocks are tracked.
+
+Last updated: 2026-12-06.
+
+| Mock | Where | What is fake | Labelled in the app |
+| --- | --- | --- | --- |
+| Sample receipts (3: Tesco, Belvárosi Áruház, eMAG online) | `src/lib/samples.ts` | Stored Gemini-style answers for made-up receipts, added without a photo or API key. The eMAG one moves with the calendar so its 14-day return countdown always runs. | "Sample" tag on scan and in Receipts, "Mintablokk" |
+| Demo price drops | `DEMO_PRICES` in `src/lib/priceDrops/drops.ts` | Built-in "now" prices (Philips EP2231, Balea shampoo, Sony WH-1000XM5) so sample receipts always show a price drop. Only used for receipts added as samples. | "Demo price (sample receipt)" |
+| Shared demo account | `src/lib/server/demoData.ts`, `scripts/seed-demo.ts`, `POST /api/account/demo-reset`, `DEMO_EMAIL` | One shared login pre-filled with the sample receipts, their images and a few stars. Reset on demand. | Banner "You are in the shared demo account" |
+| Recall snapshot | `src/lib/recalls/snapshot.ts` | A real Safety Gate alert (Nivea Anti Wrinkle day cream, SR/03529/26) always included, so the Belvárosi sample shows a recall even offline. The alert is real, the match to the made-up sample line is staged. | none |
+| Fallback exchange rates | `src/lib/currency.ts` | Approximate fixed rates used when the rate service cannot be reached. | "Using approximate fallback rates" in Settings |
+| Test fixtures | `tests/fixtures/` (`arfigyelo-e2e.xlsx`, `photo.png`, `receipts/`, `web/`) | Small fake price table, photo and web pages for end-to-end tests only. | n/a (tests only) |
+| Test receipt images | `scripts/make-test-receipts.ts` | Generated receipt images for manual and e2e testing. | n/a (tests only) |
+
+Not mocks (real data, listed so nobody doubts them): the Árfigyelő (GVH)
+price table, the EU Safety Gate recall feed, live exchange rates
+(Frankfurter), Gemini receipt reading and letter polishing, web prices
+(Firecrawl) when switched on.

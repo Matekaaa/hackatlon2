@@ -2,7 +2,7 @@
 // the real IM list, used items, and the start from delivery.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { guaranteeFor, type GuaranteeLine } from "../../src/lib/warranty.ts";
+import { guaranteeFor, warrantyStage, type GuaranteeLine } from "../../src/lib/warranty.ts";
 
 const line = (price: number, extra: Partial<GuaranteeLine> = {}): GuaranteeLine => ({
   rawName: "TERMEK",
@@ -109,4 +109,14 @@ test("consumables and collectibles get no guarantee date", () => {
   assert.equal(guaranteeFor(line(389, { category: "groceries", kind: "consumable" }), "2026-03-10", "HUF"), null);
   const tokaji = line(34990, { rawName: "TOKAJI ASZU 5P 2015 0,5L", category: "collectibles", kind: "collectible", drink: true, vintage: 2015 });
   assert.equal(guaranteeFor(tokaji, "2023-12-20", "HUF"), null);
+});
+
+test("expiring soon means under a month left, nothing else (the tag colour and the filter share it)", () => {
+  const today = "2026-12-06";
+  assert.equal(warrantyStage("2024-12-20", "2026-12-20", today), "soon"); // 14 days left
+  assert.equal(warrantyStage("2024-12-20", "2027-01-05", today), "soon"); // just under a month
+  // Over 90% of a 2-year guarantee gone, but two months left: not soon.
+  assert.equal(warrantyStage("2025-02-06", "2027-02-06", today), "half");
+  assert.equal(warrantyStage("2025-12-06", "2027-12-06", today), "ok");
+  assert.equal(warrantyStage("2024-12-01", "2026-12-01", today), "expired");
 });

@@ -23,7 +23,7 @@ test("a recalled product shows a warning on the home page and the recalls page",
 
   await page.goto("/");
   const card = page.getByTestId("recall-card");
-  await expect(card).toContainText("1 of your products was recalled");
+  await expect(card).toContainText("1 of your items was recalled");
   await expect(card).toContainText("Nivea Anti Wrinkle day cream");
   // Laid out like the price drop card: the risk level, no risk-type label.
   await expect(card.getByTestId("recall-row")).toContainText("Serious risk");
@@ -78,7 +78,7 @@ test("other samples raise no recall", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   await page.goto("/recalls");
   await expect(
-    page.getByText(/No recall found among your \d+ products/),
+    page.getByText(/No recall found among your \d+ items/),
   ).toBeVisible();
 });
 
@@ -98,7 +98,7 @@ test("a recalled product gets a red R on every list, can be filtered, and the ma
   await page.goto("/library");
   const marks = page.getByTestId("recall-mark");
   await expect(marks).toHaveCount(1);
-  await expect(marks).toHaveText("R");
+  await expect(marks).toHaveText("Recalled");
   await expect(marks).toHaveAttribute(
     "title",
     "This product has been recalled",
@@ -112,13 +112,13 @@ test("a recalled product gets a red R on every list, can be filtered, and the ma
 
   // The setting hides the mark, not the filter.
   await page.goto("/settings");
-  await page.getByLabel("Show the red R on every list").uncheck();
+  await page.getByLabel("Show the Recalled tag on every list").uncheck();
   await page.goto("/library");
   await expect(page.getByTestId("item-link").first()).toBeVisible();
   await expect(page.getByTestId("recall-mark")).toHaveCount(0);
 });
 
-test("the recall mark letter follows the language", async ({ page }) => {
+test("the Recalled tag follows the language", async ({ page }) => {
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   await page
@@ -134,7 +134,7 @@ test("the recall mark letter follows the language", async ({ page }) => {
     .getByRole("button", { name: /Magyar/ })
     .click();
   await page.goto("/library");
-  await expect(page.getByTestId("recall-mark")).toHaveText("V");
+  await expect(page.getByTestId("recall-mark")).toHaveText("Visszahívott");
 });
 
 test("the item page has a recall warning that opens the Recalls page", async ({
@@ -188,4 +188,13 @@ test("hidden home warnings: a thin block per card, one block when all are hidden
   await expect(page.getByTestId("recall-card")).toBeVisible();
   await expect(page.getByTestId("price-drop-card")).toBeVisible();
   await expect(page.getByTestId("show-all-hidden")).toHaveCount(0);
+});
+
+test("first launch follows the system language, a saved choice wins", async ({ browser }) => {
+  const hu = await browser.newContext({ locale: "hu-HU" });
+  const page = await hu.newPage();
+  await page.goto("/settings");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hu");
+  await expect(page.getByRole("heading", { name: "Beállítások" }).first()).toBeVisible();
+  await hu.close();
 });

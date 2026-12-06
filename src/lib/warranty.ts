@@ -235,8 +235,9 @@ export const guaranteeLabel = (
       ? "Garancia"
       : "Guarantee";
 
-// Where a guarantee stands today, for the bar colour and the "!" on rows:
-// - "soon": under a month left, or 90% of the time gone (red)
+// Where a guarantee stands today, for the bar and tag colour, the "!" on list
+// rows and the "Warranty expiring soon" filter (one rule for all of them):
+// - "soon": under a month left (red)
 // - "half": over half of the time gone (amber)
 // - "ok": otherwise (green); "expired" once the end date has passed.
 export type WarrantyStage = "ok" | "half" | "soon" | "expired";
@@ -257,7 +258,7 @@ export function warrantyStage(
     Number.isNaN(start) || end <= start
       ? 0
       : (Date.parse(today) - start) / (end - start);
-  if (to < inAMonth || share >= 0.9) return "soon";
+  if (to < inAMonth) return "soon";
   if (share > 0.5) return "half";
   return "ok";
 }

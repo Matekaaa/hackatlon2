@@ -171,7 +171,7 @@ test("receipts ledger lists, badges and deletes a receipt", async ({ page }) => 
   await page.goto("/receipts");
   const row = page.locator("#receipt-ledger li").first();
   await expect(row).toContainText("Tesco");
-  await expect(row).toContainText("Mock");
+  await expect(row).toContainText("Sample");
   await expect(row).toContainText(/\d+ warranties/);
   await expect(page.getByText(/December 2023 · 1 receipt ·/)).toBeVisible();
 
@@ -205,26 +205,24 @@ test("library finds receipts, with their own pager", async ({ page }) => {
   await expect(found.getByText("1–10 of 12")).toBeVisible();
 });
 
-test("guarantees running out soon get a ! and a red bar", async ({ page }) => {
+test("guarantees running out soon get a time-left tag and a red bar, no !", async ({ page }) => {
   await addSample(page);
   // Bought 2 years minus 10 days ago: the 2-year guarantees end in 10 days.
-  const slug = await page.evaluate(() => {
+  await page.evaluate(() => {
     const r = JSON.parse(localStorage.getItem("receipts")!);
     const d = new Date(Date.now() + 10 * 86_400_000);
     d.setUTCFullYear(d.getUTCFullYear() - 2);
     r[0].date = d.toISOString().slice(0, 10);
     localStorage.setItem("receipts", JSON.stringify(r));
-    return r[0].lines.find((l: { productName: string }) => l.productName.includes("JBL"))
-      .category as string;
   });
-  const bang = page.getByRole("img", { name: "Guarantee runs out soon" });
   const tv = page.getByTestId("item-link").filter({ hasText: /JBL Tune/ });
 
   await page.goto("/library");
-  await expect(tv.getByRole("img", { name: "Guarantee runs out soon" })).toBeVisible();
-  // Groceries have no guarantee, so no mark.
+  await expect(tv.getByTestId("guarantee-left")).toContainText(/10 days left/);
+  await expect(page.getByRole("img", { name: "Guarantee runs out soon" })).toHaveCount(0);
+  // Groceries have no guarantee, so no tag.
   await expect(
-    page.getByTestId("item-link").filter({ hasText: /Brown bread/ }).getByRole("img"),
+    page.getByTestId("item-link").filter({ hasText: /Brown bread/ }).getByTestId("guarantee-left"),
   ).toHaveCount(0);
   await tv.click();
   await expect(
@@ -232,21 +230,12 @@ test("guarantees running out soon get a ! and a red bar", async ({ page }) => {
   ).toHaveClass(/bg-red-500/);
   await page.goBack();
 
-  // More filters → only items running out soon (none of the groceries).
+  // More filters → only items under a month left (none of the groceries).
   await page.getByRole("button", { name: "More filters" }).click();
   await page.getByRole("menuitemcheckbox", { name: /Warranty expiring soon/ }).click();
   await expect(page).toHaveURL(/f=expiring/);
   await expect(page.locator("#library-consumable")).toHaveCount(0);
   await expect(page.locator("#library-valuable")).toContainText("JBL");
-
-  // Off in Settings: gone from the library, still on the Warranties page.
-  await page.goto("/settings");
-  await page.getByLabel(/Show it on every list/).uncheck();
-  await page.goto("/library");
-  await expect(page.locator("#library-valuable")).toBeVisible();
-  await expect(bang).toHaveCount(0);
-  await page.goto(`/warranties/${slug}`);
-  await expect(tv.getByRole("img", { name: "Guarantee runs out soon" })).toBeVisible();
 });
 
 test("item lists sort by date, name, price and store, both ways", async ({ page }) => {

@@ -15,6 +15,7 @@ import { arukeresoUrl, returnWindow } from "@/lib/claim";
 import { itemKey, todayIso, type Item } from "@/lib/spending";
 import { setLinePhoto, togglePriceWatch, usePriceWatch } from "@/lib/store";
 import { MAX_UPLOAD_BYTES, shrinkImage } from "@/lib/upload";
+import { GuaranteeTag, RecallTag } from "./ItemTags";
 import { guaranteeLabel, warrantyStage } from "@/lib/warranty";
 import type { Kind, KindResult } from "@/lib/classify";
 import GuaranteeBar from "./GuaranteeBar";
@@ -87,9 +88,9 @@ export default function ItemDetails({
   );
 }
 
-// Every tag and alert of the item in one place: the red V (recall) and !
-// (guarantee runs out soon) as bare marks, like on the lists; Details and
-// Guarantee say what they mean. Nothing shows when there is nothing to say.
+// Every tag and alert of the item in one place: Recalled, the guarantee time
+// left (amber under a month, the same rule as the "expiring soon" filter),
+// and so on. Nothing shows when there is nothing to say.
 function Banner({ item: l, kind }: { item: Item; kind: KindResult }) {
   const { t } = useT();
   const { fmt } = useMoney();
@@ -107,37 +108,10 @@ function Banner({ item: l, kind }: { item: Item; kind: KindResult }) {
   const stage = kind.kind === "collectible" ? null : warrantyStage(l.date, ends, today);
   const delivered = l.deliveredOn || l.receiptDeliveredOn || null;
   const drop = drops.find((d) => d.key === key);
-  const soon = kind.kind !== "collectible" && warrantyStage(l.date, l.guaranteeEnds, today) === "soon";
-  const mark = "grid h-6 w-6 place-items-center rounded-full bg-danger-soft text-xs leading-none font-semibold text-danger";
-
-  const daysLeft = ends ? Math.ceil((Date.parse(ends) - Date.parse(today)) / 86_400_000) : 0;
-  const left =
-    daysLeft <= 0
-      ? t.guarantee.barExpired
-      : daysLeft < 60
-        ? t.guarantee.daysLeft(daysLeft)
-        : t.guarantee.monthsLeft(Math.round(daysLeft / 30.44));
 
   const tags = [
-    recalls.length > 0 && (
-      <span key="v" role="img" aria-label={t.recalls.markTitle} title={t.recalls.markTitle} data-testid="recall-mark" className={mark}>
-        {t.recalls.markLetter}
-      </span>
-    ),
-    soon && (
-      <span key="!" role="img" aria-label={t.guarantee.soonTitle} title={t.guarantee.soonTitle} data-testid="soon-mark" className={mark}>
-        !
-      </span>
-    ),
-    stage && (
-      <span
-        key="g"
-        data-testid="item-guarantee-tag"
-        className={`${tag} ${stage === "expired" ? "bg-danger-soft text-danger" : stage === "soon" ? "bg-warn-soft text-warn" : "bg-fill text-label"}`}
-      >
-        {t.twin.guaranteeTitle} · {left}
-      </span>
-    ),
+    recalls.length > 0 && <RecallTag key="v" />,
+    stage && ends && <GuaranteeTag key="g" stage={stage} ends={ends} today={today} testId="item-guarantee-tag" />,
     kind.kind !== "collectible" && delivered && returnWindow(delivered, today) && (
       <ReturnChip key="r" deliveredOn={delivered} today={today} />
     ),
@@ -171,7 +145,7 @@ function Banner({ item: l, kind }: { item: Item; kind: KindResult }) {
 
   if (tags.length === 0 && alerts.length === 0) return null;
   return (
-    <section data-testid="item-banner" className={card}>
+    <section data-testid="item-banner" className={`${card} !gap-2 !p-3`}>
       {tags.length > 0 && <div className="flex flex-wrap items-center gap-1.5">{tags}</div>}
       {alerts.length > 0 && (
         <div className={`flex flex-col gap-2 ${tags.length ? "border-t border-sep/70 pt-3" : ""}`}>{alerts}</div>
@@ -223,7 +197,7 @@ function Details({
   const each = l.lineTotal / (l.quantity || 1);
   const name = itemName(l, lang);
   const { hits: recalls } = useItemRecalls(itemKey(l.receiptId!, l.index!));
-  // What the red V in the banner means; in every view.
+  // Where the Recalled tag in the banner leads; in every view.
   const recallRow = recalls.length > 0 && (
     <Row label={t.item.recallRow}>
       <Link href="/recalls" data-testid="item-recall" className="font-medium text-danger hover:underline">
@@ -436,7 +410,7 @@ function Guarantee({
 }
 
 // One "… ends <date>" row. An end date that has passed, or comes soon (what
-// the ! in the banner means), is red and says so.
+// under a month), is red and says so.
 function EndRow({ id, label, date, from, today }: { id: string; label: string; date: string; from?: string | null; today: string }) {
   const { t, lang } = useT();
   const ended = date < today;
