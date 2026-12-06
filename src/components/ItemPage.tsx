@@ -12,9 +12,10 @@ import { getCategory, groupOfKind, placeCategory } from "@/lib/categories";
 import { categoryText, itemName } from "@/lib/i18n";
 import { pickMatch } from "@/lib/match/pick";
 import { allItems, itemHref, parseItemParam } from "@/lib/spending";
-import { deleteLine, saveLineEdits, useItemView, useReceipts, type ItemView, type LineEdits } from "@/lib/store";
+import { deleteLine, getKindOpts, saveLineEdits, useReceipts, type ItemView, type LineEdits } from "@/lib/store";
 import ViewSwitch from "./ViewSwitch";
-import type { Kind } from "@/lib/classify";
+import { useOpeningView } from "./ItemViewSetting";
+import { lineKind, type Kind } from "@/lib/classify";
 
 // One item on its own page. It opens read-only; Edit shows the controls in
 // place. Changes are kept as a draft until Save (or Discard), so switching
@@ -40,7 +41,7 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
   const [justSaved, setJustSaved] = useState(false);
   const [editing, setEditing] = useState(false);
   // The view from Settings; the switch here changes it for this visit only.
-  const preferred = useItemView();
+  const preferred = useOpeningView();
   const [viewHere, setViewHere] = useState<ItemView | null>(null);
   const view = viewHere ?? preferred;
 
@@ -94,12 +95,17 @@ export default function ItemPage({ slug, param }: { slug: string; param: string 
   };
   const lineOf = (fn: (l: LineEdits["line"]) => LineEdits["line"]) =>
     change((d) => ({ ...d, line: fn(d.line) }));
+  // What the saved item is without the user's edits (scan, price, label).
+  const savedKind = lineKind({ ...saved, kindEdited: false }, receipt, getKindOpts()).kind;
   const edits: ItemEdits = {
     kind: (kind) =>
       lineOf((l) => ({
         ...l,
         kind,
         kindEdited: true,
+        // Moved to Valuables by hand: a drink then skips the guarantee block
+        // unless Settings says otherwise.
+        madeValuable: kind !== "consumable" && (!!saved.madeValuable || savedKind === "consumable"),
         category: placeCategory(l.category, groupOfKind(kind)),
       })),
     category: (category) =>

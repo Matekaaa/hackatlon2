@@ -5,14 +5,12 @@
 
 import { useT } from "./useT";
 import { lineKind, type Kind, type KindLine } from "@/lib/classify";
-import { FALLBACK_RATES } from "@/lib/currency";
-import { useCollectibleMinFt } from "@/lib/store";
+import { useKindOpts } from "@/lib/store";
 
 // The kind of a line with the user's collectible amount from Settings.
 export function useLineKind() {
-  const minFt = useCollectibleMinFt();
-  return (l: KindLine, r: { date: string; currency: string }) =>
-    lineKind(l, r, { collectibleMinFt: minFt, rates: FALLBACK_RATES });
+  const opts = useKindOpts();
+  return (l: KindLine, r: { date: string; currency: string }) => lineKind(l, r, opts);
 }
 
 // The two groups: Consumables (used up) and Valuables (digital twin). A

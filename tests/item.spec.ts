@@ -4,7 +4,11 @@ import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => {
+    localStorage.clear();
+    // The defaults before Dec 2026, which these checks were written for.
+    localStorage.setItem("autoStar", "true"); localStorage.setItem("receiptAutoStar", "true"); localStorage.setItem("recallMarks", "true"); localStorage.setItem("itemViewAuto", "false");
+  });
 });
 
 const savedLine = (page: import("@playwright/test").Page, raw: string) =>
@@ -209,4 +213,32 @@ test("item pages open compact by default; the switch shows the details for this 
   await page.goto(url);
   await expect(page.getByTestId("view-switch")).toHaveAttribute("aria-checked", "true");
   await expect(page.getByText("Category", { exact: true })).toBeVisible();
+});
+
+test("advanced settings: item view first, checkboxes off except picking the view by screen size", async ({ page }) => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("/settings");
+  const advanced = page.getByTestId("settings-group").filter({ hasText: "Advanced settings" }).first();
+  await expect(advanced.getByRole("heading").first()).toHaveText("Item pages open in");
+  const auto = advanced.getByRole("checkbox", { name: /Pick by screen size/ });
+  await expect(auto).toBeChecked();
+  for (const box of await advanced.getByRole("checkbox").all()) {
+    if ((await box.getAttribute("aria-label")) === null && (await box.evaluate((el) => el.closest("label")?.textContent ?? "")).startsWith("Pick by screen size")) continue;
+    await expect(box).not.toBeChecked();
+  }
+  // Picking by screen size greys the switch; unticking it frees the switch.
+  const view = advanced.getByTestId("view-switch");
+  await expect(view).toBeDisabled();
+  await expect(view).toHaveAttribute("aria-checked", "true"); // a wide screen: detailed
+  await auto.uncheck();
+  await expect(view).toBeEnabled();
+  await expect(view).toHaveAttribute("aria-checked", "false"); // the stored view: compact
+  await view.click();
+  await expect(view).toHaveAttribute("aria-checked", "true");
+  // Ticking it again forgets the stored view.
+  await auto.check();
+  expect(await page.evaluate(() => localStorage.getItem("itemView"))).not.toBe(JSON.stringify("detailed"));
+  // A phone: compact.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(view).toHaveAttribute("aria-checked", "false");
 });

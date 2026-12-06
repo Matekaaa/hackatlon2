@@ -24,7 +24,11 @@ function watch(page: Page) {
 test.beforeEach(async ({ page, request }) => {
   await request.delete("/api/receipts");
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => {
+    localStorage.clear();
+    // The defaults before Dec 2026, which these checks were written for.
+    localStorage.setItem("autoStar", "true"); localStorage.setItem("receiptAutoStar", "true"); localStorage.setItem("recallMarks", "true"); localStorage.setItem("itemViewAuto", "false");
+  });
 });
 
 test("the sample receipt names one best retailer for the whole basket", async ({ page }) => {

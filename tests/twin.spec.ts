@@ -64,6 +64,8 @@ test.beforeEach(async ({ page, request }) => {
   // These checks read the item page's details: open it in the detailed view.
   await page.evaluate(() => {
     localStorage.clear();
+    // The defaults before Dec 2026, which these checks were written for.
+    localStorage.setItem("autoStar", "true"); localStorage.setItem("receiptAutoStar", "true"); localStorage.setItem("recallMarks", "true"); localStorage.setItem("itemViewAuto", "false");
     localStorage.setItem("itemView", JSON.stringify("detailed"));
   });
 });
@@ -95,8 +97,8 @@ test("Tesco sample: the Tokaji is a collectible twin, the laptop shows both guar
   const card = tokaji.getByTestId("twin-card");
   await expect(card.getByTestId("twin-proof")).toContainText("Proof of ownership and value");
   await expect(card.getByTestId("twin-proof")).toContainText("Vintage 2015");
-  await expect(card.getByTestId("twin-guarantees")).toHaveCount(0);
-  await expect(card.getByRole("progressbar")).toHaveCount(0);
+  // A scanned collectible has the legal guarantee too.
+  await expect(card.getByTestId("twin-guarantees")).toBeVisible();
 
   const laptop = (await open(page, /Lenovo/)).getByTestId("twin-card");
   await expect(laptop.getByTestId("twin-warranty")).toHaveText("Mandatory warranty (jótállás) ends 20 Dec 2026 · Ends soon");
@@ -188,27 +190,47 @@ test("the one-tap fix makes an item a twin, and a rescan keeps it", async ({ pag
   expect(back).toMatchObject({ kind: "consumable", category: "other" });
 });
 
-test("the collectible amount in Settings re-sorts a saved bottle at once", async ({ page }) => {
-  const id = await addSample(page, /Belvárosi/);
-  await page.goto(`/receipts/${encodeURIComponent(id)}`);
-  let wine = await open(page, /Egri Bikavér/);
-  await expect(wine.getByTestId("twin-card")).toHaveCount(0);
+test("the collectible price: off by default; on, a new amount sorts new scans, and saved ones only if asked", async ({ page }) => {
+  let id = await addSample(page, /Belvárosi/);
+  const wineIsTwin = async () => {
+    await page.goto(`/receipts/${encodeURIComponent(id)}`);
+    const wine = await open(page, /Egri Bikavér/);
+    await expect(wine.getByRole("heading", { level: 1 })).toBeVisible();
+    return (await wine.getByTestId("twin-card").count()) > 0;
+  };
+  expect(await wineIsTwin()).toBe(false);
 
   await page.goto("/settings");
-  const input = page.getByLabel("Treat a bottle as a collectible from");
+  const byPrice = page.getByRole("checkbox", { name: "Make bottles collectibles automatically from this price" });
+  const resort = page.getByRole("checkbox", { name: "Re-sort saved items too when the amount changes" });
+  const input = page.getByRole("spinbutton", { description: "Treat a bottle as a collectible from" });
+  await expect(byPrice).not.toBeChecked();
+  await expect(input).toBeDisabled();
+  await expect(resort).toBeDisabled();
+  await byPrice.check();
   await expect(input).toHaveValue("30000");
   await input.fill("2000");
   await input.press("Enter");
-  await page.goto(`/receipts/${encodeURIComponent(id)}`);
-  wine = await open(page, /Egri Bikavér/);
-  await expect(wine.getByTestId("twin-card")).toBeVisible();
+  // Saved receipts keep the amount they were saved under.
+  expect(await wineIsTwin()).toBe(false);
 
+  // Unless re-sorting is on.
   await page.goto("/settings");
-  await page.getByRole("button", { name: /Reset to/ }).last().click();
-  await expect(page.getByLabel("Treat a bottle as a collectible from")).toHaveValue("30000");
-  await page.goto(`/receipts/${encodeURIComponent(id)}`);
-  wine = await open(page, /Egri Bikavér/);
-  await expect(wine.getByTestId("twin-card")).toHaveCount(0);
+  await resort.check();
+  expect(await wineIsTwin()).toBe(true);
+  await page.goto("/settings");
+  await resort.uncheck();
+
+  // A new scan uses the new amount.
+  await page.request.delete("/api/receipts");
+  await page.evaluate(() => localStorage.removeItem("receipts"));
+  id = await addSample(page, /Belvárosi/);
+  expect(await wineIsTwin()).toBe(true);
+
+  // Off again: never by price.
+  await page.goto("/settings");
+  await byPrice.uncheck();
+  expect(await wineIsTwin()).toBe(false);
 });
 
 test("a delivery date moves the guarantee end dates", async ({ page }) => {
@@ -386,4 +408,37 @@ test("the whisky's age can be retyped or cleared and it stays a collectible", as
   await expect(proof).toHaveCount(0);
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await expect(whisky.getByTestId("twin-proof").getByLabel("Aged")).toHaveValue("");
+});
+
+test("collectibles: scanned ones have a guarantee; a wine moved to Valuables by hand only with the setting on", async ({ page }) => {
+  const id = await addSample(page, /Belvárosi/);
+  await page.goto(`/receipts/${encodeURIComponent(id)}`);
+  const whisky = await open(page, /whisky/);
+  await expect(whisky.getByTestId("twin-guarantees")).toBeVisible();
+  await expect(whisky.getByTestId("twin-proof")).toBeVisible();
+
+  // Setting off (default): the wine gets the proof card, no guarantee block.
+  let wine = await open(page, /Egri Bikavér/);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await wine.getByRole("group", { name: /Kind of/ }).getByRole("button", { name: "Valuable", exact: true }).click();
+  await expect(wine.getByTestId("twin-proof")).toBeVisible();
+  await expect(wine.getByTestId("twin-guarantees")).toHaveCount(0);
+  await expect(wine.getByTestId("item-guarantee")).toHaveCount(0);
+  await save(page);
+  await expect(wine.getByTestId("twin-guarantees")).toHaveCount(0);
+  // Compact too.
+  await page.evaluate(() => localStorage.setItem("itemView", JSON.stringify("compact")));
+  await page.reload();
+  await expect(wine.getByRole("heading", { level: 1 })).toContainText("Egri");
+  await expect(wine.getByTestId("view-switch")).toHaveAttribute("aria-checked", "false");
+  await expect(wine.getByTestId("twin-guarantees")).toHaveCount(0);
+  await expect(wine.getByTestId("item-guarantee")).toHaveCount(0);
+
+  // Setting on: the same wine shows it.
+  const url = page.url();
+  await page.goto("/settings");
+  await page.getByLabel("Guarantee for drinks you move to Valuables").check();
+  await page.goto(url);
+  wine = page.locator("[data-testid=item-page]:visible");
+  await expect(wine.getByTestId("twin-guarantees")).toBeVisible();
 });

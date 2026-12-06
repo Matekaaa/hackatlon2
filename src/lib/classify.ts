@@ -51,10 +51,14 @@ export type KindLine = {
   drink?: boolean;
   vintage?: number | null;
   ageYears?: number | null;
+  collectibleCutFt?: number; // the collectible price in effect when it was saved
 };
 
 export type KindOpts = {
-  collectibleMinFt?: number; // HUF
+  // HUF; Infinity when the price rule is off in Settings.
+  collectibleMinFt?: number;
+  // Compare saved lines with today's amount, not the one they were saved under.
+  resortSaved?: boolean;
   vintageMinAge?: number;
   rates?: Rates;
 };
@@ -132,7 +136,11 @@ function collectibleWhy(
   const vintage = vintageOf(l, year);
   if (vintage != null && year - vintage >= (opts.vintageMinAge ?? VINTAGE_MIN_AGE))
     return { kind: "collectible", why: "vintage", vintage };
-  const minFt = opts.collectibleMinFt ?? DEFAULT_COLLECTIBLE_MIN_FT;
+  const now = opts.collectibleMinFt ?? DEFAULT_COLLECTIBLE_MIN_FT;
+  if (!Number.isFinite(now)) return null; // price rule off
+  // A saved line keeps the amount it was saved under, unless Settings says
+  // to re-sort saved items too.
+  const minFt = opts.resortSaved || l.collectibleCutFt == null ? now : l.collectibleCutFt;
   if (unitHuf(l, receipt.currency, opts.rates ?? FALLBACK_RATES) >= minFt)
     return { kind: "collectible", why: "price" };
   return null;

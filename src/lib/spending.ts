@@ -1,6 +1,6 @@
 import { categories, getCategory, groupOf, groupOfKind, placeCategory, type GroupId } from "./categories";
 import { lineKind } from "./classify";
-import { getCollectibleMinFt } from "./store";
+import { getGuaranteeOpts, getKindOpts } from "./store";
 import { convert, FALLBACK_RATES, type Rates } from "./currency";
 import type { SavedReceipt } from "./store";
 import { guaranteeFor, type Guarantee } from "./warranty";
@@ -48,10 +48,10 @@ export function parseItemParam(param: string): { receiptId: string; index: numbe
 export const allItems = (receipts: SavedReceipt[]): Item[] =>
   receipts.flatMap((r) =>
     r.lines.map((l, index) => {
-      const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn);
+      const g = guaranteeFor(l, r.date, r.currency, undefined, r.deliveredOn, getGuaranteeOpts());
       // The kind decides the group (used up = Consumables, twin = Valuables);
       // the category is always one of that group's.
-      const { kind } = lineKind(l, r, { collectibleMinFt: getCollectibleMinFt(), rates: FALLBACK_RATES });
+      const { kind } = lineKind(l, r, getKindOpts());
       return {
         ...l,
         category: placeCategory(l.category, groupOfKind(kind)),

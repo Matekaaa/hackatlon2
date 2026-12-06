@@ -105,10 +105,13 @@ test("an old receipt without imItem falls back to the category, labelled estimat
   assert.equal(s.baseType, "legal");
 });
 
-test("consumables and collectibles get no guarantee date", () => {
+test("consumables get no guarantee date; collectibles do, unless moved to Valuables by hand", () => {
   assert.equal(guaranteeFor(line(389, { category: "groceries", kind: "consumable" }), "2026-03-10", "HUF"), null);
   const tokaji = line(34990, { rawName: "TOKAJI ASZU 5P 2015 0,5L", category: "collectibles", kind: "collectible", drink: true, vintage: 2015 });
-  assert.equal(guaranteeFor(tokaji, "2023-12-20", "HUF"), null);
+  assert.equal(guaranteeFor(tokaji, "2023-12-20", "HUF")?.legalEnds, "2025-12-20");
+  const wine = line(2490, { rawName: "EGRI BIKAVER 0,75L", category: "groceries", kind: "durable", kindEdited: true, drink: true, madeValuable: true });
+  assert.equal(guaranteeFor(wine, "2026-03-10", "HUF"), null);
+  assert.equal(guaranteeFor(wine, "2026-03-10", "HUF", undefined, null, { collectibleGuarantee: true })?.type, "legal");
 });
 
 test("expiring soon means under a month left, nothing else (the tag colour and the filter share it)", () => {

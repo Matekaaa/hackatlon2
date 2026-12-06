@@ -1,4 +1,5 @@
 import CollectibleSetting from "@/components/CollectibleSetting";
+import CollectibleGuaranteeSetting from "@/components/CollectibleGuaranteeSetting";
 import CurrencySettings from "@/components/CurrencySettings";
 import AccountSettings from "@/components/AccountSettings";
 import DataSettings from "@/components/DataSettings";
@@ -47,6 +48,13 @@ export default function SettingsPage() {
       </section>
 
       <SettingsGroup title={<T k="settings.advancedTitle" />}>
+        <section>
+          <h2 className="font-semibold">
+            <T k="item.viewTitle" />
+          </h2>
+          <ItemViewSetting />
+        </section>
+
         <div>
           <section>
             <h2 className="font-semibold">
@@ -92,19 +100,13 @@ export default function SettingsPage() {
 
         <section>
           <h2 className="font-semibold">
-            <T k="item.viewTitle" />
-          </h2>
-          <ItemViewSetting />
-        </section>
-
-        <section>
-          <h2 className="font-semibold">
             <T k="settings.collectTitle" />
           </h2>
           <p className="mt-1 text-sm text-label-2 dark:text-label-3">
             <T k="settings.collectText" />
           </p>
           <CollectibleSetting />
+          <CollectibleGuaranteeSetting />
         </section>
       </SettingsGroup>
 

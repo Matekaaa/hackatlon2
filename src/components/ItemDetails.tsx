@@ -81,6 +81,7 @@ export default function ItemDetails({
           <div className="flex min-w-0 flex-col gap-5">
             <Details item={l} kind={kind} edits={edits} editing={editing} />
             <Guarantee item={l} kind={kind} edits={edits} editing={editing} />
+            <Proof item={l} kind={kind} edits={edits} editing={editing} />
           </div>
           <div className="flex min-w-0 flex-col gap-5">
             <Pictures item={l} twin={twin} />
@@ -300,7 +301,7 @@ function Details({
   );
 }
 
-// End dates, extra warranty and the bar; a collectible's proof of value.
+// End dates, extra warranty and the bar.
 function Guarantee({
   item: l,
   kind,
@@ -320,62 +321,9 @@ function Guarantee({
   const g = l.guarantee ?? null;
   const twin = kind.kind !== "consumable";
 
-  // A collectible drink: its vintage and age, which can be set while editing
-  // (a drink switched to Valuables by hand often has neither on the receipt).
-  if (kind.kind === "collectible") {
-    if (compact || (!editing && !kind.vintage && !kind.ageYears)) return null;
-    const year = Number((l.date ?? today).slice(0, 4));
-    const num = "w-20 rounded-md bg-fill px-1 text-right tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-tint";
-    const read = (v: string, max: number, min: number) => {
-      const n = Math.round(Number(v));
-      return v.trim() === "" || !Number.isFinite(n) || n < min || n > max ? null : n;
-    };
-    return (
-      <section data-testid="twin-proof" aria-label={t.twin.proofTitle} className={card}>
-        <h2 className={cardTitle}>{t.twin.proofTitle}</h2>
-        <dl className="flex flex-col gap-2">
-          {editing ? (
-            <>
-              <Row label={t.item.vintage}>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={1900}
-                  max={year}
-                  aria-label={t.item.vintage}
-                  defaultValue={kind.vintage ?? ""}
-                  onChange={(e) => edits.vintage(read(e.target.value, year, 1900))}
-                  className={num}
-                />
-              </Row>
-              <Row label={t.item.aged}>
-                <span className="inline-flex items-center gap-1">
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={99}
-                    aria-label={t.item.aged}
-                    defaultValue={kind.ageYears ?? ""}
-                    onChange={(e) => edits.age(read(e.target.value, 99, 1))}
-                    className={num}
-                  />
-                  {t.item.yearsUnit}
-                </span>
-              </Row>
-            </>
-          ) : (
-            <>
-              {kind.vintage ? <Row label={t.item.vintage}>{kind.vintage}</Row> : null}
-              {kind.ageYears ? <Row label={t.item.aged}>{t.guarantee.years(kind.ageYears)}</Row> : null}
-            </>
-          )}
-        </dl>
-      </section>
-    );
-  }
-
   const ends = twin && g ? g.ends : l.guaranteeEnds;
+  // A collectible shows the block only when it has a guarantee (never empty).
+  if (kind.kind === "collectible" && !ends) return null;
   const start = twin && g ? g.start : l.date;
   const free = l.coversLine == null && l.extraWarranty?.source !== "receipt" && (l.guaranteeEnds || c?.durable);
   const freeYears = l.extraWarranty?.source === "manual" ? l.extraWarranty.years : 0;
@@ -451,6 +399,77 @@ function Guarantee({
           <AddToCalendar item={l} />
         </div>
       )}
+    </section>
+  );
+}
+
+// A collectible drink's proof card: its vintage and age, which can be set
+// while editing (a drink switched to Valuables by hand often has neither on
+// the receipt).
+function Proof({
+  item: l,
+  kind,
+  edits,
+  editing,
+  compact,
+}: {
+  item: Item;
+  kind: KindResult;
+  edits: ItemEdits;
+  editing: boolean;
+  compact?: boolean;
+}) {
+  const { t } = useT();
+  const today = todayIso();
+  if (kind.kind !== "collectible") return null;
+  if (compact || (!editing && !kind.vintage && !kind.ageYears)) return null;
+  const year = Number((l.date ?? today).slice(0, 4));
+  const num = "w-20 rounded-md bg-fill px-1 text-right tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-tint";
+  const read = (v: string, max: number, min: number) => {
+    const n = Math.round(Number(v));
+    return v.trim() === "" || !Number.isFinite(n) || n < min || n > max ? null : n;
+  };
+  return (
+    <section data-testid="twin-proof" aria-label={t.twin.proofTitle} className={card}>
+      <h2 className={cardTitle}>{t.twin.proofTitle}</h2>
+      <dl className="flex flex-col gap-2">
+        {editing ? (
+          <>
+            <Row label={t.item.vintage}>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1900}
+                max={year}
+                aria-label={t.item.vintage}
+                defaultValue={kind.vintage ?? ""}
+                onChange={(e) => edits.vintage(read(e.target.value, year, 1900))}
+                className={num}
+              />
+            </Row>
+            <Row label={t.item.aged}>
+              <span className="inline-flex items-center gap-1">
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={99}
+                  aria-label={t.item.aged}
+                  defaultValue={kind.ageYears ?? ""}
+                  onChange={(e) => edits.age(read(e.target.value, 99, 1))}
+                  className={num}
+                />
+                {t.item.yearsUnit}
+              </span>
+            </Row>
+          </>
+        ) : (
+          <>
+            {kind.vintage ? <Row label={t.item.vintage}>{kind.vintage}</Row> : null}
+            {kind.ageYears ? <Row label={t.item.aged}>{t.guarantee.years(kind.ageYears)}</Row> : null}
+          </>
+        )}
+      </dl>
     </section>
   );
 }

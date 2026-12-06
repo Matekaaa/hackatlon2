@@ -13,7 +13,7 @@ import { useT } from "./useT";
 import { useMoney } from "./useMoney";
 import { fmtDate, itemName } from "@/lib/i18n";
 import { allItems, todayIso } from "@/lib/spending";
-import { useReceipts } from "@/lib/store";
+import { getGuaranteeOpts, useReceipts } from "@/lib/store";
 import { convert, FALLBACK_RATES } from "@/lib/currency";
 import { guaranteeFor } from "@/lib/warranty";
 import {
@@ -118,7 +118,7 @@ export default function ClaimAssistant() {
   const item: ClaimItem | null = useMemo(() => {
     if (!line?.date) return null;
     const unit = line.unitPrice || line.lineTotal / (line.quantity || 1);
-    const g = guaranteeFor(line, line.date, line.currency ?? "HUF", undefined, line.receiptDeliveredOn);
+    const g = guaranteeFor(line, line.date, line.currency ?? "HUF", undefined, line.receiptDeliveredOn, getGuaranteeOpts());
     const baseEnds = g ? addYears(g.start, g.years - g.extraYears) : null;
     return {
       name: line.productName || line.rawName,
