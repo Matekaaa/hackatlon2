@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isTwin, lineKind, type KindLine } from "../../src/lib/classify.ts";
-import { sampleResult, samples } from "../../src/lib/samples.ts";
+import { getSample, sampleResult } from "../../src/lib/samples.ts";
 
 const r2023 = { date: "2023-06-01", currency: "HUF" };
 const line = (rawName: string, price: number, category: string, extra: Partial<KindLine> = {}): KindLine => ({
@@ -114,7 +114,7 @@ test("an old receipt shape with no new fields still classifies", () => {
 
 test("the samples split as the PRD acceptance asks", () => {
   const kindOf = (id: string, raw: string) => {
-    const r = sampleResult(samples.find((s) => s.id === id)!);
+    const r = sampleResult(getSample(id)!);
     return lineKind(r.lines.find((l) => l.rawName === raw)!, r);
   };
   assert.deepEqual(kindOf("tesco", "TOKAJI ASZU 5P 2015 0,5L"), { kind: "collectible", why: "vintage", vintage: 2015 });

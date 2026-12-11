@@ -20,12 +20,13 @@ function watchErrors(page: Page, allow404?: RegExp) {
   return errors;
 }
 
-// Pick one sample in the picker; it goes straight to review.
+// Open one test fixture (testSamples in src/lib/samples.ts) by its store
+// name; it goes straight to review.
+const FIXTURES: [RegExp, string][] = [[/Belvárosi Áruház Budapest/, "aruhaz"], [/eMAG/, "emag"], [/Tesco/, "tesco"]];
 async function reviewSample(page: Page, store: RegExp) {
-  await page.goto("/scan");
-  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: store }).click();
-  await page.getByRole("button", { name: "Add 1 to check" }).click();
+  const id = FIXTURES.find(([re]) => re.source === store.source)?.[1];
+  if (!id) throw new Error(`No fixture for ${store}`);
+  await page.goto(`/scan?sample=${id}`);
 }
 
 async function addSample(page: Page, store: RegExp) {

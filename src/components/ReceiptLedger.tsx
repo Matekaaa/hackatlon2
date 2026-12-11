@@ -15,7 +15,7 @@ import { convert, FALLBACK_RATES } from "@/lib/currency";
 import { fmtDate } from "@/lib/i18n";
 import { PAGE_SPECS } from "@/lib/pagination";
 import { receiptId, type ParsedReceipt } from "@/lib/receipt";
-import { samples } from "@/lib/samples";
+import { samples, testSamples } from "@/lib/samples";
 import { allItems } from "@/lib/spending";
 import { deleteReceipt, useHydrated, useReceipts } from "@/lib/store";
 
@@ -25,7 +25,7 @@ type Row = ParsedReceipt & {
   fileType: string | null;
 };
 
-const SAMPLE_IDS = new Set(samples.map((x) => receiptId(x.raw)));
+const SAMPLE_IDS = new Set([...samples, ...testSamples].map((x) => receiptId(x.raw)));
 const card =
   "rounded-[18px] bg-cell shadow-card";
 
