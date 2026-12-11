@@ -18,10 +18,7 @@ test.beforeEach(async ({ page, request }) => {
 });
 
 test("online sample: countdown per parcel in three colours, Árukereső link on the twin", async ({ page }) => {
-  await page.goto("/scan");
-  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /eMAG/ }).click();
-  await page.getByRole("button", { name: "Add 1 to check" }).click();
+  await page.goto("/scan?sample=emag");
   await page.getByRole("button", { name: /Add receipt/ }).first().click();
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   const id = await page.evaluate(() => JSON.parse(localStorage.getItem("receipts")!)[0].id as string);
@@ -50,11 +47,8 @@ test("online sample: countdown per parcel in three colours, Árukereső link on 
 });
 
 test("the Returnable filter lists only online orders still inside their return period", async ({ page }) => {
-  for (const store of [/eMAG/i, /Belvárosi Áruház Budapest/]) {
-    await page.goto("/scan");
-    await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-    await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: store }).click();
-    await page.getByRole("button", { name: "Add 1 to check" }).click();
+  for (const id of ["emag", "aruhaz"]) {
+    await page.goto(`/scan?sample=${id}`);
     await page.getByRole("button", { name: /Add receipt/ }).click();
     await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
   }
@@ -73,10 +67,7 @@ test("Warranties lists what runs out soon: return periods first here, a few at a
   await page.goto("/warranties");
   await expect(page.getByRole("heading", { name: "Warranty Expiring Soon" })).toHaveCount(0);
 
-  await page.goto("/scan");
-  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /eMAG/ }).click();
-  await page.getByRole("button", { name: "Add 1 to check" }).click();
+  await page.goto("/scan?sample=emag");
   await page.getByRole("button", { name: /Add receipt/ }).first().click();
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 

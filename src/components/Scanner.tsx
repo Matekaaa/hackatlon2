@@ -24,7 +24,7 @@ import CountUp from "./CountUp";
 import GmailImport from "./GmailImport";
 import SavingsReport, { type SavingsStatus } from "./SavingsReport";
 import { fetchSavings, fetchWebPrices, savingsFresh } from "@/lib/savings/client";
-import { DEMO_SAMPLE_ID, getSample, sampleResult, samples, stageResult } from "@/lib/samples";
+import { DEMO_SAMPLE_ID, getSample, sampleResult, stageResult } from "@/lib/samples";
 import { recogniseStage } from "@/lib/stageReceipt";
 
 const DEMO_SAMPLE = "demo"; // ?sample=demo
@@ -60,6 +60,13 @@ export default function Scanner() {
   // ?sample=1 adds the Tesco receipt (the tests expect it); ?sample=demo the
   // big demo receipt, a bookmark for the presenter.
   const sampleParam = useSearchParams().get("sample");
+  // ?sample=demo is the demo receipt; "1" and other ids (comma-separated)
+  // load the test fixtures (testSamples in src/lib/samples.ts) for the
+  // browser checks.
+  const urlSamples = (sampleParam ?? "")
+    .split(",")
+    .map((x) => (x === DEMO_SAMPLE ? DEMO_SAMPLE_ID : x === "1" ? "tesco" : x))
+    .filter((x) => getSample(x));
   // Nothing is saved before "Add receipt" on that receipt.
   const [entries, setEntries] = useState<Entry[]>([]);
   const showQueue = useRef(false); // scroll to the queue once new receipts are in
@@ -317,9 +324,9 @@ export default function Scanner() {
   );
 
   useEffect(() => {
-    if ((sampleParam === "1" || sampleParam === DEMO_SAMPLE) && !started.current) {
+    if (urlSamples.length && !started.current) {
       started.current = true;
-      addSamples([sampleParam === "1" ? "tesco" : DEMO_SAMPLE_ID]);
+      addSamples(urlSamples);
     }
   });
 
@@ -971,7 +978,7 @@ function MatchStatus({
   );
 }
 
-// Pick any of the sample receipts to check, or close.
+// The one sample receipt (the "bemutató blokk"): add it, or close.
 function SamplePicker({
   onAdd,
   onClose,
@@ -979,12 +986,8 @@ function SamplePicker({
   onAdd: (ids: string[]) => void;
   onClose: () => void;
 }) {
-  const { t, lang } = useT();
-  const { fmt } = useMoney();
-  const [chosen, setChosen] = useState<string[]>([]);
+  const { t } = useT();
   const demo = getSample(DEMO_SAMPLE_ID);
-  const toggle = (id: string) =>
-    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
   return (
     <section aria-label={t.scan.pickTitle} className="flex flex-col gap-3 pt-3">
@@ -1022,71 +1025,6 @@ function SamplePicker({
           <Icon name="chevronRight" size={16} strokeWidth={2.5} className="shrink-0 opacity-70" />
         </button>
       )}
-      <ul className="overflow-hidden rounded-[18px] bg-cell">
-        {samples.map((x) => {
-          const on = chosen.includes(x.id);
-          return (
-            <li key={x.id} className="group/s">
-              <button
-                onClick={() => toggle(x.id)}
-                aria-pressed={on}
-                className="flex w-full items-center gap-3.5 pl-4 text-left transition-colors hover:bg-fill active:bg-cell-press"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={x.image}
-                  alt=""
-                  width={44}
-                  height={56}
-                  loading="lazy"
-                  className="h-14 w-11 shrink-0 rounded-md object-cover object-top ring-1 ring-sep"
-                />
-                <span className="flex min-w-0 flex-1 items-center gap-3 border-b border-sep py-3 pr-4 group-last/s:border-b-0">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-body font-medium">
-                      {x.raw.store}
-                      {x.id === DEMO_SAMPLE_ID && (
-                        <span className="ml-2 inline-block rounded-full bg-tint-soft px-2 py-0.5 align-middle text-xs font-semibold text-tint">
-                          {t.scan.pickDemoTag}
-                        </span>
-                      )}
-                    </span>
-                    <span className="block text-footnote text-label-2 tabular-nums">
-                      {fmtDate(x.raw.date, lang)} · {fmt(x.raw.total, x.raw.currency)}
-                    </span>
-                    <span className="mt-0.5 block text-footnote text-label-2">{x.note[lang]}</span>
-                  </span>
-                  <span
-                    aria-hidden
-                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors ${
-                      on ? "bg-tint text-white dark:text-black" : "ring-[1.5px] ring-label-3 ring-inset"
-                    }`}
-                  >
-                    {on && <Icon name="check" size={15} strokeWidth={2.75} />}
-                  </span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          onClick={() => onAdd(chosen)}
-          disabled={chosen.length === 0}
-          className="pressable min-h-11 rounded-full bg-tint px-5 text-headline text-white disabled:opacity-40 dark:text-black"
-        >
-          {t.scan.pickAdd(chosen.length)}
-        </button>
-        <button
-          onClick={() =>
-            setChosen(chosen.length === samples.length ? [] : samples.map((x) => x.id))
-          }
-          className="min-h-11 px-3 text-headline text-tint hover:underline"
-        >
-          {chosen.length === samples.length ? t.scan.pickNone : t.scan.pickAll}
-        </button>
-      </div>
     </section>
   );
 }

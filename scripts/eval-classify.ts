@@ -15,7 +15,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { SCAN_MODEL, SCAN_THINKING } from "../src/lib/geminiModels.ts";
 import { lineKind, type Kind, type KindLine } from "../src/lib/classify.ts";
-import { samples } from "../src/lib/samples.ts";
+import { samples, testSamples } from "../src/lib/samples.ts";
 
 type Line = KindLine & { expectedKind?: Kind };
 type Fixture = { id: string; date: string; currency?: string; lines: Line[]; image?: string; file?: string };
@@ -54,7 +54,7 @@ function load(): Record<string, Fixture[]> {
     ? readdirSync(realDir).filter((f) => f.endsWith(".json")).map((f) => read(path.join(realDir, f)))
     : [];
   const sample = existsSync(path.join(DIR, "sample.json")) ? [read(path.join(DIR, "sample.json"))] : [];
-  const app = samples.map((s) => ({
+  const app = [...samples, ...testSamples].map((s) => ({
     id: `app-${s.id}`,
     date: s.raw.date,
     currency: s.raw.currency,

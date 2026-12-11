@@ -20,12 +20,13 @@ test("one tap in the sample picker loads the demo receipt", async ({ page }) => 
   await expect(page.getByTestId("duplicate-warning")).toHaveCount(0);
 });
 
-test("the demo receipt is marked in the list, nothing is preselected", async ({ page }) => {
+test("the demo receipt is the only sample in the picker", async ({ page }) => {
   await page.goto("/scan");
   await page.getByRole("button", { name: /Use a sample receipt/ }).click();
   const pick = page.getByRole("region", { name: "Choose sample receipts" });
-  await expect(pick.getByRole("button", { name: /Belvárosi Áruház webshop/ })).toContainText("Demo");
-  await expect(pick.getByRole("button", { name: "Add to check" })).toBeDisabled();
+  await expect(pick.getByTestId("sample-demo")).toBeVisible();
+  await expect(pick.getByRole("button", { name: /Tesco|eMAG|Belvárosi Áruház Budapest/ })).toHaveCount(0);
+  await expect(pick.getByRole("button", { name: /to check|Select all/ })).toHaveCount(0);
 });
 
 test("/scan?sample=demo loads the demo receipt straight away", async ({ page }) => {

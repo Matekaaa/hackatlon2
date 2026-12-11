@@ -39,8 +39,7 @@ test("the same receipt twice in one upload is flagged", async ({ page }) => {
   await page.goto("/scan");
   for (let n = 0; n < 2; n++) {
     await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-    await page.getByRole("region", { name: "Choose sample receipts" }).locator("li button").first().click();
-    await page.getByRole("button", { name: "Add 1 to check" }).click();
+    await page.getByTestId("sample-demo").click();
   }
   // One receipt per page: the first copy has no warning, the second has.
   await expect(page.getByTestId("duplicate-warning")).toHaveCount(0);

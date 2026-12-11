@@ -1,8 +1,8 @@
 // Sample receipts for trying the app without a photo or an API key. Each is
 // a stored answer (as Gemini would read its image), added straight to the
 // review step without calling Gemini, and always labelled as a sample/mock.
-// Four of them: one big demo receipt with every feature first, then three
-// that between them show every guarantee stage and both item groups.
+// The app offers only one: the big demo receipt ("bemutató blokk") with every
+// feature. The rest are test fixtures (testSamples below).
 
 import { addDays } from "./claim.ts";
 import { finishReceipt, sampleReceipt, sumLines, type RawLine, type RawReceipt } from "./receipt.ts";
@@ -81,7 +81,7 @@ export const samples: Sample[] = [
     //   (HDMI cable, shoes), 1 year for the used hair dryer.
     // - Collectibles: an 18-year whisky and a 2015 Tokaji Aszú.
     // - Consumables: groceries and drugstore lines, a delivery fee.
-    // Expired guarantees need an old date, so they stay on the Tesco sample.
+    // Expired guarantees need an old date, so they stay on the Tesco fixture.
     id: "bemutato",
     image: "/samples/bemutato.png",
     raw: withTotal({
@@ -135,6 +135,11 @@ export const samples: Sample[] = [
       hu: "A nagy bemutató blokk: minden egy rendelésen. Visszaküldési visszaszámláló, 2 árcsökkenés, visszahívott arckrém, 1–5 éves garanciák fizetős extrával, használt termék, gyűjtői italok és élelmiszer",
     },
   },
+];
+
+// Former picker samples, kept only as fixtures for the browser checks
+// (tests/*.spec.ts open them with /scan?sample=<id>). Never listed in the app.
+export const testSamples: Sample[] = [
   {
     id: "tesco",
     image: "/sample-receipt.png",
@@ -205,7 +210,7 @@ export const samples: Sample[] = [
   },
 ];
 
-export const getSample = (id: string) => samples.find((s) => s.id === id);
+export const getSample = (id: string) => [...samples, ...testSamples].find((s) => s.id === id);
 
 // The reviewed form of a sample, as if it had just been read.
 // Its offers come along as web prices, so the savings check uses them.

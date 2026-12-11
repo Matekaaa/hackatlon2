@@ -1,7 +1,9 @@
 // The shared demo account's data: the sample receipts (src/lib/samples.ts)
 // as the app would store them (Árfigyelő matches and savings when the table
-// is loaded), their images, and a couple of starred items. Used by
-// scripts/seed-demo.ts and POST /api/account/demo-reset. No real user data.
+// is loaded), their images, and a couple of starred items. The only sample
+// left is the demo receipt, which is added live, so a reset leaves the
+// account empty. Used by scripts/seed-demo.ts and POST
+// /api/account/demo-reset. No real user data.
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";

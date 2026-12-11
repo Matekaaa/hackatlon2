@@ -17,11 +17,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 test("sample receipts show a price drop card with what to do", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("priceDropConsumables", "true"));
-  await page.goto("/scan");
-  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  const pick = page.getByRole("region", { name: "Choose sample receipts" });
-  await pick.getByRole("button", { name: /Belvárosi Áruház Budapest/ }).click();
-  await page.getByRole("button", { name: "Add 1 to check" }).click();
+  await page.goto("/scan?sample=aruhaz");
   await page.getByRole("button", { name: /Add receipt/ }).first().click();
 
   await page.goto("/");
@@ -84,11 +80,7 @@ test("a real Árfigyelő price below what was paid at the same chain is a drop",
 });
 
 test("used-up goods are only checked for price drops when the setting is on", async ({ page }) => {
-  await page.goto("/scan");
-  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  const pick = page.getByRole("region", { name: "Choose sample receipts" });
-  await pick.getByRole("button", { name: /Belvárosi Áruház Budapest/ }).click();
-  await page.getByRole("button", { name: "Add 1 to check" }).click();
+  await page.goto("/scan?sample=aruhaz");
   await page.getByRole("button", { name: /Add receipt/ }).first().click();
 
   // Off by default: the coffee machine only (Balea is a drugstore item).
@@ -105,10 +97,7 @@ test("used-up goods are only checked for price drops when the setting is on", as
 });
 
 test("the online order sample has a big drop on the headphones, still returnable", async ({ page }) => {
-  await page.goto("/scan");
-  await page.getByRole("button", { name: /Use a sample receipt/ }).click();
-  await page.getByRole("region", { name: "Choose sample receipts" }).getByRole("button", { name: /eMAG/ }).click();
-  await page.getByRole("button", { name: "Add 1 to check" }).click();
+  await page.goto("/scan?sample=emag");
   await page.getByRole("button", { name: /Add receipt/ }).first().click();
   await expect(page.getByRole("heading", { name: /^Added · / })).toBeVisible();
 
